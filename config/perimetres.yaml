@@ -1,0 +1,77 @@
+# Périmètres institutionnels de l'Université Paris-Saclay utilisés pour agréger les projets.
+#
+# Principe : un laboratoire (structure RNSR) est rattaché à un ou plusieurs nœuds de périmètre.
+# Un projet est rattaché à un périmètre s'il a au moins une participation d'une structure de ce périmètre.
+# Les sommes par périmètre ne sont donc PAS additives entre nœuds (un projet peut compter dans plusieurs).
+#
+# La liste des laboratoires (`laboratoires`) n'est PAS maintenue ici : elle est chargée depuis le
+# référentiel des structures (base CRAFT / RNSR, voir docs/perimetres.md et la tâche M1.2 de todo-list.md).
+#
+# Définitions fournies par le porteur du projet (Robin Millman), 07/12/2026.
+
+echelles:
+  - code: GE
+    libelle: "Périmètre grand établissement"
+    description: "Ensemble du périmètre de l'Université Paris-Saclay, établissements-composantes et universités membres associées compris."
+    noeuds:
+      - code: GE-COMPOSANTES-PE
+        libelle: "Composantes du PE"
+        regle: "Toute structure rattachée à une composante de l'établissement principal (voir échelle PE)."
+      - code: GE-UMR-UVSQ-UEVE
+        libelle: "UMR organismes × UVSQ/UEVE"
+        regle: "UMR associant un organisme national (CNRS, Inserm, INRAE, CEA, Inria...) et l'UVSQ ou l'Université d'Évry (UEVE)."
+        ror_universites: ["https://ror.org/03mkjjy25", "https://ror.org/00e96v939"]   # UVSQ, UEVE ; vérifié API ROR 07/12/2026
+      - code: GE-UNITES-PROPRES-ORGANISMES
+        libelle: "Unités propres des organismes"
+        regle: "Unités propres (UPR, UR...) des organismes nationaux situées dans le périmètre."
+      - code: GE-ETAB-COMPOSANTES
+        libelle: "Établissements-composantes"
+        regle: "Structures dont une tutelle est un établissement-composante (voir échelle ETAB)."
+
+  - code: PE
+    libelle: "Périmètre composante PE (établissement principal)"
+    description: "Facultés et signatures de l'établissement principal."
+    noeuds:
+      - code: PE-FAC-DEG
+        libelle: "Faculté de Droit-Économie-Gestion"
+      - code: PE-FAC-MEDECINE
+        libelle: "Faculté de Médecine"
+      - code: PE-FAC-PHARMACIE
+        libelle: "Faculté de Pharmacie"
+      - code: PE-FAC-SCIENCES
+        libelle: "Faculté des Sciences"
+      - code: PE-FAC-SPORT
+        libelle: "Faculté des Sciences du Sport"
+      - code: PE-SIGNATURE-PARIS-SUD
+        libelle: "PE (ancienne signature Paris-Sud)"
+        regle: "Structures ou projets identifiés sous l'ancienne signature Université Paris-Sud (avant 2020)."
+      - code: PE-SIGNATURE-GENERIQUE
+        libelle: "PE (signature générique)"
+        regle: "Participations attribuées à l'Université Paris-Saclay sans faculté identifiable."
+
+  - code: ETAB
+    libelle: "Par établissement-composante"
+    noeuds:
+      - code: ETAB-AGROPARISTECH
+        libelle: "AgroParisTech"
+        ror: "https://ror.org/02kbmgc12"   # vérifié API ROR 07/12/2026
+      - code: ETAB-CENTRALESUPELEC
+        libelle: "CentraleSupélec"
+        ror: "https://ror.org/019tcpt25"   # vérifié API ROR 07/12/2026
+      - code: ETAB-ENS-PARIS-SACLAY
+        libelle: "ENS Paris-Saclay"
+        ror: "https://ror.org/00hx6zz33"   # vérifié API ROR 07/12/2026
+      - code: ETAB-IOGS
+        libelle: "Institut d'Optique Graduate School"
+        ror: "https://ror.org/00d0rke27"   # vérifié API ROR 07/12/2026
+
+  - code: LABO
+    libelle: "Par laboratoire"
+    description: "Un nœud par structure RNSR du périmètre. Généré depuis le référentiel des structures, pas saisi ici."
+    source_referentiel: "Base CRAFT (https://github.com/RJMILLMAN/CRAFT) alignée sur le RNSR (https://data.enseignementsup-recherche.gouv.fr/explore/dataset/fr-esr-repertoire-national-structures-recherche/)"
+
+# Règles de rattachement (ordre d'application, cf. docs/perimetres.md)
+regles_rattachement:
+  - "1. Participation résolue vers un code RNSR présent dans le référentiel : rattachement LABO puis remontée vers les nœuds PE / ETAB / GE de ce labo."
+  - "2. Participation résolue vers une institution (SIREN / ROR / PIC) sans labo : rattachement au nœud institutionnel correspondant (PE-SIGNATURE-GENERIQUE, ETAB-xxx), jamais à un labo."
+  - "3. Participation non résolue : file de revue manuelle (table review_queue), aucun rattachement automatique."

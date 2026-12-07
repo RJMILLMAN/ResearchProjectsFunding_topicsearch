@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Installer le pipeline
+        run: pip install -e "pipeline[dev]"
+      - name: Lint
+        run: ruff check pipeline/src pipeline/tests scripts
+      - name: Tests
+        run: pytest pipeline/tests
+      - name: Catalogue des sources à jour
+        run: |
+          python scripts/render_sources_doc.py
+          git diff --exit-code docs/sources.md || (echo "docs/sources.md n'est pas à jour : lancer scripts/render_sources_doc.py" && exit 1)

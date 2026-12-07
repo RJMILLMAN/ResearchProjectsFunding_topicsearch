@@ -1,0 +1,27 @@
+# Données produites par le pipeline
+data/raw/
+data/staging/
+*.parquet
+*.duckdb
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Node / Next.js / Vercel
+node_modules/
+.next/
+.vercel/
+
+# Divers
+.DS_Store
+~$*.xlsx
+~$*.pptx

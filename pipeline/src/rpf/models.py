@@ -1,0 +1,44 @@
+"""Schéma de staging commun à tous les connecteurs.
+
+Chaque connecteur produit des `ProjectRecord` (un par enregistrement source).
+Voir ../../docs/modele-donnees.md et ../../db/schema.sql.
+"""
+from __future__ import annotations
+
+from datetime import date
+
+from pydantic import BaseModel, Field
+
+
+class ParticipantRecord(BaseModel):
+    raw_name: str
+    role: str | None = None                      # coordinateur, partenaire, bénéficiaire...
+    funded_amount: float | None = None
+    rnsr: str | None = None
+    siren: str | None = None
+    siret: str | None = None
+    pic: str | None = None
+    ror: str | None = None
+    paysage_id: str | None = None
+    unit_code: str | None = None                 # code unité (UMR 8608...) quand la source le donne
+
+
+class ProjectRecord(BaseModel):
+    source_id: str                               # S01, S09... (config/sources.yaml)
+    source_record_id: str
+    funder_id: str                               # code interne (ANR, EC, INCA...)
+    grant_id_raw: str
+    acronym: str | None = None
+    title: str | None = None
+    abstract: str | None = None
+    instrument_code: str | None = None
+    call_year: int | None = None
+    start_date: date | None = None
+    end_date: date | None = None
+    total_cost: float | None = None
+    funded_amount: float | None = None
+    currency: str = "EUR"
+    grant_doi: str | None = None
+    keywords: list[str] = Field(default_factory=list)
+    funder_classification: list[str] = Field(default_factory=list)
+    participants: list[ParticipantRecord] = Field(default_factory=list)

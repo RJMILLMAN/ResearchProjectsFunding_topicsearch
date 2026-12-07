@@ -1,0 +1,399 @@
+# Référentiel des financeurs. Identifiants et compteurs : API OpenAlex /funders (https://api.openalex.org/funders), 07/12/2026.
+# Codes OpenAIRE testés via https://api.openaire.eu/graph/v3/projects?fundingShortName=...
+financeurs:
+- financeur: Agence nationale de la recherche (ANR)
+  type: Agence de financement
+  perimetre: National
+  dispositifs: AAPG (PRC, PRCE, JCJC, PRCI), Challenges, ASTRID, LabCom, Chaires industrielles, Flash
+  sources: ANR_01, scanR, OpenAIRE, HAL, OpenAlex, Crossref
+  openalex_funder_id: F4320320883
+  crossref_funder_id: '501100001665'
+  ror: https://ror.org/00rbzpz17
+  openalex_awards_2026_12_07: 50837
+  openalex_works_2026_12_07: 405450
+  openaire_funding_short_name: ANR
+  donnees_projet_ouvertes: Oui, complètes (projets + partenaires)
+- financeur: 'ANR pour l''État : PIA / France 2030 (volet ESR)'
+  type: Opérateur de programme d'État
+  perimetre: National
+  dispositifs: IdEx / I-SITE, LabEx, EquipEx, IHU, RHU, PEPR, ExcellencES, EUR, SFRI
+  sources: ANR_02, scanR (PIA ANR), HAL
+  openalex_funder_id: ''
+  crossref_funder_id: ''
+  ror: ''
+  openalex_awards_2026_12_07: null
+  openalex_works_2026_12_07: null
+  openaire_funding_short_name: ANR
+  donnees_projet_ouvertes: Oui (ANR_02)
+- financeur: Bpifrance
+  type: Banque publique / opérateur
+  perimetre: National
+  dispositifs: Aides à l'innovation, PSPC, i-Nov, i-Lab, Innovation Alliance, French Tech Deeptech
+  sources: scanR (PIA hors ANR, i-Lab, i-Nov), CASD, OpenAlex
+  openalex_funder_id: F4320316512
+  crossref_funder_id: '100016308'
+  ror: https://ror.org/008zkt807
+  openalex_awards_2026_12_07: 178
+  openalex_works_2026_12_07: 1793
+  openaire_funding_short_name: ''
+  donnees_projet_ouvertes: Partielles (lauréats des concours, scanR) ; détail sur CASD
+- financeur: SGPI / France 2030 (tous opérateurs)
+  type: Programme d'État
+  perimetre: National
+  dispositifs: Objectifs et leviers France 2030
+  sources: Cartographie info.gouv.fr, ANR_02, ADEME, CDC
+  openalex_funder_id: ''
+  crossref_funder_id: ''
+  ror: ''
+  openalex_awards_2026_12_07: null
+  openalex_works_2026_12_07: null
+  openaire_funding_short_name: ''
+  donnees_projet_ouvertes: Cartographie web sans export identifié
+- financeur: Ministère chargé de la santé (DGOS)
+  type: Ministère
+  perimetre: National
+  dispositifs: PHRC, PRME, PREPS, PHRIP, PRTS
+  sources: Jeu PHRC data.gouv, scanR (SIRANo), OpenAlex
+  openalex_funder_id: F4320325668
+  crossref_funder_id: '501100009243'
+  ror: ''
+  openalex_awards_2026_12_07: 181
+  openalex_works_2026_12_07: 3546
+  openaire_funding_short_name: ''
+  donnees_projet_ouvertes: Oui
+- financeur: Institut national du cancer (INCa)
+  type: Agence
+  perimetre: National
+  dispositifs: PLBIO, PRT-K, SHS-E-SP, PEDIA, PAIR, SIRIC
+  sources: Jeu INCa data.gouv, scanR, OpenAIRE, OpenAlex
+  openalex_funder_id: F4320323807
+  crossref_funder_id: '501100006364'
+  ror: https://ror.org/03m8vkq32
+  openalex_awards_2026_12_07: 5083
+  openalex_works_2026_12_07: 21247
+  openaire_funding_short_name: INCa
+  donnees_projet_ouvertes: Oui
+- financeur: ANRS Maladies infectieuses émergentes
+  type: Agence (Inserm)
+  perimetre: National
+  dispositifs: AAP génériques, PEPR MIE
+  sources: Jeux ANRS MIE data.gouv, OpenAlex
+  openalex_funder_id: F4320321833
+  crossref_funder_id: '501100003323'
+  ror: https://ror.org/01kv58h76
+  openalex_awards_2026_12_07: 996
+  openalex_works_2026_12_07: 3441
+  openaire_funding_short_name: ''
+  donnees_projet_ouvertes: Oui (par appel)
+- financeur: ADEME
+  type: Agence
+  perimetre: National
+  dispositifs: APR, thèses, Graine, programmes France 2030 opérés
+  sources: Data Fair ADEME, OpenAlex
+  openalex_funder_id: F4320321662
+  crossref_funder_id: '501100003031'
+  ror: https://ror.org/05rth8x13
+  openalex_awards_2026_12_07: 419
+  openalex_works_2026_12_07: 3938
+  openaire_funding_short_name: ''
+  donnees_projet_ouvertes: Oui
+- financeur: Anses
+  type: Agence
+  perimetre: National
+  dispositifs: PNR EST
+  sources: scanR (ANSES), OpenAlex
+  openalex_funder_id: F4320324529
+  crossref_funder_id: '501100007546'
+  ror: https://ror.org/0471kz689
+  openalex_awards_2026_12_07: 634
+  openalex_works_2026_12_07: 4230
+  openaire_funding_short_name: ''
+  donnees_projet_ouvertes: Via scanR
+- financeur: ANRT
+  type: Association
+  perimetre: National
+  dispositifs: CIFRE
+  sources: OpenAlex, theses.fr
+  openalex_funder_id: F4320321663
+  crossref_funder_id: '501100003032'
+  ror: https://ror.org/00ht2ab73
+  openalex_awards_2026_12_07: 1928
+  openalex_works_2026_12_07: 10901
+  openaire_funding_short_name: ''
+  donnees_projet_ouvertes: Non (liste nominative non publiée)
+- financeur: Agence de l'innovation de défense (AID) / DGA
+  type: Ministère des Armées
+  perimetre: National
+  dispositifs: Thèses AID, RAPID, ASTRID (avec ANR)
+  sources: OpenAlex ; ASTRID via ANR_01
+  openalex_funder_id: F4320336678
+  crossref_funder_id: '501100018833'
+  ror: https://ror.org/04mdawb03
+  openalex_awards_2026_12_07: 116
+  openalex_works_2026_12_07: 989
+  openaire_funding_short_name: ''
+  donnees_projet_ouvertes: Non (sauf ASTRID via ANR)
+- financeur: CNRS (financements internes et programmes)
+  type: Organisme de recherche
+  perimetre: National
+  dispositifs: PEPS, programmes 80|Prime, MITI, tutelle des UMR
+  sources: OpenAlex (déclarations)
+  openalex_funder_id: F4320322892
+  crossref_funder_id: '501100004794'
+  ror: https://ror.org/02feahw73
+  openalex_awards_2026_12_07: 2961
+  openalex_works_2026_12_07: 236387
+  openaire_funding_short_name: ''
+  donnees_projet_ouvertes: Non
+- financeur: Inserm
+  type: Organisme de recherche
+  perimetre: National
+  dispositifs: Programmes internes, ITMO
+  sources: OpenAlex
+  openalex_funder_id: F4320320893
+  crossref_funder_id: '501100001677'
+  ror: https://ror.org/02vjkv261
+  openalex_awards_2026_12_07: 2532
+  openalex_works_2026_12_07: 78462
+  openaire_funding_short_name: ''
+  donnees_projet_ouvertes: Non
+- financeur: CEA
+  type: Organisme de recherche
+  perimetre: National
+  dispositifs: Programmes transverses
+  sources: OpenAlex
+  openalex_funder_id: F4320323911
+  crossref_funder_id: '501100006489'
+  ror: https://ror.org/00jjx8s55
+  openalex_awards_2026_12_07: 181
+  openalex_works_2026_12_07: 6082
+  openaire_funding_short_name: ''
+  donnees_projet_ouvertes: Non
+- financeur: INRAE
+  type: Organisme de recherche
+  perimetre: National
+  dispositifs: Métaprogrammes
+  sources: OpenAlex
+  openalex_funder_id: F4320331560
+  crossref_funder_id: '501100022077'
+  ror: https://ror.org/003vg9w96
+  openalex_awards_2026_12_07: 157
+  openalex_works_2026_12_07: 11270
+  openaire_funding_short_name: ''
+  donnees_projet_ouvertes: Non
+- financeur: Inria
+  type: Organisme de recherche
+  perimetre: National
+  dispositifs: Actions exploratoires, équipes associées
+  sources: OpenAlex
+  openalex_funder_id: F4320313934
+  crossref_funder_id: '100012950'
+  ror: https://ror.org/02kvxyf05
+  openalex_awards_2026_12_07: 35
+  openalex_works_2026_12_07: 7710
+  openaire_funding_short_name: ''
+  donnees_projet_ouvertes: Non
+- financeur: CNES
+  type: Agence spatiale
+  perimetre: National
+  dispositifs: Financements de thèses et post-docs, programmes scientifiques
+  sources: OpenAlex
+  openalex_funder_id: F4320321519
+  crossref_funder_id: '501100002830'
+  ror: https://ror.org/04h1h0y33
+  openalex_awards_2026_12_07: 653
+  openalex_works_2026_12_07: 32597
+  openaire_funding_short_name: ''
+  donnees_projet_ouvertes: Non
+- financeur: Institut universitaire de France (IUF)
+  type: Dispositif MESRE
+  perimetre: National
+  dispositifs: Membres juniors / seniors
+  sources: OpenAlex
+  openalex_funder_id: F4320322893
+  crossref_funder_id: '501100004795'
+  ror: https://ror.org/055khg266
+  openalex_awards_2026_12_07: 235
+  openalex_works_2026_12_07: 10440
+  openaire_funding_short_name: ''
+  donnees_projet_ouvertes: Non
+- financeur: Université Paris-Saclay (financements internes, IdEx)
+  type: Établissement
+  perimetre: Local
+  dispositifs: AAP IdEx, Objets interdisciplinaires, Graduate Schools
+  sources: OpenAlex ; ANR_02 (IdEx) ; données internes
+  openalex_funder_id: F4320324252
+  crossref_funder_id: '501100007241'
+  ror: https://ror.org/03xjwb503
+  openalex_awards_2026_12_07: 126
+  openalex_works_2026_12_07: 4806
+  openaire_funding_short_name: ''
+  donnees_projet_ouvertes: Non (internes)
+- financeur: Région Île-de-France
+  type: Collectivité
+  perimetre: Régional
+  dispositifs: DIM, SESAME, Paris Region PhD, Innov'up, FEDER (autorité de gestion)
+  sources: data.iledefrance.fr, scanR (DIM), OpenAlex
+  openalex_funder_id: F4320322263
+  crossref_funder_id: '501100003990'
+  ror: https://ror.org/04ry1rt27
+  openalex_awards_2026_12_07: 128
+  openalex_works_2026_12_07: 4039
+  openaire_funding_short_name: ''
+  donnees_projet_ouvertes: Partielles
+- financeur: Cancéropôle Île-de-France
+  type: GIP
+  perimetre: Régional
+  dispositifs: AAP émergence, structuration
+  sources: OpenAlex
+  openalex_funder_id: F4320323866
+  crossref_funder_id: '501100006431'
+  ror: https://ror.org/00d5rxh07
+  openalex_awards_2026_12_07: 64
+  openalex_works_2026_12_07: 608
+  openaire_funding_short_name: ''
+  donnees_projet_ouvertes: Non
+- financeur: Fondation pour la Recherche Médicale (FRM)
+  type: Fondation
+  perimetre: National
+  dispositifs: Équipes FRM, fins de thèse
+  sources: OpenAlex
+  openalex_funder_id: F4320321589
+  crossref_funder_id: '501100002915'
+  ror: https://ror.org/04w6kn183
+  openalex_awards_2026_12_07: 3532
+  openalex_works_2026_12_07: 40882
+  openaire_funding_short_name: ''
+  donnees_projet_ouvertes: Non
+- financeur: Fondation ARC
+  type: Fondation
+  perimetre: National
+  dispositifs: Projets, labellisations
+  sources: OpenAlex
+  openalex_funder_id: F4320322361
+  crossref_funder_id: '501100004097'
+  ror: https://ror.org/0489qz649
+  openalex_awards_2026_12_07: 1937
+  openalex_works_2026_12_07: 7054
+  openaire_funding_short_name: ''
+  donnees_projet_ouvertes: Non
+- financeur: Ligue contre le cancer
+  type: Association
+  perimetre: National
+  dispositifs: Équipes labellisées, allocations
+  sources: OpenAlex
+  openalex_funder_id: F4320322363
+  crossref_funder_id: '501100004099'
+  ror: https://ror.org/00rkrv905
+  openalex_awards_2026_12_07: 1194
+  openalex_works_2026_12_07: 22240
+  openaire_funding_short_name: ''
+  donnees_projet_ouvertes: Non
+- financeur: AFM-Téléthon
+  type: Association
+  perimetre: National
+  dispositifs: Projets maladies rares
+  sources: OpenAlex
+  openalex_funder_id: F4320323001
+  crossref_funder_id: '501100004923'
+  ror: https://ror.org/0162y2387
+  openalex_awards_2026_12_07: 383
+  openalex_works_2026_12_07: 768
+  openaire_funding_short_name: ''
+  donnees_projet_ouvertes: Non
+- financeur: Commission européenne (programmes-cadres)
+  type: UE
+  perimetre: Européen
+  dispositifs: Horizon Europe, H2020, FP7
+  sources: CORDIS, PCRI MESRE, OpenAIRE, OpenAlex, SEDIA
+  openalex_funder_id: F4320320300
+  crossref_funder_id: '501100000780'
+  ror: https://ror.org/00k4n6c32
+  openalex_awards_2026_12_07: 93878
+  openalex_works_2026_12_07: 1718003
+  openaire_funding_short_name: EC
+  donnees_projet_ouvertes: Oui, complètes
+- financeur: Horizon 2020 (programme)
+  type: UE
+  perimetre: Européen
+  dispositifs: Piliers H2020
+  sources: CORDIS, PCRI
+  openalex_funder_id: F4320332999
+  crossref_funder_id: '100010661'
+  ror: https://ror.org/00k4n6c32
+  openalex_awards_2026_12_07: 14722
+  openalex_works_2026_12_07: 226831
+  openaire_funding_short_name: EC
+  donnees_projet_ouvertes: Oui
+- financeur: Horizon Europe (programme)
+  type: UE
+  perimetre: Européen
+  dispositifs: Piliers Horizon Europe
+  sources: CORDIS, PCRI
+  openalex_funder_id: F4320334322
+  crossref_funder_id: '100018693'
+  ror: ''
+  openalex_awards_2026_12_07: 2701
+  openalex_works_2026_12_07: 86552
+  openaire_funding_short_name: EC
+  donnees_projet_ouvertes: Oui
+- financeur: Conseil européen de la recherche (ERC)
+  type: UE
+  perimetre: Européen
+  dispositifs: StG, CoG, AdG, SyG, PoC
+  sources: CORDIS, PCRI ERC, OpenAIRE (stream EC::HE::ERC)
+  openalex_funder_id: F4320334678
+  crossref_funder_id: '501100000781'
+  ror: https://ror.org/0472cxd90
+  openalex_awards_2026_12_07: 18167
+  openalex_works_2026_12_07: 99810
+  openaire_funding_short_name: EC
+  donnees_projet_ouvertes: Oui
+- financeur: ERC (Horizon Europe)
+  type: UE
+  perimetre: Européen
+  dispositifs: Bourses ERC 2021-2027
+  sources: CORDIS, PCRI ERC
+  openalex_funder_id: F4320338453
+  crossref_funder_id: '100019180'
+  ror: ''
+  openalex_awards_2026_12_07: 8783
+  openalex_works_2026_12_07: 37704
+  openaire_funding_short_name: EC
+  donnees_projet_ouvertes: Oui
+- financeur: Actions Marie Skłodowska-Curie (Horizon Europe)
+  type: UE
+  perimetre: Européen
+  dispositifs: DN, PF, SE, COFUND
+  sources: CORDIS, PCRI MSCA
+  openalex_funder_id: F4320338438
+  crossref_funder_id: '100018694'
+  ror: ''
+  openalex_awards_2026_12_07: 10223
+  openalex_works_2026_12_07: 29835
+  openaire_funding_short_name: EC
+  donnees_projet_ouvertes: Oui
+- financeur: Conseil européen de l'innovation (EIC)
+  type: UE
+  perimetre: Européen
+  dispositifs: Pathfinder, Transition, Accelerator
+  sources: CORDIS, PCRI
+  openalex_funder_id: F4320338448
+  crossref_funder_id: '100018703'
+  ror: https://ror.org/05cx8cy07
+  openalex_awards_2026_12_07: 2866
+  openalex_works_2026_12_07: 8964
+  openaire_funding_short_name: EC
+  donnees_projet_ouvertes: Oui
+- financeur: FEDER (Fonds européen de développement régional)
+  type: UE (gestion partagée)
+  perimetre: Européen / régional
+  dispositifs: PO régionaux, volets R&I
+  sources: Kohesio, data.iledefrance (fonds européens), OpenAlex
+  openalex_funder_id: F4320335322
+  crossref_funder_id: '501100008530'
+  ror: https://ror.org/00k4n6c32
+  openalex_awards_2026_12_07: 35713
+  openalex_works_2026_12_07: 318984
+  openaire_funding_short_name: ''
+  donnees_projet_ouvertes: Oui

@@ -1,0 +1,1278 @@
+# Catalogue des sources de données sur les projets de recherche financés.
+# Généré le 07/12/2026 depuis docs/inventaire/Sources_projets_finances_Paris-Saclay.xlsx.
+# Champ `lot` : lot-1 (MVP), lot-2, lot-3, hors-perimetre (parking lot, voir todo-list.md).
+# Toute modification doit être suivie de `python scripts/render_sources_doc.py` (régénère docs/sources.md).
+sources:
+- id: S01
+  bloc: A. Agrégateurs multi-financeurs
+  nom: 'scanR : index des financements (scanr-projects)'
+  producteur: MESRE (SIES / DOAD)
+  financeurs_couverts: Horizon 2020 (35 462), ANR (33 500), autres financements UE (28 843), FP7 (25 363), Horizon Europe (24 437), FP6 (10 107), i-LAB (3 768), SIRANo / PHRC DGOS (3 587), INCa (2 619),
+    PIA ANR (2 385), PIA hors ANR (1 464), i-NOV (752), ANSES (664), DIM Île-de-France (389), i-PHD (274)
+  granularite: Projet + liste des participants (rôle, financement, structure résolue), budget total / financé, appel, action, mots-clés, domaines, publications liées
+  cle_rattachement_labo: participants[].structure.id (identifiant Paysage / RNSR) et participants[].participant_id ; Paris-Saclay = G2qA7 (EPE, SIREN 130026024) et dV766 (ex-ComUE, SIREN 130020746)
+  couverture_temporelle: FP6 à aujourd'hui selon financeur
+  volume_constate: ≥ 10 000 (total exact via track_total_hits) ; 173 614 en cumul des 15 types
+  formats: JSON (Elasticsearch)
+  endpoint: 'POST https://scanr.enseignementsup-recherche.gouv.fr/api/scanr-projects/_search (requête Elasticsearch JSON). Autres index : scanr-organizations, scanr-persons, scanr-publications, scanr-patents'
+  acces_mcp: 'Aucun MCP dédié ; dataservice référencé sur data.gouv (MCP data.gouv : get_dataservice_info)'
+  datagouv: dataservice 672cfc39db38d1541be152f8
+  autre_portail: 'Index ES : scanr-projects (alias, version du 02/11/2026)'
+  url: https://scanr.enseignementsup-recherche.gouv.fr
+  licence: Licence Ouverte Etalab
+  statut_verification: Testé le 07/12/2026
+  priorite: 1
+  remarques: 'Source pivot pour Paris-Saclay : agrège la plupart des financeurs nationaux et européens et résout déjà les participants vers les structures (RNSR/Paysage). Agrégation par type.keyword testée.'
+  lot: lot-1
+  urls:
+  - https://scanr.enseignementsup-recherche.gouv.fr
+  - https://scanr.enseignementsup-recherche.gouv.fr/api/scanr-projects/_search
+- id: S02
+  bloc: A. Agrégateurs multi-financeurs
+  nom: Export des financements exposés dans scanR
+  producteur: MESRE
+  financeurs_couverts: Mêmes financeurs que scanR (export à plat)
+  granularite: Une ligne par projet x participant
+  cle_rattachement_labo: Identifiants de structure scanR / RNSR
+  couverture_temporelle: Selon financeur
+  volume_constate: 155 520 enregistrements (métadonnée ODS)
+  formats: CSV, JSON, XLSX
+  endpoint: 'https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/export-des-financements-exposes-dans-scanr/records ; export : .../exports/csv?use_labels=true'
+  acces_mcp: 'MCP data.gouv : search_datasets / list_dataset_resources / query_resource_data'
+  datagouv: 5f9a3048133ed01b04f0cf18 (slug export-des-financements-exposes-dans-scanr)
+  autre_portail: 'ODS : export-des-financements-exposes-dans-scanr'
+  url: https://www.data.gouv.fr/datasets/export-des-financements-exposes-dans-scanr
+  licence: Licence Ouverte Etalab
+  statut_verification: Testé le 07/12/2026
+  priorite: 2
+  remarques: 'Date de modification affichée 2020-09-01 : vérifier la fraîcheur avant usage, préférer l''API scanR pour le courant.'
+  lot: hors-perimetre
+  urls:
+  - https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/export-des-financements-exposes-dans-scanr/records
+  - https://www.data.gouv.fr/datasets/export-des-financements-exposes-dans-scanr
+- id: S03
+  bloc: A. Agrégateurs multi-financeurs
+  nom: 'OpenAIRE Graph : projets'
+  producteur: OpenAIRE AMKE
+  financeurs_couverts: EC (132 272 dont 29 621 avec participant FR), ANR (37 225), INCa (2 206), UKRI, NIH, NSF, Wellcome, SNSF, DFG...
+  granularite: Projet (code, acronyme, financeur, funding stream, montant), liens projet-organisation et projet-produits de recherche
+  cle_rattachement_labo: rel_organization_id (OpenOrgs) ; Paris-Saclay = openorgs____::73cf8de68002e3784cb71b0517d9bfbe ; recherche par ROR via pids
+  couverture_temporelle: FP5 à aujourd'hui ; ANR depuis 2005
+  volume_constate: Voir financeurs
+  formats: JSON
+  endpoint: 'GET https://api.openaire.eu/graph/v3/projects?fundingShortName=ANR&relOrganizationId=... (v3 testé ; v1/v2 répondent 405). API historique : https://api.openaire.eu/search/projects'
+  acces_mcp: 'Alien MCP : openaire_search_projects, openaire_get_project, openaire_get_project_outputs, openaire_search_organizations, openaire_rank_organizations_by_output'
+  datagouv: ''
+  autre_portail: Dumps complets du Graph sur Zenodo (communauté OpenAIRE Graph)
+  url: https://graph.openaire.eu/docs/apis/graph-api/
+  licence: CC-BY
+  statut_verification: Testé le 07/12/2026
+  priorite: 1
+  remarques: 'Liens projet-organisation lacunaires : 38 projets via l''ID OpenOrgs de Paris-Saclay contre 394 via rel_organization_name ''Université Paris-Saclay'' et 47 via ''UNIVERSITE PARIS-SACLAY''.
+    Toujours combiner ID, variantes de nom et ROR.'
+  lot: lot-2
+  urls:
+  - https://api.openaire.eu/graph/v3/projects?fundingShortName=ANR&relOrganizationId=
+  - https://api.openaire.eu/search/projects
+  - https://graph.openaire.eu/docs/apis/graph-api/
+- id: S04
+  bloc: A. Agrégateurs multi-financeurs
+  nom: 'OpenAlex : Awards (financements) et Works financés'
+  producteur: OurResearch
+  financeurs_couverts: 931 financeurs FR indexés ; ANR 50 837 awards ; EC, ERC, MSCA, FEDER, INCa, FRM, ARC, Ligue, Bpifrance, Région IdF...
+  granularite: 'Award : identifiant financeur, montant (souvent vide), dates, funded_outputs, investigateurs (souvent vides) ; Works : financeurs et awards déclarés dans les remerciements'
+  cle_rattachement_labo: institutions.id (Paris-Saclay I277688954, ROR 03xjwb503) côté publications ; pas d'affiliation fiable côté award
+  couverture_temporelle: Toutes périodes
+  volume_constate: 15,3 M awards ; 32 483 publications Paris-Saclay financées ANR
+  formats: JSON
+  endpoint: GET https://api.openalex.org/awards?filter=funder.id:F4320320883 ; GET https://api.openalex.org/works?filter=institutions.id:I277688954,funders.id:F... ; GET https://api.openalex.org/funders
+  acces_mcp: 'MCP OpenAlex : search_entities (funders, institutions), search_works, group_works (dimension funder), analyze_works, calculate_works (OQL), get_entity'
+  datagouv: ''
+  autre_portail: 'Funder IDs : voir onglet Financeurs'
+  url: https://docs.openalex.org
+  licence: 'CC0 ; la réponse API affiche désormais un champ cost_usd : vérifier les conditions (clé API, quotas) avant extraction massive'
+  statut_verification: Testé le 07/12/2026
+  priorite: 1
+  remarques: 'Indispensable pour les financements non couverts ailleurs (fondations, AID, CNES, ANRT/CIFRE, IUF) via les remerciements des publications. Biais : seuls les financements déclarés dans des
+    publications indexées.'
+  lot: lot-3
+  urls:
+  - https://api.openalex.org/awards?filter=funder.id:F4320320883
+  - https://api.openalex.org/funders
+  - https://api.openalex.org/works?filter=institutions.id:I277688954
+  - https://docs.openalex.org
+- id: S05
+  bloc: A. Agrégateurs multi-financeurs
+  nom: 'Crossref : Grants et Open Funder Registry'
+  producteur: Crossref
+  financeurs_couverts: 'Financeurs déposant des DOI de projets : ANR (membre 57361, préfixe 10.67599), ERC / Commission (DOI CORDIS 10.3030), Wellcome, etc.'
+  granularite: Notice de projet (DOI, financeur, montant, investigateurs, dates) ; registre des financeurs (Funder ID)
+  cle_rattachement_labo: DOI de projet ; Funder ID (ex. ANR 501100001665)
+  couverture_temporelle: Récent (dépôts grants depuis 2019 environ)
+  volume_constate: ''
+  formats: JSON
+  endpoint: GET https://api.crossref.org/works?filter=type:grant,prefix:10.67599 ; GET https://api.crossref.org/funders?query=... ; GET https://api.crossref.org/prefixes/10.67599
+  acces_mcp: Aucun MCP
+  datagouv: ''
+  autre_portail: 'Préfixe ANR : 10.67599'
+  url: https://www.crossref.org/documentation/research-nexus/grants/
+  licence: Métadonnées CC0
+  statut_verification: Testé le 07/12/2026
+  priorite: 2
+  remarques: 'Les DOI ANR (ex. 10.67599/anr-26-ce40-0732) remontent dans OpenAlex (provenance crossref_work) : clé de jointure propre entre code ANR, publications et projets.'
+  lot: lot-3
+  urls:
+  - https://api.crossref.org/funders?query=
+  - https://api.crossref.org/prefixes/10.67599
+  - https://api.crossref.org/works?filter=type:grant
+  - https://www.crossref.org/documentation/research-nexus/grants/
+- id: S06
+  bloc: A. Agrégateurs multi-financeurs
+  nom: 'HAL : référentiels projets ANR et européens + publications liées'
+  producteur: CCSD
+  financeurs_couverts: 'ANR (référentiel anrproject : 37 250) ; projets européens (référentiel europeanproject : 138 126)'
+  granularite: 'Projets référencés et dépôts déclarant un projet ; dans la collection UNIV-PARIS-SACLAY : 36 751 dépôts avec projet ANR, 9 572 avec projet européen'
+  cle_rattachement_labo: Collection HAL (UNIV-PARIS-SACLAY, collections de labos) ; structId (AuréHAL)
+  couverture_temporelle: Depuis 2005
+  volume_constate: Voir contenu
+  formats: JSON, XML, CSV (Solr)
+  endpoint: GET https://api.archives-ouvertes.fr/ref/anrproject/?q=... ; /ref/europeanproject/ ; GET https://api.archives-ouvertes.fr/search/UNIV-PARIS-SACLAY/?fq=anrProjectReference_s:*
+  acces_mcp: Aucun MCP
+  datagouv: ''
+  autre_portail: 'Collection : UNIV-PARIS-SACLAY'
+  url: https://api.archives-ouvertes.fr/docs
+  licence: Licence Ouverte (métadonnées)
+  statut_verification: Testé le 07/12/2026
+  priorite: 1
+  remarques: Permet de remonter directement aux laboratoires via les collections HAL de labos ; bon complément de scanR pour l'ANR.
+  lot: lot-2
+  urls:
+  - https://api.archives-ouvertes.fr/docs
+  - https://api.archives-ouvertes.fr/ref/anrproject/?q=
+  - https://api.archives-ouvertes.fr/search/UNIV-PARIS-SACLAY/?fq=anrProjectReference_s:*
+- id: S07
+  bloc: A. Agrégateurs multi-financeurs
+  nom: 'ORCID : section ''fundings'' des profils'
+  producteur: ORCID
+  financeurs_couverts: Tous financeurs déclarés par les chercheurs
+  granularite: Financement déclaratif par chercheur (titre, financeur, identifiant de grant)
+  cle_rattachement_labo: ORCID du chercheur, à relier au labo via HAL / RNSR
+  couverture_temporelle: Variable
+  volume_constate: ''
+  formats: JSON, XML
+  endpoint: 'GET https://pub.orcid.org/v3.0/{orcid}/fundings (header Accept: application/json)'
+  acces_mcp: Aucun MCP
+  datagouv: ''
+  autre_portail: ''
+  url: https://info.orcid.org/documentation/api-tutorials/
+  licence: CC0 (données publiques)
+  statut_verification: Documenté (web), non testé
+  priorite: 3
+  remarques: Déclaratif et incomplet ; utile pour enrichir des profils déjà identifiés.
+  lot: hors-perimetre
+  urls:
+  - https://info.orcid.org/documentation/api-tutorials/
+  - https://pub.orcid.org/v3.0/{orcid}/fundings
+- id: S08
+  bloc: A. Agrégateurs multi-financeurs
+  nom: 'Dimensions (Digital Science) : Grants'
+  producteur: Digital Science
+  financeurs_couverts: Très large couverture internationale des grants
+  granularite: Projet, montant, investigateurs, affiliations GRID/ROR
+  cle_rattachement_labo: ROR / GRID
+  couverture_temporelle: Large
+  volume_constate: ''
+  formats: JSON (DSL)
+  endpoint: API DSL sur abonnement (accès gratuit limité pour la recherche scientométrique sur demande)
+  acces_mcp: Aucun MCP
+  datagouv: ''
+  autre_portail: ''
+  url: https://www.dimensions.ai
+  licence: 'Propriétaire : hors périmètre open data'
+  statut_verification: À vérifier
+  priorite: 3
+  remarques: Cité pour exhaustivité et comparaison ; non retenu pour une analyse 100 % ouverte.
+  lot: hors-perimetre
+  urls:
+  - https://www.dimensions.ai
+- id: S09
+  bloc: B. Opérateurs et financeurs nationaux (FR)
+  nom: 'ANR_01 : projets ANR DOS et DGDS (appels génériques, AAPG, JCJC, PRCE, bilatéraux...)'
+  producteur: Agence nationale de la recherche
+  financeurs_couverts: ANR programmes hors investissements d'avenir
+  granularite: Fichier projets + fichier partenaires (une ligne par partenaire, montant d'aide par partenaire)
+  cle_rattachement_labo: Code projet ANR ; nom, SIRET et code unité des partenaires (à apparier au RNSR)
+  couverture_temporelle: 2005-2009 et depuis 2010
+  volume_constate: 'CSV projets depuis 2010 : 137 Mo'
+  formats: CSV, JSON, XLSX + notice PDF
+  endpoint: 'Fichiers statiques (ressources ci-dessous). Tabular API : https://tabular-api.data.gouv.fr/api/resources/{resource_id}/data/ (à tester sur un fichier de cette taille)'
+  acces_mcp: 'MCP data.gouv : search_datasets / list_dataset_resources / query_resource_data'
+  datagouv: '60ca2086030c7b7e52e2c02e (slug anr-01-projets-anr-dos-et-dgds-detail-des-projets-et-des-partenaires) ; ressources CSV : projets 87d29a24-392e-4a29-a009-83eddcff3e66, partenaires 4b576f41-8f4a-4f0f-860a-98eca420f3b9'
+  autre_portail: 'Organisation data.gouv : agence-nationale-de-la-recherche (5ea7ceda37efc6da5b0b7d37)'
+  url: https://www.data.gouv.fr/datasets/anr-01-projets-anr-dos-et-dgds-detail-des-projets-et-des-partenaires
+  licence: Licence Ouverte Etalab
+  statut_verification: Testé le 07/12/2026
+  priorite: 1
+  remarques: Mise à jour du 02/12/2026. Source primaire de référence pour l'ANR.
+  lot: lot-1
+  urls:
+  - https://tabular-api.data.gouv.fr/api/resources/{resource_id}/data/
+  - https://www.data.gouv.fr/datasets/anr-01-projets-anr-dos-et-dgds-detail-des-projets-et-des-partenaires
+- id: S10
+  bloc: B. Opérateurs et financeurs nationaux (FR)
+  nom: 'ANR_02 : projets ANR DGPIE (PIA / France 2030 opérés par l''ANR)'
+  producteur: Agence nationale de la recherche
+  financeurs_couverts: 'Investissements d''avenir et France 2030 confiés à l''ANR : LabEx, IdEx/I-SITE, EquipEx, IHU, RHU, PEPR, ExcellencES, SFRI, Écoles universitaires de recherche...'
+  granularite: Fichier projets + fichier partenaires
+  cle_rattachement_labo: Code projet (ANR-10-LABX-..., ANR-22-PEXX-...) ; partenaires
+  couverture_temporelle: Depuis 2010
+  volume_constate: CSV projets 5,2 Mo
+  formats: CSV, JSON, XLSX + notice PDF
+  endpoint: Fichiers statiques ; Tabular API data.gouv
+  acces_mcp: 'MCP data.gouv : search_datasets / list_dataset_resources / query_resource_data'
+  datagouv: '60ca244980d5c4f0aecd07d1 (slug anr-02-projets-anr-dgpie-detail-des-projets-et-des-partenaires) ; ressources CSV : projets aca6972b-577c-496a-aa26-009f81256dcb, partenaires 51cba202-da27-4f95-9337-0ff5aae7e6ae'
+  autre_portail: ''
+  url: https://www.data.gouv.fr/datasets/anr-02-projets-anr-dgpie-detail-des-projets-et-des-partenaires
+  licence: Licence Ouverte Etalab
+  statut_verification: Testé le 07/12/2026
+  priorite: 1
+  remarques: Mise à jour du 04/12/2026. Couvre le volet ESR de France 2030 (dont l'IdEx Paris-Saclay et les PEPR).
+  lot: lot-1
+  urls:
+  - https://www.data.gouv.fr/datasets/anr-02-projets-anr-dgpie-detail-des-projets-et-des-partenaires
+- id: S11
+  bloc: B. Opérateurs et financeurs nationaux (FR)
+  nom: 'Appels à projets ANR : projets retenus et participants identifiés (version MESR)'
+  producteur: MESRE
+  financeurs_couverts: ANR
+  granularite: Projet x participant avec identification de la structure
+  cle_rattachement_labo: Identifiants RNSR / GRID déjà résolus
+  couverture_temporelle: Historique (MAJ 2016)
+  volume_constate: 13 450 enregistrements
+  formats: CSV, JSON
+  endpoint: https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-aap-anr-projets-retenus-participants-identifies/records
+  acces_mcp: 'MCP data.gouv : search_datasets / list_dataset_resources / query_resource_data'
+  datagouv: 577cc4e3c751df47c09901a0 et 586dae6ca3a7290df5f4be80
+  autre_portail: 'ODS : fr-esr-aap-anr-projets-retenus-participants-identifies'
+  url: https://www.data.gouv.fr/datasets/appels-a-projets-anr-projets-retenus-et-participants-identifies
+  licence: Licence Ouverte Etalab
+  statut_verification: Testé le 07/12/2026
+  priorite: 3
+  remarques: Figé ; utile comme table d'apprentissage pour l'appariement partenaires ANR vers RNSR.
+  lot: hors-perimetre
+  urls:
+  - https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-aap-anr-projets-retenus-participants-identifies/records
+  - https://www.data.gouv.fr/datasets/appels-a-projets-anr-projets-retenus-et-participants-identifies
+- id: S12
+  bloc: B. Opérateurs et financeurs nationaux (FR)
+  nom: Fiches projets anr.fr et DOI de projets ANR
+  producteur: ANR
+  financeurs_couverts: ANR
+  granularite: Page projet (résumé, partenaires, montant)
+  cle_rattachement_labo: Code ANR
+  couverture_temporelle: Depuis 2005
+  volume_constate: ''
+  formats: HTML ; DOI Crossref
+  endpoint: https://anr.fr/Projet-{CODE} ; DOI https://doi.org/10.67599/{code-en-minuscules}
+  acces_mcp: Aucun MCP
+  datagouv: ''
+  autre_portail: ''
+  url: https://anr.fr
+  licence: Site public
+  statut_verification: Testé le 07/12/2026
+  priorite: 3
+  remarques: Landing page renseignée dans OpenAlex (landing_page_url).
+  lot: hors-perimetre
+  urls:
+  - https://anr.fr
+  - https://anr.fr/Projet-{CODE}
+  - https://doi.org/10.67599/{code-en-minuscules}
+- id: S13
+  bloc: B. Opérateurs et financeurs nationaux (FR)
+  nom: Projets de recherche appliquée en santé financés par le ministère (PHRC, PRME, PREPS, PHRIP, PRTS...)
+  producteur: Ministère chargé de la santé (DGOS)
+  financeurs_couverts: PHRC national et interrégional, PRME, PREPS, PHRIP, PRTS, PHRC-K (avec l'INCa)
+  granularite: Projets financés par appel, établissement porteur (CHU / AP-HP)
+  cle_rattachement_labo: Établissement de santé porteur (FINESS / nom) ; labos via équipes hospitalo-universitaires
+  couverture_temporelle: Plusieurs millésimes (13 fichiers)
+  volume_constate: ''
+  formats: CSV / XLSX
+  endpoint: Fichiers statiques ; Tabular API data.gouv
+  acces_mcp: 'MCP data.gouv : search_datasets / list_dataset_resources / query_resource_data'
+  datagouv: 646cbff5541af15c423811cf
+  autre_portail: scanR type 'SIRANo' (3 587 projets)
+  url: https://www.data.gouv.fr/datasets/projets-de-recherche-appliquee-en-sante-finances-dans-le-cadre-des-appels-a-projets-du-ministere-charge-de-la-sante
+  licence: Licence Ouverte Etalab
+  statut_verification: Testé le 07/12/2026
+  priorite: 1
+  remarques: Important pour les labos santé Paris-Saclay rattachés à l'AP-HP (Bicêtre, Béclère, Paul-Brousse, Ambroise-Paré, Raymond-Poincaré) et à Gustave Roussy.
+  lot: lot-2
+  urls:
+  - https://www.data.gouv.fr/datasets/projets-de-recherche-appliquee-en-sante-finances-dans-le-cadre-des-appels-a-projets-du-ministere-charge-de-la-sante
+- id: S14
+  bloc: B. Opérateurs et financeurs nationaux (FR)
+  nom: 'INCa : projets de recherche soutenus par l''Institut (2008-2025)'
+  producteur: Institut national du cancer
+  financeurs_couverts: INCa (PLBIO, PRT-K, PHRC-K en lien DGOS, SHS-E-SP, PEDIA...), certains programmes cofinancés (Ligue, ARC, ITMO Cancer)
+  granularite: Projet, programme, coordinateur, établissement, montant
+  cle_rattachement_labo: Établissement / équipe du coordinateur
+  couverture_temporelle: 2008-2025
+  volume_constate: ''
+  formats: XLSX / CSV
+  endpoint: Fichiers statiques ; Tabular API data.gouv ; aussi OpenAIRE fundingShortName=INCa
+  acces_mcp: 'MCP data.gouv : search_datasets / list_dataset_resources / query_resource_data ; Alien MCP : openaire_search_projects(funding_short_name=[''INCa''])'
+  datagouv: 6926cb13a0a75442b3f7e987 (slug projets-de-recherche-soutenus-par-linstitut-2008-2025)
+  autre_portail: 'Organisation data.gouv : institut-national-du-cancer ; scanR type ''INCa'' (2 619)'
+  url: https://www.data.gouv.fr/datasets/projets-de-recherche-soutenus-par-linstitut-2008-2025
+  licence: Licence Ouverte v2.0 (fiche data.gouv, vérifiée le 07/12/2026)
+  statut_verification: Testé le 07/12/2026
+  priorite: 1
+  remarques: Remplace les jeux millésimés antérieurs (2008-2019, 2020-2021, 2022).
+  lot: lot-2
+  urls:
+  - https://www.data.gouv.fr/datasets/projets-de-recherche-soutenus-par-linstitut-2008-2025
+- id: S15
+  bloc: B. Opérateurs et financeurs nationaux (FR)
+  nom: 'ANRS Maladies infectieuses émergentes : résultats des appels à projets'
+  producteur: ANRS MIE (Inserm)
+  financeurs_couverts: 'ANRS MIE : appels génériques, COVID long, PRFI, PEPR MIE'
+  granularite: Liste des projets retenus par appel
+  cle_rattachement_labo: Porteur / équipe
+  couverture_temporelle: 2021-2024
+  volume_constate: Un jeu par appel
+  formats: CSV / XLSX
+  endpoint: Fichiers statiques
+  acces_mcp: 'MCP data.gouv : search_datasets / list_dataset_resources / query_resource_data'
+  datagouv: Ex. 65d47605be8b7842f8c94c87 (resultat-aap-anrs-mie-generique-2024-1), 65dc54f938c8a85dceb14f6c (resultat-aap-anrs-mie-pepr-2023) ; série 'Résultat AAP ANRS MIE' (10 jeux)
+  autre_portail: ''
+  url: https://www.data.gouv.fr/datasets/resultat-aap-anrs-mie-generique-2024-1
+  licence: Non spécifiée sur data.gouv (à clarifier avant rediffusion)
+  statut_verification: Testé le 07/12/2026
+  priorite: 2
+  remarques: À compiler en boucle via search_datasets('ANRS').
+  lot: lot-3
+  urls:
+  - https://www.data.gouv.fr/datasets/resultat-aap-anrs-mie-generique-2024-1
+- id: S16
+  bloc: B. Opérateurs et financeurs nationaux (FR)
+  nom: 'ADEME : projets de recherche (vues détaillée et agrégée) et thèses financées'
+  producteur: ADEME
+  financeurs_couverts: ADEME (APR, thèses, programmes de recherche)
+  granularite: Projet, bénéficiaires, montants ; thèses financées 2005-2020
+  cle_rattachement_labo: Nom / SIRET des bénéficiaires
+  couverture_temporelle: 2014-2020 et depuis 2021
+  volume_constate: ''
+  formats: JSON / CSV (Data Fair)
+  endpoint: 'GET https://data.ademe.fr/data-fair/api/v1/datasets/projets-de-recherche-ademe-vue-detaillee-depuis-2021/lines (idem -2014-2020, vues agrégées) ; thèses : .../theses-financees-par-l''ademe-de-2005-a-2020/
+    ; API Aides financières ADEME (3 dernières années)'
+  acces_mcp: 'MCP data.gouv : search_dataservices / get_dataservice_info / get_dataservice_openapi_spec'
+  datagouv: Datasets 67597783fd21598e5b511399, 675989349d0cd0356d9ddcde, 67598ac6c351ac73e912dfc0, 675987a7ff0745bac41bc278 ; dataservices 69fc236fcbbe997cf57bb740, 69fc23dd4f637d4e3a69fcf9, 69fc2455ffa6ec5ff4b2991f,
+    69fc24ce1c23da513f1e434a, 6a4397c1f2754ed1a8490103
+  autre_portail: data.ademe.fr
+  url: https://data.ademe.fr
+  licence: Licence Ouverte Etalab
+  statut_verification: Testé le 07/12/2026
+  priorite: 2
+  remarques: ''
+  lot: lot-3
+  urls:
+  - https://data.ademe.fr
+  - https://data.ademe.fr/data-fair/api/v1/datasets/projets-de-recherche-ademe-vue-detaillee-depuis-2021/lines
+- id: S17
+  bloc: B. Opérateurs et financeurs nationaux (FR)
+  nom: Concours d'innovation i-Lab, i-Nov, i-PhD
+  producteur: MESRE / Bpifrance (opérateur)
+  financeurs_couverts: i-Lab (création d'entreprises deeptech), i-Nov (France 2030), i-PhD
+  granularite: Lauréat, projet, montant, établissement d'origine
+  cle_rattachement_labo: Établissement / labo d'origine (texte)
+  couverture_temporelle: Depuis 1999 (i-Lab)
+  volume_constate: i-Lab 3 992 ; i-Nov 753 ; i-PhD 274
+  formats: CSV, JSON
+  endpoint: https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-laureats-concours-national-i-lab/records ; idem fr-esr-laureats-concours-i-nov et fr-esr-laureats-concours-i-phd
+  acces_mcp: 'MCP data.gouv : search_datasets / list_dataset_resources / query_resource_data'
+  datagouv: i-Nov 686bade5bf26c9a85acf7a77 ; i-PhD 610219d02cc8bb8ce8042cfd
+  autre_portail: 'ODS : fr-esr-laureats-concours-national-i-lab, fr-esr-laureats-concours-i-nov, fr-esr-laureats-concours-i-phd'
+  url: https://data.enseignementsup-recherche.gouv.fr
+  licence: Licence Ouverte Etalab
+  statut_verification: Testé le 07/12/2026
+  priorite: 2
+  remarques: Volet valorisation / transfert.
+  lot: lot-3
+  urls:
+  - https://data.enseignementsup-recherche.gouv.fr
+  - https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-laureats-concours-national-i-lab/records
+- id: S18
+  bloc: B. Opérateurs et financeurs nationaux (FR)
+  nom: 'Bpifrance : aides à l''innovation (données détaillées)'
+  producteur: Bpifrance
+  financeurs_couverts: Aides à l'innovation, avances remboursables, subventions, PIA / France 2030 opérés par Bpifrance (PSPC, i-Démo, Innovation Alliance...)
+  granularite: Aide par bénéficiaire
+  cle_rattachement_labo: SIREN
+  couverture_temporelle: 2000-2024
+  volume_constate: ''
+  formats: Fichiers CASD
+  endpoint: 'Pas d''API ouverte : accès sur projet de recherche via le CASD (source ''INO : Innovation''). Traces ouvertes partielles : scanR ''PIA hors ANR'' (ex. BPI-INNOVATION-ALLIANCE-UNIVERSITÉ-PARIS-SACLAY),
+    OpenAlex funder F4320316512'
+  acces_mcp: 'Indirect : MCP OpenAlex (funder Bpifrance) ; scanR via API'
+  datagouv: ''
+  autre_portail: 'CASD : source INO'
+  url: https://www.casd.eu/en/source/innovation/
+  licence: Accès restreint (CASD)
+  statut_verification: Documenté (web), non testé
+  priorite: 2
+  remarques: Pas de jeu de données projet par projet en open data identifié sur data.gouv (seuls rapports Cour des comptes).
+  lot: hors-perimetre
+  urls:
+  - https://www.casd.eu/en/source/innovation/
+- id: S19
+  bloc: B. Opérateurs et financeurs nationaux (FR)
+  nom: 'France 2030 : cartographie des lauréats'
+  producteur: SGPI / Gouvernement
+  financeurs_couverts: Tous opérateurs France 2030 (ANR, Bpifrance, ADEME, CDC, BPI...)
+  granularite: Lauréat, projet, objectif / levier, catégorie, commune
+  cle_rattachement_labo: Nom du lauréat et commune (pas d'identifiant exposé)
+  couverture_temporelle: Depuis 2021
+  volume_constate: 12 895 lauréats affichés
+  formats: HTML paginé
+  endpoint: Pas d'export ouvert identifié ; pagination https://www.info.gouv.fr/grand-dossier/france-2030/laureats?page=N
+  acces_mcp: Aucun MCP
+  datagouv: ''
+  autre_portail: 'Jeux partiels CDC : 636c418c159330f20df64c85 (Démonstrateurs ville durable)'
+  url: https://www.info.gouv.fr/grand-dossier/france-2030/laureats
+  licence: Site public
+  statut_verification: Documenté (web), non testé
+  priorite: 2
+  remarques: À demander en open data au SGPI ; pour le volet ESR, ANR_02 suffit. À croiser avec le pipeline Minerve (crédits France 2030).
+  lot: hors-perimetre
+  urls:
+  - https://www.info.gouv.fr/grand-dossier/france-2030/laureats
+  - https://www.info.gouv.fr/grand-dossier/france-2030/laureats?page=N
+- id: S20
+  bloc: B. Opérateurs et financeurs nationaux (FR)
+  nom: 'Fonds national pour la science ouverte et CollEx-Persée : projets retenus'
+  producteur: MESRE / GIS CollEx-Persée
+  financeurs_couverts: FNSO, CollEx-Persée
+  granularite: Projets et participants
+  cle_rattachement_labo: Structures identifiées
+  couverture_temporelle: 2019-2023
+  volume_constate: FNSO 82 ; CollEx 44
+  formats: CSV, JSON
+  endpoint: https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-projets-aap-fonds-national-pour-la-science-ouverte/records ; https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-projets-aap-collex-persee/records
+  acces_mcp: 'MCP data.gouv : search_datasets / list_dataset_resources / query_resource_data'
+  datagouv: ''
+  autre_portail: 'ODS : fr-esr-projets-aap-fonds-national-pour-la-science-ouverte, fr-esr-projets-aap-collex-persee'
+  url: https://data.enseignementsup-recherche.gouv.fr
+  licence: Licence Ouverte Etalab
+  statut_verification: Testé le 07/12/2026
+  priorite: 3
+  remarques: ''
+  lot: hors-perimetre
+  urls:
+  - https://data.enseignementsup-recherche.gouv.fr
+  - https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-projets-aap-collex-persee/records
+  - https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-projets-aap-fonds-national-pour-la-science-ouverte/records
+- id: S21
+  bloc: B. Opérateurs et financeurs nationaux (FR)
+  nom: Financements publics de projets de recherche COVID-19
+  producteur: MESRE (DOAD)
+  financeurs_couverts: ANR Flash, REACTing, MESRI, Régions...
+  granularite: Projet financé
+  cle_rattachement_labo: Structure
+  couverture_temporelle: '2020'
+  volume_constate: '247'
+  formats: CSV, JSON
+  endpoint: https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-covid-financement-recherche/records
+  acces_mcp: 'MCP data.gouv : search_datasets / list_dataset_resources / query_resource_data'
+  datagouv: ''
+  autre_portail: 'ODS : fr-esr-covid-financement-recherche'
+  url: https://data.enseignementsup-recherche.gouv.fr
+  licence: Licence Ouverte Etalab
+  statut_verification: Testé le 07/12/2026
+  priorite: 3
+  remarques: ''
+  lot: hors-perimetre
+  urls:
+  - https://data.enseignementsup-recherche.gouv.fr
+  - https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-covid-financement-recherche/records
+- id: S22
+  bloc: B. Opérateurs et financeurs nationaux (FR)
+  nom: Pôles de compétitivité et FUI
+  producteur: Ministère de l'Économie (DGE)
+  financeurs_couverts: FUI, projets R&D labellisés par pôles
+  granularite: Agrégé par pôle (nombre de projets, financements État et collectivités)
+  cle_rattachement_labo: Pôle (pas de lien labo)
+  couverture_temporelle: 2006-2018
+  volume_constate: ''
+  formats: CSV / XLSX
+  endpoint: Fichiers statiques
+  acces_mcp: 'MCP data.gouv : search_datasets / list_dataset_resources / query_resource_data'
+  datagouv: 53699cffa3a729239d205b08 ; 5bb61a378b4c4118b11dd650
+  autre_portail: ''
+  url: https://www.data.gouv.fr/datasets/poles-de-competitivite-nombre-de-projets-deposes-et-retenus-au-fonds-unique-interministeriel-fui-et-leur-financement-par-letat-et-les-collectivites-locales-2006-2018
+  licence: Licence Ouverte Etalab
+  statut_verification: Testé le 07/12/2026
+  priorite: 3
+  remarques: Contexte uniquement (non nominatif).
+  lot: hors-perimetre
+  urls:
+  - https://www.data.gouv.fr/datasets/poles-de-competitivite-nombre-de-projets-deposes-et-retenus-au-fonds-unique-interministeriel-fui-et-leur-financement-par-letat-et-les-collectivites-locales-2006-2018
+- id: S23
+  bloc: B. Opérateurs et financeurs nationaux (FR)
+  nom: Start-ups liées à l'ESR
+  producteur: MESRE
+  financeurs_couverts: Valorisation (SATT, incubateurs, i-Lab)
+  granularite: Start-up, établissement / labo d'origine
+  cle_rattachement_labo: Structure d'origine
+  couverture_temporelle: Courant
+  volume_constate: 4 680
+  formats: CSV, JSON
+  endpoint: https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-startup-esr-france/records
+  acces_mcp: 'MCP data.gouv : search_datasets / list_dataset_resources / query_resource_data'
+  datagouv: ''
+  autre_portail: 'ODS : fr-esr-startup-esr-france'
+  url: https://data.enseignementsup-recherche.gouv.fr
+  licence: Licence Ouverte Etalab
+  statut_verification: Testé le 07/12/2026
+  priorite: 3
+  remarques: Complément valorisation.
+  lot: hors-perimetre
+  urls:
+  - https://data.enseignementsup-recherche.gouv.fr
+  - https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-startup-esr-france/records
+- id: S24
+  bloc: B. Opérateurs et financeurs nationaux (FR)
+  nom: 'Crédit d''impôt recherche / innovation / collaboration : organismes agréés'
+  producteur: MESRE
+  financeurs_couverts: CIR, CII, CICo (agréments, pas de montants)
+  granularite: Organisme agréé
+  cle_rattachement_labo: 'Nom / SIREN ; CICo : organismes publics (dont labos)'
+  couverture_temporelle: Courant
+  volume_constate: CIR 31 092 ; CII 5 031 ; CICo 417
+  formats: CSV, JSON
+  endpoint: https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/organismes-experts-bureaux-2-style-stylistes-agrees-credit-d-impot-recherche-cir/records ; idem organismes-prives-agrees-credit-dimpot-innovation-cii,
+    fr-esr-cico-organismes-publics-agrees-ci-collaboration-de-recherche
+  acces_mcp: 'MCP data.gouv : search_datasets / list_dataset_resources / query_resource_data'
+  datagouv: ''
+  autre_portail: 'ODS : voir endpoint'
+  url: https://data.enseignementsup-recherche.gouv.fr
+  licence: Licence Ouverte Etalab
+  statut_verification: Testé le 07/12/2026
+  priorite: 3
+  remarques: Indicateur de relations contractuelles avec les entreprises, pas un financement de projet.
+  lot: hors-perimetre
+  urls:
+  - https://data.enseignementsup-recherche.gouv.fr
+  - https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/organismes-experts-bureaux-2-style-stylistes-agrees-credit-d-impot-recherche-cir/records
+- id: S25
+  bloc: B. Opérateurs et financeurs nationaux (FR)
+  nom: Financeurs sans jeu de projets ouvert (AID, DGA, CNES, ANRT/CIFRE, IUF, fondations FRM, ARC, Ligue, AFM-Téléthon, Fondation de France, Cancéropôle IdF...)
+  producteur: Divers
+  financeurs_couverts: Voir onglet Financeurs
+  granularite: Traces via remerciements des publications et quelques awards
+  cle_rattachement_labo: Affiliations des publications (OpenAlex, HAL)
+  couverture_temporelle: Variable
+  volume_constate: Voir onglet Financeurs (awards_count OpenAlex)
+  formats: JSON
+  endpoint: OpenAlex /awards et /works filtrés par funders.id ; HAL champ funding_s
+  acces_mcp: 'MCP OpenAlex : search_works(funder), group_works'
+  datagouv: ''
+  autre_portail: ''
+  url: https://openalex.org
+  licence: CC0
+  statut_verification: Testé le 07/12/2026
+  priorite: 2
+  remarques: Seule voie ouverte pour ces financeurs ; à considérer comme estimation basse.
+  lot: hors-perimetre
+  urls:
+  - https://openalex.org
+- id: S26
+  bloc: B. Opérateurs et financeurs nationaux (FR)
+  nom: Moyens consacrés à la R&D et budgets des collectivités (statistiques)
+  producteur: MESRE (SIES)
+  financeurs_couverts: État, collectivités (CPER, pôles, international)
+  granularite: Agrégats statistiques
+  cle_rattachement_labo: Aucune
+  couverture_temporelle: Annuel
+  volume_constate: ''
+  formats: CSV, JSON
+  endpoint: https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-budget-collectivites-recherche-technologie-enseignement-superieur-agregats/records ; fr-esr-rd-moyens-financiers-administrations-donnees-agregees
+    ; fr-esr-operateurs-indicateurs-financiers
+  acces_mcp: 'MCP data.gouv : search_datasets / list_dataset_resources / query_resource_data'
+  datagouv: ''
+  autre_portail: 'ODS : voir endpoint'
+  url: https://data.enseignementsup-recherche.gouv.fr
+  licence: Licence Ouverte Etalab
+  statut_verification: Testé le 07/12/2026
+  priorite: 3
+  remarques: Cadrage macro uniquement.
+  lot: hors-perimetre
+  urls:
+  - https://data.enseignementsup-recherche.gouv.fr
+  - https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-budget-collectivites-recherche-technologie-enseignement-superieur-agregats/records
+- id: S27
+  bloc: C. Union européenne
+  nom: 'CORDIS : projets et participants des programmes-cadres (FP1 à Horizon Europe)'
+  producteur: Office des publications de l'UE / Commission
+  financeurs_couverts: Horizon Europe (ERC, MSCA, EIC, Clusters, Widening...), H2020, FP7, FP6...
+  granularite: Projet, participants (PIC, rôle, contribution UE), résultats, publications
+  cle_rattachement_labo: 'PIC des organisations (Paris-Saclay PIC 897067059 ; chaque labo hébergé par une tutelle : CNRS, CEA, Inria, Inserm...)'
+  couverture_temporelle: 1984 à aujourd'hui
+  volume_constate: ''
+  formats: CSV / XLSX / JSON zippés ; RDF
+  endpoint: 'Téléchargements data.europa.eu (slugs ci-contre) ; SPARQL EURIO : https://cordis.europa.eu/datalab/sparql-endpoint ; Data Extraction Tool (compte EU Login) ; DOI projets 10.3030/{grantId}'
+  acces_mcp: 'Indirect : Alien MCP (projets EC via OpenAIRE, alimenté par CORDA)'
+  datagouv: ''
+  autre_portail: 'data.europa.eu : cordis-eu-research-projects-under-horizon-europe-2021-2027, cordish2020projects, cordisfp7projects, cordisfp6projects, cordisref-data, named-graphs-from-eurio-knowledge-graph'
+  url: https://cordis.europa.eu/datalab
+  licence: CC-BY 4.0
+  statut_verification: Testé le 07/12/2026
+  priorite: 1
+  remarques: 'Source primaire UE. Les participants sont des entités juridiques (tutelles), pas des labos : le rattachement labo passe par HAL / scanR / OpenAlex.'
+  lot: lot-2
+  urls:
+  - https://cordis.europa.eu/datalab
+  - https://cordis.europa.eu/datalab/sparql-endpoint
+- id: S28
+  bloc: C. Union européenne
+  nom: 'PCRI (MESRE) : Horizon Europe, projets lauréats et participations'
+  producteur: MESRE (DOAD) d'après données Commission
+  financeurs_couverts: Horizon Europe
+  granularite: Participation x projet, retraitée pour la France (identifiants FR)
+  cle_rattachement_labo: Identifiants FR (SIREN, Paysage, RNSR quand disponible)
+  couverture_temporelle: 2021 à aujourd'hui
+  volume_constate: 146 887
+  formats: CSV, JSON
+  endpoint: https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-horizon-projects-entities/records
+  acces_mcp: 'MCP data.gouv : search_datasets / list_dataset_resources / query_resource_data'
+  datagouv: 6657ebeb881a38cb377c6364
+  autre_portail: 'ODS : fr-esr-horizon-projects-entities ; voir aussi fr-esr-all-projects-signed-informations (95 369), fr-esr-all-signed-projects-collaborations (343 517)'
+  url: https://www.data.gouv.fr/datasets/horizon-europe-projets-laureats-et-participations
+  licence: Licence Ouverte Etalab
+  statut_verification: Testé le 07/12/2026
+  priorite: 1
+  remarques: Version enrichie et francisée de CORDIS, à privilégier pour les entités françaises.
+  lot: lot-1
+  urls:
+  - https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-horizon-projects-entities/records
+  - https://www.data.gouv.fr/datasets/horizon-europe-projets-laureats-et-participations
+- id: S29
+  bloc: C. Union européenne
+  nom: 'PCRI (MESRE) : Horizon 2020, projets lauréats et participations'
+  producteur: MESRE (DOAD)
+  financeurs_couverts: Horizon 2020
+  granularite: Participation x projet
+  cle_rattachement_labo: Identifiants FR
+  couverture_temporelle: 2014-2020
+  volume_constate: 179 351
+  formats: CSV, JSON
+  endpoint: https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-h2020-projects-entities/records
+  acces_mcp: 'MCP data.gouv : search_datasets / list_dataset_resources / query_resource_data'
+  datagouv: 66593e01ad8723ca657c6364
+  autre_portail: 'ODS : fr-esr-h2020-projects-entities'
+  url: https://www.data.gouv.fr/datasets/horizon-2020-projets-laureats-et-participations
+  licence: Licence Ouverte Etalab
+  statut_verification: Testé le 07/12/2026
+  priorite: 1
+  remarques: ''
+  lot: lot-1
+  urls:
+  - https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-h2020-projects-entities/records
+  - https://www.data.gouv.fr/datasets/horizon-2020-projets-laureats-et-participations
+- id: S30
+  bloc: C. Union européenne
+  nom: 'PCRI (MESRE) : ERC, participations et projets lauréats'
+  producteur: MESRE (DOAD)
+  financeurs_couverts: ERC (StG, CoG, AdG, SyG, PoC)
+  granularite: Participation x projet
+  cle_rattachement_labo: Identifiants FR
+  couverture_temporelle: Depuis 2014
+  volume_constate: 17 957
+  formats: CSV, JSON
+  endpoint: https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-erc-projects-entities/records
+  acces_mcp: 'MCP data.gouv : search_datasets / list_dataset_resources / query_resource_data'
+  datagouv: 65e92dfd2b451edf1d7ba549
+  autre_portail: 'ODS : fr-esr-erc-projects-entities'
+  url: https://www.data.gouv.fr/datasets/pcri-erc-participations-et-projets-laureats
+  licence: Licence Ouverte Etalab
+  statut_verification: Testé le 07/12/2026
+  priorite: 1
+  remarques: ''
+  lot: lot-1
+  urls:
+  - https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-erc-projects-entities/records
+  - https://www.data.gouv.fr/datasets/pcri-erc-participations-et-projets-laureats
+- id: S31
+  bloc: C. Union européenne
+  nom: 'PCRI (MESRE) : Actions Marie Skłodowska-Curie, participations et projets lauréats'
+  producteur: MESRE (DOAD)
+  financeurs_couverts: MSCA
+  granularite: Participation x projet
+  cle_rattachement_labo: Identifiants FR
+  couverture_temporelle: Depuis 2002
+  volume_constate: 65 703
+  formats: CSV, JSON
+  endpoint: https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-msca-projects-entities/records
+  acces_mcp: 'MCP data.gouv : search_datasets / list_dataset_resources / query_resource_data'
+  datagouv: 654af9d9fc4ebd1ddeea1a02
+  autre_portail: 'ODS : fr-esr-msca-projects-entities'
+  url: https://www.data.gouv.fr/datasets/pcri-actions-marie-curie-participations-et-projets-laureats
+  licence: Licence Ouverte Etalab
+  statut_verification: Testé le 07/12/2026
+  priorite: 1
+  remarques: ''
+  lot: lot-1
+  urls:
+  - https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-msca-projects-entities/records
+  - https://www.data.gouv.fr/datasets/pcri-actions-marie-curie-participations-et-projets-laureats
+- id: S32
+  bloc: C. Union européenne
+  nom: 'PCRI (MESRE) : synthèses des projets évalués et lauréats (Horizon Europe, ERC, MSCA)'
+  producteur: MESRE (DOAD)
+  financeurs_couverts: Horizon Europe, ERC, MSCA
+  granularite: Projets évalués ET lauréats (taux de succès)
+  cle_rattachement_labo: Identifiants FR
+  couverture_temporelle: Depuis 2014 / 2002
+  volume_constate: Horizon Europe 847 623 ; ERC 125 816 ; MSCA 584 094
+  formats: CSV, JSON
+  endpoint: https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-all-projects-synthese/records ; fr-esr-erc-projects-synthese ; fr-esr-msca-projects-synthese
+  acces_mcp: 'MCP data.gouv : search_datasets / list_dataset_resources / query_resource_data'
+  datagouv: 654af9cc77d90b4226ea1a02 ; 65e68ad372d996e6187ba548 ; 654af9ccfc4ebd1ddeea1a01
+  autre_portail: 'ODS : voir endpoint'
+  url: https://www.data.gouv.fr/datasets/horizon-europe-synthese-des-projets-evalues-et-laureats
+  licence: Licence Ouverte Etalab
+  statut_verification: Testé le 07/12/2026
+  priorite: 2
+  remarques: Seule source ouverte sur les candidatures non retenues (taux de succès des labos).
+  lot: lot-3
+  urls:
+  - https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-all-projects-synthese/records
+  - https://www.data.gouv.fr/datasets/horizon-europe-synthese-des-projets-evalues-et-laureats
+- id: S33
+  bloc: C. Union européenne
+  nom: 'FP7 : contrats signés et participants identifiés (MESRE)'
+  producteur: MESRE
+  financeurs_couverts: FP7
+  granularite: Participation x projet
+  cle_rattachement_labo: Structures identifiées
+  couverture_temporelle: 2007-2013
+  volume_constate: 25 363 (participants identifiés)
+  formats: CSV, JSON
+  endpoint: https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-aap-fp7-projets-retenus-participants-identifies/records ; fr-esr-7eme_pcrdt-contrats-signes-et-participations
+  acces_mcp: 'MCP data.gouv : search_datasets / list_dataset_resources / query_resource_data'
+  datagouv: ''
+  autre_portail: 'ODS : voir endpoint'
+  url: https://data.enseignementsup-recherche.gouv.fr
+  licence: Licence Ouverte Etalab
+  statut_verification: Testé le 07/12/2026
+  priorite: 3
+  remarques: Historique.
+  lot: hors-perimetre
+  urls:
+  - https://data.enseignementsup-recherche.gouv.fr
+  - https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-aap-fp7-projets-retenus-participants-identifies/records
+- id: S34
+  bloc: C. Union européenne
+  nom: 'EU Funding & Tenders Portal (SEDIA) : Search API'
+  producteur: Commission européenne
+  financeurs_couverts: Tous programmes en gestion directe (Horizon Europe, Digital Europe, EDF, LIFE, Erasmus+, CEF...)
+  granularite: Appels, topics, projets financés (vue portail)
+  cle_rattachement_labo: PIC
+  couverture_temporelle: Courant
+  volume_constate: ''
+  formats: JSON
+  endpoint: POST https://api.tech.ec.europa.eu/search-api/prod/rest/search?apiKey=SEDIA&text=... (GET renvoie 405)
+  acces_mcp: Aucun MCP
+  datagouv: ''
+  autre_portail: ''
+  url: https://ec.europa.eu/info/funding-tenders/opportunities/portal
+  licence: Conditions du portail
+  statut_verification: Testé le 07/12/2026
+  priorite: 2
+  remarques: Utile pour les programmes UE hors CORDIS (EDF, Digital Europe, LIFE).
+  lot: hors-perimetre
+  urls:
+  - https://api.tech.ec.europa.eu/search-api/prod/rest/search?apiKey=SEDIA&text=
+  - https://ec.europa.eu/info/funding-tenders/opportunities/portal
+- id: S35
+  bloc: C. Union européenne
+  nom: 'Kohesio : projets de la politique de cohésion (FEDER, FSE+, FTJ)'
+  producteur: Commission (DG REGIO)
+  financeurs_couverts: FEDER / FSE+ (dont volets recherche-innovation des PO régionaux)
+  granularite: Projet, bénéficiaire, montant, localisation
+  cle_rattachement_labo: Nom du bénéficiaire (Wikidata / identifiants nationaux partiels)
+  couverture_temporelle: 2014-2020 et 2021-2027
+  volume_constate: ≈ 1,7 M projets UE
+  formats: CSV, JSON ; graphe Wikibase
+  endpoint: Téléchargements https://kohesio.ec.europa.eu/en/data ; API et SPARQL Wikibase (URL exacte à confirmer)
+  acces_mcp: Aucun MCP
+  datagouv: ''
+  autre_portail: 'data.europa.eu : 557j-pmg8 (2014-2020 Kohesio projects)'
+  url: https://kohesio.ec.europa.eu
+  licence: CC-BY 4.0
+  statut_verification: Documenté (web), non testé
+  priorite: 2
+  remarques: ''
+  lot: hors-perimetre
+  urls:
+  - https://kohesio.ec.europa.eu
+  - https://kohesio.ec.europa.eu/en/data
+- id: S36
+  bloc: C. Union européenne
+  nom: 'Fonds européens gérés par la Région Île-de-France : liste des opérations'
+  producteur: Région Île-de-France
+  financeurs_couverts: FEDER / FSE+ Île-de-France
+  granularite: Opération, bénéficiaire, montant
+  cle_rattachement_labo: Nom / SIRET du bénéficiaire
+  couverture_temporelle: 2014-2020 et 2021-2027
+  volume_constate: 1 121 et 207 opérations
+  formats: CSV, JSON
+  endpoint: https://data.iledefrance.fr/api/explore/v2.1/catalog/datasets/gestion-des-fonds-europeens-en-ile-de-france-liste-des-operations-2021-2027/records (idem gestion-des-fonds-europeens-liste-des-operations)
+  acces_mcp: Aucun MCP (portail ODS régional) ; moissonné sur data.gouv
+  datagouv: ''
+  autre_portail: 'data.iledefrance.fr : gestion-des-fonds-europeens-en-ile-de-france-liste-des-operations-2021-2027, gestion-des-fonds-europeens-liste-des-operations'
+  url: https://data.iledefrance.fr
+  licence: Licence Ouverte Etalab
+  statut_verification: Testé le 07/12/2026
+  priorite: 2
+  remarques: ''
+  lot: lot-3
+  urls:
+  - https://data.iledefrance.fr
+  - https://data.iledefrance.fr/api/explore/v2.1/catalog/datasets/gestion-des-fonds-europeens-en-ile-de-france-liste-des-operations-2021-2027/records
+- id: S37
+  bloc: C. Union européenne
+  nom: Financial Transparency System (FTS)
+  producteur: Commission (DG BUDG)
+  financeurs_couverts: Bénéficiaires de fonds UE en gestion directe (dont recherche)
+  granularite: Engagement annuel par bénéficiaire
+  cle_rattachement_labo: Nom, pays, ville du bénéficiaire
+  couverture_temporelle: Depuis 2007
+  volume_constate: ''
+  formats: CSV / XLSX / XML
+  endpoint: 'Téléchargements annuels (data.europa.eu : fts)'
+  acces_mcp: Aucun MCP
+  datagouv: ''
+  autre_portail: 'data.europa.eu : fts'
+  url: https://ec.europa.eu/budget/financial-transparency-system
+  licence: CC-BY 4.0
+  statut_verification: Documenté (web), non testé
+  priorite: 3
+  remarques: Recoupement des montants.
+  lot: hors-perimetre
+  urls:
+  - https://ec.europa.eu/budget/financial-transparency-system
+- id: S38
+  bloc: C. Union européenne
+  nom: keep.eu (Interreg)
+  producteur: Programme Interact
+  financeurs_couverts: Interreg (coopération territoriale)
+  granularite: Projet, partenaires
+  cle_rattachement_labo: Nom du partenaire
+  couverture_temporelle: Depuis 2000
+  volume_constate: ''
+  formats: JSON
+  endpoint: 'https://keep.eu/api/ (authentification requise : 401 sans identifiants)'
+  acces_mcp: Aucun MCP
+  datagouv: ''
+  autre_portail: ''
+  url: https://keep.eu
+  licence: Inscription requise
+  statut_verification: Testé le 07/12/2026
+  priorite: 3
+  remarques: ''
+  lot: hors-perimetre
+  urls:
+  - https://keep.eu
+  - https://keep.eu/api/
+- id: S39
+  bloc: D. Région Île-de-France et territoires
+  nom: 'DIM (Domaines d''intérêt majeur / de recherche et d''innovation majeurs) : subventions et projets'
+  producteur: Région Île-de-France
+  financeurs_couverts: DIM régionaux (allocations doctorales, post-docs, équipements, projets)
+  granularite: 'Subventions par projet / bénéficiaire ; pour DIM MAP et PAMIR : projets, entités, rôles'
+  cle_rattachement_labo: Nom du labo / établissement ; entite_acronyme pour MAP et PAMIR
+  couverture_temporelle: 2010-2014 (subventions) ; 2017-2021 (MAP) ; 2022-2024 (PAMIR)
+  volume_constate: 'Subventions 2010-2014 : 1 919 ; MAP 207 ; PAMIR 182 ; scanR ''DIM Ile-de-France'' 389'
+  formats: CSV, JSON
+  endpoint: https://data.iledefrance.fr/api/explore/v2.1/catalog/datasets/soutien_recherche_dim_subventions_2010_a_2014/records ; idem soutien-recherche-projets-finances-dim-map, pamir-projets-finances,
+    pamir-entites-partenariat, pamir-role-entites, entites-constituant-les-domaines-dinteret-majeur-labellises
+  acces_mcp: MCP data.gouv (versions moissonnées)
+  datagouv: 59591551a3a7291dcf9c8066 (DIM 2010-2014) ; 674a8e4d9d1a19af3a9636ba (PAMIR entités) ; 674a8dfb9d1a19af3a9636b9 (PAMIR projets déposés)
+  autre_portail: 'data.iledefrance.fr : voir endpoint'
+  url: https://data.iledefrance.fr
+  licence: Licence Ouverte Etalab
+  statut_verification: Testé le 07/12/2026
+  priorite: 1
+  remarques: Couverture hétérogène selon les DIM ; compléter via scanR (type DIM) et OpenAlex (funder F4320322263).
+  lot: lot-2
+  urls:
+  - https://data.iledefrance.fr
+  - https://data.iledefrance.fr/api/explore/v2.1/catalog/datasets/soutien_recherche_dim_subventions_2010_a_2014/records
+- id: S40
+  bloc: D. Région Île-de-France et territoires
+  nom: 'SESAME : équipements et plateformes scientifiques'
+  producteur: Région Île-de-France
+  financeurs_couverts: SESAME (et SESAME Filières France 2030 régionalisé)
+  granularite: Subvention par projet d'équipement
+  cle_rattachement_labo: Établissement / labo porteur
+  couverture_temporelle: Jusqu'en 2020 (jeu publié)
+  volume_constate: '140'
+  formats: CSV, JSON
+  endpoint: https://data.iledefrance.fr/api/explore/v2.1/catalog/datasets/subventions-equipements-et-plateformes-scientifiques-et-technologiques-sesame/records
+  acces_mcp: MCP data.gouv
+  datagouv: 5ee8440a87f1b51776179ef2
+  autre_portail: 'data.iledefrance.fr : subventions-equipements-et-plateformes-scientifiques-et-technologiques-sesame'
+  url: https://www.data.gouv.fr/datasets/subventions-equipements-et-plateformes-scientifiques-et-technologiques-sesame
+  licence: Licence Ouverte Etalab
+  statut_verification: Testé le 07/12/2026
+  priorite: 2
+  remarques: Millésimes récents à rechercher dans les délibérations.
+  lot: lot-3
+  urls:
+  - https://data.iledefrance.fr/api/explore/v2.1/catalog/datasets/subventions-equipements-et-plateformes-scientifiques-et-technologiques-sesame/records
+  - https://www.data.gouv.fr/datasets/subventions-equipements-et-plateformes-scientifiques-et-technologiques-sesame
+- id: S41
+  bloc: D. Région Île-de-France et territoires
+  nom: Délibérations du Conseil régional et de la commission permanente
+  producteur: Région Île-de-France
+  financeurs_couverts: Toutes subventions votées (DIM, SESAME, PAREIDF, Paris Region PhD, Innov'up...)
+  granularite: Texte des rapports et délibérations (annexes de bénéficiaires)
+  cle_rattachement_labo: Texte libre
+  couverture_temporelle: Courant
+  volume_constate: 12 473
+  formats: JSON + PDF
+  endpoint: https://data.iledefrance.fr/api/explore/v2.1/catalog/datasets/rapports-et-deliberations-du-conseil-regional-ile-de-france-et-de-sa-commission-/records
+  acces_mcp: Aucun MCP
+  datagouv: ''
+  autre_portail: 'data.iledefrance.fr : rapports-et-deliberations-du-conseil-regional-ile-de-france-et-de-sa-commission-'
+  url: https://data.iledefrance.fr
+  licence: Licence Ouverte Etalab
+  statut_verification: Testé le 07/12/2026
+  priorite: 2
+  remarques: Seule trace ouverte des subventions récentes non publiées en tableau ; nécessite extraction de texte.
+  lot: hors-perimetre
+  urls:
+  - https://data.iledefrance.fr
+  - https://data.iledefrance.fr/api/explore/v2.1/catalog/datasets/rapports-et-deliberations-du-conseil-regional-ile-de-france-et-de-sa-commission-/records
+- id: S42
+  bloc: D. Région Île-de-France et territoires
+  nom: Thèses financées avec des entreprises franciliennes et Paris Region Fellowship
+  producteur: Région Île-de-France
+  financeurs_couverts: Allocations doctorales partenariales, Paris Region Fellowship (cofund MSCA)
+  granularite: Projet de thèse / fellow
+  cle_rattachement_labo: Labo d'accueil (texte)
+  couverture_temporelle: Jusqu'en 2020-2023
+  volume_constate: 30 ; 53
+  formats: CSV, JSON
+  endpoint: https://data.iledefrance.fr/api/explore/v2.1/catalog/datasets/projets-de-theses-finances-en-partenariat-avec-des-entreprises-franciliennes/records ; projet-europeen-paris-region-fellowship-programme
+  acces_mcp: MCP data.gouv
+  datagouv: ''
+  autre_portail: 'data.iledefrance.fr : voir endpoint'
+  url: https://data.iledefrance.fr
+  licence: Licence Ouverte Etalab
+  statut_verification: Testé le 07/12/2026
+  priorite: 3
+  remarques: ''
+  lot: hors-perimetre
+  urls:
+  - https://data.iledefrance.fr
+  - https://data.iledefrance.fr/api/explore/v2.1/catalog/datasets/projets-de-theses-finances-en-partenariat-avec-des-entreprises-franciliennes/records
+- id: S43
+  bloc: D. Région Île-de-France et territoires
+  nom: Aides de la Région aux entreprises et Innov'up
+  producteur: Région Île-de-France
+  financeurs_couverts: Innov'up, Innov'up Leader PIA, PM'up...
+  granularite: Aide par entreprise
+  cle_rattachement_labo: SIRET
+  couverture_temporelle: Selon jeu
+  volume_constate: ''
+  formats: CSV, JSON
+  endpoint: https://data.iledefrance.fr/api/explore/v2.1/catalog/datasets/aides-financieres-attribuees-par-la-region-aux-entreprises/records
+  acces_mcp: MCP data.gouv
+  datagouv: 605574ce66802712b571fa22 (Innov'up Leader PIA)
+  autre_portail: 'data.iledefrance.fr : aides-financieres-attribuees-par-la-region-aux-entreprises'
+  url: https://data.iledefrance.fr
+  licence: Licence Ouverte Etalab
+  statut_verification: À vérifier
+  priorite: 3
+  remarques: Utile pour les start-ups issues des labos (croiser avec fr-esr-startup-esr-france).
+  lot: hors-perimetre
+  urls:
+  - https://data.iledefrance.fr
+  - https://data.iledefrance.fr/api/explore/v2.1/catalog/datasets/aides-financieres-attribuees-par-la-region-aux-entreprises/records
+- id: S44
+  bloc: E. Financeurs étrangers (co-financements des labos)
+  nom: NIH RePORTER
+  producteur: National Institutes of Health (US)
+  financeurs_couverts: NIH et agences fédérales santé US
+  granularite: Projet, PI, organisation, montant
+  cle_rattachement_labo: Nom de l'organisation (sous-contrats étrangers)
+  couverture_temporelle: Depuis 1985
+  volume_constate: ''
+  formats: JSON
+  endpoint: POST https://api.reporter.nih.gov/v2/projects/search
+  acces_mcp: 'Indirect : Alien MCP (funder NIH)'
+  datagouv: ''
+  autre_portail: ''
+  url: https://api.reporter.nih.gov
+  licence: Domaine public
+  statut_verification: Testé le 07/12/2026
+  priorite: 3
+  remarques: Faible occurrence attendue (sous-contrats).
+  lot: hors-perimetre
+  urls:
+  - https://api.reporter.nih.gov
+  - https://api.reporter.nih.gov/v2/projects/search
+- id: S45
+  bloc: E. Financeurs étrangers (co-financements des labos)
+  nom: NSF Award Search API
+  producteur: National Science Foundation (US)
+  financeurs_couverts: NSF
+  granularite: Award
+  cle_rattachement_labo: Organisation
+  couverture_temporelle: Depuis 1959
+  volume_constate: ''
+  formats: JSON / XML
+  endpoint: GET https://api.nsf.gov/services/v1/awards.json?keyword=...
+  acces_mcp: 'Indirect : Alien MCP (funder NSF)'
+  datagouv: ''
+  autre_portail: ''
+  url: https://www.research.gov/common/webapi/awardapisearch-v1.htm
+  licence: Domaine public
+  statut_verification: Documenté (web), non testé
+  priorite: 3
+  remarques: ''
+  lot: hors-perimetre
+  urls:
+  - https://api.nsf.gov/services/v1/awards.json?keyword=
+  - https://www.research.gov/common/webapi/awardapisearch-v1.htm
+- id: S46
+  bloc: E. Financeurs étrangers (co-financements des labos)
+  nom: UKRI Gateway to Research
+  producteur: UK Research and Innovation
+  financeurs_couverts: UKRI (EPSRC, BBSRC, MRC...)
+  granularite: Projet, organisations partenaires (dont étrangères)
+  cle_rattachement_labo: Nom de l'organisation partenaire
+  couverture_temporelle: Depuis 2006
+  volume_constate: ''
+  formats: JSON / XML
+  endpoint: 'GET https://gtr.ukri.org/api/projects?q=... (schéma : https://gtr.ukri.org/api)'
+  acces_mcp: 'Indirect : Alien MCP (funder UKRI)'
+  datagouv: ''
+  autre_portail: ''
+  url: https://gtr.ukri.org
+  licence: Open Government Licence
+  statut_verification: Testé le 07/12/2026
+  priorite: 3
+  remarques: ''
+  lot: hors-perimetre
+  urls:
+  - https://gtr.ukri.org
+  - https://gtr.ukri.org/api
+  - https://gtr.ukri.org/api/projects?q=
+- id: S47
+  bloc: E. Financeurs étrangers (co-financements des labos)
+  nom: Autres financeurs étrangers (SNSF, DFG, Wellcome, HFSP, Simons, Gates...)
+  producteur: Divers
+  financeurs_couverts: Voir OpenAIRE (SNSF, DFG, WT) et OpenAlex
+  granularite: Projet / award
+  cle_rattachement_labo: Variable
+  couverture_temporelle: Variable
+  volume_constate: ''
+  formats: JSON
+  endpoint: OpenAIRE Graph v3 (fundingShortName=SNSF, DFG, WT...) ; OpenAlex /awards
+  acces_mcp: Alien MCP ; MCP OpenAlex
+  datagouv: ''
+  autre_portail: ''
+  url: https://graph.openaire.eu
+  licence: Variable
+  statut_verification: Testé le 07/12/2026
+  priorite: 3
+  remarques: ''
+  lot: hors-perimetre
+  urls:
+  - https://graph.openaire.eu
+- id: S48
+  bloc: F. Référentiels pour le rattachement aux laboratoires
+  nom: 'RNSR : Répertoire national des structures de recherche'
+  producteur: MESRE
+  financeurs_couverts: Sans objet (référentiel)
+  granularite: Unité, tutelles, codes, historique
+  cle_rattachement_labo: Code RNSR (clé pivot vers scanR, HAL, ANR)
+  couverture_temporelle: Courant + historique annuel
+  volume_constate: 12 165 structures ; 4 755 actives
+  formats: CSV, JSON
+  endpoint: https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-repertoire-national-structures-recherche/records ; https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-structures-recherche-publiques-actives/records
+  acces_mcp: 'MCP data.gouv : search_datasets / list_dataset_resources / query_resource_data'
+  datagouv: ''
+  autre_portail: 'ODS : fr-esr-repertoire-national-structures-recherche, fr-esr-structures-recherche-publiques-actives'
+  url: https://data.enseignementsup-recherche.gouv.fr
+  licence: Licence Ouverte Etalab
+  statut_verification: Testé le 07/12/2026
+  priorite: 1
+  remarques: MAJ du 02/12/2026. Pivot du rattachement labo, à aligner sur la base CRAFT.
+  lot: lot-1
+  urls:
+  - https://data.enseignementsup-recherche.gouv.fr
+  - https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-repertoire-national-structures-recherche/records
+  - https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-structures-recherche-publiques-actives/records
+- id: S49
+  bloc: F. Référentiels pour le rattachement aux laboratoires
+  nom: 'scanR / Paysage : référentiel des organisations'
+  producteur: MESRE
+  financeurs_couverts: Sans objet
+  granularite: Organisation, identifiants externes (ROR, SIRET, UAI, IdRef, Wikidata)
+  cle_rattachement_labo: id Paysage / RNSR
+  couverture_temporelle: Courant
+  volume_constate: ''
+  formats: JSON
+  endpoint: POST https://scanr.enseignementsup-recherche.gouv.fr/api/scanr-organizations/_search
+  acces_mcp: Aucun MCP
+  datagouv: ''
+  autre_portail: 'Paris-Saclay : G2qA7 (EPE) et dV766 (ex-ComUE)'
+  url: https://scanr.enseignementsup-recherche.gouv.fr
+  licence: Licence Ouverte Etalab
+  statut_verification: Testé le 07/12/2026
+  priorite: 1
+  remarques: Penser aux deux identifiants Paris-Saclay (avant / après 2020).
+  lot: lot-1
+  urls:
+  - https://scanr.enseignementsup-recherche.gouv.fr
+  - https://scanr.enseignementsup-recherche.gouv.fr/api/scanr-organizations/_search
+- id: S50
+  bloc: F. Référentiels pour le rattachement aux laboratoires
+  nom: ROR
+  producteur: Research Organization Registry
+  financeurs_couverts: Sans objet
+  granularite: Organisations, relations parent / enfant
+  cle_rattachement_labo: ROR ID (Paris-Saclay 03xjwb503)
+  couverture_temporelle: Courant
+  volume_constate: ''
+  formats: JSON
+  endpoint: GET https://api.ror.org/v2/organizations?query=... ; dump Zenodo
+  acces_mcp: Aucun MCP
+  datagouv: ''
+  autre_portail: ''
+  url: https://ror.readme.io
+  licence: CC0
+  statut_verification: Testé le 07/12/2026
+  priorite: 1
+  remarques: Clé commune OpenAlex / OpenAIRE / Crossref.
+  lot: lot-1
+  urls:
+  - https://api.ror.org/v2/organizations?query=
+  - https://ror.readme.io
+- id: S51
+  bloc: F. Référentiels pour le rattachement aux laboratoires
+  nom: Crossref Open Funder Registry
+  producteur: Crossref
+  financeurs_couverts: Sans objet
+  granularite: Financeurs et hiérarchie
+  cle_rattachement_labo: Funder ID
+  couverture_temporelle: Courant
+  volume_constate: ''
+  formats: JSON
+  endpoint: GET https://api.crossref.org/funders?query=...
+  acces_mcp: Aucun MCP
+  datagouv: ''
+  autre_portail: ''
+  url: https://www.crossref.org/services/funder-registry/
+  licence: CC0
+  statut_verification: Testé le 07/12/2026
+  priorite: 2
+  remarques: Voir onglet Financeurs.
+  lot: lot-3
+  urls:
+  - https://api.crossref.org/funders?query=
+  - https://www.crossref.org/services/funder-registry/
+- id: S52
+  bloc: F. Référentiels pour le rattachement aux laboratoires
+  nom: 'AuréHAL : référentiel des structures HAL'
+  producteur: CCSD
+  financeurs_couverts: Sans objet
+  granularite: Structures HAL (labos, équipes)
+  cle_rattachement_labo: structId HAL
+  couverture_temporelle: Courant
+  volume_constate: ''
+  formats: JSON
+  endpoint: GET https://api.archives-ouvertes.fr/ref/structure/?q=...
+  acces_mcp: Aucun MCP
+  datagouv: ''
+  autre_portail: ''
+  url: https://aurehal.archives-ouvertes.fr
+  licence: Licence Ouverte
+  statut_verification: Documenté (web), non testé
+  priorite: 2
+  remarques: ''
+  lot: lot-3
+  urls:
+  - https://api.archives-ouvertes.fr/ref/structure/?q=
+  - https://aurehal.archives-ouvertes.fr
+- id: S53
+  bloc: F. Référentiels pour le rattachement aux laboratoires
+  nom: API Recherche d'entreprises (SIREN / SIRET)
+  producteur: DINUM
+  financeurs_couverts: Sans objet
+  granularite: Entreprises et établissements publics
+  cle_rattachement_labo: SIREN / SIRET
+  couverture_temporelle: Courant
+  volume_constate: ''
+  formats: JSON
+  endpoint: GET https://recherche-entreprises.api.gouv.fr/search?q=...
+  acces_mcp: 'MCP data.gouv : get_dataservice_info'
+  datagouv: dataservice 672cf684c3488a0c533f7094
+  autre_portail: ''
+  url: https://recherche-entreprises.api.gouv.fr
+  licence: Licence Ouverte
+  statut_verification: Testé le 07/12/2026
+  priorite: 2
+  remarques: Résolution des partenaires ANR / Bpifrance / FEDER.
+  lot: lot-2
+  urls:
+  - https://recherche-entreprises.api.gouv.fr
+  - https://recherche-entreprises.api.gouv.fr/search?q=
+- id: S54
+  bloc: F. Référentiels pour le rattachement aux laboratoires
+  nom: IdRef (ABES)
+  producteur: ABES
+  financeurs_couverts: Sans objet
+  granularite: Autorités personnes et collectivités
+  cle_rattachement_labo: PPN IdRef
+  couverture_temporelle: Courant
+  volume_constate: ''
+  formats: JSON / XML
+  endpoint: https://www.idref.fr (services web)
+  acces_mcp: 'MCP data.gouv : get_dataservice_info'
+  datagouv: dataservice 672cf67b6a8456f417812b0d
+  autre_portail: ''
+  url: https://www.idref.fr
+  licence: Licence Ouverte
+  statut_verification: Documenté (web), non testé
+  priorite: 3
+  remarques: ''
+  lot: hors-perimetre
+  urls:
+  - https://www.idref.fr
+- id: S55
+  bloc: F. Référentiels pour le rattachement aux laboratoires
+  nom: 'theses.fr (ABES) : thèses et contexte de financement'
+  producteur: ABES
+  financeurs_couverts: Contrats doctoraux, CIFRE, financements régionaux / ANR (selon déclaration)
+  granularite: Thèse, école doctorale, labo d'accueil
+  cle_rattachement_labo: Labo / ED
+  couverture_temporelle: Depuis 1985
+  volume_constate: ''
+  formats: JSON
+  endpoint: https://theses.fr/api/v1/theses/recherche/?q=... (non joignable lors du test)
+  acces_mcp: Aucun MCP
+  datagouv: ''
+  autre_portail: ''
+  url: https://theses.fr
+  licence: Licence Ouverte
+  statut_verification: À vérifier
+  priorite: 3
+  remarques: Champ financement à confirmer dans le schéma de l'API.
+  lot: hors-perimetre
+  urls:
+  - https://theses.fr
+  - https://theses.fr/api/v1/theses/recherche/?q=

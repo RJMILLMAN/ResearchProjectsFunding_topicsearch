@@ -1,0 +1,38 @@
+# Identifiants de l'Université Paris-Saclay dans les référentiels (vérifiés le 07/12/2026).
+identifiants:
+- referentiel: ROR
+  identifiant: 03xjwb503
+  usage: ROR, OpenAlex, OpenAIRE, Crossref
+- referentiel: OpenAlex institution
+  identifiant: I277688954
+  usage: OpenAlex (162 943 works)
+- referentiel: OpenAlex funder
+  identifiant: F4320324252
+  usage: Financements internes déclarés
+- referentiel: OpenAIRE OpenOrgs
+  identifiant: openorgs____::73cf8de68002e3784cb71b0517d9bfbe
+  usage: Alien MCP ; liens projets lacunaires
+- referentiel: PIC (Commission européenne)
+  identifiant: '897067059'
+  usage: CORDIS, SEDIA, PCRI
+- referentiel: Crossref Funder ID
+  identifiant: 501100007241 (et 501100012520)
+  usage: Crossref, OpenAlex
+- referentiel: GRID
+  identifiant: grid.460789.4
+  usage: Historique
+- referentiel: Paysage / scanR (EPE actuel)
+  identifiant: G2qA7
+  usage: scanR ; SIREN 130026024
+- referentiel: Paysage / scanR (ex-ComUE)
+  identifiant: dV766
+  usage: scanR ; SIREN 130020746
+- referentiel: UAI
+  identifiant: 0912408Y (EPE) ; 0912330N (ex-ComUE)
+  usage: Référentiels MESRE
+- referentiel: Collection HAL
+  identifiant: UNIV-PARIS-SACLAY
+  usage: 'HAL : 36 751 dépôts avec projet ANR, 9 572 avec projet européen'
+- referentiel: Wikidata
+  identifiant: Q109409389 ; Q47517152 ; Q3248808
+  usage: Wikidata

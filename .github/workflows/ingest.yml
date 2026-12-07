@@ -1,0 +1,26 @@
+name: Ingestion
+
+# M4 : la planification n'est activée qu'une fois le jalon M2 terminé (voir todo-list.md).
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: "ID de source (S01, S09...) ; vide = toutes les sources du lot 1"
+        required: false
+  # schedule:
+  #   - cron: "17 3 * * 1"   # lundi 03:17 UTC, à activer en M4.1
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -e "pipeline[db]"
+      - name: Ingestion
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
+        run: rpf ingest --source "${{ github.event.inputs.source }}"

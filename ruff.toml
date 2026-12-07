@@ -1,0 +1,7 @@
+line-length = 120
+
+[lint]
+select = ["E", "F", "I", "UP", "B", "DTZ", "ISC"]
+
+[lint.isort]
+known-first-party = ["rpf"]

@@ -1,0 +1,151 @@
+# todo-list.md
+
+Feuille de route **défensive** : elle sert autant à dire ce qu'on ne fait pas qu'à suivre ce qu'on fait.
+Dernière révision : 07/12/2026 (journal [0001](journal/0001_2026-12-07_structure-initiale.md)).
+
+---
+
+## 0. Règles anti-dérive (à relire avant chaque session de travail)
+
+1. **Un seul jalon actif à la fois.** On ne commence pas le jalon M(n+1) tant que la *Definition of Done* de M(n) n'est pas cochée, sauf décision consignée dans le journal.
+2. **Toute idée nouvelle va d'abord au [Parking lot](#5-parking-lot-hors-périmètre-tant-quune-décision-ne-les-promeut-pas).** Elle n'en sort que par une décision `D-xx` datée dans [`journal.md`](journal.md), avec ce qu'on retire ou décale en échange.
+3. **Aucune source hors lots.** Ajouter une source = modifier [`config/sources.yaml`](config/sources.yaml) (champ `lot`) + régénérer [`docs/sources.md`](docs/sources.md) + décision journalisée.
+4. **Budget nul.** Aucune dépendance payante (API LLM, SaaS, plan Vercel Pro, base managée payante) sans décision explicite du porteur.
+5. **Pas de rattachement deviné.** Une participation non résolue va en file de revue ; elle n'est jamais affectée « au plus probable » à un labo.
+6. **Done = vérifié.** Une case n'est cochée que si ses critères d'acceptation sont vérifiés, les tests passent et une entrée de journal existe.
+7. **Taille des tâches** : une tâche tient dans une session de travail / un commit. Sinon on la découpe ici avant de commencer.
+8. **Les questions ouvertes ne se tranchent pas en codant.** Une tâche bloquée par une décision `D-xx` reste bloquée ; on passe à une tâche non bloquée du même jalon.
+
+---
+
+## 1. Jalon en cours
+
+**M1 : Référentiels et modèle de données**
+
+---
+
+## 2. Décisions ouvertes (bloquantes)
+
+| ID | Question | Proposition par défaut | Bloque | Décideur | Statut |
+|---|---|---|---|---|---|
+| D-01 | Hébergement de la base | Postgres managé gratuit (Neon via Vercel Marketplace) ; Parquet en sortie de pipeline | M1.1, M2.6 | Porteur | Ouverte |
+| D-02 | Plan Vercel : le plan Hobby est réservé à un usage non commercial ; usage institutionnel compatible ? | Vérifier les conditions ; sinon compte institutionnel | M3 | Porteur / DSI | Ouverte |
+| D-03 | Unité de compte « contrat » : projet distinct ou participation (projet × structure) ? | Afficher les deux, défaut = projets distincts par périmètre | M2.5, M3 | Porteur | Ouverte |
+| D-04 | Montants : coût total, aide totale ou aide reçue par le partenaire ? | Aide reçue par le partenaire quand la source la donne, sinon aide totale signalée comme telle | M3 | Porteur | Ouverte |
+| D-05 | Période couverte | Depuis 2010 (ANR_01 / ANR_02) ; 2014 pour l'UE (H2020) | M2 | Porteur | Ouverte |
+| D-06 | Source de vérité des laboratoires et de leur rattachement aux facultés / établissements-composantes | Base CRAFT (RNSR) + table de correspondance labo → nœuds de périmètre fournie par le porteur | M1.2 | Porteur | Ouverte |
+| D-07 | Sens de « OpenUI » (Open WebUI auto-hébergé ? framework OpenUI de génération d'interface ?) et LLM utilisé | Reporter à M8 ; aucune dépendance LLM avant | M8 | Porteur | Ouverte |
+| D-08 | Modèle PowerPoint institutionnel (.potx / .pptx) | À déposer dans [`app/templates/`](app/templates/README.md) | M7 | Porteur | Ouverte |
+| D-09 | Visibilité de l'application : publique ou protégée (SSO université, protection Vercel) ? | Protégée par défaut | M3 | Porteur / VP | Ouverte |
+| D-10 | Licence du dépôt et des données dérivées | Code MIT, données Licence Ouverte 2.0 (sous réserve des licences sources) | Publication | Porteur | Ouverte |
+| D-11 | Référentiel des thématiques affichées (hors topic modeling) | Nomenclatures des financeurs (CES ANR, panels ERC, clusters Horizon) puis alignement sur les 63 thématiques UPSaclay (ENT0001-ENT0063) | M3.4, M6 | Porteur | Ouverte |
+
+---
+
+## 3. Jalons
+
+### M0 : Cadrage du dépôt ✅
+
+- [x] M0.1 Inventaire des sources ([`docs/inventaire/Sources_projets_finances_Paris-Saclay.xlsx`](docs/inventaire/Sources_projets_finances_Paris-Saclay.xlsx))
+- [x] M0.2 Catalogue machine-lisible [`config/sources.yaml`](config/sources.yaml) + rendu [`docs/sources.md`](docs/sources.md) avec liens
+- [x] M0.3 Périmètres institutionnels [`config/perimetres.yaml`](config/perimetres.yaml)
+- [x] M0.4 Référentiel financeurs [`config/financeurs.yaml`](config/financeurs.yaml) et identifiants Paris-Saclay
+- [x] M0.5 Fichiers de pilotage : `CLAUDE.md`, `todo-list.md`, `journal.md` + `journal/`
+- [x] M0.6 Squelette technique : schéma SQL, pipeline Python (stubs + clés de dédoublonnage testées), CI
+
+### M1 : Référentiels et modèle de données
+
+*Definition of Done* : le schéma est créé sur la base cible, les tables `organization`, `perimeter_node`, `org_perimeter`, `funder` sont peuplées, et une requête renvoie la liste des labos de chaque nœud de périmètre.
+
+- [ ] M1.1 Valider [`db/schema.sql`](db/schema.sql) (revue porteur) et le créer sur la base cible — *bloqué par D-01*
+- [ ] M1.2 Importer les laboratoires du périmètre (RNSR + CRAFT) et leurs rattachements aux nœuds GE / PE / ETAB — *bloqué par D-06*
+- [ ] M1.3 Charger les financeurs depuis [`config/financeurs.yaml`](config/financeurs.yaml)
+- [ ] M1.4 Charger les institutions (tutelles, établissements-composantes, UVSQ, UEVE) avec SIREN, ROR, PIC, identifiants Paysage
+- [ ] M1.5 Table des dispositifs (`funding_instrument`) amorcée pour ANR et Horizon Europe
+
+### M2 : Ingestion du lot 1, dédoublonnage, rattachement
+
+Sources du lot 1 : S01 scanR, S09 ANR_01, S10 ANR_02, S28-S31 PCRI (Horizon Europe, H2020, ERC, MSCA), S48-S50 référentiels. Voir [`docs/sources.md#lot-1-mvp`](docs/sources.md#lot-1-mvp).
+
+*Definition of Done* : une commande unique reconstruit la base depuis zéro ; le rapport de couverture indique par source le nombre d'enregistrements bruts, de projets uniques et de participations rattachées ; ≥ 90 % des participations des labos pilotes sont rattachées à un labo ou à une institution, le reste est en file de revue.
+
+- [ ] M2.1 Connecteur scanR (API Elasticsearch, filtrage sur les structures du périmètre)
+- [ ] M2.2 Connecteurs ANR_01 et ANR_02 (fichiers projets + partenaires)
+- [ ] M2.3 Connecteurs PCRI Horizon Europe, H2020, ERC, MSCA
+- [ ] M2.4 Normalisation vers le schéma de staging ([`pipeline/src/rpf/models.py`](pipeline/src/rpf/models.py))
+- [ ] M2.5 Dédoublonnage par clé native (code ANR, numéro de grant UE, DOI de projet) — règles dans [`docs/dedoublonnage.md`](docs/dedoublonnage.md)
+- [ ] M2.6 Rattachement des participations aux structures et nœuds de périmètre ; file de revue
+- [ ] M2.7 Rapport de couverture et contrôle croisé sur 3 à 5 labos pilotes (liste à fixer avec le porteur)
+
+### M3 : Tableau de bord MVP (Vercel), lot 1 uniquement
+
+*Definition of Done* : application déployée (accès selon D-09), quatre vues fonctionnelles, chaque graphique exportable en PNG, chiffres identiques au rapport de couverture.
+
+- [ ] M3.1 Initialiser l'app Next.js dans [`app/`](app/README.md) et la connexion en lecture seule à la base — *bloqué par D-02*
+- [ ] M3.2 Vue par périmètre institutionnel (GE / PE / ETAB / labo)
+- [ ] M3.3 Vue financeurs : nombre de contrats par financeur, nombre de dispositifs — *bloqué par D-03*
+- [ ] M3.4 Vue thématiques à partir des nomenclatures des financeurs — *bloqué par D-11*
+- [ ] M3.5 Export PNG de chaque graphique
+- [ ] M3.6 Mention des sources et de la date de mise à jour sur chaque vue
+
+### M4 : Mise à jour régulière
+
+*Definition of Done* : exécution planifiée qui tourne seule pendant 4 semaines, chaque exécution trace son `ingestion_run`, une alerte en cas d'échec.
+
+- [ ] M4.1 Activer la planification dans [`.github/workflows/ingest.yml`](.github/workflows/ingest.yml)
+- [ ] M4.2 Mode incrémental (hash des enregistrements sources) et historique des exécutions
+- [ ] M4.3 Alerte en cas d'échec ou de variation anormale des volumes
+
+### M5 : Ingestion des lots 2 puis 3
+
+- [ ] M5.1 Lot 2 : S03 OpenAIRE, S06 HAL, S13 PHRC, S14 INCa, S27 CORDIS (résumés), S39 DIM Île-de-France, S53 Recherche d'entreprises
+- [ ] M5.2 Rapport de couverture lot 2 (gain par rapport au lot 1)
+- [ ] M5.3 Lot 3 : S04 OpenAlex, S05 Crossref, S15 ANRS, S16 ADEME, S17 i-Lab / i-Nov, S32 synthèses PCRI, S36 FEDER IdF, S40 SESAME, S51, S52
+
+### M6 : Analyse thématique (topic analysis)
+
+*Contraintes* : modèles locaux uniquement (sentence-transformers, KeyBERT pour le nommage), calcul hors ligne dans le pipeline, résultats versionnés.
+
+- [ ] M6.1 Corpus : titres + résumés des projets (langues FR / EN)
+- [ ] M6.2 Embeddings locaux et regroupement ; nommage des topics par KeyBERT
+- [ ] M6.3 Table `topic` / `project_topic` et vue dédiée du tableau de bord
+- [ ] M6.4 Revue qualitative des topics avec le porteur
+
+### M7 : Export PowerPoint sur modèle institutionnel
+
+- [ ] M7.1 Recevoir le modèle — *bloqué par D-08*
+- [ ] M7.2 Export complet du tableau de bord vers PPTX (une diapositive par vue, sources en pied de page)
+
+### M8 : Interface conversationnelle (conditionnelle)
+
+Ne démarre qu'après M7 et la levée de D-07 (choix de l'outil et coût du LLM).
+
+- [ ] M8.1 Spécification courte (questions types, garde-fous, accès lecture seule)
+- [ ] M8.2 Interrogation des données en langage naturel
+- [ ] M8.3 Génération d'un rapport PPT à façon à partir d'une question
+
+---
+
+## 4. Hors périmètre explicite (ce que ce projet ne fera pas)
+
+- Saisie ou correction manuelle des données sources dans l'application (les corrections vont dans les référentiels ou la file de revue).
+- Évaluation de la performance des labos ou des chercheurs (classements individuels).
+- Données nominatives de personnes au-delà de ce que publient les sources (pas d'annuaire de chercheurs).
+- Données financières non publiques (contrats industriels directs, comptabilité interne).
+- Gestion des candidatures et du pré-award.
+
+---
+
+## 5. Parking lot (hors périmètre tant qu'une décision ne les promeut pas)
+
+| Date | Idée | Origine | Remarque |
+|---|---|---|---|
+| 07/12/2026 | Bpifrance détaillé via le CASD (S18) | Inventaire | Accès sur dossier, délais longs |
+| 07/12/2026 | Extraction de la cartographie France 2030 (S19) | Inventaire | Pas d'export ouvert ; demander au SGPI plutôt que moissonner |
+| 07/12/2026 | Taux de succès à partir des synthèses PCRI (S32) | Inventaire | Prévu en lot 3 pour l'ingestion seulement, pas de vue dédiée |
+| 07/12/2026 | Financeurs étrangers NIH, NSF, UKRI (S44-S47) | Inventaire | Volume attendu faible |
+| 07/12/2026 | Kohesio, SEDIA, FTS, keep.eu (S34, S35, S37, S38) | Inventaire | Recoupements UE secondaires |
+| 07/12/2026 | Fouille de texte des délibérations régionales (S41) | Inventaire | Coût d'extraction élevé |
+| 07/12/2026 | Réseau de collaborations entre labos / partenaires | Idée | Vue séduisante mais hors besoin exprimé |
+| 07/12/2026 | Cartographie géographique des partenaires | Idée | Idem |
+| 07/12/2026 | Lien projets → publications → brevets | Idée | Possible avec OpenAIRE / OpenAlex après M5 |
