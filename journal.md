@@ -22,4 +22,5 @@ Pour en créer une : `python scripts/new_journal_entry.py "titre court"` (voir [
 | [0005](journal/0005_2026-12-08_vercel-page-d-attente-statique-a-la-place-de-la-su.md) | 2026-12-08 | Vercel : page d'attente statique à la place de la suspension |
 | [0006](journal/0006_2026-12-08_vercel-sortie-de-build-copiee-dans-public.md) | 2026-12-08 | Vercel : sortie de build copiée dans public/ |
 | [0007](journal/0007_2026-12-08_vercel-build-de-diagnostic-arborescence.md) | 2026-12-08 | Vercel : build de diagnostic (arborescence) |
+| [0008](journal/0008_2026-12-08_vercel-dossier-racine-du-projet-corrige.md) | 2026-12-08 | Vercel : dossier racine du projet corrigé |
 <!-- nouvelles entrées au-dessus de cette ligne -->
