@@ -57,22 +57,23 @@ Le script SQL produit (non versionné, `data/staging/`) est appliqué en une tra
 |---|---|---|
 | `LABO-<rnsr>` | Toute structure dont le RNSR est valide | 258 |
 | `GE-COMPOSANTES-PE` | Tutelle Université Paris-Saclay (EPE), quel que soit son rôle | 110 |
-| `GE-UMR-UVSQ-UEVE` | Tutelle UVSQ ou Université d'Évry **et** au moins une tutelle organisme | 31 |
+| `GE-UMR-UVSQ-UEVE` | Tutelle UVSQ ou Université d'Évry **et** au moins une tutelle organisme (31) ; s'y ajoutent, conservées à vérifier, les unités mixtes UVSQ / Évry dont le partenaire n'est pas un organisme du périmètre (4, décision du 08/12/2026) | 35 |
 | `GE-UNITES-PROPRES-ORGANISMES` | Type RNSR « Unité propre » et tutelles du périmètre toutes de nature organisme | 56 |
+| `GE-UMR-ORGANISMES` | Unité mixte dont les tutelles du périmètre sont toutes des organismes, sans université (nœud ajouté le 08/12/2026 : une unité partagée entre institutions du GE fait partie du GE) | 11 |
 | `GE-ETAB-COMPOSANTES` et `ETAB-*` | Tutelle AgroParisTech (16), CentraleSupélec (14), ENS Paris-Saclay (17) ou Institut d'Optique (1) | 45 |
-| `PE-FAC-*` | **Aucune** : la table ne donne pas la faculté de rattachement | 0 |
+| `PE-FAC-*` | **Aucune** : ni la table S56 ni le référentiel CRISalid ([S57](sources.md#s57) : 18 graduate schools, 7 fédérations, aucune faculté) ne donnent la faculté de rattachement | 0 |
 | `PE-SIGNATURE-*` | Sans objet pour une structure : nœuds réservés aux participations signées sans laboratoire | 0 |
 
-Une structure peut relever de plusieurs nœuds. Aucune affectation n'est faite sans règle : les cas restants vont en file de revue (`review_queue`, type `perimetre_ambigu`, 71 entrées), en attente de la décision D-14 de [`todo-list.md`](../todo-list.md).
+Une structure peut relever de plusieurs nœuds. Aucune affectation n'est faite sans règle : les cas restants vont en file de revue (`review_queue`, type `perimetre_ambigu`). Après les décisions du 08/12/2026 (D-14, [journal 0010](../journal/0010_2026-12-08_d-14-premieres-decisions-du-porteur-appliquees.md)) : 56 entrées ouvertes, 15 résolues.
 
-| Cas en revue | Nombre | Exemples |
-|---|---|---|
-| Unité propre d'une université membre (UVSQ, Évry), sans organisme | 23 | CEARC, CHCSC, DANTE, IBISC |
-| Unité mixte entre organismes, sans université | 11 | IPhT, LLB, NIMBE, LIDYL |
-| Unité mixte (ou internationale) avec UVSQ ou Évry, sans organisme du périmètre | 4 | IMPROVE, LBEPS, LITEM, SOURCE |
-| Aucune tutelle du périmètre dans la table | 28 | AVIZ, DATASHAPE, TAU, IHU SEPSIS |
-| Validation DiReV du 19/11/2026 non close | 4 | détail interne, consultable en base (`review_queue`) |
-| RNSR absent (« A créer par le CEA ») : structure non chargée | 1 | TREATMIND |
+| Cas | Nombre | Exemples | État au 08/12/2026 |
+|---|---|---|---|
+| Unité mixte entre organismes, sans université | 11 | IPhT, LLB, NIMBE, LIDYL | **Résolu** : nœud `GE-UMR-ORGANISMES` |
+| Validation DiReV du 19/11/2026 non close | 4 | détail interne | **Résolu** : la dernière validation DiReV fait foi (décision du 25/11/2026) ; « en attente » ne porte que sur le sigle au RNSR, « suppression validée » rend la structure inactive (`is_active = false`), rattachements conservés pour l'historique |
+| Unité mixte (ou internationale) avec UVSQ ou Évry, partenaire hors organismes du périmètre | 4 | IMPROVE, LBEPS, LITEM, SOURCE | Ouvert : conservées dans `GE-UMR-UVSQ-UEVE`, à vérifier (élimination éventuelle dans un second temps) |
+| Unité propre de l'UVSQ ou d'Évry, sans organisme | 23 | CEARC, CHCSC, DANTE, IBISC | Ouvert : tutelle unique UVSQ ou Évry confirmée par CRISalid ; affectation GE à confirmer |
+| Aucune tutelle du périmètre dans la table | 28 | AVIZ, DATASHAPE, TAU, IHU SEPSIS | Ouvert : absentes de CRISalid ou sans tutelle ; le RNSR ([S48](sources.md#s48)) les donne (ex. AVIZ : Inria et Université Paris-Saclay), contrôle à reprendre (accès réseau instable le 08/12/2026) |
+| RNSR absent (« A créer par le CEA ») : structure non chargée | 1 | TREATMIND | Ouvert : en attente de la création du RNSR |
 
 Les dates de début des tutelles ne sont pas reportées sur les rattachements (`valid_from` vide) : elles concernent la tutelle, pas l'appartenance au périmètre.
 

@@ -63,6 +63,7 @@
 | [S54](#s54) | IdRef (ABES) | Hors périmètre (parking lot) | 3 | Documenté (web), non testé | <https://www.idref.fr> |
 | [S55](#s55) | theses.fr (ABES) : thèses et contexte de financement | Hors périmètre (parking lot) | 3 | À vérifier | <https://theses.fr> |
 | [S56](#s56) | Rattachements laboratoires ↔ tutelles du périmètre Paris-Saclay (OpenAlex-PartenairePrive, table data/export/cdp/laboratoires.csv) | Lot 1 (MVP) | 1 | Testé le 08/12/2026 | <https://github.com/RJMILLMAN/OpenAlex-PartenairePrive/blob/main/data/export/cdp/laboratoires.csv> |
+| [S57](#s57) | Référentiel des structures CRISalid (DiBISO), table data/referentiel/structures_crisalidin.csv du projet OpenAlex-PartenairePrive | Lot 1 (MVP) | 2 | Testé le 08/12/2026 | <https://github.com/RJMILLMAN/OpenAlex-PartenairePrive/blob/main/data/referentiel/structures_crisalidin.csv> |
 
 ## Lot 1 (MVP)
 
@@ -275,6 +276,23 @@
 - Liens :
   - <https://github.com/RJMILLMAN/OpenAlex-PartenairePrive/blob/main/data/export/cdp/laboratoires.csv>
   - <https://github.com/RJMILLMAN/OpenAlex-PartenairePrive/blob/main/data/export/Dictionnaire.md>
+
+### S57
+
+**Référentiel des structures CRISalid (DiBISO), table data/referentiel/structures_crisalidin.csv du projet OpenAlex-PartenairePrive** (Université Paris-Saclay (DiBISO), référentiel CRISalid du 13/10/2026, figé dans le projet OpenAlex-PartenairePrive) : F. Référentiels pour le rattachement aux laboratoires
+
+- Financeurs couverts : Sans objet (référentiel)
+- Granularité : Institutions (EPE, universités membres associées, établissements-composantes), graduate schools, fédérations et unités : tutelles (participations, rôle, date), inclusions dans les graduate schools, RNSR, ROR
+- Clé de rattachement labo : Code RNSR (colonne nns)
+- Couverture : État du 13/10/2026 ; volume constaté : 267 lignes (7 institutions, 18 graduate schools, 7 fédérations, 235 unités) ; aucune faculté
+- Formats : CSV irrégulier (lignes terminées par « ; ») : lecture par lire_crisalid() du projet source ; licence : Usage interne Université Paris-Saclay (dépôt privé) ; table non recopiée dans ce dépôt public
+- Endpoint : `Fichier data/referentiel/structures_crisalidin.csv du dépôt privé RJMILLMAN/OpenAlex-PartenairePrive, lu depuis un clone local ; SHA-256 9e4a3704abbad65c2154b43b4f1c988d55a1544d68b4936d9a7d626b2052c950`
+- Accès MCP : Aucun
+- data.gouv.fr : n/a ; autre portail : n/a
+- Statut : Testé le 08/12/2026 ; priorité 2
+- Remarques : Contrôle croisé des tutelles des structures en revue (D-14, 08/12/2026). Ne contient pas le rattachement aux facultés. Non chargé en base.
+- Liens :
+  - <https://github.com/RJMILLMAN/OpenAlex-PartenairePrive/blob/main/data/referentiel/structures_crisalidin.csv>
 
 
 ## Lot 2

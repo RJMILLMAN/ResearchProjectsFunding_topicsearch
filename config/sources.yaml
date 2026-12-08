@@ -1299,3 +1299,25 @@ sources:
   urls:
   - https://github.com/RJMILLMAN/OpenAlex-PartenairePrive/blob/main/data/export/cdp/laboratoires.csv
   - https://github.com/RJMILLMAN/OpenAlex-PartenairePrive/blob/main/data/export/Dictionnaire.md
+- id: S57
+  bloc: F. Référentiels pour le rattachement aux laboratoires
+  nom: 'Référentiel des structures CRISalid (DiBISO), table data/referentiel/structures_crisalidin.csv du projet OpenAlex-PartenairePrive'
+  producteur: Université Paris-Saclay (DiBISO), référentiel CRISalid du 13/10/2026, figé dans le projet OpenAlex-PartenairePrive
+  financeurs_couverts: Sans objet (référentiel)
+  granularite: 'Institutions (EPE, universités membres associées, établissements-composantes), graduate schools, fédérations et unités : tutelles (participations, rôle, date), inclusions dans les graduate schools, RNSR, ROR'
+  cle_rattachement_labo: Code RNSR (colonne nns)
+  couverture_temporelle: État du 13/10/2026
+  volume_constate: 267 lignes (7 institutions, 18 graduate schools, 7 fédérations, 235 unités) ; aucune faculté
+  formats: 'CSV irrégulier (lignes terminées par « ; ») : lecture par lire_crisalid() du projet source'
+  endpoint: 'Fichier data/referentiel/structures_crisalidin.csv du dépôt privé RJMILLMAN/OpenAlex-PartenairePrive, lu depuis un clone local ; SHA-256 9e4a3704abbad65c2154b43b4f1c988d55a1544d68b4936d9a7d626b2052c950'
+  acces_mcp: Aucun
+  datagouv: ''
+  autre_portail: ''
+  url: https://github.com/RJMILLMAN/OpenAlex-PartenairePrive/blob/main/data/referentiel/structures_crisalidin.csv
+  licence: Usage interne Université Paris-Saclay (dépôt privé) ; table non recopiée dans ce dépôt public
+  statut_verification: Testé le 08/12/2026
+  priorite: 2
+  remarques: Contrôle croisé des tutelles des structures en revue (D-14, 08/12/2026). Ne contient pas le rattachement aux facultés. Non chargé en base.
+  lot: lot-1
+  urls:
+  - https://github.com/RJMILLMAN/OpenAlex-PartenairePrive/blob/main/data/referentiel/structures_crisalidin.csv

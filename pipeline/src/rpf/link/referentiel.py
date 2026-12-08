@@ -38,8 +38,21 @@ ETAB_NODES = {
     "École normale supérieure Paris-Saclay": "ETAB-ENS-PARIS-SACLAY",
     "Institut d'Optique Graduate School": "ETAB-IOGS",
 }
-# Statuts de la validation DiReV du 19/11/2026 qui appellent une décision du porteur
-DIREV_TO_REVIEW = {"en_attente", "suppression_validee_2026-11-19"}
+MIXED_TYPES = {"Unité mixte", "Unité mixte internationale"}
+# Validation DiReV du 19/11/2026 : la dernière validation fait foi (décision du porteur du 25/11/2026).
+# « en_attente » ne porte que sur le sigle au RNSR (appartenance validée) ; « suppression_validee » :
+# structure fermée, conservée pour l'historique des projets mais marquée inactive.
+DIREV_CLOSED = "suppression_validee_2026-11-19"
+REASON_NO_TUTELLE = "Aucune tutelle du périmètre dans la source : rattachement au seul nœud LABO"
+REASON_UNIV_ONLY = (
+    "Unité propre d'une université membre associée (UVSQ / Évry), sans organisme, vérifiée dans CRISalid : "
+    "affectation GE à confirmer (D-14)"
+)
+REASON_KEPT = (
+    "Conservée sur décision du porteur du 08/12/2026 : unité mixte UVSQ / Évry dont le partenaire n'est pas "
+    "un organisme du périmètre, à vérifier (D-14)"
+)
+REASON_NO_RULE = "Tutelles du périmètre sans règle GE / ETAB applicable : rattachement au seul nœud LABO"
 
 
 @dataclass(frozen=True)
@@ -58,6 +71,7 @@ class Assignment:
     nodes: list[str] = field(default_factory=list)
     reviews: list[str] = field(default_factory=list)
     has_org: bool = True
+    active: bool = True
 
 
 def file_sha256(path: Path) -> str:
@@ -95,22 +109,29 @@ def assign(row: dict) -> Assignment:
 
     if EPE in names:
         a.nodes.append("GE-COMPOSANTES-PE")
+    kind = row["type_rnsr"].strip()
+    only_organisms = bool(tutelles) and len(organisms) == len(tutelles)
     if names & UNIV_GE and organisms:
         a.nodes.append("GE-UMR-UVSQ-UEVE")
-    if row["type_rnsr"].strip() == "Unité propre" and tutelles and len(organisms) == len(tutelles):
+    elif names & UNIV_GE and kind in MIXED_TYPES:
+        a.nodes.append("GE-UMR-UVSQ-UEVE")
+        a.reviews.append(REASON_KEPT)
+    if kind == "Unité propre" and only_organisms:
         a.nodes.append("GE-UNITES-PROPRES-ORGANISMES")
+    if kind != "Unité propre" and only_organisms:
+        a.nodes.append("GE-UMR-ORGANISMES")
     etabs = sorted(ETAB_NODES[n] for n in names if n in ETAB_NODES)
     if etabs:
         a.nodes.append("GE-ETAB-COMPOSANTES")
         a.nodes.extend(etabs)
 
     if not tutelles:
-        a.reviews.append("Aucune tutelle du périmètre dans la source : rattachement au seul nœud LABO")
+        a.reviews.append(REASON_NO_TUTELLE)
     elif len(a.nodes) == 1:
-        a.reviews.append("Tutelles du périmètre sans règle GE / ETAB applicable : rattachement au seul nœud LABO")
-    direv = row.get("validation_direv_2026_11_19", "").strip()
-    if direv in DIREV_TO_REVIEW:
-        a.reviews.append(f"Validation DiReV du 19/11/2026 : {direv}")
+        univ_only = {t.nature for t in tutelles} == {"UNIV"} and kind == "Unité propre"
+        a.reviews.append(REASON_UNIV_ONLY if univ_only else REASON_NO_RULE)
+    if row.get("validation_direv_2026_11_19", "").strip() == DIREV_CLOSED:
+        a.active = False
     return a
 
 
@@ -163,7 +184,7 @@ def build_sql(rows: list[dict], perimeters: dict) -> tuple[str, Counter]:
     labs, reviews = [], []
     for a in assignments:
         if a.has_org:
-            labs.append({"r": a.rnsr, "a": a.acronym, "n": a.name, "p": a.nodes})
+            labs.append({"r": a.rnsr, "a": a.acronym, "n": a.name, "p": a.nodes, "i": a.active})
             stats["structures_chargees"] += 1
             for node in a.nodes:
                 stats["LABO" if node.startswith("LABO-") else node] += 1
@@ -176,15 +197,15 @@ def build_sql(rows: list[dict], perimeters: dict) -> tuple[str, Counter]:
     stmts += [
         (
             "create temp table tmp_labs on commit drop as select * from jsonb_to_recordset("
-            f"{lab_rows}) as x(r text, a text, n text, p text[])"
+            f"{lab_rows}) as x(r text, a text, n text, p text[], i boolean)"
         ),
         (
             "insert into perimeter_node (establishment_code, node_code, scale_code, label) "
             f"select {_q(code)}, 'LABO-' || r, 'LABO', a from tmp_labs on conflict do nothing"
         ),
         (
-            "insert into organization (org_id, kind, name, acronym, rnsr) "
-            "select 'rnsr:' || r, 'structure_recherche', n, a, r from tmp_labs on conflict (org_id) do nothing"
+            "insert into organization (org_id, kind, name, acronym, rnsr, is_active) "
+            "select 'rnsr:' || r, 'structure_recherche', n, a, r, i from tmp_labs on conflict (org_id) do nothing"
         ),
         (
             "insert into org_perimeter (establishment_code, org_id, node_code, assigned_by) "

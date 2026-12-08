@@ -47,9 +47,20 @@ def test_no_tutelle_goes_to_review_never_guessed():
     assert a.reviews and a.reviews[0].startswith("Aucune tutelle")
 
 
-def test_university_without_organism_goes_to_review():
-    a = ref.assign(row(tutelles_perimetre="Université d'Évry Val-d'Essonne (UNIV, principale, 2010-)"))
-    assert a.nodes == ["LABO-201521272L"] and "sans règle" in a.reviews[0]
+def test_university_unite_propre_without_organism_goes_to_review():
+    evry = "Université d'Évry Val-d'Essonne (UNIV, principale, 2010-)"
+    a = ref.assign(row(type_rnsr="Unité propre", tutelles_perimetre=evry))
+    assert a.nodes == ["LABO-201521272L"] and a.reviews == [ref.REASON_UNIV_ONLY]
+
+
+def test_university_mixed_unit_without_organism_is_kept_with_review():
+    a = ref.assign(row(tutelles_perimetre=f"{UVSQ} (UNIV, principale, 2020-)"))
+    assert a.nodes == ["LABO-201521272L", "GE-UMR-UVSQ-UEVE"] and a.reviews == [ref.REASON_KEPT]
+
+
+def test_mixed_unit_between_organisms_is_ge():
+    a = ref.assign(row(tutelles_perimetre="CEA (organisme, principale, 2020-) | CNRS (organisme, associée, 2020-)"))
+    assert a.nodes == ["LABO-201521272L", "GE-UMR-ORGANISMES"] and not a.reviews
 
 
 def test_invalid_rnsr_is_not_loaded():
@@ -57,10 +68,12 @@ def test_invalid_rnsr_is_not_loaded():
     assert not a.has_org and a.nodes == [] and a.reviews
 
 
-def test_direv_status_flagged():
-    a = ref.assign(row(tutelles_perimetre=f"CNRS (organisme, principale, 2020-) | {EPE_ASSOC}",
-                       validation_direv_2026_11_19="en_attente"))
-    assert any("DiReV" in r for r in a.reviews)
+def test_direv_last_validation_applies():
+    tut = f"CNRS (organisme, principale, 2020-) | {EPE_ASSOC}"
+    pending = ref.assign(row(tutelles_perimetre=tut, validation_direv_2026_11_19="en_attente"))
+    closed = ref.assign(row(tutelles_perimetre=tut, validation_direv_2026_11_19=ref.DIREV_CLOSED))
+    assert pending.active and not pending.reviews
+    assert not closed.active and not closed.reviews and "GE-COMPOSANTES-PE" in closed.nodes
 
 
 def test_build_sql_is_deterministic_and_has_no_semicolon_in_values():

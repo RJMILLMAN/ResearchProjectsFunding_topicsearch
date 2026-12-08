@@ -24,4 +24,5 @@ Pour en créer une : `python scripts/new_journal_entry.py "titre court"` (voir [
 | [0007](journal/0007_2026-12-08_vercel-build-de-diagnostic-arborescence.md) | 2026-12-08 | Vercel : build de diagnostic (arborescence) |
 | [0008](journal/0008_2026-12-08_vercel-dossier-racine-du-projet-corrige.md) | 2026-12-08 | Vercel : dossier racine du projet corrigé |
 | [0009](journal/0009_2026-12-08_m1-2-perimetre-upsaclay-charge-depuis-s56-d-06.md) | 2026-12-08 | M1.2 : périmètre UPSACLAY chargé depuis S56 (D-06) |
+| [0010](journal/0010_2026-12-08_d-14-premieres-decisions-du-porteur-appliquees.md) | 2026-12-08 | D-14 : premières décisions du porteur appliquées |
 <!-- nouvelles entrées au-dessus de cette ligne -->

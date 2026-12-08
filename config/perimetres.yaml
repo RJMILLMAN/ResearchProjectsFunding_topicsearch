@@ -29,11 +29,14 @@ echelles:
         regle: "Toute structure rattachée à une composante de l'établissement principal (voir échelle PE)."
       - code: GE-UMR-UVSQ-UEVE
         libelle: "UMR organismes × UVSQ/UEVE"
-        regle: "UMR associant un organisme national (CNRS, Inserm, INRAE, CEA, Inria...) et l'UVSQ ou l'Université d'Évry (UEVE)."
+        regle: "UMR associant un organisme national (CNRS, Inserm, INRAE, CEA, Inria...) et l'UVSQ ou l'Université d'Évry (UEVE). Les unités mixtes UVSQ / Évry dont le partenaire n'est pas un organisme du périmètre y sont conservées et signalées à vérifier (décision du porteur du 08/12/2026, D-14)."
         ror_universites: ["https://ror.org/03mkjjy25", "https://ror.org/00e96v939"]   # UVSQ, UEVE ; vérifié API ROR 07/12/2026
       - code: GE-UNITES-PROPRES-ORGANISMES
         libelle: "Unités propres des organismes"
         regle: "Unités propres (UPR, UR...) des organismes nationaux situées dans le périmètre."
+      - code: GE-UMR-ORGANISMES
+        libelle: "Unités mixtes entre organismes"
+        regle: "Unités mixtes dont toutes les tutelles du périmètre sont des organismes nationaux (CEA, CNRS, Inserm, INRAE, Inria, ONERA, IHES...), sans université ; un partenaire hors périmètre est admis. Ajout du 08/12/2026 (décision du porteur, D-14 : une unité partagée entre institutions du GE fait partie du GE)."
       - code: GE-ETAB-COMPOSANTES
         libelle: "Établissements-composantes"
         regle: "Structures dont une tutelle est un établissement-composante (voir échelle ETAB)."

@@ -1,7 +1,7 @@
 # todo-list.md
 
 Feuille de route **défensive** : elle sert autant à dire ce qu'on ne fait pas qu'à suivre ce qu'on fait.
-Dernière révision : 08/12/2026 (journal [0009](journal/0009_2026-12-08_m1-2-perimetre-upsaclay-charge-depuis-s56-d-06.md)).
+Dernière révision : 08/12/2026 (journal [0010](journal/0010_2026-12-08_d-14-premieres-decisions-du-porteur-appliquees.md)).
 
 ---
 
@@ -40,7 +40,7 @@ Dernière révision : 08/12/2026 (journal [0009](journal/0009_2026-12-08_m1-2-pe
 | D-10 | Licence du dépôt et des données dérivées | Code MIT, données Licence Ouverte 2.0 (sous réserve des licences sources) | Publication | Porteur | Ouverte |
 | D-11 | Référentiel des thématiques affichées (hors topic modeling) | Nomenclatures des financeurs (CES ANR, panels ERC, clusters Horizon) puis alignement sur les 63 thématiques UPSaclay (ENT0001-ENT0063) | M3.4, M6 | Porteur | Ouverte |
 | D-12 | Vocation nationale : plusieurs établissements, chacun avec son périmètre | Code d'établissement dans le schéma dès maintenant (pas de migration après chargement) ; interface de chargement reportée en M9 | M1.1, M9 | Porteur | **Décidée le 08/12/2026** ([journal 0003](journal/0003_2026-12-08_m1-1-schema-valide-et-cree-sur-neon-d-12-d-13.md)). En échange : rien n'est retiré, seule l'interface multi-établissements est ajoutée, en M9 après M7 |
-| D-14 | Affectation des structures sans règle GE (66) et rattachement aux facultés (PE-FAC-*) | Propositions par catégorie dans [`docs/perimetres.md`](docs/perimetres.md) (unités propres UVSQ / Évry 23, UMR entre organismes 11, UMR université sans organisme 4, sans tutelle 28) ; facultés : table labo → faculté à fournir | M1.2 | Porteur | Ouverte (71 entrées en `review_queue`) |
+| D-14 | Affectation des structures sans règle GE et rattachement aux facultés (PE-FAC-*) | Cas par catégorie dans [`docs/perimetres.md`](docs/perimetres.md) | M1.2 | Porteur | **Partiellement décidée le 08/12/2026** ([journal 0010](journal/0010_2026-12-08_d-14-premieres-decisions-du-porteur-appliquees.md)) : unités mixtes entre organismes dans le GE (nœud `GE-UMR-ORGANISMES`), unités mixtes UVSQ / Évry à partenaire hors périmètre conservées à vérifier, dernière validation DiReV appliquée. Restent ouverts : unités propres UVSQ / Évry (23), structures sans tutelle (28), source des facultés (absente de S56 et de CRISalid) ; 56 entrées en `review_queue` |
 | D-13 | Stockage des données brutes hors de la base (plafond de 1 Go) | Stockage objet S3 de Neon (bêta, 5 Go) ; repli : archives compressées versées par lots dans le dépôt ; cible : stockage S3 des serveurs de l'Université | M2.8, M4.2 | Porteur | **Décidée le 08/12/2026** ([journal 0003](journal/0003_2026-12-08_m1-1-schema-valide-et-cree-sur-neon-d-12-d-13.md)) |
 
 ---
@@ -61,7 +61,7 @@ Dernière révision : 08/12/2026 (journal [0009](journal/0009_2026-12-08_m1-2-pe
 *Definition of Done* : le schéma est créé sur la base cible, les tables `organization`, `establishment` (UPSACLAY), `perimeter_scale`, `perimeter_node`, `org_perimeter`, `funder` sont peuplées, et une requête renvoie la liste des labos de chaque nœud de périmètre.
 
 - [x] M1.1 Valider [`db/schema.sql`](db/schema.sql) (revue porteur) et le créer sur la base cible : validé et appliqué sur Neon `production` le 08/12/2026, 16 tables, 3 vues ([journal 0003](journal/0003_2026-12-08_m1-1-schema-valide-et-cree-sur-neon-d-12-d-13.md))
-- [ ] M1.2 Importer les laboratoires du périmètre et leurs rattachements aux nœuds GE / PE / ETAB. Fait le 08/12/2026 depuis S56 : établissement UPSACLAY, 4 échelles, 273 nœuds, 258 laboratoires, 548 rattachements, 71 cas en revue ([journal 0009](journal/0009_2026-12-08_m1-2-perimetre-upsaclay-charge-depuis-s56-d-06.md)). Reste : facultés et cas en revue — *bloqué par D-14*
+- [ ] M1.2 Importer les laboratoires du périmètre et leurs rattachements aux nœuds GE / PE / ETAB. Fait le 08/12/2026 depuis S56 : établissement UPSACLAY, 4 échelles, 274 nœuds, 258 laboratoires (2 inactives), 563 rattachements, 56 cas ouverts en revue ([journal 0009](journal/0009_2026-12-08_m1-2-perimetre-upsaclay-charge-depuis-s56-d-06.md), [journal 0010](journal/0010_2026-12-08_d-14-premieres-decisions-du-porteur-appliquees.md)). Reste : facultés et cas en revue — *bloqué par D-14*
 - [ ] M1.3 Charger les financeurs depuis [`config/financeurs.yaml`](config/financeurs.yaml)
 - [ ] M1.4 Charger les institutions (tutelles, établissements-composantes, UVSQ, UEVE) avec SIREN, ROR, PIC, identifiants Paysage
 - [ ] M1.5 Table des dispositifs (`funding_instrument`) amorcée pour ANR et Horizon Europe
