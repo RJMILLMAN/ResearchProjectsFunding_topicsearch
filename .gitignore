@@ -26,3 +26,6 @@ node_modules/
 ~$*.xlsx
 ~$*.pptx
 .neon
+
+# Sortie de build Vercel (page d'attente copiée depuis app/placeholder, jusqu'à M3.1)
+/public/
