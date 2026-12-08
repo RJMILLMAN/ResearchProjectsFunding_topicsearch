@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "git": {
-    "deploymentEnabled": false
-  }
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "echo 'Aucun build avant M3.1 : page statique app/placeholder'",
+  "outputDirectory": "app/placeholder"
 }
