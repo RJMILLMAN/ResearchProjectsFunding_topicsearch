@@ -1,6 +1,6 @@
 # Application : tableau de bord (Next.js sur Vercel)
 
-Statut : **non initialisée**. Démarre au jalon M3 de [`todo-list.md`](../todo-list.md), après M2 et la levée des décisions D-02 (plan Vercel) et D-09 (visibilité).
+Statut : **non initialisée**. Les déploiements automatiques Vercel sont suspendus par [`../vercel.json`](../vercel.json) jusqu'à M3.1 (sans application, chaque push échouait au build). Démarre au jalon M3 de [`todo-list.md`](../todo-list.md), après M2 et la levée des décisions D-02 (plan Vercel) et D-09 (visibilité).
 
 ## Vues prévues (M3, lot 1 uniquement)
 

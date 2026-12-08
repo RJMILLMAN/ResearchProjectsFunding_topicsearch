@@ -84,7 +84,7 @@ Sources du lot 1 : S01 scanR, S09 ANR_01, S10 ANR_02, S28-S31 PCRI (Horizon Euro
 
 *Definition of Done* : application déployée (accès selon D-09), quatre vues fonctionnelles, chaque graphique exportable en PNG, chiffres identiques au rapport de couverture.
 
-- [ ] M3.1 Initialiser l'app Next.js dans [`app/`](app/README.md) et la connexion en lecture seule à la base — *bloqué par D-02*
+- [ ] M3.1 Initialiser l'app Next.js dans [`app/`](app/README.md) et la connexion en lecture seule à la base — *bloqué par D-02*. Côté Vercel : régler le répertoire racine du projet sur `app/` et le préréglage sur Next.js (aujourd'hui « Python », détecté par erreur), puis retirer `git.deploymentEnabled: false` de [`vercel.json`](vercel.json) ([journal 0004](journal/0004_2026-12-08_vercel-deploiements-automatiques-suspendus-jusqu-a.md))
 - [ ] M3.2 Vue par périmètre institutionnel (GE / PE / ETAB / labo)
 - [ ] M3.3 Vue financeurs : nombre de contrats par financeur, nombre de dispositifs — *bloqué par D-03*
 - [ ] M3.4 Vue thématiques à partir des nomenclatures des financeurs — *bloqué par D-11*

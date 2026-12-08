@@ -18,4 +18,5 @@ Pour en créer une : `python scripts/new_journal_entry.py "titre court"` (voir [
 | [0001](journal/0001_2026-12-07_structure-initiale.md) | 2026-12-07 | Structure initiale |
 | [0002](journal/0002_2026-12-08_d-01-base-neon-et-connexion-du-pipeline.md) | 2026-12-08 | D-01 : base Neon et connexion du pipeline |
 | [0003](journal/0003_2026-12-08_m1-1-schema-valide-et-cree-sur-neon-d-12-d-13.md) | 2026-12-08 | M1.1 : schéma validé et créé sur Neon (D-12, D-13) |
+| [0004](journal/0004_2026-12-08_vercel-deploiements-automatiques-suspendus-jusqu-a.md) | 2026-12-08 | Vercel : déploiements automatiques suspendus jusqu'à M3 |
 <!-- nouvelles entrées au-dessus de cette ligne -->
