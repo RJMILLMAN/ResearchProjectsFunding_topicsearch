@@ -27,7 +27,7 @@ Si la demande en cours ne correspond à aucune tâche du jalon actif : le dire, 
 - **Données** : pas de données brutes dans git (`data/raw/`, `data/staging/` sont ignorés). Seuls les référentiels légers et la configuration sont versionnés.
 - **Rattachement** : une participation non résolue va dans `review_queue`. Jamais de rattachement « au plus probable ».
 - **Dédoublonnage** : suivre [`docs/dedoublonnage.md`](docs/dedoublonnage.md). Toute fusion floue est proposée, jamais appliquée automatiquement.
-- **Secrets** : uniquement via variables d'environnement (voir [`.env.example`](.env.example)). Jamais de `.env` commité.
+- **Secrets** : uniquement via variables d'environnement (voir [`.env.example`](.env.example)). Jamais de `.env` commité. Ne jamais afficher une chaîne de connexion (dans un message, un log ou une sortie de commande) : passer par `rpf.db.redact`.
 
 ## Journal : une entrée par commit
 
@@ -46,6 +46,10 @@ cd pipeline && pip install -e ".[dev]"
 pytest                                   # tests
 rpf sources --lot lot-1                  # liste les sources d'un lot
 rpf ingest --source S01                  # (M2) ingestion d'une source
+rpf db check                             # teste la connexion directe à Neon (sans afficher la chaîne)
+
+# Base Neon (projet lié dans .neon, non versionné)
+neon env pull                            # écrit DATABASE_URL / DATABASE_URL_UNPOOLED dans .env.local
 
 # Documentation
 python scripts/render_sources_doc.py     # régénère docs/sources.md

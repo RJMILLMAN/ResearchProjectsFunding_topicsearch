@@ -22,5 +22,6 @@ jobs:
       - name: Ingestion
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
           CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
         run: rpf ingest --source "${{ github.event.inputs.source }}"

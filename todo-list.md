@@ -1,7 +1,7 @@
 # todo-list.md
 
 Feuille de route **défensive** : elle sert autant à dire ce qu'on ne fait pas qu'à suivre ce qu'on fait.
-Dernière révision : 07/12/2026 (journal [0001](journal/0001_2026-12-07_structure-initiale.md)).
+Dernière révision : 08/12/2026 (journal [0002](journal/0002_2026-12-08_d-01-base-neon-et-connexion-du-pipeline.md)).
 
 ---
 
@@ -28,7 +28,7 @@ Dernière révision : 07/12/2026 (journal [0001](journal/0001_2026-12-07_structu
 
 | ID | Question | Proposition par défaut | Bloque | Décideur | Statut |
 |---|---|---|---|---|---|
-| D-01 | Hébergement de la base | Postgres managé gratuit (Neon via Vercel Marketplace) ; Parquet en sortie de pipeline | M1.1, M2.6 | Porteur | Ouverte |
+| D-01 | Hébergement de la base | Postgres managé gratuit (Neon via Vercel Marketplace) ; Parquet en sortie de pipeline | M1.1, M2.6 | Porteur | **Décidée le 08/12/2026** : Neon Free, région AWS Europe Central 1 (Francfort), branche `production` ([journal 0002](journal/0002_2026-12-08_d-01-base-neon-et-connexion-du-pipeline.md)) |
 | D-02 | Plan Vercel : le plan Hobby est réservé à un usage non commercial ; usage institutionnel compatible ? | Vérifier les conditions ; sinon compte institutionnel | M3 | Porteur / DSI | Ouverte |
 | D-03 | Unité de compte « contrat » : projet distinct ou participation (projet × structure) ? | Afficher les deux, défaut = projets distincts par périmètre | M2.5, M3 | Porteur | Ouverte |
 | D-04 | Montants : coût total, aide totale ou aide reçue par le partenaire ? | Aide reçue par le partenaire quand la source la donne, sinon aide totale signalée comme telle | M3 | Porteur | Ouverte |
@@ -57,7 +57,7 @@ Dernière révision : 07/12/2026 (journal [0001](journal/0001_2026-12-07_structu
 
 *Definition of Done* : le schéma est créé sur la base cible, les tables `organization`, `perimeter_node`, `org_perimeter`, `funder` sont peuplées, et une requête renvoie la liste des labos de chaque nœud de périmètre.
 
-- [ ] M1.1 Valider [`db/schema.sql`](db/schema.sql) (revue porteur) et le créer sur la base cible — *bloqué par D-01*
+- [ ] M1.1 Valider [`db/schema.sql`](db/schema.sql) (revue porteur) et le créer sur la base cible. Connexion prête (`rpf db check`, [journal 0002](journal/0002_2026-12-08_d-01-base-neon-et-connexion-du-pipeline.md)) ; reste la revue du schéma
 - [ ] M1.2 Importer les laboratoires du périmètre (RNSR + CRAFT) et leurs rattachements aux nœuds GE / PE / ETAB — *bloqué par D-06*
 - [ ] M1.3 Charger les financeurs depuis [`config/financeurs.yaml`](config/financeurs.yaml)
 - [ ] M1.4 Charger les institutions (tutelles, établissements-composantes, UVSQ, UEVE) avec SIREN, ROR, PIC, identifiants Paysage
@@ -92,6 +92,7 @@ Sources du lot 1 : S01 scanR, S09 ANR_01, S10 ANR_02, S28-S31 PCRI (Horizon Euro
 
 *Definition of Done* : exécution planifiée qui tourne seule pendant 4 semaines, chaque exécution trace son `ingestion_run`, une alerte en cas d'échec.
 
+- [ ] M4.0 **Rappel secrets (avant toute ingestion automatique)** : créer les secrets GitHub `DATABASE_URL` et `DATABASE_URL_UNPOOLED` (branche Neon `production`, lus par [`.github/workflows/ingest.yml`](.github/workflows/ingest.yml)) et remplir `.env.local` sur le poste du porteur (`neon login` puis `neon env pull`). Aujourd'hui `.env.local` n'est qu'un placeholder vide, et la clé d'API Neon est un secret réseau de l'environnement cloud, inutilisé ([journal 0002](journal/0002_2026-12-08_d-01-base-neon-et-connexion-du-pipeline.md)). À faire aussi si une ingestion manuelle est lancée depuis GitHub Actions en M2
 - [ ] M4.1 Activer la planification dans [`.github/workflows/ingest.yml`](.github/workflows/ingest.yml)
 - [ ] M4.2 Mode incrémental (hash des enregistrements sources) et historique des exécutions
 - [ ] M4.3 Alerte en cas d'échec ou de variation anormale des volumes

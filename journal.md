@@ -16,4 +16,5 @@ Pour en créer une : `python scripts/new_journal_entry.py "titre court"` (voir [
 | N° | Date | Titre |
 |---|---|---|
 | [0001](journal/0001_2026-12-07_structure-initiale.md) | 2026-12-07 | Structure initiale |
+| [0002](journal/0002_2026-12-08_d-01-base-neon-et-connexion-du-pipeline.md) | 2026-12-08 | D-01 : base Neon et connexion du pipeline |
 <!-- nouvelles entrées au-dessus de cette ligne -->
