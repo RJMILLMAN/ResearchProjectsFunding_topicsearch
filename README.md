@@ -1,13 +1,13 @@
 # ResearchProjectsFunding_topicsearch
 
-Base de données des **projets de recherche financés** des laboratoires de l'Université Paris-Saclay, construite à partir de sources ouvertes (ANR, Commission européenne, scanR, INCa, ministère de la Santé, Région Île-de-France...), dédoublonnée, rattachée aux structures de recherche et aux institutions, et mise à jour régulièrement. Restitution prévue dans un tableau de bord déployé sur Vercel.
+Base de données des **projets de recherche financés**, à vocation nationale (chaque établissement définit son périmètre ; l'Université Paris-Saclay est le premier établissement chargé), construite à partir de sources ouvertes (ANR, Commission européenne, scanR, INCa, ministère de la Santé, Région Île-de-France...), dédoublonnée, rattachée aux structures de recherche et aux institutions, et mise à jour régulièrement. Restitution prévue dans un tableau de bord déployé sur Vercel.
 
-> **Statut : cadrage (jalon M0 terminé, M1 en cours).** Aucune donnée n'est encore ingérée. Voir [`todo-list.md`](todo-list.md).
+> **Statut : jalon M1 en cours.** Base Neon (PostgreSQL 18) créée avec le schéma validé (M1.1) ; aucune donnée n'est encore ingérée. Voir [`todo-list.md`](todo-list.md).
 
 ## Ce que le projet doit produire
 
-1. Une base PostgreSQL de projets dédoublonnés, avec la provenance de chaque enregistrement ([`db/schema.sql`](db/schema.sql)).
-2. Un rattachement de chaque participation à un laboratoire (RNSR) ou une institution, et aux périmètres de l'université ([`config/perimetres.yaml`](config/perimetres.yaml)) :
+1. Une base PostgreSQL (Neon) de projets dédoublonnés, avec la provenance de chaque enregistrement et de chaque participation ([`db/schema.sql`](db/schema.sql)) ; les données brutes restent hors base, sur un stockage objet S3.
+2. Un rattachement de chaque participation à un laboratoire (RNSR) ou une institution, et aux périmètres de chaque établissement. Périmètres de l'Université Paris-Saclay ([`config/perimetres.yaml`](config/perimetres.yaml)) :
    - **GE** : grand établissement (composantes du PE, UMR organismes × UVSQ / UEVE, unités propres des organismes, établissements-composantes) ;
    - **PE** : facultés (Droit-Économie-Gestion, Médecine, Pharmacie, Sciences, Sciences du Sport) et signatures (ancienne signature Paris-Sud, signature générique) ;
    - **ETAB** : AgroParisTech, CentraleSupélec, ENS Paris-Saclay, Institut d'Optique Graduate School ;
@@ -39,7 +39,7 @@ Base de données des **projets de recherche financés** des laboratoires de l'Un
 ├── db/schema.sql            schéma PostgreSQL cible
 ├── pipeline/                package Python « rpf » (connecteurs, dédoublonnage, rattachement)
 ├── app/                     application Next.js / Vercel (à initialiser en M3)
-├── data/                    données locales (raw/ et staging/ ignorés par git)
+├── data/                    données locales (raw/ et staging/ ignorés par git ; archives/ : repli D-13)
 ├── scripts/                 render_sources_doc.py, new_journal_entry.py
 └── .github/workflows/       ci.yml, ingest.yml (planification activée en M4)
 ```

@@ -1,7 +1,7 @@
 # todo-list.md
 
 Feuille de route **défensive** : elle sert autant à dire ce qu'on ne fait pas qu'à suivre ce qu'on fait.
-Dernière révision : 08/12/2026 (journal [0002](journal/0002_2026-12-08_d-01-base-neon-et-connexion-du-pipeline.md)).
+Dernière révision : 08/12/2026 (journal [0003](journal/0003_2026-12-08_m1-1-schema-valide-et-cree-sur-neon-d-12-d-13.md)).
 
 ---
 
@@ -39,6 +39,8 @@ Dernière révision : 08/12/2026 (journal [0002](journal/0002_2026-12-08_d-01-ba
 | D-09 | Visibilité de l'application : publique ou protégée (SSO université, protection Vercel) ? | Protégée par défaut | M3 | Porteur / VP | Ouverte |
 | D-10 | Licence du dépôt et des données dérivées | Code MIT, données Licence Ouverte 2.0 (sous réserve des licences sources) | Publication | Porteur | Ouverte |
 | D-11 | Référentiel des thématiques affichées (hors topic modeling) | Nomenclatures des financeurs (CES ANR, panels ERC, clusters Horizon) puis alignement sur les 63 thématiques UPSaclay (ENT0001-ENT0063) | M3.4, M6 | Porteur | Ouverte |
+| D-12 | Vocation nationale : plusieurs établissements, chacun avec son périmètre | Code d'établissement dans le schéma dès maintenant (pas de migration après chargement) ; interface de chargement reportée en M9 | M1.1, M9 | Porteur | **Décidée le 08/12/2026** ([journal 0003](journal/0003_2026-12-08_m1-1-schema-valide-et-cree-sur-neon-d-12-d-13.md)). En échange : rien n'est retiré, seule l'interface multi-établissements est ajoutée, en M9 après M7 |
+| D-13 | Stockage des données brutes hors de la base (plafond de 1 Go) | Stockage objet S3 de Neon (bêta, 5 Go) ; repli : archives compressées versées par lots dans le dépôt ; cible : stockage S3 des serveurs de l'Université | M2.8, M4.2 | Porteur | **Décidée le 08/12/2026** ([journal 0003](journal/0003_2026-12-08_m1-1-schema-valide-et-cree-sur-neon-d-12-d-13.md)) |
 
 ---
 
@@ -55,9 +57,9 @@ Dernière révision : 08/12/2026 (journal [0002](journal/0002_2026-12-08_d-01-ba
 
 ### M1 : Référentiels et modèle de données
 
-*Definition of Done* : le schéma est créé sur la base cible, les tables `organization`, `perimeter_node`, `org_perimeter`, `funder` sont peuplées, et une requête renvoie la liste des labos de chaque nœud de périmètre.
+*Definition of Done* : le schéma est créé sur la base cible, les tables `organization`, `establishment` (UPSACLAY), `perimeter_scale`, `perimeter_node`, `org_perimeter`, `funder` sont peuplées, et une requête renvoie la liste des labos de chaque nœud de périmètre.
 
-- [ ] M1.1 Valider [`db/schema.sql`](db/schema.sql) (revue porteur) et le créer sur la base cible. Connexion prête (`rpf db check`, [journal 0002](journal/0002_2026-12-08_d-01-base-neon-et-connexion-du-pipeline.md)) ; reste la revue du schéma
+- [x] M1.1 Valider [`db/schema.sql`](db/schema.sql) (revue porteur) et le créer sur la base cible : validé et appliqué sur Neon `production` le 08/12/2026, 16 tables, 3 vues ([journal 0003](journal/0003_2026-12-08_m1-1-schema-valide-et-cree-sur-neon-d-12-d-13.md))
 - [ ] M1.2 Importer les laboratoires du périmètre (RNSR + CRAFT) et leurs rattachements aux nœuds GE / PE / ETAB — *bloqué par D-06*
 - [ ] M1.3 Charger les financeurs depuis [`config/financeurs.yaml`](config/financeurs.yaml)
 - [ ] M1.4 Charger les institutions (tutelles, établissements-composantes, UVSQ, UEVE) avec SIREN, ROR, PIC, identifiants Paysage
@@ -75,7 +77,8 @@ Sources du lot 1 : S01 scanR, S09 ANR_01, S10 ANR_02, S28-S31 PCRI (Horizon Euro
 - [ ] M2.4 Normalisation vers le schéma de staging ([`pipeline/src/rpf/models.py`](pipeline/src/rpf/models.py))
 - [ ] M2.5 Dédoublonnage par clé native (code ANR, numéro de grant UE, DOI de projet) — règles dans [`docs/dedoublonnage.md`](docs/dedoublonnage.md)
 - [ ] M2.6 Rattachement des participations aux structures et nœuds de périmètre ; file de revue
-- [ ] M2.7 Rapport de couverture et contrôle croisé sur 3 à 5 labos pilotes (liste à fixer avec le porteur)
+- [ ] M2.7 Rapport de couverture et contrôle croisé sur 3 à 5 labos pilotes (liste à fixer avec le porteur) ; provenance par participation via `participation_source` et la vue `mart_participation_sources`
+- [ ] M2.8 Écriture des données brutes hors base (D-13) : Parquet par source et par exécution sur le stockage objet Neon (`s3://`, compatible avec un stockage S3 de l'Université) ; repli : archives compressées versées par lots dans `data/archives/` (`repo://`) par un script PowerShell contrôlé (empreintes SHA-256, état du dépôt vérifié, envoi sur `main` sans `--force`), sur le modèle fourni par le porteur. Variables d'accès S3 propres à Neon (noms distincts des `AWS_*` déjà présents dans l'environnement cloud)
 
 ### M3 : Tableau de bord MVP (Vercel), lot 1 uniquement
 
@@ -116,6 +119,17 @@ Sources du lot 1 : S01 scanR, S09 ANR_01, S10 ANR_02, S28-S31 PCRI (Horizon Euro
 
 - [ ] M7.1 Recevoir le modèle — *bloqué par D-08*
 - [ ] M7.2 Export complet du tableau de bord vers PPTX (une diapositive par vue, sources en pied de page)
+
+### M9 : Plusieurs établissements (D-12)
+
+Démarre après M7 (un seul jalon actif à la fois). Le schéma est déjà prêt (tables `establishment`, `perimeter_scale`, `perimeter_node`, `org_perimeter`).
+
+*Definition of Done* : un second établissement définit son périmètre sans intervention dans le code, ses vues ne mélangent aucun chiffre avec celles de Paris-Saclay.
+
+- [ ] M9.1 Schéma prédéfini du référentiel de structures (colonnes, identifiants acceptés RNSR / SIREN / ROR / Paysage, échelles et nœuds) avec gabarit CSV et règles de validation alignées sur les contraintes de la base
+- [ ] M9.2 Amorcer un périmètre par recherche rapide d'une institution (index des organisations scanR / Paysage, [S49](docs/sources.md#s49))
+- [ ] M9.3 Charger un référentiel par fichier CSV ou copier-coller, avec aperçu, validation et rapport d'erreurs (modèle d'interface : RawGraphs, <https://app.rawgraphs.io/>, <https://github.com/rawgraphs/rawgraphs-app>)
+- [ ] M9.4 Cloisonnement des vues par établissement dans l'application (dépend de D-09)
 
 ### M8 : Interface conversationnelle (conditionnelle)
 

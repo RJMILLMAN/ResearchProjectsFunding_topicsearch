@@ -1,9 +1,16 @@
--- Schéma PostgreSQL cible (≥ 14).
--- Statut : proposition M0, à valider en M1.1 (voir ../todo-list.md). Documentation : ../docs/modele-donnees.md
+-- Schéma PostgreSQL 18 (Neon, décision D-01). Base : neondb, branche production.
+-- Statut : validé par le porteur le 08/12/2026 (M1.1, journal 0003). Documentation : ../docs/modele-donnees.md
+-- Toute modification passe par une migration testée sur une branche Neon temporaire avant production.
 --
--- Couches : référentiels (organisations, périmètres, financeurs, dispositifs)
---           faits (projets, participations) + provenance (enregistrements sources)
---           enrichissements (topics) + exploitation (exécutions, file de revue, vues marts)
+-- Couches : référentiels (organisations, financeurs, dispositifs)
+--           périmètres par établissement (D-12 : chaque établissement définit les siens)
+--           faits (projets, participations) + provenance (exécutions, enregistrements sources)
+--           enrichissements (topics) + exploitation (file de revue, vues marts)
+--
+-- Données brutes (D-13) : hors de la base. source_record ne garde que l'empreinte et l'adresse
+-- du fichier brut (s3://... sur le stockage objet, ou repo:... pour une archive versée dans le dépôt).
+--
+-- Pas de point-virgule dans les commentaires : l'outil de migration découpe le script sur ce caractère.
 
 begin;
 
@@ -48,7 +55,12 @@ create table organization (
     is_active             boolean default true
 );
 
--- Tutelles et hiérarchies (labo -> tutelles, établissement -> composante...)
+create index organization_siren_idx   on organization (siren);
+create index organization_ror_idx     on organization (ror);
+create index organization_pic_idx     on organization (pic);
+create index organization_paysage_idx on organization (paysage_id);
+
+-- Tutelles et hiérarchies (labo vers tutelles, établissement vers composante...)
 create table organization_relation (
     child_org_id          text not null references organization,
     parent_org_id         text not null references organization,
@@ -58,24 +70,55 @@ create table organization_relation (
     primary key (child_org_id, parent_org_id, relation)
 );
 
-create table perimeter_node (
-    node_code             text primary key,             -- voir ../config/perimetres.yaml
-    scale                 text not null check (scale in ('GE', 'PE', 'ETAB', 'LABO')),
+-- ============================================================
+-- 2. Périmètres par établissement (D-12)
+-- ============================================================
+
+-- Établissement qui définit un périmètre (Université Paris-Saclay = UPSACLAY, premier chargé).
+-- Aucune valeur par défaut : chaque chargement nomme explicitement son établissement.
+create table establishment (
+    establishment_code    text primary key check (establishment_code ~ '^[A-Z0-9][A-Z0-9_-]{1,31}$'),
+    name                  text not null,
+    org_id                text references organization,   -- l'entité juridique, si elle est dans le référentiel
+    created_at            timestamptz not null default now()
+);
+
+-- Échelles propres à chaque établissement (pour UPSACLAY : GE, PE, ETAB, LABO)
+create table perimeter_scale (
+    establishment_code    text not null references establishment,
+    scale_code            text not null,
     label                 text not null,
-    parent_code           text references perimeter_node
+    sort_order            int not null default 0,
+    primary key (establishment_code, scale_code)
+);
+
+create table perimeter_node (
+    establishment_code    text not null references establishment,
+    node_code             text not null,                -- voir ../config/perimetres.yaml
+    scale_code            text not null,
+    label                 text not null,
+    parent_code           text,
+    primary key (establishment_code, node_code),
+    foreign key (establishment_code, scale_code) references perimeter_scale,
+    foreign key (establishment_code, parent_code) references perimeter_node
 );
 
 create table org_perimeter (
+    establishment_code    text not null,
     org_id                text not null references organization,
-    node_code             text not null references perimeter_node,
+    node_code             text not null,
     valid_from            date,
     valid_to              date,
-    assigned_by           text not null,                -- référentiel d'origine (CRAFT, RNSR, saisie porteur)
-    primary key (org_id, node_code)
+    assigned_by           text not null,                -- référentiel d'origine (CRAFT, RNSR, fichier chargé, saisie)
+    primary key (establishment_code, org_id, node_code),
+    foreign key (establishment_code, node_code) references perimeter_node
 );
 
+create index org_perimeter_node_idx on org_perimeter (establishment_code, node_code);
+create index org_perimeter_org_idx  on org_perimeter (org_id);
+
 -- ============================================================
--- 2. Faits : projets et participations (après dédoublonnage)
+-- 3. Faits : projets et participations (après dédoublonnage)
 -- ============================================================
 
 create table project (
@@ -111,23 +154,55 @@ create table participation (
     funded_amount         numeric,                           -- aide reçue par ce partenaire si connue
     resolution_method     text,                              -- rnsr_exact, siret_exact, pic_exact, ror_exact, manuel
     resolution_confidence numeric check (resolution_confidence between 0 and 1),
-    unique (project_id, raw_name, role)
+    unique nulls not distinct (project_id, raw_name, role)
 );
 
--- Provenance : chaque enregistrement source conservé et relié au projet dédoublonné
+create index participation_org_idx on participation (org_id);
+
+-- ============================================================
+-- 4. Provenance : exécutions et enregistrements sources
+-- ============================================================
+
+create table ingestion_run (
+    run_id                bigserial primary key,
+    source_id             text not null,                -- S01, S09... (config/sources.yaml)
+    started_at            timestamptz not null default now(),
+    finished_at           timestamptz,
+    status                text not null default 'running' check (status in ('running', 'success', 'failed')),
+    n_fetched             int,
+    n_new                 int,
+    n_updated             int,
+    notes                 text
+);
+
+-- Chaque enregistrement source, relié au projet dédoublonné. Le contenu brut est hors base (D-13).
 create table source_record (
     source_id             text not null,                -- S01, S09... (config/sources.yaml)
     source_record_id      text not null,                -- identifiant dans la source
     project_id            text references project on delete set null,
-    run_id                bigint,
+    run_id                bigint references ingestion_run,
     fetched_at            timestamptz not null,
-    payload_hash          text not null,
-    payload               jsonb not null,
+    payload_hash          text not null,                -- empreinte du contenu brut (mode incrémental, M4.2)
+    payload_uri           text not null check (payload_uri ~ '^(s3|repo)://'),  -- fichier brut (Parquet) qui contient l'enregistrement
     primary key (source_id, source_record_id)
 );
 
+create index source_record_project_idx on source_record (project_id);
+create index source_record_run_idx     on source_record (run_id);
+
+-- Quelle source déclare quelle participation (A2 : rapport de couverture, contrôle depuis l'application)
+create table participation_source (
+    participation_id      bigint not null references participation on delete cascade,
+    source_id             text not null,
+    source_record_id      text not null,
+    primary key (participation_id, source_id, source_record_id),
+    foreign key (source_id, source_record_id) references source_record on delete cascade
+);
+
+create index participation_source_record_idx on participation_source (source_id, source_record_id);
+
 -- ============================================================
--- 3. Enrichissements
+-- 5. Enrichissements
 -- ============================================================
 
 create table topic (
@@ -145,25 +220,13 @@ create table project_topic (
 );
 
 -- ============================================================
--- 4. Exploitation
+-- 6. Exploitation
 -- ============================================================
-
-create table ingestion_run (
-    run_id                bigserial primary key,
-    source_id             text not null,
-    started_at            timestamptz not null default now(),
-    finished_at           timestamptz,
-    status                text not null default 'running' check (status in ('running', 'success', 'failed')),
-    n_fetched             int,
-    n_new                 int,
-    n_updated             int,
-    notes                 text
-);
 
 create table review_queue (
     review_id             bigserial primary key,
     kind                  text not null check (kind in ('participation_non_resolue', 'doublon_probable', 'perimetre_ambigu')),
-    ref                   jsonb not null,
+    ref                   jsonb not null,               -- pour perimetre_ambigu : inclure establishment_code
     reason                text,
     status                text not null default 'ouvert' check (status in ('ouvert', 'resolu', 'rejete')),
     created_at            timestamptz not null default now(),
@@ -171,23 +234,33 @@ create table review_queue (
 );
 
 -- ============================================================
--- 5. Vues d'exploitation (marts) pour le tableau de bord
+-- 7. Vues d'exploitation (marts) pour le tableau de bord
 -- ============================================================
 
--- Projets rattachés à chaque nœud de périmètre (un projet peut appartenir à plusieurs nœuds)
+-- Projets rattachés à chaque nœud de périmètre, par établissement (un projet peut appartenir à plusieurs nœuds)
 create view mart_project_perimeter as
-select distinct pa.project_id, op.node_code, pn.scale
+select distinct op.establishment_code, pa.project_id, op.node_code, pn.scale_code
 from participation pa
 join org_perimeter op on op.org_id = pa.org_id
-join perimeter_node pn on pn.node_code = op.node_code;
+join perimeter_node pn on pn.establishment_code = op.establishment_code
+                      and pn.node_code = op.node_code;
 
 -- Contrats par financeur et par nœud : projets distincts ET participations (cf. décision D-03)
 create view mart_funder_counts as
-select pp.node_code, p.funder_id,
+select pp.establishment_code, pp.node_code, p.funder_id,
        count(distinct p.project_id)        as n_projects,
        count(distinct p.instrument_id)     as n_instruments
 from mart_project_perimeter pp
 join project p on p.project_id = pp.project_id
-group by pp.node_code, p.funder_id;
+group by pp.establishment_code, pp.node_code, p.funder_id;
+
+-- Sources de chaque participation (A2), lisible directement depuis l'application
+create view mart_participation_sources as
+select pa.participation_id, pa.project_id, pa.org_id, pa.raw_name, pa.role,
+       count(distinct ps.source_id)                                         as n_sources,
+       array_remove(array_agg(distinct ps.source_id order by ps.source_id), null) as source_ids
+from participation pa
+left join participation_source ps on ps.participation_id = pa.participation_id
+group by pa.participation_id;
 
 commit;

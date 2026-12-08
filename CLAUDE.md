@@ -4,7 +4,7 @@ Instructions pour les agents (Claude Code et assimilés) qui travaillent dans ce
 
 ## Projet en une phrase
 
-Construire une base de données, mise à jour régulièrement, qui collecte et dédoublonne les projets de recherche financés des laboratoires de l'Université Paris-Saclay à partir de sources ouvertes, et l'exposer dans un tableau de bord Vercel (périmètres, financeurs, dispositifs, thématiques, topics, exports PNG / PPT).
+Construire une base de données, mise à jour régulièrement, qui collecte et dédoublonne les projets de recherche financés à partir de sources ouvertes, et l'exposer dans un tableau de bord Vercel (périmètres, financeurs, dispositifs, thématiques, topics, exports PNG / PPT). Vocation nationale (D-12) : chaque établissement définit son périmètre ; l'Université Paris-Saclay est le premier établissement chargé et le seul visé jusqu'au jalon M9.
 
 Porteur : Robin Millman, Direction de la Recherche et de la Valorisation, Université Paris-Saclay.
 
@@ -24,7 +24,9 @@ Si la demande en cours ne correspond à aucune tâche du jalon actif : le dire, 
 - **Liens** : chaque fichier ou source mentionné dans la documentation est un lien (relatif pour les fichiers du dépôt, URL complète pour l'externe).
 - **Budget nul** : aucune API ou service payant (LLM compris). Modèles d'embeddings et KeyBERT en local.
 - **Réseau** : si un domaine nécessaire est bloqué dans l'environnement d'exécution, le signaler au porteur et demander l'accès ; ne pas contourner (pas de miroir, pas de cache tiers).
-- **Données** : pas de données brutes dans git (`data/raw/`, `data/staging/` sont ignorés). Seuls les référentiels légers et la configuration sont versionnés.
+- **Données** : pas de données brutes en clair dans git (`data/raw/`, `data/staging/` sont ignorés). Les données brutes vont sur le stockage objet S3 (Neon, puis serveurs de l'Université) ; à défaut seulement, en archives compressées versées par lots dans `data/archives/` (D-13). La base ne garde que l'empreinte et l'adresse (`s3://` ou `repo://`) de chaque enregistrement brut.
+- **Git** : travail directement sur `main`, sans branche de fonctionnalité (demande du porteur, 08/12/2026). Pas de `--force`.
+- **Base** : toute modification de [`db/schema.sql`](db/schema.sql) est appliquée par migration sur une branche Neon temporaire (connecteur Neon), vérifiée, puis reportée sur `production`. Pas de point-virgule dans les commentaires SQL (l'outil de migration découpe le script sur ce caractère).
 - **Rattachement** : une participation non résolue va dans `review_queue`. Jamais de rattachement « au plus probable ».
 - **Dédoublonnage** : suivre [`docs/dedoublonnage.md`](docs/dedoublonnage.md). Toute fusion floue est proposée, jamais appliquée automatiquement.
 - **Secrets** : uniquement via variables d'environnement (voir [`.env.example`](.env.example)). Jamais de `.env` commité. Ne jamais afficher une chaîne de connexion (dans un message, un log ou une sortie de commande) : passer par `rpf.db.redact`.
@@ -62,7 +64,7 @@ python scripts/new_journal_entry.py "titre"
 |---|---|
 | [`config/`](config/) | Catalogue des sources, périmètres, financeurs, identifiants Paris-Saclay (YAML) |
 | [`docs/`](docs/) | Architecture, modèle de données, dédoublonnage, périmètres, catalogue rendu, inventaire xlsx |
-| [`db/schema.sql`](db/schema.sql) | Schéma PostgreSQL cible |
+| [`db/schema.sql`](db/schema.sql) | Schéma PostgreSQL 18 appliqué sur Neon (branche `production`) |
 | [`pipeline/`](pipeline/) | Package Python `rpf` : connecteurs, normalisation, dédoublonnage, rattachement |
 | [`app/`](app/README.md) | Application Next.js (Vercel) : tableau de bord, exports PNG / PPT |
 | [`scripts/`](scripts/) | Outils de maintenance du dépôt |

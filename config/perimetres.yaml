@@ -8,6 +8,15 @@
 # référentiel des structures (base CRAFT / RNSR, voir docs/perimetres.md et la tâche M1.2 de todo-list.md).
 #
 # Définitions fournies par le porteur du projet (Robin Millman), 07/12/2026.
+#
+# Multi-établissements (D-12, 08/12/2026) : ce fichier décrit le périmètre d'UN établissement.
+# En base, chaque échelle, nœud et rattachement porte le code de l'établissement
+# (tables establishment, perimeter_scale, perimeter_node, org_perimeter de db/schema.sql).
+
+etablissement:
+  code: UPSACLAY                       # establishment.establishment_code
+  libelle: "Université Paris-Saclay"
+  ror: "https://ror.org/03xjwb503"     # cf. config/identifiants_paris_saclay.yaml
 
 echelles:
   - code: GE

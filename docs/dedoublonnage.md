@@ -30,7 +30,7 @@ Pour chaque champ, la valeur retenue vient de la source la plus proche du financ
 2. jeu retraité par le MESRE (PCRI, scanR) ;
 3. agrégateurs (OpenAIRE, OpenAlex, HAL).
 
-Les valeurs écartées restent consultables dans `source_record.payload`.
+Les valeurs écartées restent consultables dans le fichier brut désigné par `source_record.payload_uri` (stockage objet S3 ou archive versée, décision D-13).
 
 ## 4. Participations
 

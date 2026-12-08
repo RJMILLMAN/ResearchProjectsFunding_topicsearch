@@ -1,8 +1,13 @@
 # Périmètres institutionnels et rattachement
 
-Configuration : [`config/perimetres.yaml`](../config/perimetres.yaml). Tables : `perimeter_node`, `org_perimeter` dans [`db/schema.sql`](../db/schema.sql).
+Configuration : [`config/perimetres.yaml`](../config/perimetres.yaml). Tables : `establishment`, `perimeter_scale`, `perimeter_node`, `org_perimeter` dans [`db/schema.sql`](../db/schema.sql).
 
-## Échelles
+## Plusieurs établissements (D-12)
+
+Chaque établissement définit ses propres échelles et nœuds ; toutes les clés de périmètre incluent le code d'établissement ([journal 0003](../journal/0003_2026-12-08_m1-1-schema-valide-et-cree-sur-neon-d-12-d-13.md)). L'Université Paris-Saclay (`UPSACLAY`) est le premier établissement chargé ; ses échelles et nœuds sont décrits ci-dessous. Un même laboratoire peut figurer dans les périmètres de plusieurs établissements (UMR à tutelles multiples) : les chiffres d'un établissement ne mélangent jamais ceux d'un autre. L'interface qui permettra à un autre établissement de charger son référentiel (recherche d'institution ou fichier CSV) relève du jalon M9 de [`todo-list.md`](../todo-list.md).
+
+## Échelles de l'Université Paris-Saclay
+
 
 | Échelle | Nœuds |
 |---|---|
@@ -16,7 +21,7 @@ Configuration : [`config/perimetres.yaml`](../config/perimetres.yaml). Tables : 
 ```
 participation (nom brut + identifiants bruts publiés par la source)
    └─► organization  (résolution : RNSR > SIRET/SIREN > PIC > ROR > identifiant Paysage ; sinon file de revue)
-          └─► org_perimeter ─► perimeter_node (LABO, puis PE / ETAB / GE)
+          └─► org_perimeter ─► perimeter_node (par établissement ; pour UPSACLAY : LABO, puis PE / ETAB / GE)
 ```
 
 1. **Structure de recherche résolue** (code RNSR présent dans le référentiel) : rattachement au nœud LABO, puis aux nœuds PE / ETAB / GE de ce labo.
