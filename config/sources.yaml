@@ -1110,7 +1110,7 @@ sources:
   licence: Licence Ouverte Etalab
   statut_verification: Testé le 07/12/2026
   priorite: 1
-  remarques: MAJ du 02/12/2026. Pivot du rattachement labo, à aligner sur la base CRAFT.
+  remarques: MAJ du 02/12/2026. Pivot du rattachement labo. Périmètre UPSACLAY (labos et tutelles) chargé depuis S56 (D-06, 08/12/2026).
   lot: lot-1
   urls:
   - https://data.enseignementsup-recherche.gouv.fr
@@ -1276,3 +1276,26 @@ sources:
   urls:
   - https://theses.fr
   - https://theses.fr/api/v1/theses/recherche/?q=
+- id: S56
+  bloc: F. Référentiels pour le rattachement aux laboratoires
+  nom: 'Rattachements laboratoires ↔ tutelles du périmètre Paris-Saclay (OpenAlex-PartenairePrive, table data/export/cdp/laboratoires.csv)'
+  producteur: Université Paris-Saclay (DiReV), projet OpenAlex-PartenairePrive (liste corrigée des laboratoires, tutelles CRISalid, validation DiReV du 19/11/2026)
+  financeurs_couverts: Sans objet (référentiel)
+  granularite: 'Laboratoire (RNSR) : tutelles du périmètre avec nature (EPE, UNIV, GE, organisme), rôle et année de début ; autres tutelles ; graduate schools ; fédérations ; identifiant OpenAlex ; validation DiReV'
+  cle_rattachement_labo: Code RNSR
+  couverture_temporelle: État consolidé au 25/11/2026 (export), lu au commit 2d56681 du 04/12/2026
+  volume_constate: 259 laboratoires, dont 258 avec un RNSR valide (75 594 octets)
+  formats: CSV (UTF-8, valeurs multiples séparées par « | »)
+  endpoint: 'Fichier data/export/cdp/laboratoires.csv du dépôt privé RJMILLMAN/OpenAlex-PartenairePrive, lu depuis un clone local ; SHA-256 94d1a7b8195bdc9bd3a3c3a415b51f7d2b38d7b3d4bf5a57376d59c447373578'
+  acces_mcp: Aucun
+  datagouv: ''
+  autre_portail: ''
+  url: https://github.com/RJMILLMAN/OpenAlex-PartenairePrive/blob/main/data/export/cdp/laboratoires.csv
+  licence: Usage interne Université Paris-Saclay (dépôt privé) ; table non recopiée dans ce dépôt public
+  statut_verification: Testé le 08/12/2026
+  priorite: 1
+  remarques: Source de vérité du périmètre UPSACLAY (décision D-06 du 08/12/2026). Chargée par `rpf referentiel perimetre` (pipeline/src/rpf/link/referentiel.py), empreinte contrôlée à chaque lecture. Ne donne pas le rattachement aux facultés.
+  lot: lot-1
+  urls:
+  - https://github.com/RJMILLMAN/OpenAlex-PartenairePrive/blob/main/data/export/cdp/laboratoires.csv
+  - https://github.com/RJMILLMAN/OpenAlex-PartenairePrive/blob/main/data/export/Dictionnaire.md

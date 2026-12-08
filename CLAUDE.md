@@ -49,6 +49,7 @@ pytest                                   # tests
 rpf sources --lot lot-1                  # liste les sources d'un lot
 rpf ingest --source S01                  # (M2) ingestion d'une source
 rpf db check                             # teste la connexion directe à Neon (sans afficher la chaîne)
+rpf referentiel perimetre --source <clone OpenAlex-PartenairePrive>/data/export/cdp/laboratoires.csv   # SQL du périmètre UPSACLAY (S56)
 
 # Base Neon (projet lié dans .neon, non versionné)
 neon env pull                            # écrit DATABASE_URL / DATABASE_URL_UNPOOLED dans .env.local

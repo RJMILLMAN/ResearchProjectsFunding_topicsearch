@@ -20,7 +20,7 @@ flowchart LR
     L[rattachement<br/>labos / institutions / périmètres]
     T[topics<br/>embeddings locaux + KeyBERT]
   end
-  REF[(Référentiels<br/>CRAFT / RNSR, ROR,<br/>périmètres, financeurs)]
+  REF[(Référentiels<br/>labos S56, RNSR, ROR,<br/>périmètres, financeurs)]
   DB[(PostgreSQL 18 Neon<br/>schéma db/schema.sql)]
   OBJ[(Stockage objet S3<br/>Parquet bruts, D-13)]
   APP[App Next.js sur Vercel<br/>tableau de bord, export PNG / PPT]

@@ -1,0 +1,81 @@
+import pytest
+
+from rpf import config
+from rpf.link import referentiel as ref
+
+UVSQ = "Université de Versailles Saint-Quentin-en-Yvelines"
+EPE_ASSOC = "Université Paris-Saclay (EPE, associée, 2020-)"
+
+
+def row(**kw):
+    base = {"rnsr": "201521272L", "libelle_court": "LAB", "libelle_rnsr": "Labo fictif", "type_rnsr": "Unité mixte",
+            "tutelles_perimetre": "", "validation_direv_2026_11_19": ""}
+    base.update(kw)
+    return base
+
+
+def test_parse_tutelles_with_and_without_date():
+    ts = ref.parse_tutelles("Université Paris-Saclay (EPE, principale) | CNRS (organisme, associée, 1998-)")
+    assert ts[0] == ref.Tutelle("Université Paris-Saclay", "EPE", "principale", None)
+    assert ts[1].since == "1998" and ts[1].nature == "organisme"
+
+
+def test_parse_tutelles_rejects_unknown_format():
+    with pytest.raises(ValueError):
+        ref.parse_tutelles("CNRS associée")
+
+
+def test_umr_uvsq_with_organism():
+    a = ref.assign(row(tutelles_perimetre=f"{UVSQ} (UNIV, principale, 2015-) | Inserm (organisme, associée, 2015-)"))
+    assert a.nodes == ["LABO-201521272L", "GE-UMR-UVSQ-UEVE"] and not a.reviews
+
+
+def test_epe_and_etab_composante():
+    a = ref.assign(row(type_rnsr="Unité propre",
+                       tutelles_perimetre=f"AgroParisTech (GE, principale, 2019-) | {EPE_ASSOC}"))
+    assert a.nodes == ["LABO-201521272L", "GE-COMPOSANTES-PE", "GE-ETAB-COMPOSANTES", "ETAB-AGROPARISTECH"]
+
+
+def test_unite_propre_organisme_only():
+    a = ref.assign(row(type_rnsr="Unité propre", tutelles_perimetre="CEA (organisme, principale, 2017-)"))
+    assert a.nodes == ["LABO-201521272L", "GE-UNITES-PROPRES-ORGANISMES"]
+
+
+def test_no_tutelle_goes_to_review_never_guessed():
+    a = ref.assign(row(type_rnsr="Unité propre"))
+    assert a.nodes == ["LABO-201521272L"]
+    assert a.reviews and a.reviews[0].startswith("Aucune tutelle")
+
+
+def test_university_without_organism_goes_to_review():
+    a = ref.assign(row(tutelles_perimetre="Université d'Évry Val-d'Essonne (UNIV, principale, 2010-)"))
+    assert a.nodes == ["LABO-201521272L"] and "sans règle" in a.reviews[0]
+
+
+def test_invalid_rnsr_is_not_loaded():
+    a = ref.assign(row(rnsr="A créer par le CEA"))
+    assert not a.has_org and a.nodes == [] and a.reviews
+
+
+def test_direv_status_flagged():
+    a = ref.assign(row(tutelles_perimetre=f"CNRS (organisme, principale, 2020-) | {EPE_ASSOC}",
+                       validation_direv_2026_11_19="en_attente"))
+    assert any("DiReV" in r for r in a.reviews)
+
+
+def test_build_sql_is_deterministic_and_has_no_semicolon_in_values():
+    cnrs = "CNRS (organisme, principale, 2000-)"
+    rows = [row(), row(rnsr="200012345X", libelle_court="L'ATELIER", tutelles_perimetre=cnrs, type_rnsr="Unité propre")]
+    sql1, stats = ref.build_sql(rows, config.perimeters())
+    sql2, _ = ref.build_sql(list(reversed(rows)), config.perimeters())
+    assert sql1 == sql2
+    assert "L'ATELIER" in sql1 and "$rpf$" in sql1
+    assert stats["structures_chargees"] == 2 and stats["GE-UNITES-PROPRES-ORGANISMES"] == 1
+    assert sql1.count(";") == len([s for s in sql1.split(";") if s.strip()])
+
+
+def test_source_checksum_is_enforced(tmp_path):
+    f = tmp_path / "laboratoires.csv"
+    f.write_text("rnsr\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="Empreinte"):
+        ref.read_source(f)

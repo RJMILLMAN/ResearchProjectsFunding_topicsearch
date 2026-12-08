@@ -62,6 +62,7 @@
 | [S53](#s53) | API Recherche d'entreprises (SIREN / SIRET) | Lot 2 | 2 | Testé le 07/12/2026 | <https://recherche-entreprises.api.gouv.fr> |
 | [S54](#s54) | IdRef (ABES) | Hors périmètre (parking lot) | 3 | Documenté (web), non testé | <https://www.idref.fr> |
 | [S55](#s55) | theses.fr (ABES) : thèses et contexte de financement | Hors périmètre (parking lot) | 3 | À vérifier | <https://theses.fr> |
+| [S56](#s56) | Rattachements laboratoires ↔ tutelles du périmètre Paris-Saclay (OpenAlex-PartenairePrive, table data/export/cdp/laboratoires.csv) | Lot 1 (MVP) | 1 | Testé le 08/12/2026 | <https://github.com/RJMILLMAN/OpenAlex-PartenairePrive/blob/main/data/export/cdp/laboratoires.csv> |
 
 ## Lot 1 (MVP)
 
@@ -213,7 +214,7 @@
 - Accès MCP : MCP data.gouv : search_datasets / list_dataset_resources / query_resource_data
 - data.gouv.fr : n/a ; autre portail : ODS : fr-esr-repertoire-national-structures-recherche, fr-esr-structures-recherche-publiques-actives
 - Statut : Testé le 07/12/2026 ; priorité 1
-- Remarques : MAJ du 02/12/2026. Pivot du rattachement labo, à aligner sur la base CRAFT.
+- Remarques : MAJ du 02/12/2026. Pivot du rattachement labo. Périmètre UPSACLAY (labos et tutelles) chargé depuis S56 (D-06, 08/12/2026).
 - Liens :
   - <https://data.enseignementsup-recherche.gouv.fr>
   - <https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-repertoire-national-structures-recherche/records>
@@ -256,6 +257,24 @@
 - Liens :
   - <https://api.ror.org/v2/organizations?query=>
   - <https://ror.readme.io>
+
+### S56
+
+**Rattachements laboratoires ↔ tutelles du périmètre Paris-Saclay (OpenAlex-PartenairePrive, table data/export/cdp/laboratoires.csv)** (Université Paris-Saclay (DiReV), projet OpenAlex-PartenairePrive (liste corrigée des laboratoires, tutelles CRISalid, validation DiReV du 19/11/2026)) : F. Référentiels pour le rattachement aux laboratoires
+
+- Financeurs couverts : Sans objet (référentiel)
+- Granularité : Laboratoire (RNSR) : tutelles du périmètre avec nature (EPE, UNIV, GE, organisme), rôle et année de début ; autres tutelles ; graduate schools ; fédérations ; identifiant OpenAlex ; validation DiReV
+- Clé de rattachement labo : Code RNSR
+- Couverture : État consolidé au 25/11/2026 (export), lu au commit 2d56681 du 04/12/2026 ; volume constaté : 259 laboratoires, dont 258 avec un RNSR valide (75 594 octets)
+- Formats : CSV (UTF-8, valeurs multiples séparées par « | ») ; licence : Usage interne Université Paris-Saclay (dépôt privé) ; table non recopiée dans ce dépôt public
+- Endpoint : `Fichier data/export/cdp/laboratoires.csv du dépôt privé RJMILLMAN/OpenAlex-PartenairePrive, lu depuis un clone local ; SHA-256 94d1a7b8195bdc9bd3a3c3a415b51f7d2b38d7b3d4bf5a57376d59c447373578`
+- Accès MCP : Aucun
+- data.gouv.fr : n/a ; autre portail : n/a
+- Statut : Testé le 08/12/2026 ; priorité 1
+- Remarques : Source de vérité du périmètre UPSACLAY (décision D-06 du 08/12/2026). Chargée par `rpf referentiel perimetre` (pipeline/src/rpf/link/referentiel.py), empreinte contrôlée à chaque lecture. Ne donne pas le rattachement aux facultés.
+- Liens :
+  - <https://github.com/RJMILLMAN/OpenAlex-PartenairePrive/blob/main/data/export/cdp/laboratoires.csv>
+  - <https://github.com/RJMILLMAN/OpenAlex-PartenairePrive/blob/main/data/export/Dictionnaire.md>
 
 
 ## Lot 2

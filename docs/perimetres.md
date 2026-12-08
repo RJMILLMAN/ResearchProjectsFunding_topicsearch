@@ -28,12 +28,53 @@ participation (nom brut + identifiants bruts publiés par la source)
 2. **Institution résolue sans labo** (ex. participant CORDIS « Université Paris-Saclay », PIC 897067059) : rattachement au nœud institutionnel (PE signature générique, ETAB-xxx). Jamais à un labo.
 3. **Non résolue** : `review_queue`, aucun rattachement.
 
-## Référentiel des laboratoires
+## Référentiel des laboratoires de l'Université Paris-Saclay (M1.2, D-06)
 
-La liste des laboratoires et leur affectation aux facultés et établissements-composantes ne sont pas saisies dans ce dépôt : elles sont importées (tâche M1.2, décision D-06 dans [`todo-list.md`](../todo-list.md)) depuis :
+### Table utilisée
 
-- la base CRAFT : <https://github.com/RJMILLMAN/CRAFT> ;
-- le RNSR : <https://data.enseignementsup-recherche.gouv.fr/explore/dataset/fr-esr-repertoire-national-structures-recherche/> ([S48](sources.md#s48)).
+Décision du porteur du 08/12/2026 (D-06) : la source de vérité des laboratoires et de leurs rattachements aux établissements est la **version consolidée de la table des laboratoires du projet OpenAlex-PartenairePrive** ([source S56](sources.md#s56)).
+
+| Élément | Valeur |
+|---|---|
+| Dépôt | `RJMILLMAN/OpenAlex-PartenairePrive` (privé) |
+| Table | [`data/export/cdp/laboratoires.csv`](https://github.com/RJMILLMAN/OpenAlex-PartenairePrive/blob/main/data/export/cdp/laboratoires.csv) |
+| Version | export du 25/11/2026, lu au commit `2d56681` du 04/12/2026 |
+| Contrôle | 75 594 octets, SHA-256 `94d1a7b8195bdc9bd3a3c3a415b51f7d2b38d7b3d4bf5a57376d59c447373578` (vérifié à chaque lecture) |
+| Contenu | 259 laboratoires de la liste corrigée : `rnsr`, `libelle_court`, `libelle_rnsr`, `type_rnsr`, `tutelle_principale`, `tutelles_perimetre`, `autres_tutelles`, `graduate_schools`, `federations`, `openalex_id`, `ror_openalex`, `ville_openalex`, `validation_direv_2026_11_19`, `type_valide_direv` (dictionnaire : [`data/export/Dictionnaire.md`](https://github.com/RJMILLMAN/OpenAlex-PartenairePrive/blob/main/data/export/Dictionnaire.md)) |
+| Colonnes lues | `rnsr`, `libelle_court`, `libelle_rnsr`, `type_rnsr`, `tutelles_perimetre` (« Nom (nature, rôle, début-) », natures EPE, UNIV, GE, organisme), `validation_direv_2026_11_19` |
+
+Ce dépôt étant public et la source privée, la table **n'est pas recopiée ici** : elle est lue depuis un clone local du dépôt source. Commande ([`pipeline/src/rpf/link/referentiel.py`](../pipeline/src/rpf/link/referentiel.py)) :
+
+```bash
+rpf referentiel perimetre --source <clone>/data/export/cdp/laboratoires.csv --sortie data/staging/perimetre_UPSACLAY.sql
+```
+
+Le script SQL produit (non versionné, `data/staging/`) est appliqué en une transaction ; le chargement du 08/12/2026 a été contrôlé par une empreinte MD5 calculée en base et localement ([journal 0009](../journal/0009_2026-12-08_m1-2-perimetre-upsaclay-charge-depuis-s56-d-06.md)).
+
+### Règles d'affectation appliquées
+
+| Nœud | Règle (d'après [`config/perimetres.yaml`](../config/perimetres.yaml)) | Structures |
+|---|---|---|
+| `LABO-<rnsr>` | Toute structure dont le RNSR est valide | 258 |
+| `GE-COMPOSANTES-PE` | Tutelle Université Paris-Saclay (EPE), quel que soit son rôle | 110 |
+| `GE-UMR-UVSQ-UEVE` | Tutelle UVSQ ou Université d'Évry **et** au moins une tutelle organisme | 31 |
+| `GE-UNITES-PROPRES-ORGANISMES` | Type RNSR « Unité propre » et tutelles du périmètre toutes de nature organisme | 56 |
+| `GE-ETAB-COMPOSANTES` et `ETAB-*` | Tutelle AgroParisTech (16), CentraleSupélec (14), ENS Paris-Saclay (17) ou Institut d'Optique (1) | 45 |
+| `PE-FAC-*` | **Aucune** : la table ne donne pas la faculté de rattachement | 0 |
+| `PE-SIGNATURE-*` | Sans objet pour une structure : nœuds réservés aux participations signées sans laboratoire | 0 |
+
+Une structure peut relever de plusieurs nœuds. Aucune affectation n'est faite sans règle : les cas restants vont en file de revue (`review_queue`, type `perimetre_ambigu`, 71 entrées), en attente de la décision D-14 de [`todo-list.md`](../todo-list.md).
+
+| Cas en revue | Nombre | Exemples |
+|---|---|---|
+| Unité propre d'une université membre (UVSQ, Évry), sans organisme | 23 | CEARC, CHCSC, DANTE, IBISC |
+| Unité mixte entre organismes, sans université | 11 | IPhT, LLB, NIMBE, LIDYL |
+| Unité mixte (ou internationale) avec UVSQ ou Évry, sans organisme du périmètre | 4 | IMPROVE, LBEPS, LITEM, SOURCE |
+| Aucune tutelle du périmètre dans la table | 28 | AVIZ, DATASHAPE, TAU, IHU SEPSIS |
+| Validation DiReV du 19/11/2026 non close | 4 | détail interne, consultable en base (`review_queue`) |
+| RNSR absent (« A créer par le CEA ») : structure non chargée | 1 | TREATMIND |
+
+Les dates de début des tutelles ne sont pas reportées sur les rattachements (`valid_from` vide) : elles concernent la tutelle, pas l'appartenance au périmètre.
 
 ## Identifiants de Paris-Saclay
 

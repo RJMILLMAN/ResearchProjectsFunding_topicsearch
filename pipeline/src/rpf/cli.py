@@ -27,6 +27,21 @@ def cmd_db_check(args: argparse.Namespace) -> None:
     print(f"Connexion {kind} OK : base {row[0]}, rôle {row[1]}, PostgreSQL {row[2]}")
 
 
+def cmd_referentiel_perimetre(args: argparse.Namespace) -> None:
+    from pathlib import Path
+
+    from rpf.link import referentiel
+
+    rows = referentiel.read_source(Path(args.source))
+    sql, stats = referentiel.build_sql(rows, config.perimeters())
+    out = Path(args.sortie)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(sql, encoding="utf-8")
+    print(f"{len(rows)} lignes lues ({referentiel.SOURCE_REF}), script écrit : {out}")
+    for key, value in sorted(stats.items()):
+        print(f"  {key:<32} {value}")
+
+
 def cmd_not_ready(args: argparse.Namespace) -> None:
     raise SystemExit(f"« {args.cmd} » n'est pas encore implémenté (voir todo-list.md, jalon M2).")
 
@@ -42,6 +57,14 @@ def main() -> None:
     c = dsub.add_parser("check", help="tester la connexion sans afficher la chaîne")
     c.add_argument("--pooled", action="store_true", help="connexion mutualisée (DATABASE_URL)")
     c.set_defaults(func=cmd_db_check)
+    r = sub.add_parser("referentiel", help="référentiels (périmètres des établissements)")
+    rsub = r.add_subparsers(dest="ref_cmd", required=True)
+    rp = rsub.add_parser("perimetre", help="script SQL du périmètre UPSACLAY (M1.2, source S56)")
+    rp.add_argument(
+        "--source", required=True, help="chemin local de data/export/cdp/laboratoires.csv (OpenAlex-PartenairePrive)"
+    )
+    rp.add_argument("--sortie", default="data/staging/perimetre_UPSACLAY.sql")
+    rp.set_defaults(func=cmd_referentiel_perimetre)
     for name in ("ingest", "dedup", "link", "coverage"):
         q = sub.add_parser(name, help="(M2) non implémenté")
         q.add_argument("--source")

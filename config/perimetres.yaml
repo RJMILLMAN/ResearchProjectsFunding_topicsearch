@@ -4,8 +4,9 @@
 # Un projet est rattaché à un périmètre s'il a au moins une participation d'une structure de ce périmètre.
 # Les sommes par périmètre ne sont donc PAS additives entre nœuds (un projet peut compter dans plusieurs).
 #
-# La liste des laboratoires (`laboratoires`) n'est PAS maintenue ici : elle est chargée depuis le
-# référentiel des structures (base CRAFT / RNSR, voir docs/perimetres.md et la tâche M1.2 de todo-list.md).
+# La liste des laboratoires n'est PAS maintenue ici : elle est chargée depuis la table consolidée
+# data/export/cdp/laboratoires.csv du projet OpenAlex-PartenairePrive (source S56, décision D-06,
+# voir docs/perimetres.md et la tâche M1.2 de todo-list.md).
 #
 # Définitions fournies par le porteur du projet (Robin Millman), 07/12/2026.
 #
@@ -77,7 +78,7 @@ echelles:
   - code: LABO
     libelle: "Par laboratoire"
     description: "Un nœud par structure RNSR du périmètre. Généré depuis le référentiel des structures, pas saisi ici."
-    source_referentiel: "Base CRAFT (https://github.com/RJMILLMAN/CRAFT) alignée sur le RNSR (https://data.enseignementsup-recherche.gouv.fr/explore/dataset/fr-esr-repertoire-national-structures-recherche/)"
+    source_referentiel: "S56 : OpenAlex-PartenairePrive, data/export/cdp/laboratoires.csv (export du 25/11/2026, https://github.com/RJMILLMAN/OpenAlex-PartenairePrive/blob/main/data/export/cdp/laboratoires.csv), décision D-06 du 08/12/2026"
 
 # Règles de rattachement (ordre d'application, cf. docs/perimetres.md)
 regles_rattachement:
