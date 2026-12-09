@@ -33,7 +33,7 @@ def cmd_referentiel_perimetre(args: argparse.Namespace) -> None:
     from rpf.link import referentiel
 
     rows = referentiel.read_source(Path(args.source))
-    sql, stats = referentiel.build_sql(rows, config.perimeters())
+    sql, stats = referentiel.build_sql(rows, config.perimeters(), referentiel.load_rnsr_complement())
     out = Path(args.sortie)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(sql, encoding="utf-8")

@@ -11,7 +11,7 @@ Chaque établissement définit ses propres échelles et nœuds ; toutes les clé
 
 | Échelle | Nœuds |
 |---|---|
-| **GE** : grand établissement | Composantes du PE ; UMR organismes × UVSQ / UEVE ; Unités propres des organismes ; Établissements-composantes |
+| **GE** : grand établissement | Composantes du PE ; UMR organismes × UVSQ / UEVE ; Unités propres des organismes ; Unités propres UVSQ / UEVE ; Unités mixtes entre organismes ; Établissements-composantes |
 | **PE** : composantes de l'établissement principal | Faculté de Droit-Économie-Gestion ; Faculté de Médecine ; Faculté de Pharmacie ; Faculté des Sciences ; Faculté des Sciences du Sport ; PE (ancienne signature Paris-Sud) ; PE (signature générique) |
 | **ETAB** : établissements-composantes | AgroParisTech ; CentraleSupélec ; ENS Paris-Saclay ; Institut d'Optique Graduate School |
 | **LABO** | Un nœud par structure RNSR du périmètre |
@@ -42,6 +42,7 @@ Décision du porteur du 08/12/2026 (D-06) : la source de vérité des laboratoir
 | Contrôle | 75 594 octets, SHA-256 `94d1a7b8195bdc9bd3a3c3a415b51f7d2b38d7b3d4bf5a57376d59c447373578` (vérifié à chaque lecture) |
 | Contenu | 259 laboratoires de la liste corrigée : `rnsr`, `libelle_court`, `libelle_rnsr`, `type_rnsr`, `tutelle_principale`, `tutelles_perimetre`, `autres_tutelles`, `graduate_schools`, `federations`, `openalex_id`, `ror_openalex`, `ville_openalex`, `validation_direv_2026_11_19`, `type_valide_direv` (dictionnaire : [`data/export/Dictionnaire.md`](https://github.com/RJMILLMAN/OpenAlex-PartenairePrive/blob/main/data/export/Dictionnaire.md)) |
 | Colonnes lues | `rnsr`, `libelle_court`, `libelle_rnsr`, `type_rnsr`, `tutelles_perimetre` (« Nom (nature, rôle, début-) », natures EPE, UNIV, GE, organisme), `validation_direv_2026_11_19` |
+| Complément | Tutelles RNSR des structures sans tutelle dans S56 : [`config/referentiels/upsaclay_tutelles_rnsr_complement.csv`](../config/referentiels/upsaclay_tutelles_rnsr_complement.csv) (voir ci-dessous) |
 
 Ce dépôt étant public et la source privée, la table **n'est pas recopiée ici** : elle est lue depuis un clone local du dépôt source. Commande ([`pipeline/src/rpf/link/referentiel.py`](../pipeline/src/rpf/link/referentiel.py)) :
 
@@ -49,30 +50,47 @@ Ce dépôt étant public et la source privée, la table **n'est pas recopiée ic
 rpf referentiel perimetre --source <clone>/data/export/cdp/laboratoires.csv --sortie data/staging/perimetre_UPSACLAY.sql
 ```
 
-Le script SQL produit (non versionné, `data/staging/`) est appliqué en une transaction ; le chargement du 08/12/2026 a été contrôlé par une empreinte MD5 calculée en base et localement ([journal 0009](../journal/0009_2026-12-08_m1-2-perimetre-upsaclay-charge-depuis-s56-d-06.md)).
+Le script SQL produit (non versionné, `data/staging/`) est appliqué en une transaction ; le chargement du 08/12/2026 a été contrôlé par une empreinte MD5 calculée en base et localement ([journal 0009](../journal/0009_2026-12-08_m1-2-perimetre-upsaclay-charge-depuis-s56-d-06.md)), comme le complément du 09/12/2026 ([journal 0011](../journal/0011_2026-12-09_d-14-unites-uvsq-evry-et-structures-sans-tutelle.md)).
+
+### Complément RNSR pour les structures sans tutelle (décision du 09/12/2026)
+
+28 structures de S56 n'ont aucune tutelle du périmètre dans `tutelles_perimetre`, parce qu'elles sont absentes du référentiel CRISalid (17) ou y figurent sans participation de type tutelle (11). Décision du porteur du 09/12/2026 (D-14) : leurs tutelles sont lues au RNSR ([S48](sources.md#s48)) et le rattachement en découle.
+
+| Élément | Valeur |
+|---|---|
+| Jeu lu | `fr-esr-structures-recherche-publiques-actives` (champs `sigles_des_tutelles`, `code_de_nature_de_tutelle`, `code_de_type_de_tutelle`), interrogé par RNSR le 09/12/2026 |
+| Extrait versionné | [`config/referentiels/upsaclay_tutelles_rnsr_complement.csv`](../config/referentiels/upsaclay_tutelles_rnsr_complement.csv) : une ligne par structure et par tutelle, 51 lignes pour 26 structures (données ouvertes, Licence Ouverte) |
+| Priorité | S56 d'abord ; le complément ne sert que si `tutelles_perimetre` est vide |
+| Tutelles comptées | Type `TUTE` seulement ; les partenaires (`PART`) ne rattachent pas (IERP, SAJ, UE VS : Université Paris-Saclay partenaire ; ParMa : CNRS partenaire) |
+| Correspondance des sigles | `U PARIS-SACLAY` → EPE ; `UVSQ`, `U EVRY` → université associée ; `AGROPARISTECH`, `CENTRALESUPELEC`, `ENS PARIS-SACLAY`, `IOGS` → établissement-composante ; `CEA`, `CNRS`, `IHES`, `INRAE`, `INRIA`, `INSERM`, `ONERA` → organisme ; tout autre sigle (ex. `Int Gust ROUSSY`) est hors périmètre et ignoré |
+| Traçabilité | `org_perimeter.assigned_by = 'S48:2026-12-09'` pour les nœuds GE issus du complément ; le nœud LABO reste `S56:2026-11-25` |
+| Absentes du jeu actif | QUACS et SRHI, fermées au RNSR (2025 et 2018) : nœud LABO seul, structure inactive, revue laissée ouverte |
+
+Les écarts constatés sont transmis à l'équipe chargée des données CRISalid pour correction à la source ; quand CRISalid, puis S56, porteront ces tutelles, le complément deviendra sans objet (S56 prime).
 
 ### Règles d'affectation appliquées
 
 | Nœud | Règle (d'après [`config/perimetres.yaml`](../config/perimetres.yaml)) | Structures |
 |---|---|---|
 | `LABO-<rnsr>` | Toute structure dont le RNSR est valide | 258 |
-| `GE-COMPOSANTES-PE` | Tutelle Université Paris-Saclay (EPE), quel que soit son rôle | 110 |
+| `GE-COMPOSANTES-PE` | Tutelle Université Paris-Saclay (EPE), quel que soit son rôle (110 d'après S56, 22 d'après le complément RNSR) | 132 |
 | `GE-UMR-UVSQ-UEVE` | Tutelle UVSQ ou Université d'Évry **et** au moins une tutelle organisme (31) ; s'y ajoutent, conservées à vérifier, les unités mixtes UVSQ / Évry dont le partenaire n'est pas un organisme du périmètre (4, décision du 08/12/2026) | 35 |
-| `GE-UNITES-PROPRES-ORGANISMES` | Type RNSR « Unité propre » et tutelles du périmètre toutes de nature organisme | 56 |
+| `GE-UNITES-PROPRES-ORGANISMES` | Tutelles du périmètre toutes de nature organisme, structure non mixte (unité propre, équipe interne) (56 d'après S56, 4 d'après le complément RNSR) | 60 |
+| `GE-UNITES-UVSQ-UEVE` | Type RNSR « Unité propre », seule tutelle du périmètre UVSQ ou Université d'Évry, sans organisme (nœud ajouté le 09/12/2026, D-14) | 23 |
 | `GE-UMR-ORGANISMES` | Unité mixte dont les tutelles du périmètre sont toutes des organismes, sans université (nœud ajouté le 08/12/2026 : une unité partagée entre institutions du GE fait partie du GE) | 11 |
 | `GE-ETAB-COMPOSANTES` et `ETAB-*` | Tutelle AgroParisTech (16), CentraleSupélec (14), ENS Paris-Saclay (17) ou Institut d'Optique (1) | 45 |
 | `PE-FAC-*` | **Aucune** : ni la table S56 ni le référentiel CRISalid ([S57](sources.md#s57) : 18 graduate schools, 7 fédérations, aucune faculté) ne donnent la faculté de rattachement | 0 |
 | `PE-SIGNATURE-*` | Sans objet pour une structure : nœuds réservés aux participations signées sans laboratoire | 0 |
 
-Une structure peut relever de plusieurs nœuds. Aucune affectation n'est faite sans règle : les cas restants vont en file de revue (`review_queue`, type `perimetre_ambigu`). Après les décisions du 08/12/2026 (D-14, [journal 0010](../journal/0010_2026-12-08_d-14-premieres-decisions-du-porteur-appliquees.md)) : 56 entrées ouvertes, 15 résolues.
+Une structure peut relever de plusieurs nœuds. Aucune affectation n'est faite sans règle : les cas restants vont en file de revue (`review_queue`, type `perimetre_ambigu`). Après les décisions des 08 et 09/12/2026 (D-14, [journal 0010](../journal/0010_2026-12-08_d-14-premieres-decisions-du-porteur-appliquees.md), [journal 0011](../journal/0011_2026-12-09_d-14-unites-uvsq-evry-et-structures-sans-tutelle.md)) : 7 entrées ouvertes, 64 résolues ; 275 nœuds et 612 rattachements.
 
-| Cas | Nombre | Exemples | État au 08/12/2026 |
+| Cas | Nombre | Exemples | État au 09/12/2026 |
 |---|---|---|---|
 | Unité mixte entre organismes, sans université | 11 | IPhT, LLB, NIMBE, LIDYL | **Résolu** : nœud `GE-UMR-ORGANISMES` |
 | Validation DiReV du 19/11/2026 non close | 4 | détail interne | **Résolu** : la dernière validation DiReV fait foi (décision du 25/11/2026) ; « en attente » ne porte que sur le sigle au RNSR, « suppression validée » rend la structure inactive (`is_active = false`), rattachements conservés pour l'historique |
 | Unité mixte (ou internationale) avec UVSQ ou Évry, partenaire hors organismes du périmètre | 4 | IMPROVE, LBEPS, LITEM, SOURCE | Ouvert : conservées dans `GE-UMR-UVSQ-UEVE`, à vérifier (élimination éventuelle dans un second temps) |
-| Unité propre de l'UVSQ ou d'Évry, sans organisme | 23 | CEARC, CHCSC, DANTE, IBISC | Ouvert : tutelle unique UVSQ ou Évry confirmée par CRISalid ; affectation GE à confirmer |
-| Aucune tutelle du périmètre dans la table | 28 | AVIZ, DATASHAPE, TAU, IHU SEPSIS | Ouvert : absentes de CRISalid ou sans tutelle ; le RNSR ([S48](sources.md#s48)) les donne (ex. AVIZ : Inria et Université Paris-Saclay), contrôle à reprendre (accès réseau instable le 08/12/2026) |
+| Unité propre de l'UVSQ ou d'Évry, sans organisme | 23 | CEARC, CHCSC, DANTE, IBISC | **Résolu** le 09/12/2026 : rattachées au GE, nœud dédié `GE-UNITES-UVSQ-UEVE` (distinct de `GE-UMR-UVSQ-UEVE` pour garder visibles les unités sans organisme) |
+| Aucune tutelle du périmètre dans la table | 28 | AVIZ, DATASHAPE, TAU, IHU SEPSIS | **Résolu** le 09/12/2026 pour 26 : tutelles lues au RNSR (complément ci-dessus), 22 dans `GE-COMPOSANTES-PE`, 4 dans `GE-UNITES-PROPRES-ORGANISMES` (IERP, SAJ, UE VS pour INRAE ; SGLS pour le CEA). Ouvert pour 2 (QUACS, SRHI) : fermées au RNSR, nœud LABO seul |
 | RNSR absent (« A créer par le CEA ») : structure non chargée | 1 | TREATMIND | Ouvert : en attente de la création du RNSR |
 
 Les dates de début des tutelles ne sont pas reportées sur les rattachements (`valid_from` vide) : elles concernent la tutelle, pas l'appartenance au périmètre.

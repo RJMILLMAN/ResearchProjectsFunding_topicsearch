@@ -25,4 +25,5 @@ Pour en créer une : `python scripts/new_journal_entry.py "titre court"` (voir [
 | [0008](journal/0008_2026-12-08_vercel-dossier-racine-du-projet-corrige.md) | 2026-12-08 | Vercel : dossier racine du projet corrigé |
 | [0009](journal/0009_2026-12-08_m1-2-perimetre-upsaclay-charge-depuis-s56-d-06.md) | 2026-12-08 | M1.2 : périmètre UPSACLAY chargé depuis S56 (D-06) |
 | [0010](journal/0010_2026-12-08_d-14-premieres-decisions-du-porteur-appliquees.md) | 2026-12-08 | D-14 : premières décisions du porteur appliquées |
+| [0011](journal/0011_2026-12-09_d-14-unites-uvsq-evry-et-structures-sans-tutelle.md) | 2026-12-09 | D-14 : unités UVSQ-Évry et structures sans tutelle |
 <!-- nouvelles entrées au-dessus de cette ligne -->

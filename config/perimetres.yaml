@@ -33,7 +33,10 @@ echelles:
         ror_universites: ["https://ror.org/03mkjjy25", "https://ror.org/00e96v939"]   # UVSQ, UEVE ; vérifié API ROR 07/12/2026
       - code: GE-UNITES-PROPRES-ORGANISMES
         libelle: "Unités propres des organismes"
-        regle: "Unités propres (UPR, UR...) des organismes nationaux situées dans le périmètre."
+        regle: "Unités propres (UPR, UR...) et équipes internes des organismes nationaux situées dans le périmètre, sans université."
+      - code: GE-UNITES-UVSQ-UEVE
+        libelle: "Unités propres UVSQ / UEVE"
+        regle: "Unités propres dont la seule tutelle du périmètre est l'UVSQ ou l'Université d'Évry (universités membres associées), sans organisme. Ajout du 09/12/2026 (décision du porteur, D-14)."
       - code: GE-UMR-ORGANISMES
         libelle: "Unités mixtes entre organismes"
         regle: "Unités mixtes dont toutes les tutelles du périmètre sont des organismes nationaux (CEA, CNRS, Inserm, INRAE, Inria, ONERA, IHES...), sans université ; un partenaire hors périmètre est admis. Ajout du 08/12/2026 (décision du porteur, D-14 : une unité partagée entre institutions du GE fait partie du GE)."
@@ -82,6 +85,7 @@ echelles:
     libelle: "Par laboratoire"
     description: "Un nœud par structure RNSR du périmètre. Généré depuis le référentiel des structures, pas saisi ici."
     source_referentiel: "S56 : OpenAlex-PartenairePrive, data/export/cdp/laboratoires.csv (export du 25/11/2026, https://github.com/RJMILLMAN/OpenAlex-PartenairePrive/blob/main/data/export/cdp/laboratoires.csv), décision D-06 du 08/12/2026"
+    complement_tutelles: "S48 : tutelles RNSR (jeu fr-esr-structures-recherche-publiques-actives, lu le 09/12/2026) des structures sans tutelle dans S56, config/referentiels/upsaclay_tutelles_rnsr_complement.csv ; type TUTE seulement ; S56 prime (décision D-14 du 09/12/2026)"
 
 # Règles de rattachement (ordre d'application, cf. docs/perimetres.md)
 regles_rattachement:

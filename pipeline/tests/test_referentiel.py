@@ -47,10 +47,42 @@ def test_no_tutelle_goes_to_review_never_guessed():
     assert a.reviews and a.reviews[0].startswith("Aucune tutelle")
 
 
-def test_university_unite_propre_without_organism_goes_to_review():
+def test_university_unite_propre_without_organism_is_ge():
     evry = "Université d'Évry Val-d'Essonne (UNIV, principale, 2010-)"
     a = ref.assign(row(type_rnsr="Unité propre", tutelles_perimetre=evry))
-    assert a.nodes == ["LABO-201521272L"] and a.reviews == [ref.REASON_UNIV_ONLY]
+    assert a.nodes == ["LABO-201521272L", "GE-UNITES-UVSQ-UEVE"] and not a.reviews
+
+
+def test_internal_team_of_organism_is_unite_propre():
+    a = ref.assign(row(type_rnsr="Equipe interne", tutelles_perimetre="CEA (organisme, principale, 2022-)"))
+    assert a.nodes == ["LABO-201521272L", "GE-UNITES-PROPRES-ORGANISMES"]
+
+
+def test_rnsr_complement_fills_missing_tutelles_and_ignores_partners(tmp_path):
+    f = tmp_path / "complement.csv"
+    f.write_text(
+        "rnsr,sigle,type_de_structure,sigle_tutelle,nature_tutelle,type_tutelle,date_lecture\n"
+        "201521272L,LAB,Unité propre,INRAE,EPST,TUTE,2026-12-09\n"
+        "201521272L,LAB,Unité propre,U PARIS-SACLAY,UNIV,PART,2026-12-09\n"
+        "200012345X,EQ,Unité propre,INRIA,EPST,TUTE,2026-12-09\n"
+        "200012345X,EQ,Unité propre,U PARIS-SACLAY,UNIV,TUTE,2026-12-09\n"
+        "200012345X,EQ,Unité propre,Int Gust ROUSSY,FONDATION,TUTE,2026-12-09\n",
+        encoding="utf-8",
+    )
+    comp = ref.load_rnsr_complement(f)
+    a = ref.assign(row(type_rnsr="Unité propre"), comp)
+    assert a.nodes == ["LABO-201521272L", "GE-UNITES-PROPRES-ORGANISMES"] and a.source == ref.RNSR_REF
+    b = ref.assign(row(rnsr="200012345X", type_rnsr="Unité propre"), comp)
+    assert b.nodes == ["LABO-200012345X", "GE-COMPOSANTES-PE"] and not b.reviews
+
+
+def test_s56_tutelles_take_precedence_over_complement(tmp_path):
+    f = tmp_path / "complement.csv"
+    f.write_text("rnsr,sigle,type_de_structure,sigle_tutelle,nature_tutelle,type_tutelle,date_lecture\n"
+                 "201521272L,LAB,Unité propre,INRAE,EPST,TUTE,2026-12-09\n", encoding="utf-8")
+    tut = f"CNRS (organisme, principale, 2020-) | {EPE_ASSOC}"
+    a = ref.assign(row(tutelles_perimetre=tut), ref.load_rnsr_complement(f))
+    assert a.source == ref.SOURCE_REF and "GE-COMPOSANTES-PE" in a.nodes
 
 
 def test_university_mixed_unit_without_organism_is_kept_with_review():
@@ -74,6 +106,8 @@ def test_direv_last_validation_applies():
     closed = ref.assign(row(tutelles_perimetre=tut, validation_direv_2026_11_19=ref.DIREV_CLOSED))
     assert pending.active and not pending.reviews
     assert not closed.active and not closed.reviews and "GE-COMPOSANTES-PE" in closed.nodes
+    closed_empty = ref.assign(row(validation_direv_2026_11_19=ref.DIREV_CLOSED))
+    assert closed_empty.reviews == [ref.REASON_CLOSED_NO_TUTELLE]
 
 
 def test_build_sql_is_deterministic_and_has_no_semicolon_in_values():
