@@ -13,18 +13,18 @@ Vocation nationale (D-12) : chaque établissement définit son périmètre ; l'U
 | Jalon | État |
 |---|---|
 | M0 Cadrage | ✅ |
-| **M1 Référentiels et modèle de données (actif)** | M1.1 ✅ schéma sur Neon `production` (16 tables, 3 vues). M1.2 ✅ périmètre UPSACLAY validé provisoirement le 14/12/2026 : 275 nœuds, 258 laboratoires, 612 rattachements, 7 cas en revue. Restent M1.3 (financeurs), M1.4 (institutions), M1.5 (dispositifs), puis la *Definition of Done* |
+| **M1 Référentiels et modèle de données (actif)** | M1.1 ✅ schéma sur Neon `production` (16 tables, 3 vues). M1.2 ✅ périmètre UPSACLAY validé provisoirement le 14/12/2026 : 275 nœuds, 258 laboratoires, 612 rattachements, 7 cas en revue. M1.3 ✅ 26 financeurs canoniques et 7 alias de programme. Restent M1.4 (institutions), M1.5 (dispositifs), puis la *Definition of Done* |
 | M2 à M9 | Non commencés. Aucune donnée de projet ingérée |
 
 Périmètre : **les périmètres institutionnels actuels sont considérés comme validés** (décision du porteur du 14/12/2026). Ils seront réalignés sur le référentiel des structures tenu par l'équipe AppliLabo / CRISalid dès sa réception (tâche M1.6), pour que le projet soit iso avec ce périmètre. Écarts déjà connus avec le recensement bibliométrique « handicap » du 10/12/2026 : 484 unités de référence contre 258 ici, unités propres UVSQ / UEVE exclues là-bas et incluses ici (décision du 09/12/2026). Le réalignement les tranchera ; ne pas les corriger avant.
 
 ## 3. Prochaine tâche et chemin critique
 
-Prochaine tâche : **M1.3 charger les financeurs** depuis [`config/financeurs.yaml`](config/financeurs.yaml), puis M1.4 et M1.5 (une tâche par session et par commit), puis la vérification de la *Definition of Done* de M1.
+Prochaine tâche : **M1.4 charger les institutions** (tutelles, établissements-composantes, UVSQ, UEVE avec SIREN, ROR, PIC, identifiants Paysage), puis M1.5 (dispositifs, avec les alias de programme de `config/financeurs.yaml`) (une tâche par session et par commit), puis la vérification de la *Definition of Done* de M1.
 
 Chemin critique vers une première liste de **projets financés** (le besoin « handicap » ci-dessous) :
 
-1. clore M1 (M1.3 à M1.5) ;
+1. clore M1 (M1.4, M1.5) ;
 2. trancher D-05 (période couverte), indispensable avant M2 ;
 3. M2 : ingérer le lot 1 (scanR, ANR, PCRI), dédoublonner, rattacher, rapport de couverture ;
 4. trancher D-02 et D-09, puis M3 : vue par périmètre et recherche plein texte (M3.7) avec la requête « handicap » versionnée.
@@ -89,6 +89,7 @@ cd pipeline && pip install -e ".[dev]" && pytest && ruff check .
 rpf sources --lot lot-1
 rpf db check                     # connexion directe, sans afficher la chaîne (nécessite DATABASE_URL)
 rpf referentiel perimetre --source <clone OpenAlex-PartenairePrive>/data/export/cdp/laboratoires.csv
+rpf referentiel financeurs        # script SQL de la table funder et empreinte attendue
 python scripts/render_sources_doc.py
 python scripts/new_journal_entry.py "titre"
 ```
@@ -99,7 +100,7 @@ python scripts/new_journal_entry.py "titre"
 
 ## Prompt de session
 
-> Lis d'abord `handoff.md`, puis la section 0 de `todo-list.md`, `CLAUDE.md` et les deux dernières entrées du journal. Le jalon actif est M1 ; ne commence pas M2 tant que sa *Definition of Done* n'est pas vérifiée. Les périmètres actuels sont validés provisoirement ; ne les modifie qu'au réalignement sur le référentiel AppliLabo / CRISalid (M1.6). Aucune idée nouvelle ne sort du parking lot sans décision D-xx du porteur, et aucune D-xx ne se tranche à ma place : propose, puis attends. Jamais de rattachement deviné : tout cas non résolu va en `review_queue`. Avant tout commit : tests et lint passent, une entrée de journal est créée ; push sur `main` puis contrôle du déploiement Vercel. Le dépôt est public. Budget nul, modèles locaux seulement. Tâche de cette session : [M1.3 charger les financeurs / M1.4 … / …].
+> Lis d'abord `handoff.md`, puis la section 0 de `todo-list.md`, `CLAUDE.md` et les deux dernières entrées du journal. Le jalon actif est M1 ; ne commence pas M2 tant que sa *Definition of Done* n'est pas vérifiée. Les périmètres actuels sont validés provisoirement ; ne les modifie qu'au réalignement sur le référentiel AppliLabo / CRISalid (M1.6). Aucune idée nouvelle ne sort du parking lot sans décision D-xx du porteur, et aucune D-xx ne se tranche à ma place : propose, puis attends. Jamais de rattachement deviné : tout cas non résolu va en `review_queue`. Avant tout commit : tests et lint passent, une entrée de journal est créée ; push sur `main` puis contrôle du déploiement Vercel. Le dépôt est public. Budget nul, modèles locaux seulement. Tâche de cette session : [M1.4 charger les institutions / M1.5 … / …].
 
 ## Prompt de relance entre jalons
 

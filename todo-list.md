@@ -1,7 +1,7 @@
 # todo-list.md
 
 Feuille de route **défensive** : elle sert autant à dire ce qu'on ne fait pas qu'à suivre ce qu'on fait.
-Dernière révision : 14/12/2026 (journal [0013](journal/0013_2026-12-14_d-07-d-08-d-15-a-d-17-decisions-du-porteur-appliqu.md)). Point d'entrée d'une nouvelle session : [`handoff.md`](handoff.md).
+Dernière révision : 14/12/2026 (journal [0014](journal/0014_2026-12-14_m1-3-referentiel-des-financeurs-charge.md)). Point d'entrée d'une nouvelle session : [`handoff.md`](handoff.md).
 
 ---
 
@@ -65,7 +65,7 @@ Dernière révision : 14/12/2026 (journal [0013](journal/0013_2026-12-14_d-07-d-
 
 - [x] M1.1 Valider [`db/schema.sql`](db/schema.sql) (revue porteur) et le créer sur la base cible : validé et appliqué sur Neon `production` le 08/12/2026, 16 tables, 3 vues ([journal 0003](journal/0003_2026-12-08_m1-1-schema-valide-et-cree-sur-neon-d-12-d-13.md))
 - [x] M1.2 Importer les laboratoires du périmètre et leurs rattachements aux nœuds GE / PE / ETAB. Fait les 08 et 09/12/2026 depuis S56 et le complément RNSR : établissement UPSACLAY, 4 échelles, 275 nœuds, 258 laboratoires (2 inactives), 612 rattachements, 7 cas ouverts en revue ([journal 0009](journal/0009_2026-12-08_m1-2-perimetre-upsaclay-charge-depuis-s56-d-06.md), [journal 0010](journal/0010_2026-12-08_d-14-premieres-decisions-du-porteur-appliquees.md), [journal 0011](journal/0011_2026-12-09_d-14-unites-uvsq-evry-et-structures-sans-tutelle.md)). Validé provisoirement par le porteur le 14/12/2026 (D-14) ; facultés et cas en revue reportés à M1.6 ([journal 0012](journal/0012_2026-12-14_handoff-et-validation-provisoire-des-perimetres.md))
-- [ ] M1.3 Charger les financeurs depuis [`config/financeurs.yaml`](config/financeurs.yaml)
+- [x] M1.3 Charger les financeurs depuis [`config/financeurs.yaml`](config/financeurs.yaml) : 26 financeurs canoniques et 7 alias de programme (sous-programmes UE vers `EC`, PIA vers `ANR`), chargés le 14/12/2026, empreinte vérifiée ([journal 0014](journal/0014_2026-12-14_m1-3-referentiel-des-financeurs-charge.md))
 - [ ] M1.4 Charger les institutions (tutelles, établissements-composantes, UVSQ, UEVE) avec SIREN, ROR, PIC, identifiants Paysage
 - [ ] M1.5 Table des dispositifs (`funding_instrument`) amorcée pour ANR et Horizon Europe
 - [ ] M1.6 *(hors Definition of Done, à réception)* Réaligner le périmètre UPSACLAY sur le référentiel des structures de l'équipe AppliLabo / CRISalid (iso périmètre) : comparer structure par structure, appliquer par une transaction contrôlée par empreinte, solder les 7 cas en revue et charger les facultés si le référentiel les donne. Écarts déjà connus avec le recensement bibliométrique du 10/12/2026 : 484 unités contre 258, unités propres UVSQ / UEVE exclues là-bas. Exception consignée à la règle 1 : cette tâche peut s'exécuter pendant un jalon ultérieur, sans en bloquer aucun (décision du 14/12/2026)

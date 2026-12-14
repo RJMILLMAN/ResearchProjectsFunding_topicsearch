@@ -28,4 +28,5 @@ Pour en créer une : `python scripts/new_journal_entry.py "titre court"` (voir [
 | [0011](journal/0011_2026-12-09_d-14-unites-uvsq-evry-et-structures-sans-tutelle.md) | 2026-12-09 | D-14 : unités UVSQ-Évry et structures sans tutelle |
 | [0012](journal/0012_2026-12-14_handoff-et-validation-provisoire-des-perimetres.md) | 2026-12-14 | Handoff et validation provisoire des périmètres |
 | [0013](journal/0013_2026-12-14_d-07-d-08-d-15-a-d-17-decisions-du-porteur-appliqu.md) | 2026-12-14 | D-07, D-08, D-15 à D-17 : décisions du porteur appliquées |
+| [0014](journal/0014_2026-12-14_m1-3-referentiel-des-financeurs-charge.md) | 2026-12-14 | M1.3 : référentiel des financeurs chargé |
 <!-- nouvelles entrées au-dessus de cette ligne -->

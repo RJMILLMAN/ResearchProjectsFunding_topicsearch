@@ -39,6 +39,15 @@ erDiagram
 | **Enregistrement source** | Un enregistrement tel que publié par une source (`source_record`). La base garde son empreinte (`payload_hash`) et l'adresse du fichier brut (`payload_uri`, `s3://` ou `repo://`), pas son contenu (D-13). |
 | **Provenance d'une participation** | Les enregistrements sources qui la déclarent (`participation_source`), lisibles dans la vue `mart_participation_sources`. |
 
+## Référentiel des financeurs (M1.3)
+
+Source : [`config/financeurs.yaml`](../config/financeurs.yaml), chargé par `rpf referentiel financeurs` ([`pipeline/src/rpf/link/funders.py`](../pipeline/src/rpf/link/funders.py)) le 14/12/2026 ([journal 0014](../journal/0014_2026-12-14_m1-3-referentiel-des-financeurs-charge.md)).
+
+- **Une ligne `funder` par financeur canonique**, c'est-à-dire par clé de dédoublonnage des projets ([`dedoublonnage.md`](dedoublonnage.md)) : 26 lignes sur les 33 entrées de la configuration.
+- **Alias de programme (7)** : Horizon 2020, Horizon Europe, ERC (deux identifiants OpenAlex), MSCA, EIC pointent vers `EC` (même numérotation des conventions) ; le PIA / France 2030 opéré par l'ANR pointe vers `ANR`. Leurs identifiants OpenAlex, Crossref et ROR restent dans la configuration (champs `code` et `financeur_canonique`) pour reconnaître le financeur dans les sources ; ils deviendront des programmes de `funding_instrument` en M1.5. Les comptes « par financeur » ne sont ainsi jamais éclatés entre la Commission et ses programmes.
+- **Colonnes** : `funder_id` = `code` ; `country` = `FR` pour un périmètre national, régional ou local, `EU` pour l'Union européenne ; `ror` sans le préfixe `https://ror.org/` ; champs vides de la configuration chargés à `null`.
+- **Contrôle** : le script est un `insert ... on conflict do update` rejouable ; l'empreinte MD5 calculée en base (`FINGERPRINT_SQL`) est comparée à celle du code, affichée par la commande.
+
 ## Correspondance avec les besoins du tableau de bord
 
 | Besoin | Tables / vues |
