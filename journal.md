@@ -26,4 +26,5 @@ Pour en créer une : `python scripts/new_journal_entry.py "titre court"` (voir [
 | [0009](journal/0009_2026-12-08_m1-2-perimetre-upsaclay-charge-depuis-s56-d-06.md) | 2026-12-08 | M1.2 : périmètre UPSACLAY chargé depuis S56 (D-06) |
 | [0010](journal/0010_2026-12-08_d-14-premieres-decisions-du-porteur-appliquees.md) | 2026-12-08 | D-14 : premières décisions du porteur appliquées |
 | [0011](journal/0011_2026-12-09_d-14-unites-uvsq-evry-et-structures-sans-tutelle.md) | 2026-12-09 | D-14 : unités UVSQ-Évry et structures sans tutelle |
+| [0012](journal/0012_2026-12-14_handoff-et-validation-provisoire-des-perimetres.md) | 2026-12-14 | Handoff et validation provisoire des périmètres |
 <!-- nouvelles entrées au-dessus de cette ligne -->

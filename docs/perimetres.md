@@ -95,6 +95,10 @@ Une structure peut relever de plusieurs nœuds. Aucune affectation n'est faite s
 
 Les dates de début des tutelles ne sont pas reportées sur les rattachements (`valid_from` vide) : elles concernent la tutelle, pas l'appartenance au périmètre.
 
+### Validation provisoire et réalignement (14/12/2026)
+
+Le porteur considère les périmètres chargés comme validés en l'état (D-14, [journal 0012](../journal/0012_2026-12-14_handoff-et-validation-provisoire-des-perimetres.md)). Ils seront réalignés sur le référentiel des structures de l'équipe AppliLabo / CRISalid dès sa réception (tâche M1.6 de [`todo-list.md`](../todo-list.md)), pour que les chiffres de ce projet soient comparables à ceux des autres analyses de l'Université. Écarts déjà relevés avec le recensement bibliométrique « handicap » du 10/12/2026 : référentiel de 484 unités contre 258 ici, unités propres UVSQ / UEVE exclues là-bas et rattachées au GE ici. Ils ne sont pas corrigés avant le réalignement.
+
 ## Identifiants de Paris-Saclay
 
 Voir [`config/identifiants_paris_saclay.yaml`](../config/identifiants_paris_saclay.yaml). Attention : scanR / Paysage connaît deux entités (G2qA7 pour l'établissement actuel, dV766 pour l'ancienne ComUE) ; les deux doivent être interrogées.

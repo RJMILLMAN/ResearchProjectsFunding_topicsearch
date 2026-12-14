@@ -10,6 +10,7 @@ Porteur : Robin Millman, Direction de la Recherche et de la Valorisation, Univer
 
 ## À lire avant toute action
 
+0. [`handoff.md`](handoff.md) : instantané de l'état, prochaine tâche, chemin critique, prompt de session.
 1. [`todo-list.md`](todo-list.md) : jalon actif, décisions ouvertes, règles anti-dérive, parking lot.
 2. [`journal.md`](journal.md) : dernières entrées (contexte des choix récents).
 3. [`docs/sources.md`](docs/sources.md) : catalogue des sources avec leurs liens.
@@ -53,6 +54,7 @@ rpf referentiel perimetre --source <clone OpenAlex-PartenairePrive>/data/export/
 
 # Base Neon (projet lié dans .neon, non versionné)
 neon env pull                            # écrit DATABASE_URL / DATABASE_URL_UNPOOLED dans .env.local
+# En session cloud (pas de navigateur, pas de neon login) : passer par le connecteur MCP Neon
 
 # Documentation
 python scripts/render_sources_doc.py     # régénère docs/sources.md
