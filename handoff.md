@@ -1,10 +1,10 @@
 # handoff.md : point d'entrée d'une nouvelle session
 
-Instantané du 14/12/2026 ([journal 0012](journal/0012_2026-12-14_handoff-et-validation-provisoire-des-perimetres.md)). Il résume et oriente ; en cas d'écart, [`todo-list.md`](todo-list.md) et le [journal](journal.md) font foi. À mettre à jour à chaque changement de jalon.
+Instantané du 14/12/2026 ([journal 0012](journal/0012_2026-12-14_handoff-et-validation-provisoire-des-perimetres.md), [journal 0013](journal/0013_2026-12-14_d-07-d-08-d-15-a-d-17-decisions-du-porteur-appliqu.md)). Il résume et oriente ; en cas d'écart, [`todo-list.md`](todo-list.md) et le [journal](journal.md) font foi. À mettre à jour à chaque changement de jalon.
 
 ## 1. Mission
 
-Construire une base, mise à jour régulièrement, qui collecte, dédoublonne et rattache aux structures de recherche les projets financés (Europe, national, régions, financeurs publics et privés quand une source ouverte existe), et l'exposer dans un tableau de bord Vercel : périmètres, financeurs, dispositifs, thématiques, topics, exports PNG puis PPT. Une interface conversationnelle est prévue en fin de parcours (M8, conditionnelle, D-07).
+Construire une base, mise à jour régulièrement, qui collecte, dédoublonne et rattache aux structures de recherche les projets financés (Europe, national, régions, financeurs publics et privés quand une source ouverte existe), et l'exposer dans un tableau de bord Vercel : périmètres, financeurs, dispositifs, thématiques, topics, exports PNG puis PPT. Une interface conversationnelle est prévue en fin de parcours (M8, après M7 : Open WebUI, modèle local via Ollama, serveur MCP en lecture seule, D-07).
 
 Vocation nationale (D-12) : chaque établissement définit son périmètre ; l'Université Paris-Saclay (`UPSACLAY`) est le seul établissement visé jusqu'au jalon M9.
 
@@ -27,15 +27,16 @@ Chemin critique vers une première liste de **projets financés** (le besoin « 
 1. clore M1 (M1.3 à M1.5) ;
 2. trancher D-05 (période couverte), indispensable avant M2 ;
 3. M2 : ingérer le lot 1 (scanR, ANR, PCRI), dédoublonner, rattacher, rapport de couverture ;
-4. trancher D-02, D-09 et D-17, puis M3 : vue par périmètre et recherche dans les titres et résumés.
+4. trancher D-02 et D-09, puis M3 : vue par périmètre et recherche plein texte (M3.7) avec la requête « handicap » versionnée.
 
 Il n'existe pas de raccourci honnête : avant M2, la base ne contient aucun projet.
 
-## 4. Cas d'usage de référence : « projets de recherche liés au handicap » (DGSA)
+## 4. Test d'acceptation : « projets de recherche liés au handicap » (D-17, décidée le 14/12/2026)
 
-- Besoin réel : la liste des projets de recherche liés au handicap pour l'Université Paris-Saclay.
-- Déjà produit hors de ce projet : un recensement des **publications et thèses** 2022-2026 (OpenAlex, HAL) du 10/12/2026, avec une requête versionnée en sept blocs thématiques (handicap et société, déficiences sensorielles, motricité, TND et cognition, aides techniques, parasport, pathologies et réadaptation). Document interne, non versé dans ce dépôt public. Il ne couvre pas les **projets financés** : c'est l'apport de ce projet.
-- Proposition en attente de décision (**D-17**) : faire de ce cas le test d'acceptation de bout en bout, mesuré dans chaque rapport de couverture (lot 1, lot 2, lot 3), en réutilisant la même requête en sept blocs pour rester cohérent avec le recensement ; ajouter au DoD de M3 une recherche plein texte par périmètre (titre, résumé, mots-clés ; recherche plein texte native de PostgreSQL, sans coût). Inscrit au parking lot tant que D-17 n'est pas tranchée.
+- Besoin réel : la liste des projets de recherche liés au handicap pour l'Université Paris-Saclay (DGSA). Il répond à l'axe 4, action 1 du schéma directeur handicap 2025-2030 : recenser chaque année les recherches du domaine ([S58](docs/sources.md#s58)).
+- Déjà produit hors de ce projet : le recensement des **publications et thèses** 2022-2026 du 25/11/2026 (présenté le 10/12/2026), interne et non versé. Il ne couvre pas les **projets financés** : c'est l'apport de ce projet.
+- Définition commune : [`config/requetes/handicap.yaml`](config/requetes/handicap.yaml), reprise à l'identique de ce recensement (sept blocs, termes du titre et des mots-clés, expressions du résumé, confiance faible si seul le résumé correspond). Son empreinte est figée par [`pipeline/tests/test_requetes.py`](pipeline/tests/test_requetes.py) : toute modification passe par une décision journalisée.
+- Mesures : couverture du thème dans chaque rapport (M2.7 pour le lot 1, M5.2 pour les lots 2 et 3), topic vérifiable en M6.4, recherche plein texte et export en M3.7, même liste dans l'interface conversationnelle avec export PPT en M8.
 
 ## 5. Règles
 
@@ -77,14 +78,9 @@ Données et secrets :
 | D-04 | Montants affichés | M3 |
 | D-09 | Visibilité de l'application | M3 |
 | D-11 | Nomenclatures thématiques | M3.4, M6 |
-| D-07 | Outil et modèle de l'interface conversationnelle | M8 |
-| D-08 | Modèle PowerPoint institutionnel | M7 |
 | D-10 | Licence | Publication |
-| D-15 | Régions : méthode répliquable ou Île-de-France seule | M5, M9 |
-| D-16 | Financeurs privés : mesure du manque de couverture | M2.7, M5.2 |
-| D-17 | Test d'acceptation DGSA-handicap et recherche plein texte au DoD de M3 | M2.7, M3 |
 
-Détail et propositions par défaut : section 2 de [`todo-list.md`](todo-list.md). Ne jamais les trancher à la place du porteur.
+Décidées le 14/12/2026 : D-07 (Open WebUI, Ollama, Ministral 3 14B par défaut, hébergement à confirmer avec la DSI), D-08 (modèle [`app/templates/modele_paris-saclay.pptx`](app/templates/modele_paris-saclay.pptx)), D-15 (Île-de-France seule jusqu'à M9), D-16 (manque privé documenté puis chiffré), D-17 (cas handicap). Détail et propositions par défaut : section 2 de [`todo-list.md`](todo-list.md). Ne jamais les trancher à la place du porteur.
 
 ## 8. Commandes
 

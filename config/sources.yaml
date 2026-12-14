@@ -1321,3 +1321,27 @@ sources:
   lot: lot-1
   urls:
   - https://github.com/RJMILLMAN/OpenAlex-PartenairePrive/blob/main/data/referentiel/structures_crisalidin.csv
+- id: S58
+  bloc: G. Définitions thématiques
+  nom: 'Définition du domaine du handicap à l''Université Paris-Saclay (pages institutionnelles et schéma directeur handicap 2025-2030)'
+  producteur: Université Paris-Saclay
+  financeurs_couverts: Sans objet (définition thématique)
+  granularite: "Textes de cadrage ; traduits en requête versionnée en sept blocs (config/requetes/handicap.yaml)"
+  cle_rattachement_labo: Sans objet
+  couverture_temporelle: Schéma directeur handicap 2025-2030 (version publiée sur le site)
+  volume_constate: 2 pages web, 1 document PDF
+  formats: HTML, PDF
+  endpoint: "Pages web et PDF ci-dessous ; termes de la requête repris du recensement bibliométrique interne du 25/11/2026"
+  acces_mcp: Aucun
+  datagouv: ''
+  autre_portail: ''
+  url: https://www.universite-paris-saclay.fr/vie-de-campus/handicap/propos-du-handicap-luniversite-paris-saclay
+  licence: "Pages publiques de l'Université Paris-Saclay ; seuls les termes de recherche sont repris"
+  statut_verification: Testé le 14/12/2026 (deux pages et PDF lus)
+  priorite: 1
+  remarques: "Cas de référence et test d'acceptation (D-17). Axe 4, action 1 du schéma directeur : recenser chaque année les recherches dans le domaine du handicap (indicateur : nombre de chercheurs identifiés). Le recensement bibliométrique (publications et thèses) qui a produit la requête reste interne et n'est pas versé dans ce dépôt."
+  lot: lot-1
+  urls:
+  - https://www.universite-paris-saclay.fr/vie-de-campus/handicap/propos-du-handicap-luniversite-paris-saclay
+  - https://www.universite-paris-saclay.fr/vie-de-campus/handicap/recherche-autour-du-handicap
+  - https://www.universite-paris-saclay.fr/sites/default/files/2026-03/Sch%C3%A9ma%20directeur%20handicap_VF_charte.pdf

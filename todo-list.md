@@ -1,7 +1,7 @@
 # todo-list.md
 
 Feuille de route **défensive** : elle sert autant à dire ce qu'on ne fait pas qu'à suivre ce qu'on fait.
-Dernière révision : 14/12/2026 (journal [0012](journal/0012_2026-12-14_handoff-et-validation-provisoire-des-perimetres.md)). Point d'entrée d'une nouvelle session : [`handoff.md`](handoff.md).
+Dernière révision : 14/12/2026 (journal [0013](journal/0013_2026-12-14_d-07-d-08-d-15-a-d-17-decisions-du-porteur-appliqu.md)). Point d'entrée d'une nouvelle session : [`handoff.md`](handoff.md).
 
 ---
 
@@ -34,17 +34,17 @@ Dernière révision : 14/12/2026 (journal [0012](journal/0012_2026-12-14_handoff
 | D-04 | Montants : coût total, aide totale ou aide reçue par le partenaire ? | Aide reçue par le partenaire quand la source la donne, sinon aide totale signalée comme telle | M3 | Porteur | Ouverte |
 | D-05 | Période couverte | Depuis 2010 (ANR_01 / ANR_02) ; 2014 pour l'UE (H2020) | M2 | Porteur | Ouverte |
 | D-06 | Source de vérité des laboratoires et de leur rattachement aux facultés / établissements-composantes | Base CRAFT (RNSR) + table de correspondance labo → nœuds de périmètre fournie par le porteur | M1.2 | Porteur | **Décidée le 08/12/2026** : table consolidée `data/export/cdp/laboratoires.csv` du projet OpenAlex-PartenairePrive ([S56](docs/sources.md#s56), [journal 0009](journal/0009_2026-12-08_m1-2-perimetre-upsaclay-charge-depuis-s56-d-06.md)). Les facultés n'y figurent pas (voir D-14) |
-| D-07 | Sens de « OpenUI » (Open WebUI auto-hébergé ? framework OpenUI de génération d'interface ?) et LLM utilisé | Open WebUI auto-hébergé (Docker) avec un modèle local (Qwen ou Mistral via Ollama), accès en lecture seule à une vue SQL dédiée : compatible avec le budget nul (proposition du 14/12/2026). Aucune dépendance LLM avant M8 | M8 | Porteur | Ouverte |
-| D-08 | Modèle PowerPoint institutionnel (.potx / .pptx) | À déposer dans [`app/templates/`](app/templates/README.md) | M7 | Porteur | Ouverte |
+| D-07 | Interface conversationnelle : outil, modèle et intégration | Open WebUI auto-hébergé, modèle local via Ollama, accès en lecture seule | M8 | Porteur | **Décidée le 14/12/2026** ([journal 0013](journal/0013_2026-12-14_d-07-d-08-d-15-a-d-17-decisions-du-porteur-appliqu.md)) : Open WebUI + Ollama ; serveur MCP du projet en lecture seule sur les vues `mart_*` ; modèle par défaut Ministral 3 14B Instruct, challenger Qwen4-35B-A3B, choix confirmé par banc d'essai en M8.1 ([`docs/interface-conversationnelle.md`](docs/interface-conversationnelle.md)). Reste : serveur d'hébergement à confirmer avec la DSI |
+| D-08 | Modèle PowerPoint institutionnel (.potx / .pptx) | À déposer dans [`app/templates/`](app/templates/README.md) | M7 | Porteur | **Décidée le 14/12/2026** : présentation institutionnelle du 10/12/2026 désignée comme modèle, versée vidée de son contenu ([`app/templates/modele_paris-saclay.pptx`](app/templates/modele_paris-saclay.pptx), [journal 0013](journal/0013_2026-12-14_d-07-d-08-d-15-a-d-17-decisions-du-porteur-appliqu.md)) |
 | D-09 | Visibilité de l'application : publique ou protégée (SSO université, protection Vercel) ? | Protégée par défaut | M3 | Porteur / VP | Ouverte |
 | D-10 | Licence du dépôt et des données dérivées | Code MIT, données Licence Ouverte 2.0 (sous réserve des licences sources) | Publication | Porteur | Ouverte |
 | D-11 | Référentiel des thématiques affichées (hors topic modeling) | Nomenclatures des financeurs (CES ANR, panels ERC, clusters Horizon) puis alignement sur les 63 thématiques UPSaclay (ENT0001-ENT0063) | M3.4, M6 | Porteur | Ouverte |
 | D-12 | Vocation nationale : plusieurs établissements, chacun avec son périmètre | Code d'établissement dans le schéma dès maintenant (pas de migration après chargement) ; interface de chargement reportée en M9 | M1.1, M9 | Porteur | **Décidée le 08/12/2026** ([journal 0003](journal/0003_2026-12-08_m1-1-schema-valide-et-cree-sur-neon-d-12-d-13.md)). En échange : rien n'est retiré, seule l'interface multi-établissements est ajoutée, en M9 après M7 |
 | D-14 | Affectation des structures sans règle GE et rattachement aux facultés (PE-FAC-*) | Cas par catégorie dans [`docs/perimetres.md`](docs/perimetres.md) | M1.2 | Porteur | **Décidée provisoirement le 14/12/2026** : les périmètres institutionnels chargés sont considérés comme validés en l'état ; ils seront réalignés sur le référentiel des structures de l'équipe AppliLabo / CRISalid à sa réception (M1.6). Décisions antérieures ([journal 0010](journal/0010_2026-12-08_d-14-premieres-decisions-du-porteur-appliquees.md), [journal 0011](journal/0011_2026-12-09_d-14-unites-uvsq-evry-et-structures-sans-tutelle.md)) : unités mixtes entre organismes et unités propres UVSQ / Évry dans le GE, structures sans tutelle rattachées d'après le RNSR, dernière validation DiReV appliquée. Reportés au réalignement : facultés (PE-FAC-*), 4 unités mixtes UVSQ / Évry à vérifier, 2 structures fermées, TREATMIND (7 entrées en `review_queue`) ([journal 0012](journal/0012_2026-12-14_handoff-et-validation-provisoire-des-perimetres.md)) |
 | D-13 | Stockage des données brutes hors de la base (plafond de 1 Go) | Stockage objet S3 de Neon (bêta, 5 Go) ; repli : archives compressées versées par lots dans le dépôt ; cible : stockage S3 des serveurs de l'Université | M2.8, M4.2 | Porteur | **Décidée le 08/12/2026** ([journal 0003](journal/0003_2026-12-08_m1-1-schema-valide-et-cree-sur-neon-d-12-d-13.md)) |
-| D-15 | Régions et collectivités : méthode répliquable par région (gabarit de périmètre régional) ou Île-de-France seule (S36, S39, S40) jusqu'à M9 ? | Île-de-France seule jusqu'à M9 ; gabarit régional étudié en M9 | M5, M9 | Porteur | Ouverte (proposée le 14/12/2026) |
-| D-16 | Financeurs privés (fondations, associations, entreprises) : sans source ouverte dédiée (S18, S25 hors périmètre), faut-il au moins mesurer le manque de couverture ? | Le rapport de couverture chiffre la part privée visible via Crossref et OpenAlex (S04, S05, lot 3) et documente le manque, sans ingestion dédiée | M2.7, M5.2 | Porteur | Ouverte (proposée le 14/12/2026) |
-| D-17 | Cas « projets de recherche liés au handicap » (DGSA) comme test d'acceptation de bout en bout, et recherche plein texte par périmètre au DoD de M3 | Requête thématique versionnée, alignée sur les sept blocs du recensement bibliométrique du 10/12/2026 ; couverture du thème mesurée dans chaque rapport de couverture (lots 1, 2, 3) ; recherche plein texte PostgreSQL (titre, résumé, mots-clés) ajoutée au DoD de M3. En échange : aucune autre vue ajoutée en M3 | M2.7, M3 | Porteur | Ouverte (proposée le 14/12/2026) |
+| D-15 | Régions et collectivités : méthode répliquable par région ou Île-de-France seule jusqu'à M9 ? | Île-de-France seule jusqu'à M9 ; gabarit régional étudié en M9 | M5, M9 | Porteur | **Décidée le 14/12/2026** ([journal 0013](journal/0013_2026-12-14_d-07-d-08-d-15-a-d-17-decisions-du-porteur-appliqu.md)) : Île-de-France seule (S36, S39, S40) jusqu'à M9 ; gabarit de périmètre régional en M9 (M9.5) |
+| D-16 | Financeurs privés : mesurer le manque de couverture | Le rapport de couverture chiffre la part privée visible via Crossref et OpenAlex (S04, S05, lot 3) et documente le manque, sans ingestion dédiée | M2.7, M5.2 | Porteur | **Décidée le 14/12/2026** ([journal 0013](journal/0013_2026-12-14_d-07-d-08-d-15-a-d-17-decisions-du-porteur-appliqu.md)) : manque documenté dès M2.7 (financeurs privés connus sans source ouverte), chiffré en M5.2 avec S04 et S05 ; aucune ingestion dédiée |
+| D-17 | Cas « projets de recherche liés au handicap » (DGSA) comme test d'acceptation de bout en bout, et recherche plein texte par périmètre au DoD de M3 | Requête thématique versionnée alignée sur le recensement bibliométrique ; couverture mesurée à chaque rapport ; recherche plein texte PostgreSQL au DoD de M3 | M2.7, M3 | Porteur | **Décidée le 14/12/2026** ([journal 0013](journal/0013_2026-12-14_d-07-d-08-d-15-a-d-17-decisions-du-porteur-appliqu.md)) : requête versionnée [`config/requetes/handicap.yaml`](config/requetes/handicap.yaml) (sept blocs, définition [S58](docs/sources.md#s58)), empreinte figée par test ; couverture du thème dans M2.7, M5.2 et M6.4 ; M3.7 ajoutée. En échange : aucune autre vue ajoutée en M3 |
 
 ---
 
@@ -74,7 +74,7 @@ Dernière révision : 14/12/2026 (journal [0012](journal/0012_2026-12-14_handoff
 
 Sources du lot 1 : S01 scanR, S09 ANR_01, S10 ANR_02, S28-S31 PCRI (Horizon Europe, H2020, ERC, MSCA), S48-S50 référentiels. Voir [`docs/sources.md#lot-1-mvp`](docs/sources.md#lot-1-mvp).
 
-*Definition of Done* : une commande unique reconstruit la base depuis zéro ; le rapport de couverture indique par source le nombre d'enregistrements bruts, de projets uniques et de participations rattachées ; ≥ 90 % des participations des labos pilotes sont rattachées à un labo ou à une institution, le reste est en file de revue.
+*Definition of Done* : une commande unique reconstruit la base depuis zéro ; le rapport de couverture indique par source le nombre d'enregistrements bruts, de projets uniques et de participations rattachées ; ≥ 90 % des participations des labos pilotes sont rattachées à un labo ou à une institution, le reste est en file de revue ; le rapport donne la couverture du thème handicap (requête D-17 : projets par bloc et par niveau de confiance) et liste les financeurs privés connus sans source ouverte (D-16).
 
 - [ ] M2.1 Connecteur scanR (API Elasticsearch, filtrage sur les structures du périmètre)
 - [ ] M2.2 Connecteurs ANR_01 et ANR_02 (fichiers projets + partenaires)
@@ -87,7 +87,7 @@ Sources du lot 1 : S01 scanR, S09 ANR_01, S10 ANR_02, S28-S31 PCRI (Horizon Euro
 
 ### M3 : Tableau de bord MVP (Vercel), lot 1 uniquement
 
-*Definition of Done* : application déployée (accès selon D-09), quatre vues fonctionnelles, chaque graphique exportable en PNG, chiffres identiques au rapport de couverture.
+*Definition of Done* : application déployée (accès selon D-09), quatre vues fonctionnelles et une recherche plein texte par périmètre (D-17), chaque graphique exportable en PNG, chiffres identiques au rapport de couverture ; la recherche « handicap » au périmètre du GE redonne la liste du rapport de couverture et s'exporte.
 
 - [ ] M3.1 Initialiser l'app Next.js dans [`app/`](app/README.md) et la connexion en lecture seule à la base — *bloqué par D-02*. Côté Vercel : régler le dossier racine du projet (aujourd'hui la racine du dépôt) et remplacer la page d'attente statique ([`app/placeholder/`](app/placeholder/index.html)) par l'application : dans [`vercel.json`](vercel.json), préréglage Next.js, commandes d'installation et de build, sortie de l'application ; supprimer `app/placeholder/` ([journal 0005](journal/0005_2026-12-08_vercel-page-d-attente-statique-a-la-place-de-la-su.md))
 - [ ] M3.2 Vue par périmètre institutionnel (GE / PE / ETAB / labo)
@@ -95,6 +95,7 @@ Sources du lot 1 : S01 scanR, S09 ANR_01, S10 ANR_02, S28-S31 PCRI (Horizon Euro
 - [ ] M3.4 Vue thématiques à partir des nomenclatures des financeurs — *bloqué par D-11*
 - [ ] M3.5 Export PNG de chaque graphique
 - [ ] M3.6 Mention des sources et de la date de mise à jour sur chaque vue
+- [ ] M3.7 Recherche plein texte par périmètre (titre, résumé, mots-clés ; recherche plein texte native de PostgreSQL, sans coût) et requêtes thématiques versionnées de [`config/requetes/`](config/requetes/) (D-17), avec export de la liste
 
 ### M4 : Mise à jour régulière
 
@@ -108,7 +109,7 @@ Sources du lot 1 : S01 scanR, S09 ANR_01, S10 ANR_02, S28-S31 PCRI (Horizon Euro
 ### M5 : Ingestion des lots 2 puis 3
 
 - [ ] M5.1 Lot 2 : S03 OpenAIRE, S06 HAL, S13 PHRC, S14 INCa, S27 CORDIS (résumés), S39 DIM Île-de-France, S53 Recherche d'entreprises
-- [ ] M5.2 Rapport de couverture lot 2 (gain par rapport au lot 1)
+- [ ] M5.2 Rapport de couverture lot 2 (gain par rapport au lot 1), dont le thème handicap (D-17) ; après le lot 3, part des financements privés visibles via S04 et S05 (D-16)
 - [ ] M5.3 Lot 3 : S04 OpenAlex, S05 Crossref, S15 ANRS, S16 ADEME, S17 i-Lab / i-Nov, S32 synthèses PCRI, S36 FEDER IdF, S40 SESAME, S51, S52
 
 ### M6 : Analyse thématique (topic analysis)
@@ -118,11 +119,11 @@ Sources du lot 1 : S01 scanR, S09 ANR_01, S10 ANR_02, S28-S31 PCRI (Horizon Euro
 - [ ] M6.1 Corpus : titres + résumés des projets (langues FR / EN)
 - [ ] M6.2 Embeddings locaux et regroupement ; nommage des topics par KeyBERT
 - [ ] M6.3 Table `topic` / `project_topic` et vue dédiée du tableau de bord
-- [ ] M6.4 Revue qualitative des topics avec le porteur
+- [ ] M6.4 Revue qualitative des topics avec le porteur ; un topic « handicap » vérifiable doit émerger et être comparé à la requête D-17
 
 ### M7 : Export PowerPoint sur modèle institutionnel
 
-- [ ] M7.1 Recevoir le modèle — *bloqué par D-08*
+- [x] M7.1 Recevoir le modèle : reçu le 14/12/2026 (D-08), [`app/templates/modele_paris-saclay.pptx`](app/templates/modele_paris-saclay.pptx) ([journal 0013](journal/0013_2026-12-14_d-07-d-08-d-15-a-d-17-decisions-du-porteur-appliqu.md))
 - [ ] M7.2 Export complet du tableau de bord vers PPTX (une diapositive par vue, sources en pied de page)
 
 ### M9 : Plusieurs établissements (D-12)
@@ -135,12 +136,16 @@ Démarre après M7 (un seul jalon actif à la fois). Le schéma est déjà prêt
 - [ ] M9.2 Amorcer un périmètre par recherche rapide d'une institution (index des organisations scanR / Paysage, [S49](docs/sources.md#s49))
 - [ ] M9.3 Charger un référentiel par fichier CSV ou copier-coller, avec aperçu, validation et rapport d'erreurs (modèle d'interface : RawGraphs, <https://app.rawgraphs.io/>, <https://github.com/rawgraphs/rawgraphs-app>)
 - [ ] M9.4 Cloisonnement des vues par établissement dans l'application (dépend de D-09)
+- [ ] M9.5 Gabarit de périmètre régional (D-15) : décrire une région comme un établissement (financeurs, dispositifs, nœuds), l'Île-de-France servant de premier cas
 
-### M8 : Interface conversationnelle (conditionnelle)
+### M8 : Interface conversationnelle
 
-Ne démarre qu'après M7 et la levée de D-07 (choix de l'outil et coût du LLM).
+Démarre après M7 (D-07 décidée le 14/12/2026 : Open WebUI, Ollama, serveur MCP en lecture seule ; [`docs/interface-conversationnelle.md`](docs/interface-conversationnelle.md)).
 
-- [ ] M8.1 Spécification courte (questions types, garde-fous, accès lecture seule)
+*Definition of Done* : la question DGSA « projets de recherche liés au handicap pour l'Université Paris-Saclay » reçoit dans l'interface la même liste que la recherche de M3.7, avec sources et date, et un export PPT sur le modèle institutionnel (D-17).
+
+- [ ] M8.1 Spécification courte (questions types, garde-fous, accès lecture seule) et banc d'essai d'une vingtaine de questions de référence pour confirmer le modèle (Ministral 3 14B par défaut, Qwen4-35B-A3B en challenger) sur le serveur retenu
+- [ ] M8.1 bis Serveur MCP `rpf mcp` en lecture seule (outils paramétrés sur les vues `mart_*`, rôle PostgreSQL `SELECT` seul)
 - [ ] M8.2 Interrogation des données en langage naturel
 - [ ] M8.3 Génération d'un rapport PPT à façon à partir d'une question
 
@@ -169,5 +174,5 @@ Ne démarre qu'après M7 et la levée de D-07 (choix de l'outil et coût du LLM)
 | 07/12/2026 | Réseau de collaborations entre labos / partenaires | Idée | Vue séduisante mais hors besoin exprimé |
 | 07/12/2026 | Cartographie géographique des partenaires | Idée | Idem |
 | 07/12/2026 | Lien projets → publications → brevets | Idée | Possible avec OpenAIRE / OpenAlex après M5 |
-| 14/12/2026 | DGSA-handicap : test d'acceptation de fin de projet (liste des projets liés au handicap pour l'Université Paris-Saclay, par la recherche puis par l'interface conversationnelle, export PPT) | Porteur (handoff du 14/12/2026) | En attente de D-17 ; un recensement des publications et thèses existe déjà (10/12/2026, hors dépôt), il ne couvre pas les projets financés |
-| 14/12/2026 | Recherche plein texte par périmètre (titre, résumé, mots-clés) dès M3 | Porteur (handoff du 14/12/2026) | En attente de D-17 ; recherche plein texte native de PostgreSQL, sans coût |
+| 14/12/2026 | DGSA-handicap : test d'acceptation de fin de projet | Porteur (handoff du 14/12/2026) | **Promu par D-17 le 14/12/2026** ([journal 0013](journal/0013_2026-12-14_d-07-d-08-d-15-a-d-17-decisions-du-porteur-appliqu.md)) |
+| 14/12/2026 | Recherche plein texte par périmètre dès M3 | Porteur (handoff du 14/12/2026) | **Promu par D-17 le 14/12/2026** : tâche M3.7 |

@@ -64,6 +64,7 @@
 | [S55](#s55) | theses.fr (ABES) : thèses et contexte de financement | Hors périmètre (parking lot) | 3 | À vérifier | <https://theses.fr> |
 | [S56](#s56) | Rattachements laboratoires ↔ tutelles du périmètre Paris-Saclay (OpenAlex-PartenairePrive, table data/export/cdp/laboratoires.csv) | Lot 1 (MVP) | 1 | Testé le 08/12/2026 | <https://github.com/RJMILLMAN/OpenAlex-PartenairePrive/blob/main/data/export/cdp/laboratoires.csv> |
 | [S57](#s57) | Référentiel des structures CRISalid (DiBISO), table data/referentiel/structures_crisalidin.csv du projet OpenAlex-PartenairePrive | Lot 1 (MVP) | 2 | Testé le 08/12/2026 | <https://github.com/RJMILLMAN/OpenAlex-PartenairePrive/blob/main/data/referentiel/structures_crisalidin.csv> |
+| [S58](#s58) | Définition du domaine du handicap à l'Université Paris-Saclay (pages institutionnelles et schéma directeur handicap 2025-2030) | Lot 1 (MVP) | 1 | Testé le 14/12/2026 (deux pages et PDF lus) | <https://www.universite-paris-saclay.fr/vie-de-campus/handicap/propos-du-handicap-luniversite-paris-saclay> |
 
 ## Lot 1 (MVP)
 
@@ -293,6 +294,25 @@
 - Remarques : Contrôle croisé des tutelles des structures en revue (D-14, 08/12/2026). Ne contient pas le rattachement aux facultés. Non chargé en base.
 - Liens :
   - <https://github.com/RJMILLMAN/OpenAlex-PartenairePrive/blob/main/data/referentiel/structures_crisalidin.csv>
+
+### S58
+
+**Définition du domaine du handicap à l'Université Paris-Saclay (pages institutionnelles et schéma directeur handicap 2025-2030)** (Université Paris-Saclay) : G. Définitions thématiques
+
+- Financeurs couverts : Sans objet (définition thématique)
+- Granularité : Textes de cadrage ; traduits en requête versionnée en sept blocs (config/requetes/handicap.yaml)
+- Clé de rattachement labo : Sans objet
+- Couverture : Schéma directeur handicap 2025-2030 (version publiée sur le site) ; volume constaté : 2 pages web, 1 document PDF
+- Formats : HTML, PDF ; licence : Pages publiques de l'Université Paris-Saclay ; seuls les termes de recherche sont repris
+- Endpoint : `Pages web et PDF ci-dessous ; termes de la requête repris du recensement bibliométrique interne du 25/11/2026`
+- Accès MCP : Aucun
+- data.gouv.fr : n/a ; autre portail : n/a
+- Statut : Testé le 14/12/2026 (deux pages et PDF lus) ; priorité 1
+- Remarques : Cas de référence et test d'acceptation (D-17). Axe 4, action 1 du schéma directeur : recenser chaque année les recherches dans le domaine du handicap (indicateur : nombre de chercheurs identifiés). Le recensement bibliométrique (publications et thèses) qui a produit la requête reste interne et n'est pas versé dans ce dépôt.
+- Liens :
+  - <https://www.universite-paris-saclay.fr/vie-de-campus/handicap/propos-du-handicap-luniversite-paris-saclay>
+  - <https://www.universite-paris-saclay.fr/vie-de-campus/handicap/recherche-autour-du-handicap>
+  - <https://www.universite-paris-saclay.fr/sites/default/files/2026-03/Sch%C3%A9ma%20directeur%20handicap_VF_charte.pdf>
 
 
 ## Lot 2

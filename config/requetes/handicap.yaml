@@ -1,0 +1,460 @@
+# Requête thématique versionnée « handicap » (D-17). Ne pas modifier sans décision journalisée :
+# le test tests/test_requetes.py fige l'empreinte des termes.
+code: handicap
+libelle: Recherche liée au handicap
+decision: 'D-17 (porteur, 14/12/2026) : cas de référence et test d''acceptation de bout en bout'
+source_definition: S58
+origine:
+  document: Classeur interne handicap_recherche_GE_2022-2026_20261125.xlsx, onglet Requêtes (recensement bibliométrique du grand établissement,
+    extraction du 25/11/2026)
+  sha256: 03ac16f353bc0b6d2af11abb6c2f9963e62162461324c37a510fe2f9eb437855
+  reprise: Termes repris à l'identique, sans ajout ni retrait ; seuls les termes en double dans une même liste sont dédoublonnés
+regles:
+  champs:
+    titre: termes_titre
+    mots_cles: termes_titre
+    resume: termes_resume
+  correspondance: 'Terme simple : mot entier ; terme entre guillemets dans la source : expression exacte ; insensible à la casse'
+  confiance:
+    haute: au moins un terme dans le titre ou les mots-clés
+    faible: termes dans le résumé seulement (environ 59 % de hors sujet dans l'échantillon validé du recensement)
+  cercles:
+    C1: handicap au sens strict (blocs B1 à B6)
+    C2: 'requête élargie : pathologies et réadaptation'
+  exclusions_du_recensement: Le recensement retire aussi les travaux validés hors sujet à la main, ceux où seul le statut social ressort et ceux
+    où seule la rééducation ou la réadaptation ressort ; ces règles ne sont pas encore formalisées ici (à obtenir auprès de l'auteur du recensement)
+blocs:
+- code: B1
+  libelle: Handicap et société
+  cercle: C1
+  termes_titre:
+  - disability
+  - disabilities
+  - disabled
+  - handicap
+  - handicaps
+  - handicapped
+  - handicapé
+  - handicapés
+  - handicapée
+  - handicapées
+  - polyhandicap
+  - inclusive education
+  - inclusion scolaire
+  - éducation inclusive
+  - école inclusive
+  - psychiatric disability
+  - psychosocial disability
+  - handicap psychique
+  termes_resume:
+  - people with disabilities
+  - persons with disabilities
+  - individuals with disabilities
+  - children with disabilities
+  - adults with disabilities
+  - students with disabilities
+  - workers with disabilities
+  - people with disability
+  - disabled people
+  - disabled persons
+  - disabled children
+  - disabled students
+  - disabled workers
+  - disability studies
+  - disability rights
+  - disability policy
+  - disability policies
+  - disability benefits
+  - disability insurance
+  - disability pension
+  - disability pensions
+  - situation de handicap
+  - situations de handicap
+  - personnes handicapées
+  - personne handicapée
+  - enfants handicapés
+  - travailleurs handicapés
+  - polyhandicap
+  - handicap psychique
+  - handicap mental
+  - handicap moteur
+  - handicap visuel
+  - handicap auditif
+  - handicap cognitif
+  - handicap rare
+  - inclusive education
+  - inclusion scolaire
+  - éducation inclusive
+  - école inclusive
+- code: B2
+  libelle: Déficiences sensorielles
+  cercle: C1
+  termes_titre:
+  - visually impaired
+  - visual impairment
+  - vision impairment
+  - low vision
+  - blindness
+  - blind people
+  - blind persons
+  - blind users
+  - blind children
+  - blind individuals
+  - blind and visually
+  - malvoyant
+  - malvoyants
+  - malvoyance
+  - non-voyants
+  - déficience visuelle
+  - déficients visuels
+  - deaf
+  - deafness
+  - hard of hearing
+  - hearing impaired
+  - hearing impairment
+  - hearing loss
+  - surdité
+  - sourd
+  - sourds
+  - sign language
+  - langue des signes
+  - cochlear implant
+  - cochlear implants
+  - implant cochléaire
+  termes_resume:
+  - visually impaired
+  - blind people
+  - blind persons
+  - blind users
+  - blind children
+  - blind individuals
+  - blind participants
+  - blind adults
+  - malvoyant
+  - malvoyants
+  - déficience visuelle
+  - deaf
+  - hard of hearing
+  - hearing impaired
+  - sign language
+  - langue des signes
+  - cochlear implant
+  - cochlear implants
+- code: B3
+  libelle: Motricité
+  cercle: C1
+  termes_titre:
+  - cerebral palsy
+  - paralysie cérébrale
+  - spinal cord injury
+  - spinal cord injuries
+  - spinal cord injured
+  - lésion médullaire
+  - blessés médullaires
+  - amputee
+  - amputees
+  - limb amputation
+  - paraplegia
+  - paraplegic
+  - tetraplegia
+  - tetraplegic
+  - quadriplegia
+  - hemiplegia
+  - hemiplegic
+  - hémiplégie
+  - neuromuscular disease
+  - neuromuscular diseases
+  - maladies neuromusculaires
+  - wheelchair
+  - wheelchairs
+  - fauteuil roulant
+  - fauteuils roulants
+  - limb prosthesis
+  - limb prostheses
+  - upper-limb prosthesis
+  - lower-limb prosthesis
+  - prosthetic hand
+  - prosthetic limb
+  - exoskeleton
+  - exoskeletons
+  - exosquelette
+  - neuroprosthesis
+  - neuroprostheses
+  - neurorehabilitation
+  - motor rehabilitation
+  - stroke rehabilitation
+  - physical medicine and rehabilitation
+  - médecine physique et de réadaptation
+  - réadaptation
+  - orthosis
+  - orthoses
+  - orthèse
+  - orthèses
+  - appareillage
+  - orthotic
+  termes_resume:
+  - cerebral palsy
+  - paralysie cérébrale
+  - spinal cord injury
+  - spinal cord injuries
+  - spinal cord injured
+  - lésion médullaire
+  - amputee
+  - amputees
+  - lower limb amputation
+  - upper limb amputation
+  - paraplegia
+  - paraplegic
+  - tetraplegia
+  - tetraplegic
+  - neuromuscular disease
+  - neuromuscular diseases
+  - maladies neuromusculaires
+  - wheelchair
+  - wheelchairs
+  - fauteuil roulant
+  - upper limb prosthesis
+  - lower limb prosthesis
+  - neuroprosthesis
+  - neuroprostheses
+  - orthosis
+  - orthoses
+  - orthèse
+  - orthèses
+  - appareillage
+  - orthotic
+- code: B4
+  libelle: TND et cognition
+  cercle: C1
+  termes_titre:
+  - autism
+  - autistic
+  - autisme
+  - spectre de l'autisme
+  - ADHD
+  - attention deficit
+  - attention-deficit
+  - TDAH
+  - dyslexia
+  - dyslexic
+  - dyslexie
+  - dyspraxia
+  - dyspraxie
+  - dyscalculia
+  - dyscalculie
+  - dysphasia
+  - developmental coordination disorder
+  - developmental language disorder
+  - neurodevelopmental disorder
+  - neurodevelopmental disorders
+  - troubles du neurodéveloppement
+  - trouble du neurodéveloppement
+  - neurodiversity
+  - neurodivergent
+  - neuroatypical
+  - neuroatypique
+  - intellectual disability
+  - intellectual disabilities
+  - déficience intellectuelle
+  - learning disability
+  - learning disabilities
+  - Down syndrome
+  - trisomie 21
+  - trisomy 21
+  - fragile X
+  - Tourette
+  - déficit de l'attention
+  termes_resume:
+  - autism
+  - autistic
+  - autisme
+  - spectre de l'autisme
+  - ADHD
+  - attention deficit hyperactivity
+  - attention-deficit/hyperactivity
+  - TDAH
+  - dyslexia
+  - dyslexic
+  - dyslexie
+  - dyspraxia
+  - dyscalculia
+  - developmental coordination disorder
+  - developmental language disorder
+  - neurodevelopmental disorder
+  - neurodevelopmental disorders
+  - troubles du neurodéveloppement
+  - neurodiversity
+  - neurodivergent
+  - intellectual disability
+  - intellectual disabilities
+  - déficience intellectuelle
+  - learning disability
+  - learning disabilities
+  - Down syndrome
+  - trisomie 21
+  - trisomy 21
+  - Tourette syndrome
+  - déficit de l'attention
+- code: B5
+  libelle: Aides techniques et accessibilité
+  cercle: C1
+  termes_titre:
+  - assistive technology
+  - assistive technologies
+  - assistive device
+  - assistive devices
+  - assistive robot
+  - assistive robotics
+  - aide technique
+  - aides techniques
+  - augmentative and alternative communication
+  - universal design
+  - conception universelle
+  - inclusive design
+  - web accessibility
+  - digital accessibility
+  - accessibilité numérique
+  - accessible design
+  - brain-computer interface
+  - brain-computer interfaces
+  - interface cerveau-machine
+  - audio description
+  - sensory substitution
+  - substitution sensorielle
+  termes_resume:
+  - assistive technology
+  - assistive technologies
+  - assistive device
+  - assistive devices
+  - assistive robot
+  - assistive robotics
+  - aides techniques
+  - augmentative and alternative communication
+  - universal design
+  - conception universelle
+  - inclusive design
+  - web accessibility
+  - digital accessibility
+  - accessibilité numérique
+  - audio description
+  - sensory substitution
+  - substitution sensorielle
+- code: B6
+  libelle: Parasport
+  cercle: C1
+  termes_titre:
+  - para-athletes
+  - para-athlete
+  - para athletes
+  - para athlete
+  - paralympic athletes
+  - paralympic athlete
+  - paralympic classification
+  - athlètes paralympiques
+  - para-athlètes
+  - parasport
+  - parasports
+  - para sport
+  - para-sport
+  - para-sports
+  - handisport
+  - parasportifs
+  - athletes with disabilities
+  - athletes with impairment
+  - athletes with impairments
+  - athlètes en situation de handicap
+  - sportifs en situation de handicap
+  - disability sport
+  - adapted sport
+  - adapted sports
+  - sport adapté
+  - para-cycling
+  - para-swimming
+  - para-athletics
+  - para-triathlon
+  - para-cyclisme
+  - para-natation
+  - para-athlétisme
+  - goalball
+  - sitting volleyball
+  - blind football
+  - cécifoot
+  termes_resume:
+  - para-athletes
+  - para-athlete
+  - para athletes
+  - paralympic athletes
+  - paralympic athlete
+  - paralympic classification
+  - athlètes paralympiques
+  - para-athlètes
+  - parasport
+  - para sport
+  - para-sport
+  - handisport
+  - athletes with disabilities
+  - athletes with impairment
+  - athletes with impairments
+  - athlètes en situation de handicap
+  - sportifs en situation de handicap
+  - disability sport
+  - sport adapté
+  - para-cycling
+  - para-swimming
+  - para-athletics
+  - goalball
+  - sitting volleyball
+  - blind football
+  - cécifoot
+- code: C2
+  libelle: Pathologies et réadaptation
+  cercle: C2
+  termes_titre:
+  - muscular dystrophy
+  - muscular dystrophies
+  - spinal muscular atrophy
+  - Duchenne
+  - myopathy
+  - myopathies
+  - myopathie
+  - neuromuscular disorders
+  - neuromuscular disorder
+  - hemiparesis
+  - hemiparetic
+  - hémiparésie
+  - spasticity
+  - spastic
+  - spasticité
+  - upper motor neuron
+  - physical and rehabilitation medicine
+  - rehabilitation medicine
+  - médecine physique et réadaptation
+  - rééducation
+  - occupational therapy
+  - occupational therapists
+  - ergothérapie
+  - ergothérapeutes
+  - functional independence
+  - traumatic brain injury
+  - traumatisme crânien
+  - aphasia
+  - aphasie
+  - polyhandicapped
+  termes_resume:
+  - physical and rehabilitation medicine
+  - rehabilitation medicine
+  - occupational therapy
+  - ergothérapie
+  - International Classification of Functioning
+  - activity limitations
+  - participation restrictions
+  - restriction de participation
+  - limitation d'activité
+  - spinal muscular atrophy
+  - Duchenne muscular dystrophy
+  - muscular dystrophy
+  - neuromuscular disorders
+  - hemiparesis
+  - hemiparetic
+  - spasticity
+  - traumatic brain injury
