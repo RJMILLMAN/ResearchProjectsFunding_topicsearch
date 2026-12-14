@@ -50,18 +50,20 @@ Source : [`config/financeurs.yaml`](../config/financeurs.yaml), chargé par `rpf
 
 ## Dispositifs (M1.5)
 
-Référentiel versionné : [`config/referentiels/funding_instruments.csv`](../config/referentiels/funding_instruments.csv), construit par `rpf referentiel dispositifs --construire` à partir des fichiers sources, puis chargé par `rpf referentiel dispositifs` ([`pipeline/src/rpf/link/instruments.py`](../pipeline/src/rpf/link/instruments.py), [journal 0016](../journal/0016_2026-12-14_m1-5-dispositifs-anr-et-horizon-europe-amorces.md)). 570 dispositifs au 14/12/2026.
+Référentiel versionné : [`config/referentiels/funding_instruments.csv`](../config/referentiels/funding_instruments.csv), construit par `rpf referentiel dispositifs --construire` à partir des fichiers sources, puis chargé par `rpf referentiel dispositifs` ([`pipeline/src/rpf/link/instruments.py`](../pipeline/src/rpf/link/instruments.py), [journal 0016](../journal/0016_2026-12-14_m1-5-dispositifs-anr-et-horizon-europe-amorces.md), [journal 0018](../journal/0018_2026-12-14_m1-clos-d-05-et-d-18-appliquees-codes-anr-normalis.md)). 559 dispositifs au 14/12/2026.
 
 | Programme | Source | Codes | Règle |
 |---|---|---|---|
-| `ANR:DGDS` Appels à projets de l'ANR (DOS et DGDS) | ANR_01 ([S09](sources.md#s09)), colonne `Programme.Acronyme` | 356 | Un dispositif par code tel qu'écrit dans la source (`ANR:DGDS/AAPG2021`, `ANR:DGDS/ASTRID`...) ; aucun libellé dans la source, le code sert de libellé |
+| `ANR:DGDS` Appels à projets de l'ANR (DOS et DGDS) | ANR_01 ([S09](sources.md#s09)), colonne `Programme.Acronyme` | 345 | Un dispositif par code (`ANR:DGDS/AAPG2021`, `ANR:DGDS/ASTRID`...) ; aucun libellé dans la source, le code sert de libellé ; les codes qui ne diffèrent que par la casse sont fusionnés (voir ci-dessous) |
 | `ANR:PIA` PIA et France 2030 opérés par l'ANR | ANR_02 ([S10](sources.md#s10)), colonne `Action.Titre.Francais` | 166 | Idem (`ANR:PIA/LABX`, `ANR:PIA/EQPX`...) ; le préfixe évite la collision du code `EMCO`, présent dans les deux fichiers |
 | `EC:HE` Horizon Europe | CORDIS ([S27](sources.md#s27)), `project.csv` et `legalBasis.csv` | 15 parties, 29 types d'action | Une partie de programme par base légale (`HORIZON.1.1` ERC, `HORIZON.1.2` MSCA, `HORIZON.3.1` EIC..., libellé officiel) ; un type d'action (`fundingScheme`) sous la partie dont relèvent **tous** ses projets, sinon sous `EC:HE` (ainsi `HORIZON-RIA`, ou `HORIZON-TMA-MSCA-PF-EF`, dont 284 projets relèvent de la partie Widening) |
 | `EC:H2020` Horizon 2020 | Nœud de programme seul | 0 | Ses dispositifs viendront avec l'ingestion H2020 (M2.3) |
 
 **Alias de programme** (M1.3) reliés à leur dispositif par le champ `dispositif` de [`config/financeurs.yaml`](../config/financeurs.yaml) : PIA vers `ANR:PIA`, Horizon 2020 vers `EC:H2020`, Horizon Europe vers `EC:HE`, ERC (Horizon Europe) vers `EC:HORIZON.1.1`, MSCA vers `EC:HORIZON.1.2`, EIC vers `EC:HORIZON.3.1`. L'alias ERC toutes périodes (FP7, H2020, Horizon Europe) reste sans dispositif : celui-ci se fixe projet par projet.
 
-**Limites connues** : les codes ANR_01 sont propres à chaque édition (`AAPG2015` à `AAPG2026`, `Appel à projets générique` en 2014, `BLANC` de 2010 à 2012) et comportent des variantes d'écriture (`LabCom` et `LABCOM`, `E-Rare` et `E-RARE`...) ; l'instrument fin (PRC, JCJC, PRCE, PRCI) n'est pas publié dans ANR_01. Aucun regroupement n'est fait : le regroupement des éditions et des variantes relève de l'affichage des dispositifs (M3.3, D-03).
+**Variantes de casse** (décision du porteur du 14/12/2026 : `LabCom` et `LABCOM` désignent le même appel) : les 11 paires de codes ANR_01 qui ne diffèrent que par la casse forment un seul dispositif, écrit comme dans le plus grand nombre de projets (`LabCom`, 334 projets) ; toutes les écritures sont gardées dans la colonne `variantes`, et `resolve_code` les reconnaît à l'ingestion. Le chargement retire de la base les codes ANR absorbés (une clé étrangère l'empêcherait si un projet y était déjà rattaché).
+
+**Limites connues** : les codes ANR_01 restent propres à chaque édition (`AAPG2015` à `AAPG2026`, `Appel à projets générique` en 2014, `BLANC` de 2010 à 2012), et les variantes qui diffèrent par plus que la casse ne sont pas fusionnées (`E-Rare-2` et `E-RARE 2`, `ERA-NET` et `ERAnet`) ; l'instrument fin (PRC, JCJC, PRCE, PRCI) n'est pas publié dans ANR_01. Ces regroupements relèvent de l'affichage des dispositifs (M3.3, D-03).
 
 ## Correspondance avec les besoins du tableau de bord
 

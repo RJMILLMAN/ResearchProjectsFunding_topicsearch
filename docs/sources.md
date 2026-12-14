@@ -25,7 +25,7 @@
 | [S16](#s16) | ADEME : projets de recherche (vues détaillée et agrégée) et thèses financées | Lot 3 | 2 | Testé le 07/12/2026 | <https://data.ademe.fr> |
 | [S17](#s17) | Concours d'innovation i-Lab, i-Nov, i-PhD | Lot 3 | 2 | Testé le 07/12/2026 | <https://data.enseignementsup-recherche.gouv.fr> |
 | [S18](#s18) | Bpifrance : aides à l'innovation (données détaillées) | Hors périmètre (parking lot) | 2 | Documenté (web), non testé | <https://www.casd.eu/en/source/innovation/> |
-| [S19](#s19) | France 2030 : cartographie des lauréats | Hors périmètre (parking lot) | 2 | Documenté (web), non testé | <https://www.info.gouv.fr/grand-dossier/france-2030/laureats> |
+| [S19](#s19) | France 2030 : cartographie des lauréats | Lot 3 | 2 | Documenté (web), non testé | <https://www.info.gouv.fr/grand-dossier/france-2030/laureats> |
 | [S20](#s20) | Fonds national pour la science ouverte et CollEx-Persée : projets retenus | Hors périmètre (parking lot) | 3 | Testé le 07/12/2026 | <https://data.enseignementsup-recherche.gouv.fr> |
 | [S21](#s21) | Financements publics de projets de recherche COVID-19 | Hors périmètre (parking lot) | 3 | Testé le 07/12/2026 | <https://data.enseignementsup-recherche.gouv.fr> |
 | [S22](#s22) | Pôles de compétitivité et FUI | Hors périmètre (parking lot) | 3 | Testé le 07/12/2026 | <https://www.data.gouv.fr/datasets/poles-de-competitivite-nombre-de-projets-deposes-et-retenus-au-fonds-unique-interministeriel-fui-et-leur-financement-par-letat-et-les-collectivites-locales-2006-2018> |
@@ -65,6 +65,7 @@
 | [S56](#s56) | Rattachements laboratoires ↔ tutelles du périmètre Paris-Saclay (OpenAlex-PartenairePrive, table data/export/cdp/laboratoires.csv) | Lot 1 (MVP) | 1 | Testé le 08/12/2026 | <https://github.com/RJMILLMAN/OpenAlex-PartenairePrive/blob/main/data/export/cdp/laboratoires.csv> |
 | [S57](#s57) | Référentiel des structures CRISalid (DiBISO), table data/referentiel/structures_crisalidin.csv du projet OpenAlex-PartenairePrive | Lot 1 (MVP) | 2 | Testé le 08/12/2026 | <https://github.com/RJMILLMAN/OpenAlex-PartenairePrive/blob/main/data/referentiel/structures_crisalidin.csv> |
 | [S58](#s58) | Définition du domaine du handicap à l'Université Paris-Saclay (pages institutionnelles et schéma directeur handicap 2025-2030) | Lot 1 (MVP) | 1 | Testé le 14/12/2026 (deux pages et PDF lus) | <https://www.universite-paris-saclay.fr/vie-de-campus/handicap/propos-du-handicap-luniversite-paris-saclay> |
+| [S59](#s59) | ANR : jeux France 2030 complémentaires (projets IA, indicateurs de cofinancement) | Lot 3 | 3 | Documenté (relevé du porteur), non testé | <https://dataanr.opendatasoft.com> |
 
 ## Lot 1 (MVP)
 
@@ -534,9 +535,12 @@
 - Accès MCP : MCP data.gouv : search_dataservices / get_dataservice_info / get_dataservice_openapi_spec
 - data.gouv.fr : Datasets 67597783fd21598e5b511399, 675989349d0cd0356d9ddcde, 67598ac6c351ac73e912dfc0, 675987a7ff0745bac41bc278 ; dataservices 69fc236fcbbe997cf57bb740, 69fc23dd4f637d4e3a69fcf9, 69fc2455ffa6ec5ff4b2991f, 69fc24ce1c23da513f1e434a, 6a4397c1f2754ed1a8490103 ; autre portail : data.ademe.fr
 - Statut : Testé le 07/12/2026 ; priorité 2
+- Remarques : Jeu « Programmes d'État : projets financés par l'ADEME » (France 2030 opéré par l'ADEME, 2 645 lignes) ajouté par D-18 (14/12/2026), relevé par le projet hackathon-assemble-nationnal-dataset (https://github.com/waxland/hackathon-assemble-nationnal-dataset/tree/main/scripts).
 - Liens :
   - <https://data.ademe.fr>
   - <https://data.ademe.fr/data-fair/api/v1/datasets/projets-de-recherche-ademe-vue-detaillee-depuis-2021/lines>
+  - <https://data.ademe.fr/data-fair/api/v1/datasets/projets-de-recherche-ademe-vue-agregee-depuis-2021>
+  - <https://data.ademe.fr/data-fair/api/v1/datasets/programmes-detat-projets-finances-par-lademe/lines>
   - <https://www.data.gouv.fr/datasets/67597783fd21598e5b511399/>
   - <https://www.data.gouv.fr/datasets/675989349d0cd0356d9ddcde/>
   - <https://www.data.gouv.fr/datasets/67598ac6c351ac73e912dfc0/>
@@ -569,6 +573,25 @@
   - <https://data.enseignementsup-recherche.gouv.fr/explore/dataset/fr-esr-laureats-concours-i-nov/>
   - <https://data.enseignementsup-recherche.gouv.fr/explore/dataset/fr-esr-laureats-concours-i-phd/>
   - <https://data.enseignementsup-recherche.gouv.fr/explore/dataset/fr-esr-laureats-concours-national-i-lab/>
+
+### S19
+
+**France 2030 : cartographie des lauréats** (SGPI / Gouvernement) : B. Opérateurs et financeurs nationaux (FR)
+
+- Financeurs couverts : Tous opérateurs France 2030 (ANR, Bpifrance, ADEME, CDC, BPI...)
+- Granularité : Lauréat, projet, objectif / levier, catégorie, commune
+- Clé de rattachement labo : Nom du lauréat et commune (pas d'identifiant exposé)
+- Couverture : Depuis 2021 ; volume constaté : 12 895 lauréats affichés
+- Formats : HTML paginé ; licence : Site public
+- Endpoint : `Captures de l'annuaire des lauréats sur la Wayback Machine (https://web.archive.org/web/*/https://www.info.gouv.fr/grand-dossier/france-2030/laureats*), pages datées et figées ; pas d'export ouvert sur le site`
+- Accès MCP : Aucun MCP
+- data.gouv.fr : n/a ; autre portail : Jeux partiels CDC : 636c418c159330f20df64c85 (Démonstrateurs ville durable)
+- Statut : Documenté (web), non testé ; priorité 2
+- Remarques : Passée au lot 3 par D-18 (14/12/2026) : lecture des captures de la Wayback Machine, choix délibéré du porteur d'une source archivée et datée (et non contournement d'un blocage réseau). Collecte déjà réalisée par le projet hackathon-assemble-nationnal-dataset (https://github.com/waxland/hackathon-assemble-nationnal-dataset/tree/main/scripts). Hors périmètre, faute d'être des projets de recherche : démonstrateurs ville durable (CDC) et sites clés en main (DGE, ANCT). Comble en partie le financeur SGPI / France 2030, sans identifiant (M1.3).
+- Liens :
+  - <https://www.info.gouv.fr/grand-dossier/france-2030/laureats>
+  - <https://www.info.gouv.fr/grand-dossier/france-2030/laureats?page=N>
+  - <https://web.archive.org/web/*/https://www.info.gouv.fr/grand-dossier/france-2030/laureats*>
 
 ### S32
 
@@ -666,6 +689,24 @@
 - Liens :
   - <https://api.archives-ouvertes.fr/ref/structure/?q=>
   - <https://aurehal.archives-ouvertes.fr>
+
+### S59
+
+**ANR : jeux France 2030 complémentaires (projets IA, indicateurs de cofinancement)** (ANR) : B. Opérateurs et financeurs nationaux (FR)
+
+- Financeurs couverts : ANR pour l'État (France 2030)
+- Granularité : Projet (projets IA) ; indicateurs agrégés (cofinancements)
+- Clé de rattachement labo : Code de décision ANR (projets IA)
+- Couverture : Depuis 2021 ; volume constaté : 
+- Formats : JSON (API Opendatasoft) ; licence : Licence Ouverte Etalab (à vérifier à l'ingestion)
+- Endpoint : `GET https://dataanr.opendatasoft.com/api/explore/v2.1/catalog/datasets/projetsia/records ; idem public-france2030-indicateurs-cofinancements`
+- Accès MCP : Aucun MCP
+- data.gouv.fr : n/a ; autre portail : dataanr.opendatasoft.com
+- Statut : Documenté (relevé du porteur), non testé ; priorité 3
+- Remarques : Complément de S10 pour contrôle croisé, ajouté par D-18 (14/12/2026) ; relevé par le projet hackathon-assemble-nationnal-dataset (https://github.com/waxland/hackathon-assemble-nationnal-dataset/tree/main/scripts).
+- Liens :
+  - <https://dataanr.opendatasoft.com/api/explore/v2.1/catalog/datasets/projetsia/records>
+  - <https://dataanr.opendatasoft.com/api/explore/v2.1/catalog/datasets/public-france2030-indicateurs-cofinancements/records>
 
 
 ## Hors périmètre (parking lot)
@@ -778,27 +819,10 @@
 - Accès MCP : Indirect : MCP OpenAlex (funder Bpifrance) ; scanR via API
 - data.gouv.fr : n/a ; autre portail : CASD : source INO
 - Statut : Documenté (web), non testé ; priorité 2
-- Remarques : Pas de jeu de données projet par projet en open data identifié sur data.gouv (seuls rapports Cour des comptes).
+- Remarques : Pas de jeu de données projet par projet en open data identifié sur data.gouv (seuls rapports Cour des comptes). Recueil des AAP France 2030 de Bpifrance (PDF) : document descriptif pour les dispositifs Bpifrance, sans montants tabulaires (D-18, 14/12/2026).
 - Liens :
   - <https://www.casd.eu/en/source/innovation/>
-
-### S19
-
-**France 2030 : cartographie des lauréats** (SGPI / Gouvernement) : B. Opérateurs et financeurs nationaux (FR)
-
-- Financeurs couverts : Tous opérateurs France 2030 (ANR, Bpifrance, ADEME, CDC, BPI...)
-- Granularité : Lauréat, projet, objectif / levier, catégorie, commune
-- Clé de rattachement labo : Nom du lauréat et commune (pas d'identifiant exposé)
-- Couverture : Depuis 2021 ; volume constaté : 12 895 lauréats affichés
-- Formats : HTML paginé ; licence : Site public
-- Endpoint : `Pas d'export ouvert identifié ; pagination https://www.info.gouv.fr/grand-dossier/france-2030/laureats?page=N`
-- Accès MCP : Aucun MCP
-- data.gouv.fr : n/a ; autre portail : Jeux partiels CDC : 636c418c159330f20df64c85 (Démonstrateurs ville durable)
-- Statut : Documenté (web), non testé ; priorité 2
-- Remarques : À demander en open data au SGPI ; pour le volet ESR, ANR_02 suffit. À croiser avec le pipeline Minerve (crédits France 2030).
-- Liens :
-  - <https://www.info.gouv.fr/grand-dossier/france-2030/laureats>
-  - <https://www.info.gouv.fr/grand-dossier/france-2030/laureats?page=N>
+  - <https://www.bpifrance.fr/sites/default/files/inline-files/Recueil%20AAP%20France%202030%20Bpifrance.pdf>
 
 ### S20
 

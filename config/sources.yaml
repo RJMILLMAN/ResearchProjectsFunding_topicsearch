@@ -374,11 +374,13 @@ sources:
   licence: Licence Ouverte Etalab
   statut_verification: Testé le 07/12/2026
   priorite: 2
-  remarques: ''
+  remarques: "Jeu « Programmes d'État : projets financés par l'ADEME » (France 2030 opéré par l'ADEME, 2 645 lignes) ajouté par D-18 (14/12/2026), relevé par le projet hackathon-assemble-nationnal-dataset (https://github.com/waxland/hackathon-assemble-nationnal-dataset/tree/main/scripts)."
   lot: lot-3
   urls:
   - https://data.ademe.fr
   - https://data.ademe.fr/data-fair/api/v1/datasets/projets-de-recherche-ademe-vue-detaillee-depuis-2021/lines
+  - https://data.ademe.fr/data-fair/api/v1/datasets/projets-de-recherche-ademe-vue-agregee-depuis-2021
+  - https://data.ademe.fr/data-fair/api/v1/datasets/programmes-detat-projets-finances-par-lademe/lines
 - id: S17
   bloc: B. Opérateurs et financeurs nationaux (FR)
   nom: Concours d'innovation i-Lab, i-Nov, i-PhD
@@ -421,10 +423,11 @@ sources:
   licence: Accès restreint (CASD)
   statut_verification: Documenté (web), non testé
   priorite: 2
-  remarques: Pas de jeu de données projet par projet en open data identifié sur data.gouv (seuls rapports Cour des comptes).
+  remarques: "Pas de jeu de données projet par projet en open data identifié sur data.gouv (seuls rapports Cour des comptes). Recueil des AAP France 2030 de Bpifrance (PDF) : document descriptif pour les dispositifs Bpifrance, sans montants tabulaires (D-18, 14/12/2026)."
   lot: hors-perimetre
   urls:
   - https://www.casd.eu/en/source/innovation/
+  - https://www.bpifrance.fr/sites/default/files/inline-files/Recueil%20AAP%20France%202030%20Bpifrance.pdf
 - id: S19
   bloc: B. Opérateurs et financeurs nationaux (FR)
   nom: 'France 2030 : cartographie des lauréats'
@@ -435,7 +438,7 @@ sources:
   couverture_temporelle: Depuis 2021
   volume_constate: 12 895 lauréats affichés
   formats: HTML paginé
-  endpoint: Pas d'export ouvert identifié ; pagination https://www.info.gouv.fr/grand-dossier/france-2030/laureats?page=N
+  endpoint: "Captures de l'annuaire des lauréats sur la Wayback Machine (https://web.archive.org/web/*/https://www.info.gouv.fr/grand-dossier/france-2030/laureats*), pages datées et figées ; pas d'export ouvert sur le site"
   acces_mcp: Aucun MCP
   datagouv: ''
   autre_portail: 'Jeux partiels CDC : 636c418c159330f20df64c85 (Démonstrateurs ville durable)'
@@ -443,11 +446,12 @@ sources:
   licence: Site public
   statut_verification: Documenté (web), non testé
   priorite: 2
-  remarques: À demander en open data au SGPI ; pour le volet ESR, ANR_02 suffit. À croiser avec le pipeline Minerve (crédits France 2030).
-  lot: hors-perimetre
+  remarques: "Passée au lot 3 par D-18 (14/12/2026) : lecture des captures de la Wayback Machine, choix délibéré du porteur d'une source archivée et datée (et non contournement d'un blocage réseau). Collecte déjà réalisée par le projet hackathon-assemble-nationnal-dataset (https://github.com/waxland/hackathon-assemble-nationnal-dataset/tree/main/scripts). Hors périmètre, faute d'être des projets de recherche : démonstrateurs ville durable (CDC) et sites clés en main (DGE, ANCT). Comble en partie le financeur SGPI / France 2030, sans identifiant (M1.3)."
+  lot: lot-3
   urls:
   - https://www.info.gouv.fr/grand-dossier/france-2030/laureats
   - https://www.info.gouv.fr/grand-dossier/france-2030/laureats?page=N
+  - https://web.archive.org/web/*/https://www.info.gouv.fr/grand-dossier/france-2030/laureats*
 - id: S20
   bloc: B. Opérateurs et financeurs nationaux (FR)
   nom: 'Fonds national pour la science ouverte et CollEx-Persée : projets retenus'
@@ -1348,3 +1352,26 @@ sources:
   - https://www.universite-paris-saclay.fr/vie-de-campus/handicap/propos-du-handicap-luniversite-paris-saclay
   - https://www.universite-paris-saclay.fr/vie-de-campus/handicap/recherche-autour-du-handicap
   - https://www.universite-paris-saclay.fr/sites/default/files/2026-03/Sch%C3%A9ma%20directeur%20handicap_VF_charte.pdf
+- id: S59
+  bloc: B. Opérateurs et financeurs nationaux (FR)
+  nom: "ANR : jeux France 2030 complémentaires (projets IA, indicateurs de cofinancement)"
+  producteur: ANR
+  financeurs_couverts: ANR pour l'État (France 2030)
+  granularite: Projet (projets IA) ; indicateurs agrégés (cofinancements)
+  cle_rattachement_labo: Code de décision ANR (projets IA)
+  couverture_temporelle: Depuis 2021
+  volume_constate: ''
+  formats: JSON (API Opendatasoft)
+  endpoint: "GET https://dataanr.opendatasoft.com/api/explore/v2.1/catalog/datasets/projetsia/records ; idem public-france2030-indicateurs-cofinancements"
+  acces_mcp: Aucun MCP
+  datagouv: ''
+  autre_portail: dataanr.opendatasoft.com
+  url: https://dataanr.opendatasoft.com
+  licence: Licence Ouverte Etalab (à vérifier à l'ingestion)
+  statut_verification: Documenté (relevé du porteur), non testé
+  priorite: 3
+  remarques: "Complément de S10 pour contrôle croisé, ajouté par D-18 (14/12/2026) ; relevé par le projet hackathon-assemble-nationnal-dataset (https://github.com/waxland/hackathon-assemble-nationnal-dataset/tree/main/scripts)."
+  lot: lot-3
+  urls:
+  - https://dataanr.opendatasoft.com/api/explore/v2.1/catalog/datasets/projetsia/records
+  - https://dataanr.opendatasoft.com/api/explore/v2.1/catalog/datasets/public-france2030-indicateurs-cofinancements/records

@@ -21,7 +21,9 @@ def test_seed_is_valid_and_aliases_resolve():
 
 def test_seed_structure():
     rows = {r["instrument_id"]: r for r in instruments.load_seed()}
-    assert len(rows) == 570
+    assert len(rows) == 559  # 570 codes, dont 11 paires ANR qui ne diffèrent que par la casse
+    labcom = rows["ANR:DGDS/LabCom"]
+    assert labcom["variantes"] == "LABCOM | LabCom" and labcom["n_projets"] == "334" and "ANR:DGDS/LABCOM" not in rows
     assert rows["EC:HORIZON-ERC"]["parent_id"] == "EC:HORIZON.1.1"
     assert rows["EC:HORIZON-RIA"]["parent_id"] == "EC:HE"
     assert rows["EC:HORIZON.1.2"]["label"] == "Marie Skłodowska-Curie Actions (MSCA)"
@@ -51,7 +53,7 @@ def _cordis(path, projects, bases):
 
 def test_build_seed_rules(tmp_path):
     _xlsx(tmp_path / "a1.xlsx", ["Programme.Acronyme", "AAP.Edition"],
-          [["AAPG2024", 2024], ["AAPG2024", 2024], ["X", 2010]])
+          [["AAPG2024", 2024], ["AAPG2024", 2024], ["X", 2010], ["Lab", 2013], ["LAB", 2014], ["LAB", 2015]])
     _xlsx(tmp_path / "a2.xlsx", ["Action.Titre.Francais", "Action.Edition"], [["X", 2011]])
     _cordis(tmp_path / "he.zip",
             [["HORIZON.1.1", "HORIZON-ERC", "2022-01-01"], ["HORIZON.2.1", "HORIZON-RIA", "2023-01-01"],
@@ -60,12 +62,24 @@ def test_build_seed_rules(tmp_path):
     rows = {r["instrument_id"]: r for r in instruments.build_seed(tmp_path / "a1.xlsx", tmp_path / "a2.xlsx",
                                                                    tmp_path / "he.zip")}
     assert rows["ANR:DGDS/AAPG2024"]["n_projets"] == "2" and rows["ANR:PIA/X"]["premiere_annee"] == "2011"
+    lab = rows["ANR:DGDS/LAB"]   # variantes de casse fusionnées, écriture du plus grand nombre de projets
+    assert lab["n_projets"] == "3" and lab["variantes"] == "LAB | Lab" and lab["premiere_annee"] == "2013"
+    assert "ANR:DGDS/Lab" not in rows
     assert rows["EC:HORIZON-ERC"]["parent_id"] == "EC:HORIZON.1.1"   # tous ses projets dans une partie
     assert rows["EC:HORIZON-RIA"]["parent_id"] == "EC:HE"             # plusieurs parties
     assert rows["EC:HORIZON-RIA"]["n_projets"] == "2"                 # ligne à base légale illisible écartée
 
 
-def test_build_sql_is_one_compact_statement():
-    sql = instruments.build_sql(instruments.load_seed())
-    assert ";" not in sql and sql.count("unnest(") == 2 and "on conflict (instrument_id) do update" in sql
-    assert "'ANR:DGDS/' || x" in sql and "'EC:HORIZON-ERC'" in sql
+def test_resolve_code_accepts_case_variants():
+    rows = instruments.load_seed()
+    assert instruments.resolve_code(rows, "ANR:DGDS", "LABCOM") == "ANR:DGDS/LabCom"
+    assert instruments.resolve_code(rows, "ANR:DGDS", "LabCom") == "ANR:DGDS/LabCom"
+    assert instruments.resolve_code(rows, "ANR:PIA", "LabCom") is None
+
+
+def test_build_sql_is_compact_and_removes_stale_anr_codes():
+    stmts = instruments.build_sql(instruments.load_seed())
+    assert len(stmts) == 5 and all(";" not in s for s in stmts)
+    assert stmts[2].count("unnest(") == 2 and "'ANR:DGDS/' || x" in stmts[2]
+    assert "on conflict (instrument_id) do update" in stmts[3]
+    assert stmts[4].startswith("delete from funding_instrument") and "'ANR:DGDS', 'ANR:PIA'" in stmts[4]

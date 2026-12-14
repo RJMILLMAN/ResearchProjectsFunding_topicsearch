@@ -1,6 +1,6 @@
 # handoff.md : point d'entrée d'une nouvelle session
 
-Instantané du 14/12/2026 ([journal 0012](journal/0012_2026-12-14_handoff-et-validation-provisoire-des-perimetres.md), [journal 0013](journal/0013_2026-12-14_d-07-d-08-d-15-a-d-17-decisions-du-porteur-appliqu.md)). Il résume et oriente ; en cas d'écart, [`todo-list.md`](todo-list.md) et le [journal](journal.md) font foi. À mettre à jour à chaque changement de jalon.
+Instantané du 14/12/2026, à l'ouverture de M2 ([journal 0018](journal/0018_2026-12-14_m1-clos-d-05-et-d-18-appliquees-codes-anr-normalis.md)). Il résume et oriente ; en cas d'écart, [`todo-list.md`](todo-list.md) et le [journal](journal.md) font foi. À mettre à jour à chaque changement de jalon.
 
 ## 1. Mission
 
@@ -13,23 +13,29 @@ Vocation nationale (D-12) : chaque établissement définit son périmètre ; l'U
 | Jalon | État |
 |---|---|
 | M0 Cadrage | ✅ |
-| **M1 Référentiels et modèle de données (actif)** | M1.1 ✅ schéma sur Neon `production` (16 tables, 3 vues). M1.2 ✅ périmètre UPSACLAY validé provisoirement le 14/12/2026 : 275 nœuds, 258 laboratoires, 612 rattachements, 7 cas en revue. M1.3 ✅ 26 financeurs canoniques et 7 alias de programme. M1.4 ✅ 16 institutions (SIREN, Paysage, ROR, PIC avec provenance). M1.5 ✅ 570 dispositifs ANR et Horizon Europe tirés des sources. *Definition of Done* vérifiée par requête le 14/12/2026 : clôture formelle de M1 à prononcer |
-| M2 à M9 | Non commencés. Aucune donnée de projet ingérée |
+| M1 Référentiels et modèle de données | ✅ clos le 14/12/2026 : schéma sur Neon `production` (16 tables, 3 vues) ; périmètre UPSACLAY (275 nœuds, 258 laboratoires) ; 26 financeurs et 7 alias de programme ; 16 institutions (SIREN, Paysage, ROR, PIC avec provenance) ; 559 dispositifs ANR et Horizon Europe. M1.6 reste ouverte, hors DoD |
+| **M2 Ingestion du lot 1 (actif)** | Non commencé. Aucune donnée de projet en base |
+| M3 à M9 | Non commencés |
 
-Périmètre : **les périmètres institutionnels actuels sont considérés comme validés** (décision du porteur du 14/12/2026). Ils seront réalignés sur le référentiel des structures tenu par l'équipe AppliLabo / CRISalid dès sa réception (tâche M1.6), pour que le projet soit iso avec ce périmètre. Écarts déjà connus avec le recensement bibliométrique « handicap » du 10/12/2026 : 484 unités de référence contre 258 ici, unités propres UVSQ / UEVE exclues là-bas et incluses ici (décision du 09/12/2026). Le réalignement les tranchera ; ne pas les corriger avant.
+Périmètre : **les périmètres institutionnels actuels sont validés provisoirement** (14/12/2026). À réception du référentiel des structures de l'équipe AppliLabo / CRISalid, M1.6 fait un **nouveau run complet** des chargements de référentiel (périmètre, institutions) et compare les empreintes, pour que le projet soit iso avec le périmètre de l'analyse bibliométrique « handicap ». Écarts déjà connus : 484 unités contre 258 ici, unités propres UVSQ / UEVE exclues là-bas et incluses ici. Ne pas les corriger avant.
+
+Période couverte (D-05, 14/12/2026) : depuis 2010 pour l'ANR, depuis 2014 pour l'Union européenne ; dans l'application, réglette des années et calendrier des dates (M3.8).
 
 ## 3. Prochaine tâche et chemin critique
 
-Prochaine étape : **clore M1** (DoD vérifiée, voir [journal 0016](journal/0016_2026-12-14_m1-5-dispositifs-anr-et-horizon-europe-amorces.md)) et **trancher D-05** (période couverte), condition d'entrée en M2 ; D-18 (sources des opérateurs France 2030) peut attendre M5.3 (une tâche par session et par commit), puis la vérification de la *Definition of Done* de M1.
+Jalon actif : **M2**. Ordre proposé, guidé par le cas « handicap » :
 
-Chemin critique vers une première liste de **projets financés** (le besoin « handicap » ci-dessous) :
+1. **M2.2 connecteurs ANR_01 et ANR_02** : fichiers déjà analysés en M1.5 (colonnes, codes de dispositif, variantes) ; un projet par code de décision, partenaires rattachés par RNSR, SIREN ou nom, sinon `review_queue` ;
+2. **M2.3 connecteurs PCRI** (Horizon Europe, H2020, ERC, MSCA) : les PIC des institutions sont en base (M1.4) ;
+3. M2.1 scanR, M2.4 à M2.8, puis le rapport de couverture (M2.7), avec la couverture du thème handicap (D-17) et les financeurs privés sans source (D-16).
 
-1. clore M1 (DoD vérifiée le 14/12/2026) ;
-2. trancher D-05 (période couverte), indispensable avant M2 ;
-3. M2 : ingérer le lot 1 (scanR, ANR, PCRI), dédoublonner, rattacher, rapport de couverture ;
-4. trancher D-02 et D-09, puis M3 : vue par périmètre et recherche plein texte (M3.7) avec la requête « handicap » versionnée.
+Prérequis à lever avant l'ingestion :
 
-Il n'existe pas de raccourci honnête : avant M2, la base ne contient aucun projet.
+- **accès en écriture à la base depuis le pipeline** : les volumes (environ 30 000 projets ANR et leurs partenaires) ne passent pas par le connecteur MCP. Il faut `DATABASE_URL` comme secret de l'environnement d'exécution, ou les secrets GitHub de M4.0 pour une ingestion lancée par GitHub Actions ;
+- **stockage des données brutes** (M2.8, D-13) : identifiants du stockage objet Neon ;
+- **D-03** (unité de compte) bloque M2.5 ; les connecteurs M2.2 et M2.3 peuvent avancer sans elle.
+
+Ensuite : D-02 et D-09, puis M3 (vue par périmètre, recherche plein texte M3.7, filtre de période M3.8).
 
 ## 4. Test d'acceptation : « projets de recherche liés au handicap » (D-17, décidée le 14/12/2026)
 
@@ -72,16 +78,14 @@ Données et secrets :
 
 | ID | Objet | Bloque |
 |---|---|---|
-| D-05 | Période couverte | M2 |
 | D-02 | Plan Vercel et usage institutionnel | M3 |
 | D-03 | Unité de compte (projet ou participation) | M2.5, M3 |
 | D-04 | Montants affichés | M3 |
 | D-09 | Visibilité de l'application | M3 |
 | D-11 | Nomenclatures thématiques | M3.4, M6 |
 | D-10 | Licence | Publication |
-| D-18 | Sources des opérateurs France 2030 (ADEME, ANR IA, lauréats via la Wayback Machine) | M5.3 |
 
-Décidées le 14/12/2026 : D-07 (Open WebUI, Ollama, Ministral 3 14B par défaut, hébergement à confirmer avec la DSI), D-08 (modèle [`app/templates/modele_paris-saclay.pptx`](app/templates/modele_paris-saclay.pptx)), D-15 (Île-de-France seule jusqu'à M9), D-16 (manque privé documenté puis chiffré), D-17 (cas handicap). Détail et propositions par défaut : section 2 de [`todo-list.md`](todo-list.md). Ne jamais les trancher à la place du porteur.
+Décidées le 14/12/2026 : D-07 (Open WebUI, Ollama, Ministral 3 14B par défaut, hébergement à confirmer avec la DSI), D-08 (modèle [`app/templates/modele_paris-saclay.pptx`](app/templates/modele_paris-saclay.pptx)), D-15 (Île-de-France seule jusqu'à M9), D-16 (manque privé documenté puis chiffré), D-17 (cas handicap), D-05 (depuis 2010 pour l'ANR, 2014 pour l'UE ; réglette et calendrier), D-18 (sources des opérateurs France 2030 au lot 3). Détail et propositions par défaut : section 2 de [`todo-list.md`](todo-list.md). Ne jamais les trancher à la place du porteur.
 
 ## 8. Commandes
 
@@ -103,7 +107,7 @@ python scripts/new_journal_entry.py "titre"
 
 ## Prompt de session
 
-> Lis d'abord `handoff.md`, puis la section 0 de `todo-list.md`, `CLAUDE.md` et les deux dernières entrées du journal. Le jalon actif est M1 ; ne commence pas M2 tant que sa *Definition of Done* n'est pas vérifiée. Les périmètres actuels sont validés provisoirement ; ne les modifie qu'au réalignement sur le référentiel AppliLabo / CRISalid (M1.6). Aucune idée nouvelle ne sort du parking lot sans décision D-xx du porteur, et aucune D-xx ne se tranche à ma place : propose, puis attends. Jamais de rattachement deviné : tout cas non résolu va en `review_queue`. Avant tout commit : tests et lint passent, une entrée de journal est créée ; push sur `main` puis contrôle du déploiement Vercel. Le dépôt est public. Budget nul, modèles locaux seulement. Tâche de cette session : [clôture de M1 / M2.1 … après D-05 / …].
+> Lis d'abord `handoff.md`, puis la section 0 de `todo-list.md`, `CLAUDE.md` et les deux dernières entrées du journal. Le jalon actif est M2 ; ne commence pas M3 tant que sa *Definition of Done* n'est pas vérifiée. Les périmètres actuels sont validés provisoirement ; ne les modifie qu'au nouveau run complet avec le référentiel AppliLabo / CRISalid (M1.6). Aucune idée nouvelle ne sort du parking lot sans décision D-xx du porteur, et aucune D-xx ne se tranche à ma place : propose, puis attends. Jamais de rattachement deviné : tout cas non résolu va en `review_queue`. Avant tout commit : tests et lint passent, une entrée de journal est créée ; push sur `main` puis contrôle du déploiement Vercel. Le dépôt est public. Budget nul, modèles locaux seulement. Tâche de cette session : [M2.2 connecteurs ANR / M2.3 PCRI / …].
 
 ## Prompt de relance entre jalons
 

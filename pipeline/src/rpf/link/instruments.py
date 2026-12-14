@@ -2,8 +2,10 @@
 
 Deux étapes :
 1. build_seed lit les fichiers sources (ANR_01, ANR_02, CORDIS Horizon Europe) et écrit un référentiel versionné,
-   config/referentiels/funding_instruments.csv : un dispositif par code présent dans la source, sans regroupement ni
-   libellé inventé (une source sans libellé donne le code comme libellé).
+   config/referentiels/funding_instruments.csv : un dispositif par code présent dans la source, sans libellé inventé
+   (une source sans libellé donne le code comme libellé). Seule normalisation : les codes ANR qui ne diffèrent que
+   par la casse (LabCom et LABCOM) forment un seul dispositif, écrit comme dans le plus grand nombre de projets ;
+   toutes les écritures sont gardées dans la colonne variantes (décision du porteur du 14/12/2026).
 2. build_sql charge ce référentiel dans la base (script rejouable).
 
 Arborescence : un nœud par programme (ANR DGDS, PIA, Horizon 2020, Horizon Europe), puis pour Horizon Europe un nœud
@@ -25,7 +27,7 @@ from rpf.link.referentiel import _q
 
 SEED = CONFIG_DIR / "referentiels" / "funding_instruments.csv"
 FIELDS = ("instrument_id", "funder_id", "code", "label", "programme", "parent_id", "source", "n_projets",
-          "premiere_annee", "derniere_annee")
+          "premiere_annee", "derniere_annee", "variantes")
 DB_COLUMNS = ("instrument_id", "funder_id", "code", "label", "programme", "parent_id")
 ROOTS = [
     {"funder_id": "ANR", "code": "DGDS", "label": "Appels à projets de l'ANR (DOS et DGDS)",
@@ -39,11 +41,35 @@ _LEGAL_BASIS = re.compile(r"HORIZON\.\d\.\d|EURATOM2027")
 _SCHEME = re.compile(r"(HORIZON|EURATOM)-[A-Za-z0-9-]+")
 
 
-def _row(funder, code, label, programme, parent, source, counts=None):
+def _row(funder, code, label, programme, parent, source, counts=None, variants=()):
     n, first, last = counts or ("", "", "")
     return {"instrument_id": f"{funder}:{code}", "funder_id": funder, "code": code, "label": label,
             "programme": programme, "parent_id": f"{funder}:{parent}" if parent else "", "source": source,
-            "n_projets": str(n), "premiere_annee": str(first), "derniere_annee": str(last)}
+            "n_projets": str(n), "premiere_annee": str(first), "derniere_annee": str(last),
+            "variantes": " | ".join(sorted(variants)) if len(variants) > 1 else ""}
+
+
+def _merge_case_variants(codes: dict[str, tuple]) -> list[tuple[str, tuple, list[str]]]:
+    """Regroupe les codes qui ne diffèrent que par la casse (écriture du plus grand nombre de projets)."""
+    groups = defaultdict(list)
+    for code, counts in codes.items():
+        groups[code.casefold()].append((code, counts))
+    merged = []
+    for items in groups.values():
+        canon = sorted(items, key=lambda x: (-x[1][0], x[0]))[0][0]
+        firsts = [c[1] for _, c in items if c[1] != ""]
+        lasts = [c[2] for _, c in items if c[2] != ""]
+        counts = (sum(c[0] for _, c in items), min(firsts, default=""), max(lasts, default=""))
+        merged.append((canon, counts, [code for code, _ in items]))
+    return merged
+
+
+def resolve_code(rows: list[dict], parent_id: str, raw: str) -> str | None:
+    """instrument_id d'un code ANR tel qu'écrit dans une source (écriture retenue ou variante de casse)."""
+    for r in rows:
+        if r["parent_id"] == parent_id and (r["label"] == raw or raw in r["variantes"].split(" | ")):
+            return r["instrument_id"]
+    return None
 
 
 def _xlsx_codes(path: Path, code_col: str, year_col: str) -> dict[str, tuple[int, int, int]]:
@@ -70,8 +96,8 @@ def build_seed(anr01_xlsx: Path, anr02_xlsx: Path, cordis_he_zip: Path) -> list[
         ("PIA", anr02_xlsx, "Action.Titre.Francais", "Action.Edition", "S10"),
     ):
         programme = next(r["programme"] for r in ROOTS if r["code"] == parent)
-        for code, counts in _xlsx_codes(path, col, ycol).items():
-            rows.append(_row("ANR", f"{parent}/{code}", code, programme, parent, source, counts))
+        for code, counts, variants in _merge_case_variants(_xlsx_codes(path, col, ycol)):
+            rows.append(_row("ANR", f"{parent}/{code}", code, programme, parent, source, counts, variants))
     with zipfile.ZipFile(cordis_he_zip) as z:
         with z.open("legalBasis.csv") as f:
             titles = defaultdict(Counter)
@@ -148,8 +174,10 @@ FINGERPRINT_SQL = (
 )
 
 
-def build_sql(rows: list[dict]) -> str:
-    """Une seule instruction rejouable (les clés étrangères sont vérifiées en fin d'instruction).
+def build_sql(rows: list[dict]) -> list[str]:
+    """Script rejouable en une transaction : table temporaire, insertion ou mise à jour, puis retrait des dispositifs
+    ANR que le référentiel ne contient plus (codes fusionnés). Une clé étrangère bloque le retrait d'un dispositif
+    déjà utilisé par un projet : le script échoue alors au lieu de perdre un rattachement.
 
     Forme compacte : les codes dont l'identifiant se déduit du parent (code = <code parent>/<libellé>, même financeur
     et même programme que le parent) sont passés en liste et reconstruits en SQL ; les autres lignes sont explicites.
@@ -172,6 +200,15 @@ def build_sql(rows: list[dict]) -> str:
             f"select {_q(parent['funder_id'] + ':' + parent['code'] + '/')} || x, {_q(parent['funder_id'])}, "
             f"{_q(parent['code'] + '/')} || x, x, {_q(parent['programme'])}, {_q(pid)} from unnest({arr}) as x"
         )
+    cols = ", ".join(DB_COLUMNS)
     updates = ", ".join(f"{c} = excluded.{c}" for c in DB_COLUMNS[1:])
-    return (f"insert into funding_instrument ({', '.join(DB_COLUMNS)})\n" + "\nunion all\n".join(parts)
-            + f"\non conflict (instrument_id) do update set {updates}")
+    owned = ", ".join(_q(pid) for pid in sorted(groups))
+    return [
+        "drop table if exists tmp_fi",
+        f"create temp table tmp_fi ({', '.join(c + ' text' for c in DB_COLUMNS)}) on commit drop",
+        f"insert into tmp_fi ({cols})\n" + "\nunion all\n".join(parts),
+        (f"insert into funding_instrument ({cols}) select {cols} from tmp_fi\n"
+         f"on conflict (instrument_id) do update set {updates}"),
+        (f"delete from funding_instrument f where f.parent_id in ({owned}) "
+         "and not exists (select 1 from tmp_fi t where t.instrument_id = f.instrument_id)"),
+    ]

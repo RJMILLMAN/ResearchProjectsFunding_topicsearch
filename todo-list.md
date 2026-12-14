@@ -1,7 +1,7 @@
 # todo-list.md
 
 Feuille de route **défensive** : elle sert autant à dire ce qu'on ne fait pas qu'à suivre ce qu'on fait.
-Dernière révision : 14/12/2026 (journal [0016](journal/0016_2026-12-14_m1-5-dispositifs-anr-et-horizon-europe-amorces.md)). Point d'entrée d'une nouvelle session : [`handoff.md`](handoff.md).
+Dernière révision : 14/12/2026 (journal [0018](journal/0018_2026-12-14_m1-clos-d-05-et-d-18-appliquees-codes-anr-normalis.md)). Point d'entrée d'une nouvelle session : [`handoff.md`](handoff.md).
 
 ---
 
@@ -20,7 +20,7 @@ Dernière révision : 14/12/2026 (journal [0016](journal/0016_2026-12-14_m1-5-di
 
 ## 1. Jalon en cours
 
-**M1 : Référentiels et modèle de données**
+**M2 : Ingestion du lot 1, dédoublonnage, rattachement** (M1 clos le 14/12/2026, [journal 0018](journal/0018_2026-12-14_m1-clos-d-05-et-d-18-appliquees-codes-anr-normalis.md))
 
 ---
 
@@ -32,7 +32,7 @@ Dernière révision : 14/12/2026 (journal [0016](journal/0016_2026-12-14_m1-5-di
 | D-02 | Plan Vercel : le plan Hobby est réservé à un usage non commercial ; usage institutionnel compatible ? | Vérifier les conditions ; sinon compte institutionnel | M3 | Porteur / DSI | Ouverte |
 | D-03 | Unité de compte « contrat » : projet distinct ou participation (projet × structure) ? | Afficher les deux, défaut = projets distincts par périmètre | M2.5, M3 | Porteur | Ouverte |
 | D-04 | Montants : coût total, aide totale ou aide reçue par le partenaire ? | Aide reçue par le partenaire quand la source la donne, sinon aide totale signalée comme telle | M3 | Porteur | Ouverte |
-| D-05 | Période couverte | Depuis 2010 (ANR_01 / ANR_02) ; 2014 pour l'UE (H2020) | M2 | Porteur | Ouverte |
+| D-05 | Période couverte | Depuis 2010 (ANR_01 / ANR_02) ; 2014 pour l'UE (H2020) | M2 | Porteur | **Décidée le 14/12/2026** ([journal 0018](journal/0018_2026-12-14_m1-clos-d-05-et-d-18-appliquees-codes-anr-normalis.md)) : depuis 2010 pour l'ANR, depuis 2014 pour l'UE. Côté application, la période affichée se choisit par une réglette (années de début et de fin) et un calendrier (dates) : M3.8 |
 | D-06 | Source de vérité des laboratoires et de leur rattachement aux facultés / établissements-composantes | Base CRAFT (RNSR) + table de correspondance labo → nœuds de périmètre fournie par le porteur | M1.2 | Porteur | **Décidée le 08/12/2026** : table consolidée `data/export/cdp/laboratoires.csv` du projet OpenAlex-PartenairePrive ([S56](docs/sources.md#s56), [journal 0009](journal/0009_2026-12-08_m1-2-perimetre-upsaclay-charge-depuis-s56-d-06.md)). Les facultés n'y figurent pas (voir D-14) |
 | D-07 | Interface conversationnelle : outil, modèle et intégration | Open WebUI auto-hébergé, modèle local via Ollama, accès en lecture seule | M8 | Porteur | **Décidée le 14/12/2026** ([journal 0013](journal/0013_2026-12-14_d-07-d-08-d-15-a-d-17-decisions-du-porteur-appliqu.md)) : Open WebUI + Ollama ; serveur MCP du projet en lecture seule sur les vues `mart_*` ; modèle par défaut Ministral 3 14B Instruct, challenger Qwen4-35B-A3B, choix confirmé par banc d'essai en M8.1 ([`docs/interface-conversationnelle.md`](docs/interface-conversationnelle.md)). Reste : serveur d'hébergement à confirmer avec la DSI |
 | D-08 | Modèle PowerPoint institutionnel (.potx / .pptx) | À déposer dans [`app/templates/`](app/templates/README.md) | M7 | Porteur | **Décidée le 14/12/2026** : présentation institutionnelle du 10/12/2026 désignée comme modèle, versée vidée de son contenu ([`app/templates/modele_paris-saclay.pptx`](app/templates/modele_paris-saclay.pptx), [journal 0013](journal/0013_2026-12-14_d-07-d-08-d-15-a-d-17-decisions-du-porteur-appliqu.md)) |
@@ -45,7 +45,7 @@ Dernière révision : 14/12/2026 (journal [0016](journal/0016_2026-12-14_m1-5-di
 | D-15 | Régions et collectivités : méthode répliquable par région ou Île-de-France seule jusqu'à M9 ? | Île-de-France seule jusqu'à M9 ; gabarit régional étudié en M9 | M5, M9 | Porteur | **Décidée le 14/12/2026** ([journal 0013](journal/0013_2026-12-14_d-07-d-08-d-15-a-d-17-decisions-du-porteur-appliqu.md)) : Île-de-France seule (S36, S39, S40) jusqu'à M9 ; gabarit de périmètre régional en M9 (M9.5) |
 | D-16 | Financeurs privés : mesurer le manque de couverture | Le rapport de couverture chiffre la part privée visible via Crossref et OpenAlex (S04, S05, lot 3) et documente le manque, sans ingestion dédiée | M2.7, M5.2 | Porteur | **Décidée le 14/12/2026** ([journal 0013](journal/0013_2026-12-14_d-07-d-08-d-15-a-d-17-decisions-du-porteur-appliqu.md)) : manque documenté dès M2.7 (financeurs privés connus sans source ouverte), chiffré en M5.2 avec S04 et S05 ; aucune ingestion dédiée |
 | D-17 | Cas « projets de recherche liés au handicap » (DGSA) comme test d'acceptation de bout en bout, et recherche plein texte par périmètre au DoD de M3 | Requête thématique versionnée alignée sur le recensement bibliométrique ; couverture mesurée à chaque rapport ; recherche plein texte PostgreSQL au DoD de M3 | M2.7, M3 | Porteur | **Décidée le 14/12/2026** ([journal 0013](journal/0013_2026-12-14_d-07-d-08-d-15-a-d-17-decisions-du-porteur-appliqu.md)) : requête versionnée [`config/requetes/handicap.yaml`](config/requetes/handicap.yaml) (sept blocs, définition [S58](docs/sources.md#s58)), empreinte figée par test ; couverture du thème dans M2.7, M5.2 et M6.4 ; M3.7 ajoutée. En échange : aucune autre vue ajoutée en M3 |
-| D-18 | Sources des opérateurs France 2030 relevées par le projet [hackathon-assemble-nationnal-dataset](https://github.com/waxland/hackathon-assemble-nationnal-dataset/tree/main/scripts) (liste du porteur, 14/12/2026) : lesquelles intégrer au catalogue, et dans quel lot ? | ADEME « Programmes d'État » rattaché à S16 (lot 3) ; jeux ANR `projetsia` et `public-france2030-indicateurs-cofinancements` rattachés à S10 (lot 3, contrôle croisé) ; lauréats France 2030 de info.gouv.fr par les captures de la Wayback Machine, S19 passant de hors périmètre au lot 3 (source datée et figée, choisie par le porteur ; à distinguer d'un contournement réseau, que CLAUDE.md proscrit) ; i-Nov déjà couvert par S17 ; démonstrateurs ville durable (CDC) et sites clés en main (DGE, ANCT) hors périmètre, faute d'être des projets de recherche ; recueil des AAP Bpifrance (PDF) documentaire, pour les dispositifs Bpifrance. En échange : rien n'est avancé avant M5.3 | M5.3, D-16 | Porteur | Ouverte (proposée le 14/12/2026) |
+| D-18 | Sources des opérateurs France 2030 relevées par le projet [hackathon-assemble-nationnal-dataset](https://github.com/waxland/hackathon-assemble-nationnal-dataset/tree/main/scripts) (liste du porteur, 14/12/2026) : lesquelles intégrer au catalogue, et dans quel lot ? | ADEME « Programmes d'État » rattaché à S16 (lot 3) ; jeux ANR `projetsia` et `public-france2030-indicateurs-cofinancements` rattachés à S10 (lot 3, contrôle croisé) ; lauréats France 2030 de info.gouv.fr par les captures de la Wayback Machine, S19 passant de hors périmètre au lot 3 (source datée et figée, choisie par le porteur ; à distinguer d'un contournement réseau, que CLAUDE.md proscrit) ; i-Nov déjà couvert par S17 ; démonstrateurs ville durable (CDC) et sites clés en main (DGE, ANCT) hors périmètre, faute d'être des projets de recherche ; recueil des AAP Bpifrance (PDF) documentaire, pour les dispositifs Bpifrance. En échange : rien n'est avancé avant M5.3 | M5.3, D-16 | Porteur | **Décidée le 14/12/2026** ([journal 0018](journal/0018_2026-12-14_m1-clos-d-05-et-d-18-appliquees-codes-anr-normalis.md)) : propositions appliquées au catalogue : jeu ADEME dans S16, S59 (jeux ANR France 2030), S19 au lot 3 par la Wayback Machine, recueil Bpifrance documenté dans S18 |
 
 ---
 
@@ -60,7 +60,9 @@ Dernière révision : 14/12/2026 (journal [0016](journal/0016_2026-12-14_m1-5-di
 - [x] M0.5 Fichiers de pilotage : `CLAUDE.md`, `todo-list.md`, `journal.md` + `journal/`
 - [x] M0.6 Squelette technique : schéma SQL, pipeline Python (stubs + clés de dédoublonnage testées), CI
 
-### M1 : Référentiels et modèle de données
+### M1 : Référentiels et modèle de données ✅
+
+Clos le 14/12/2026 : *Definition of Done* vérifiée ([journal 0016](journal/0016_2026-12-14_m1-5-dispositifs-anr-et-horizon-europe-amorces.md), [journal 0018](journal/0018_2026-12-14_m1-clos-d-05-et-d-18-appliquees-codes-anr-normalis.md)). M1.6 reste ouverte, hors DoD.
 
 *Definition of Done* : le schéma est créé sur la base cible, les tables `organization`, `establishment` (UPSACLAY), `perimeter_scale`, `perimeter_node`, `org_perimeter`, `funder` sont peuplées, et une requête renvoie la liste des labos de chaque nœud de périmètre.
 
@@ -69,7 +71,7 @@ Dernière révision : 14/12/2026 (journal [0016](journal/0016_2026-12-14_m1-5-di
 - [x] M1.3 Charger les financeurs depuis [`config/financeurs.yaml`](config/financeurs.yaml) : 26 financeurs canoniques et 7 alias de programme (sous-programmes UE vers `EC`, PIA vers `ANR`), chargés le 14/12/2026, empreinte vérifiée ([journal 0014](journal/0014_2026-12-14_m1-3-referentiel-des-financeurs-charge.md))
 - [x] M1.4 Charger les institutions (tutelles, établissements-composantes, UVSQ, UEVE) avec SIREN, ROR, PIC, identifiants Paysage : 16 institutions (dont la ComUE et Paris-Sud, prédécesseurs de l'EPE), SIREN et Paysage 16/16, ROR 15/16, PIC 14/16 (provenance et confiance par identifiant), 8 relations, 12 rattachements institutionnels, chargés le 14/12/2026, empreinte vérifiée ([journal 0015](journal/0015_2026-12-14_m1-4-institutions-du-perimetre-chargees.md))
 - [x] M1.5 Table des dispositifs (`funding_instrument`) amorcée pour ANR et Horizon Europe : 570 dispositifs tirés des sources (356 codes ANR_01, 166 actions ANR_02, 15 parties et 29 types d'action Horizon Europe d'après CORDIS, nœud Horizon 2020), alias de programme reliés, chargés le 14/12/2026, empreinte vérifiée ([journal 0016](journal/0016_2026-12-14_m1-5-dispositifs-anr-et-horizon-europe-amorces.md))
-- [ ] M1.6 *(hors Definition of Done, à réception)* Réaligner le périmètre UPSACLAY sur le référentiel des structures de l'équipe AppliLabo / CRISalid (iso périmètre) : comparer structure par structure, appliquer par une transaction contrôlée par empreinte, solder les 7 cas en revue et charger les facultés si le référentiel les donne. Écarts déjà connus avec le recensement bibliométrique du 10/12/2026 : 484 unités contre 258, unités propres UVSQ / UEVE exclues là-bas. Exception consignée à la règle 1 : cette tâche peut s'exécuter pendant un jalon ultérieur, sans en bloquer aucun (décision du 14/12/2026)
+- [ ] M1.6 *(hors Definition of Done, à réception)* Réaligner le périmètre UPSACLAY sur le référentiel des structures de l'équipe AppliLabo / CRISalid (iso périmètre) : comparer structure par structure, appliquer par une transaction contrôlée par empreinte, solder les 7 cas en revue et charger les facultés si le référentiel les donne. Écarts déjà connus avec le recensement bibliométrique du 10/12/2026 : 484 unités contre 258, unités propres UVSQ / UEVE exclues là-bas. Exception consignée à la règle 1 : cette tâche peut s'exécuter pendant un jalon ultérieur, sans en bloquer aucun (décision du 14/12/2026) ; à réception, **nouveau run complet** des chargements de référentiel (périmètre, institutions) avec le nouveau référentiel, empreintes comparées au run précédent (demande du porteur, 14/12/2026)
 
 ### M2 : Ingestion du lot 1, dédoublonnage, rattachement
 
@@ -88,7 +90,7 @@ Sources du lot 1 : S01 scanR, S09 ANR_01, S10 ANR_02, S28-S31 PCRI (Horizon Euro
 
 ### M3 : Tableau de bord MVP (Vercel), lot 1 uniquement
 
-*Definition of Done* : application déployée (accès selon D-09), quatre vues fonctionnelles et une recherche plein texte par périmètre (D-17), chaque graphique exportable en PNG, chiffres identiques au rapport de couverture ; la recherche « handicap » au périmètre du GE redonne la liste du rapport de couverture et s'exporte.
+*Definition of Done* : application déployée (accès selon D-09), quatre vues fonctionnelles et une recherche plein texte par périmètre (D-17), filtrables par période (D-05), chaque graphique exportable en PNG, chiffres identiques au rapport de couverture ; la recherche « handicap » au périmètre du GE redonne la liste du rapport de couverture et s'exporte.
 
 - [ ] M3.1 Initialiser l'app Next.js dans [`app/`](app/README.md) et la connexion en lecture seule à la base — *bloqué par D-02*. Côté Vercel : régler le dossier racine du projet (aujourd'hui la racine du dépôt) et remplacer la page d'attente statique ([`app/placeholder/`](app/placeholder/index.html)) par l'application : dans [`vercel.json`](vercel.json), préréglage Next.js, commandes d'installation et de build, sortie de l'application ; supprimer `app/placeholder/` ([journal 0005](journal/0005_2026-12-08_vercel-page-d-attente-statique-a-la-place-de-la-su.md))
 - [ ] M3.2 Vue par périmètre institutionnel (GE / PE / ETAB / labo)
@@ -97,6 +99,7 @@ Sources du lot 1 : S01 scanR, S09 ANR_01, S10 ANR_02, S28-S31 PCRI (Horizon Euro
 - [ ] M3.5 Export PNG de chaque graphique
 - [ ] M3.6 Mention des sources et de la date de mise à jour sur chaque vue
 - [ ] M3.7 Recherche plein texte par périmètre (titre, résumé, mots-clés ; recherche plein texte native de PostgreSQL, sans coût) et requêtes thématiques versionnées de [`config/requetes/`](config/requetes/) (D-17), avec export de la liste
+- [ ] M3.8 Filtre de période commun à toutes les vues (D-05) : réglette des années de début et de fin, et calendrier pour des dates précises (années d'appel, dates de début et de fin des projets) ; valeurs par défaut propres à chaque établissement (D-12). Cas de référence : la période 2022-2026 du recensement « handicap », sur le périmètre iso de l'analyse bibliométrique (M1.6)
 
 ### M4 : Mise à jour régulière
 
@@ -111,7 +114,7 @@ Sources du lot 1 : S01 scanR, S09 ANR_01, S10 ANR_02, S28-S31 PCRI (Horizon Euro
 
 - [ ] M5.1 Lot 2 : S03 OpenAIRE, S06 HAL, S13 PHRC, S14 INCa, S27 CORDIS (résumés), S39 DIM Île-de-France, S53 Recherche d'entreprises
 - [ ] M5.2 Rapport de couverture lot 2 (gain par rapport au lot 1), dont le thème handicap (D-17) ; après le lot 3, part des financements privés visibles via S04 et S05 (D-16)
-- [ ] M5.3 Lot 3 : S04 OpenAlex, S05 Crossref, S15 ANRS, S16 ADEME, S17 i-Lab / i-Nov, S32 synthèses PCRI, S36 FEDER IdF, S40 SESAME, S51, S52
+- [ ] M5.3 Lot 3 : S04 OpenAlex, S05 Crossref, S15 ANRS, S16 ADEME (dont « Programmes d'État »), S17 i-Lab / i-Nov, S19 lauréats France 2030 (Wayback Machine), S32 synthèses PCRI, S36 FEDER IdF, S40 SESAME, S51, S52, S59 jeux France 2030 de l'ANR (D-18)
 
 ### M6 : Analyse thématique (topic analysis)
 
@@ -177,4 +180,4 @@ Démarre après M7 (D-07 décidée le 14/12/2026 : Open WebUI, Ollama, serveur M
 | 07/12/2026 | Lien projets → publications → brevets | Idée | Possible avec OpenAIRE / OpenAlex après M5 |
 | 14/12/2026 | DGSA-handicap : test d'acceptation de fin de projet | Porteur (handoff du 14/12/2026) | **Promu par D-17 le 14/12/2026** ([journal 0013](journal/0013_2026-12-14_d-07-d-08-d-15-a-d-17-decisions-du-porteur-appliqu.md)) |
 | 14/12/2026 | Recherche plein texte par périmètre dès M3 | Porteur (handoff du 14/12/2026) | **Promu par D-17 le 14/12/2026** : tâche M3.7 |
-| 14/12/2026 | Projets financés par les opérateurs France 2030 (ADEME, ANR IA, CDC, DGE / ANCT, i-Nov, annuaire des lauréats sur la Wayback Machine, recueil des AAP Bpifrance), déjà collectés par le projet [hackathon-assemble-nationnal-dataset](https://github.com/waxland/hackathon-assemble-nationnal-dataset/tree/main/scripts) | Porteur | En attente de D-18 ; comblerait en partie le manque du financeur SGPI / France 2030 (aucun identifiant, M1.3) |
+| 14/12/2026 | Projets financés par les opérateurs France 2030 (ADEME, ANR IA, CDC, DGE / ANCT, i-Nov, annuaire des lauréats sur la Wayback Machine, recueil des AAP Bpifrance), déjà collectés par le projet [hackathon-assemble-nationnal-dataset](https://github.com/waxland/hackathon-assemble-nationnal-dataset/tree/main/scripts) | Porteur | **Promu par D-18 le 14/12/2026** : S16, S19, S59, tâche M5.3 |

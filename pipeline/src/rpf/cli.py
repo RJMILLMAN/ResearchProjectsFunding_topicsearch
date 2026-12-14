@@ -86,7 +86,7 @@ def cmd_referentiel_dispositifs(args: argparse.Namespace) -> None:
     instruments.validate(rows, funder_ids, instruments.alias_instruments(config.funders()))
     out = Path(args.sortie)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(instruments.build_sql(rows) + ";\n", encoding="utf-8")
+    out.write_text(";\n\n".join(instruments.build_sql(rows)) + ";\n", encoding="utf-8")
     print(f"{len(rows)} dispositifs, script écrit : {out}")
     print(f"Empreinte attendue : {instruments.fingerprint(rows)}")
 

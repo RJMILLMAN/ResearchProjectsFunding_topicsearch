@@ -32,4 +32,5 @@ Pour en créer une : `python scripts/new_journal_entry.py "titre court"` (voir [
 | [0015](journal/0015_2026-12-14_m1-4-institutions-du-perimetre-chargees.md) | 2026-12-14 | M1.4 : institutions du périmètre chargées |
 | [0016](journal/0016_2026-12-14_m1-5-dispositifs-anr-et-horizon-europe-amorces.md) | 2026-12-14 | M1.5 : dispositifs ANR et Horizon Europe amorcés |
 | [0017](journal/0017_2026-12-14_ci-dependance-openpyxl-declaree.md) | 2026-12-14 | CI : dépendance openpyxl déclarée |
+| [0018](journal/0018_2026-12-14_m1-clos-d-05-et-d-18-appliquees-codes-anr-normalis.md) | 2026-12-14 | M1 clos ; D-05 et D-18 appliquées, codes ANR normalisés |
 <!-- nouvelles entrées au-dessus de cette ligne -->
