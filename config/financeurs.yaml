@@ -3,6 +3,7 @@
 # code : identifiant stable (funder.funder_id ou alias). financeur_canonique : code de la ligne de la table funder
 # qui porte les projets (clé de dédoublonnage, docs/dedoublonnage.md) ; un code différent de son canonique est un
 # alias de programme (sous-programmes UE, PIA opéré par l'ANR), chargé comme programme en M1.5 (M1.3, 14/12/2026).
+# dispositif (alias seulement) : instrument_id de config/referentiels/funding_instruments.csv qui correspond au programme (M1.5).
 financeurs:
 - financeur: Agence nationale de la recherche (ANR)
   code: ANR
@@ -21,6 +22,7 @@ financeurs:
 - financeur: 'ANR pour l''État : PIA / France 2030 (volet ESR)'
   code: ANR-PIA
   financeur_canonique: ANR
+  dispositif: ANR:PIA
   type: Opérateur de programme d'État
   perimetre: National
   dispositifs: IdEx / I-SITE, LabEx, EquipEx, IHU, RHU, PEPR, ExcellencES, EUR, SFRI
@@ -371,6 +373,7 @@ financeurs:
 - financeur: Horizon 2020 (programme)
   code: H2020
   financeur_canonique: EC
+  dispositif: EC:H2020
   type: UE
   perimetre: Européen
   dispositifs: Piliers H2020
@@ -385,6 +388,7 @@ financeurs:
 - financeur: Horizon Europe (programme)
   code: HE
   financeur_canonique: EC
+  dispositif: EC:HE
   type: UE
   perimetre: Européen
   dispositifs: Piliers Horizon Europe
@@ -399,6 +403,7 @@ financeurs:
 - financeur: Conseil européen de la recherche (ERC)
   code: ERC
   financeur_canonique: EC
+  dispositif: null  # ERC toutes périodes (FP7, H2020, Horizon Europe) : dispositif fixé projet par projet
   type: UE
   perimetre: Européen
   dispositifs: StG, CoG, AdG, SyG, PoC
@@ -413,6 +418,7 @@ financeurs:
 - financeur: ERC (Horizon Europe)
   code: ERC-HE
   financeur_canonique: EC
+  dispositif: EC:HORIZON.1.1
   type: UE
   perimetre: Européen
   dispositifs: Bourses ERC 2021-2027
@@ -427,6 +433,7 @@ financeurs:
 - financeur: Actions Marie Skłodowska-Curie (Horizon Europe)
   code: MSCA-HE
   financeur_canonique: EC
+  dispositif: EC:HORIZON.1.2
   type: UE
   perimetre: Européen
   dispositifs: DN, PF, SE, COFUND
@@ -441,6 +448,7 @@ financeurs:
 - financeur: Conseil européen de l'innovation (EIC)
   code: EIC
   financeur_canonique: EC
+  dispositif: EC:HORIZON.3.1
   type: UE
   perimetre: Européen
   dispositifs: Pathfinder, Transition, Accelerator

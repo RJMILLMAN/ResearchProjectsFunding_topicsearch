@@ -70,6 +70,27 @@ def cmd_referentiel_institutions(args: argparse.Namespace) -> None:
     print(f"Empreinte attendue : {institutions.fingerprint(data)}")
 
 
+def cmd_referentiel_dispositifs(args: argparse.Namespace) -> None:
+    from pathlib import Path
+
+    from rpf.link import funders, instruments
+
+    if args.construire:
+        if not (args.anr01 and args.anr02 and args.cordis_he):
+            raise SystemExit("--construire demande --anr01, --anr02 et --cordis-he")
+        rows = instruments.build_seed(Path(args.anr01), Path(args.anr02), Path(args.cordis_he))
+        instruments.write_seed(rows)
+        print(f"{len(rows)} dispositifs écrits dans {instruments.SEED}")
+    rows = instruments.load_seed()
+    funder_ids = {r["funder_id"] for r in funders.funder_rows(config.funders())}
+    instruments.validate(rows, funder_ids, instruments.alias_instruments(config.funders()))
+    out = Path(args.sortie)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(instruments.build_sql(rows) + ";\n", encoding="utf-8")
+    print(f"{len(rows)} dispositifs, script écrit : {out}")
+    print(f"Empreinte attendue : {instruments.fingerprint(rows)}")
+
+
 def cmd_not_ready(args: argparse.Namespace) -> None:
     raise SystemExit(f"« {args.cmd} » n'est pas encore implémenté (voir todo-list.md, jalon M2).")
 
@@ -85,7 +106,7 @@ def main() -> None:
     c = dsub.add_parser("check", help="tester la connexion sans afficher la chaîne")
     c.add_argument("--pooled", action="store_true", help="connexion mutualisée (DATABASE_URL)")
     c.set_defaults(func=cmd_db_check)
-    r = sub.add_parser("referentiel", help="référentiels (périmètres, financeurs, institutions)")
+    r = sub.add_parser("referentiel", help="référentiels (périmètres, financeurs, institutions, dispositifs)")
     rsub = r.add_subparsers(dest="ref_cmd", required=True)
     rp = rsub.add_parser("perimetre", help="script SQL du périmètre UPSACLAY (M1.2, source S56)")
     rp.add_argument(
@@ -99,6 +120,13 @@ def main() -> None:
     ri = rsub.add_parser("institutions", help="script SQL des institutions UPSACLAY (M1.4)")
     ri.add_argument("--sortie", default="data/staging/institutions_UPSACLAY.sql")
     ri.set_defaults(func=cmd_referentiel_institutions)
+    rd = rsub.add_parser("dispositifs", help="script SQL des dispositifs (M1.5, funding_instruments.csv)")
+    rd.add_argument("--construire", action="store_true", help="reconstruire le référentiel depuis les fichiers sources")
+    rd.add_argument("--anr01", help="ANR_01 : classeur des projets (S09)")
+    rd.add_argument("--anr02", help="ANR_02 : classeur des projets (S10)")
+    rd.add_argument("--cordis-he", help="CORDIS : archive cordis-HORIZONprojects-csv.zip (S27)")
+    rd.add_argument("--sortie", default="data/staging/dispositifs.sql")
+    rd.set_defaults(func=cmd_referentiel_dispositifs)
     for name in ("ingest", "dedup", "link", "coverage"):
         q = sub.add_parser(name, help="(M2) non implémenté")
         q.add_argument("--source")

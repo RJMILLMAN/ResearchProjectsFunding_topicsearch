@@ -48,6 +48,21 @@ Source : [`config/financeurs.yaml`](../config/financeurs.yaml), chargé par `rpf
 - **Colonnes** : `funder_id` = `code` ; `country` = `FR` pour un périmètre national, régional ou local, `EU` pour l'Union européenne ; `ror` sans le préfixe `https://ror.org/` ; champs vides de la configuration chargés à `null`.
 - **Contrôle** : le script est un `insert ... on conflict do update` rejouable ; l'empreinte MD5 calculée en base (`FINGERPRINT_SQL`) est comparée à celle du code, affichée par la commande.
 
+## Dispositifs (M1.5)
+
+Référentiel versionné : [`config/referentiels/funding_instruments.csv`](../config/referentiels/funding_instruments.csv), construit par `rpf referentiel dispositifs --construire` à partir des fichiers sources, puis chargé par `rpf referentiel dispositifs` ([`pipeline/src/rpf/link/instruments.py`](../pipeline/src/rpf/link/instruments.py), [journal 0016](../journal/0016_2026-12-14_m1-5-dispositifs-anr-et-horizon-europe-amorces.md)). 570 dispositifs au 14/12/2026.
+
+| Programme | Source | Codes | Règle |
+|---|---|---|---|
+| `ANR:DGDS` Appels à projets de l'ANR (DOS et DGDS) | ANR_01 ([S09](sources.md#s09)), colonne `Programme.Acronyme` | 356 | Un dispositif par code tel qu'écrit dans la source (`ANR:DGDS/AAPG2021`, `ANR:DGDS/ASTRID`...) ; aucun libellé dans la source, le code sert de libellé |
+| `ANR:PIA` PIA et France 2030 opérés par l'ANR | ANR_02 ([S10](sources.md#s10)), colonne `Action.Titre.Francais` | 166 | Idem (`ANR:PIA/LABX`, `ANR:PIA/EQPX`...) ; le préfixe évite la collision du code `EMCO`, présent dans les deux fichiers |
+| `EC:HE` Horizon Europe | CORDIS ([S27](sources.md#s27)), `project.csv` et `legalBasis.csv` | 15 parties, 29 types d'action | Une partie de programme par base légale (`HORIZON.1.1` ERC, `HORIZON.1.2` MSCA, `HORIZON.3.1` EIC..., libellé officiel) ; un type d'action (`fundingScheme`) sous la partie dont relèvent **tous** ses projets, sinon sous `EC:HE` (ainsi `HORIZON-RIA`, ou `HORIZON-TMA-MSCA-PF-EF`, dont 284 projets relèvent de la partie Widening) |
+| `EC:H2020` Horizon 2020 | Nœud de programme seul | 0 | Ses dispositifs viendront avec l'ingestion H2020 (M2.3) |
+
+**Alias de programme** (M1.3) reliés à leur dispositif par le champ `dispositif` de [`config/financeurs.yaml`](../config/financeurs.yaml) : PIA vers `ANR:PIA`, Horizon 2020 vers `EC:H2020`, Horizon Europe vers `EC:HE`, ERC (Horizon Europe) vers `EC:HORIZON.1.1`, MSCA vers `EC:HORIZON.1.2`, EIC vers `EC:HORIZON.3.1`. L'alias ERC toutes périodes (FP7, H2020, Horizon Europe) reste sans dispositif : celui-ci se fixe projet par projet.
+
+**Limites connues** : les codes ANR_01 sont propres à chaque édition (`AAPG2015` à `AAPG2026`, `Appel à projets générique` en 2014, `BLANC` de 2010 à 2012) et comportent des variantes d'écriture (`LabCom` et `LABCOM`, `E-Rare` et `E-RARE`...) ; l'instrument fin (PRC, JCJC, PRCE, PRCI) n'est pas publié dans ANR_01. Aucun regroupement n'est fait : le regroupement des éditions et des variantes relève de l'affichage des dispositifs (M3.3, D-03).
+
 ## Correspondance avec les besoins du tableau de bord
 
 | Besoin | Tables / vues |

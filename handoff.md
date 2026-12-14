@@ -13,18 +13,18 @@ Vocation nationale (D-12) : chaque établissement définit son périmètre ; l'U
 | Jalon | État |
 |---|---|
 | M0 Cadrage | ✅ |
-| **M1 Référentiels et modèle de données (actif)** | M1.1 ✅ schéma sur Neon `production` (16 tables, 3 vues). M1.2 ✅ périmètre UPSACLAY validé provisoirement le 14/12/2026 : 275 nœuds, 258 laboratoires, 612 rattachements, 7 cas en revue. M1.3 ✅ 26 financeurs canoniques et 7 alias de programme. M1.4 ✅ 16 institutions (SIREN, Paysage, ROR, PIC avec provenance). Reste M1.5 (dispositifs), puis la *Definition of Done* |
+| **M1 Référentiels et modèle de données (actif)** | M1.1 ✅ schéma sur Neon `production` (16 tables, 3 vues). M1.2 ✅ périmètre UPSACLAY validé provisoirement le 14/12/2026 : 275 nœuds, 258 laboratoires, 612 rattachements, 7 cas en revue. M1.3 ✅ 26 financeurs canoniques et 7 alias de programme. M1.4 ✅ 16 institutions (SIREN, Paysage, ROR, PIC avec provenance). M1.5 ✅ 570 dispositifs ANR et Horizon Europe tirés des sources. *Definition of Done* vérifiée par requête le 14/12/2026 : clôture formelle de M1 à prononcer |
 | M2 à M9 | Non commencés. Aucune donnée de projet ingérée |
 
 Périmètre : **les périmètres institutionnels actuels sont considérés comme validés** (décision du porteur du 14/12/2026). Ils seront réalignés sur le référentiel des structures tenu par l'équipe AppliLabo / CRISalid dès sa réception (tâche M1.6), pour que le projet soit iso avec ce périmètre. Écarts déjà connus avec le recensement bibliométrique « handicap » du 10/12/2026 : 484 unités de référence contre 258 ici, unités propres UVSQ / UEVE exclues là-bas et incluses ici (décision du 09/12/2026). Le réalignement les tranchera ; ne pas les corriger avant.
 
 ## 3. Prochaine tâche et chemin critique
 
-Prochaine tâche : **M1.5 amorcer les dispositifs** (`funding_instrument`) pour l'ANR et Horizon Europe, en y rattachant les alias de programme de [`config/financeurs.yaml`](config/financeurs.yaml), puis la vérification de la *Definition of Done* de M1 (une tâche par session et par commit), puis la vérification de la *Definition of Done* de M1.
+Prochaine étape : **clore M1** (DoD vérifiée, voir [journal 0016](journal/0016_2026-12-14_m1-5-dispositifs-anr-et-horizon-europe-amorces.md)) et **trancher D-05** (période couverte), condition d'entrée en M2 ; D-18 (sources des opérateurs France 2030) peut attendre M5.3 (une tâche par session et par commit), puis la vérification de la *Definition of Done* de M1.
 
 Chemin critique vers une première liste de **projets financés** (le besoin « handicap » ci-dessous) :
 
-1. clore M1 (M1.5 et vérification de la DoD) ;
+1. clore M1 (DoD vérifiée le 14/12/2026) ;
 2. trancher D-05 (période couverte), indispensable avant M2 ;
 3. M2 : ingérer le lot 1 (scanR, ANR, PCRI), dédoublonner, rattacher, rapport de couverture ;
 4. trancher D-02 et D-09, puis M3 : vue par périmètre et recherche plein texte (M3.7) avec la requête « handicap » versionnée.
@@ -79,6 +79,7 @@ Données et secrets :
 | D-09 | Visibilité de l'application | M3 |
 | D-11 | Nomenclatures thématiques | M3.4, M6 |
 | D-10 | Licence | Publication |
+| D-18 | Sources des opérateurs France 2030 (ADEME, ANR IA, lauréats via la Wayback Machine) | M5.3 |
 
 Décidées le 14/12/2026 : D-07 (Open WebUI, Ollama, Ministral 3 14B par défaut, hébergement à confirmer avec la DSI), D-08 (modèle [`app/templates/modele_paris-saclay.pptx`](app/templates/modele_paris-saclay.pptx)), D-15 (Île-de-France seule jusqu'à M9), D-16 (manque privé documenté puis chiffré), D-17 (cas handicap). Détail et propositions par défaut : section 2 de [`todo-list.md`](todo-list.md). Ne jamais les trancher à la place du porteur.
 
@@ -91,6 +92,7 @@ rpf db check                     # connexion directe, sans afficher la chaîne (
 rpf referentiel perimetre --source <clone OpenAlex-PartenairePrive>/data/export/cdp/laboratoires.csv
 rpf referentiel financeurs        # script SQL de la table funder et empreinte attendue
 rpf referentiel institutions      # script SQL des institutions UPSACLAY et empreinte attendue
+rpf referentiel dispositifs       # script SQL des dispositifs (--construire pour les reconstruire depuis ANR_01, ANR_02, CORDIS)
 python scripts/render_sources_doc.py
 python scripts/new_journal_entry.py "titre"
 ```
@@ -101,7 +103,7 @@ python scripts/new_journal_entry.py "titre"
 
 ## Prompt de session
 
-> Lis d'abord `handoff.md`, puis la section 0 de `todo-list.md`, `CLAUDE.md` et les deux dernières entrées du journal. Le jalon actif est M1 ; ne commence pas M2 tant que sa *Definition of Done* n'est pas vérifiée. Les périmètres actuels sont validés provisoirement ; ne les modifie qu'au réalignement sur le référentiel AppliLabo / CRISalid (M1.6). Aucune idée nouvelle ne sort du parking lot sans décision D-xx du porteur, et aucune D-xx ne se tranche à ma place : propose, puis attends. Jamais de rattachement deviné : tout cas non résolu va en `review_queue`. Avant tout commit : tests et lint passent, une entrée de journal est créée ; push sur `main` puis contrôle du déploiement Vercel. Le dépôt est public. Budget nul, modèles locaux seulement. Tâche de cette session : [M1.5 amorcer les dispositifs / clôture de M1 / …].
+> Lis d'abord `handoff.md`, puis la section 0 de `todo-list.md`, `CLAUDE.md` et les deux dernières entrées du journal. Le jalon actif est M1 ; ne commence pas M2 tant que sa *Definition of Done* n'est pas vérifiée. Les périmètres actuels sont validés provisoirement ; ne les modifie qu'au réalignement sur le référentiel AppliLabo / CRISalid (M1.6). Aucune idée nouvelle ne sort du parking lot sans décision D-xx du porteur, et aucune D-xx ne se tranche à ma place : propose, puis attends. Jamais de rattachement deviné : tout cas non résolu va en `review_queue`. Avant tout commit : tests et lint passent, une entrée de journal est créée ; push sur `main` puis contrôle du déploiement Vercel. Le dépôt est public. Budget nul, modèles locaux seulement. Tâche de cette session : [clôture de M1 / M2.1 … après D-05 / …].
 
 ## Prompt de relance entre jalons
 

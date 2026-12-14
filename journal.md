@@ -30,4 +30,5 @@ Pour en créer une : `python scripts/new_journal_entry.py "titre court"` (voir [
 | [0013](journal/0013_2026-12-14_d-07-d-08-d-15-a-d-17-decisions-du-porteur-appliqu.md) | 2026-12-14 | D-07, D-08, D-15 à D-17 : décisions du porteur appliquées |
 | [0014](journal/0014_2026-12-14_m1-3-referentiel-des-financeurs-charge.md) | 2026-12-14 | M1.3 : référentiel des financeurs chargé |
 | [0015](journal/0015_2026-12-14_m1-4-institutions-du-perimetre-chargees.md) | 2026-12-14 | M1.4 : institutions du périmètre chargées |
+| [0016](journal/0016_2026-12-14_m1-5-dispositifs-anr-et-horizon-europe-amorces.md) | 2026-12-14 | M1.5 : dispositifs ANR et Horizon Europe amorcés |
 <!-- nouvelles entrées au-dessus de cette ligne -->
