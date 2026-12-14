@@ -335,6 +335,7 @@
   - <https://api.openaire.eu/graph/v3/projects?fundingShortName=ANR&relOrganizationId=>
   - <https://api.openaire.eu/search/projects>
   - <https://graph.openaire.eu/docs/apis/graph-api/>
+  - <https://api.openaire.eu/graph/v3/organizations?pid=>
 
 ### S06
 
@@ -408,6 +409,8 @@
 - Liens :
   - <https://cordis.europa.eu/datalab>
   - <https://cordis.europa.eu/datalab/sparql-endpoint>
+  - <https://cordis.europa.eu/data/cordis-HORIZONprojects-csv.zip>
+  - <https://cordis.europa.eu/data/cordis-h2020projects-csv.zip>
   - <https://data.europa.eu/data/datasets/cordis-eu-research-projects-under-horizon-europe-2021-2027>
   - <https://data.europa.eu/data/datasets/cordish2020projects>
   - <https://data.europa.eu/data/datasets/cordisfp7projects>

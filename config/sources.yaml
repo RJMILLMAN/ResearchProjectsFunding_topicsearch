@@ -75,6 +75,7 @@ sources:
   - https://api.openaire.eu/graph/v3/projects?fundingShortName=ANR&relOrganizationId=
   - https://api.openaire.eu/search/projects
   - https://graph.openaire.eu/docs/apis/graph-api/
+  - https://api.openaire.eu/graph/v3/organizations?pid=
 - id: S04
   bloc: A. Agrégateurs multi-financeurs
   nom: 'OpenAlex : Awards (financements) et Works financés'
@@ -632,6 +633,8 @@ sources:
   urls:
   - https://cordis.europa.eu/datalab
   - https://cordis.europa.eu/datalab/sparql-endpoint
+  - https://cordis.europa.eu/data/cordis-HORIZONprojects-csv.zip
+  - https://cordis.europa.eu/data/cordis-h2020projects-csv.zip
 - id: S28
   bloc: C. Union européenne
   nom: 'PCRI (MESRE) : Horizon Europe, projets lauréats et participations'

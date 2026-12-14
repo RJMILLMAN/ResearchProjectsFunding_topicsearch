@@ -1,0 +1,346 @@
+# Institutions du périmètre UPSACLAY (M1.4) : identifiants publics, provenance et niveau de confiance de chaque identifiant.
+# Généré le 14/12/2026 depuis Paysage (S49), ROR (S50), OpenAIRE Graph (S03) et CORDIS (S27) ; voir docs/perimetres.md.
+etablissement: UPSACLAY
+date_lecture: '2026-12-14'
+regles:
+  org_id: siren:<SIREN>
+  noeuds: 'Règle 2 de config/perimetres.yaml : une participation résolue vers une institution sans laboratoire se rattache au nœud institutionnel (PE-SIGNATURE-*,
+    ETAB-*) et au nœud GE correspondant ; universités membres associées, organismes et ex-ComUE n''ont pas de nœud institutionnel (une participation sans
+    laboratoire part en revue)'
+  relations: 'child -> parent : predecesseur (le child a précédé le parent), membre (université membre associée), composante (établissement-composante)'
+  pic: retenu si deux lectures concordent (OpenAIRE lié au ROR, CORDIS lié au SIREN par la TVA) ; une lecture CORDIS par la TVA est admise et signalée ;
+    sinon vide
+institutions:
+- code: UPSACLAY
+  org_id: siren:130026024
+  kind: institution_publique
+  role: EPE
+  nom: Université Paris-Saclay
+  sigle: null
+  siren: '130026024'
+  siret: null
+  ror: 03xjwb503
+  pic: '897067059'
+  paysage: G2qA7
+  uai: 0912408Y
+  actif: true
+  noeuds:
+  - PE-SIGNATURE-GENERIQUE
+  - GE-COMPOSANTES-PE
+  relations: []
+  provenance:
+    siren_paysage: Paysage via scanR (S49), lu le 14/12/2026 ; SIRET non retenu (plusieurs SIRET dans Paysage, siège non désigné)
+    ror: Paysage (S49) et registre ROR (S50), statut ROR « active »
+    pic: 'deux lectures : OpenAIRE (fiche liée au ROR) et CORDIS (TVA = SIREN, 201 participations)'
+- code: UPSACLAY-COMUE
+  org_id: siren:130020746
+  kind: institution_publique
+  role: ComUE (prédécesseur)
+  nom: Université Paris-Saclay
+  sigle: null
+  siren: '130020746'
+  siret: null
+  ror: null
+  pic: null
+  paysage: dV766
+  uai: 0912330N
+  actif: false
+  noeuds: []
+  relations:
+  - parent: UPSACLAY
+    relation: predecesseur
+  provenance:
+    siren_paysage: Paysage via scanR (S49), lu le 14/12/2026 ; SIRET non retenu (plusieurs SIRET dans Paysage, siège non désigné)
+    ror: 'ROR 03xjwb503 partagé avec l''EPE : non porté par la ComUE pour éviter une résolution ambiguë'
+    pic: 'PIC 897067059 partagé avec l''EPE : non porté par la ComUE'
+- code: UPSUD
+  org_id: siren:199111014
+  kind: institution_publique
+  role: université fusionnée (prédécesseur)
+  nom: Université Paris-Sud
+  sigle: Paris 11
+  siren: '199111014'
+  siret: null
+  ror: 028rypz17
+  pic: null
+  paysage: u13se
+  uai: 0911101C
+  actif: false
+  noeuds:
+  - PE-SIGNATURE-PARIS-SUD
+  - GE-COMPOSANTES-PE
+  relations:
+  - parent: UPSACLAY
+    relation: predecesseur
+  provenance:
+    siren_paysage: Paysage via scanR (S49), lu le 14/12/2026 ; SIRET non retenu (plusieurs SIRET dans Paysage, siège non désigné)
+    ror: Paysage (S49) et registre ROR (S50), statut ROR « inactive », successeur 03xjwb503
+    pic: 'aucun PIC trouvé (ni OpenAIRE, ni CORDIS par la TVA) : abstention'
+- code: UVSQ
+  org_id: siren:197819444
+  kind: institution_publique
+  role: université membre associée
+  nom: Université de Versailles Saint-Quentin-en-Yvelines
+  sigle: UVSQ
+  siren: '197819444'
+  siret: null
+  ror: 03mkjjy25
+  pic: '999837104'
+  paysage: V13Pk
+  uai: 0781944P
+  actif: true
+  noeuds: []
+  relations:
+  - parent: UPSACLAY
+    relation: membre
+  provenance:
+    siren_paysage: Paysage via scanR (S49), lu le 14/12/2026 ; SIRET non retenu (plusieurs SIRET dans Paysage, siège non désigné)
+    ror: Paysage (S49) et registre ROR (S50), statut ROR « active »
+    pic: 'deux lectures : OpenAIRE (fiche liée au ROR) et CORDIS (TVA = SIREN, 68 participations)'
+- code: UEVE
+  org_id: siren:199119751
+  kind: institution_publique
+  role: université membre associée
+  nom: Université Évry Paris-Saclay
+  sigle: UEPS
+  siren: '199119751'
+  siret: null
+  ror: 00e96v939
+  pic: '999850296'
+  paysage: RN4E6
+  uai: 0911975C
+  actif: true
+  noeuds: []
+  relations:
+  - parent: UPSACLAY
+    relation: membre
+  provenance:
+    siren_paysage: Paysage via scanR (S49), lu le 14/12/2026 ; SIRET non retenu (plusieurs SIRET dans Paysage, siège non désigné)
+    ror: Paysage (S49) et registre ROR (S50), statut ROR « active »
+    pic: 'deux lectures : OpenAIRE (fiche liée au ROR) et CORDIS (TVA = SIREN, 2 participations)'
+- code: AGROPARISTECH
+  org_id: siren:130002850
+  kind: institution_publique
+  role: établissement-composante
+  nom: AgroParisTech
+  sigle: null
+  siren: '130002850'
+  siret: null
+  ror: 02kbmgc12
+  pic: '999893267'
+  paysage: SsSFH
+  uai: 0753465J
+  actif: true
+  noeuds:
+  - ETAB-AGROPARISTECH
+  - GE-ETAB-COMPOSANTES
+  relations:
+  - parent: UPSACLAY
+    relation: composante
+  provenance:
+    siren_paysage: Paysage via scanR (S49), lu le 14/12/2026 ; SIRET non retenu (plusieurs SIRET dans Paysage, siège non désigné)
+    ror: Paysage (S49) et registre ROR (S50), statut ROR « active »
+    pic: 'une lecture : CORDIS, PIC enregistré sous la TVA de l''institution (SIREN), 41 participations ; OpenAIRE ne relie pas ce PIC au ROR'
+- code: CENTRALESUPELEC
+  org_id: siren:130020761
+  kind: institution_publique
+  role: établissement-composante
+  nom: CentraleSupélec
+  sigle: null
+  siren: '130020761'
+  siret: null
+  ror: 019tcpt25
+  pic: '933906883'
+  paysage: m84Aa
+  uai: 0912341A
+  actif: true
+  noeuds:
+  - ETAB-CENTRALESUPELEC
+  - GE-ETAB-COMPOSANTES
+  relations:
+  - parent: UPSACLAY
+    relation: composante
+  provenance:
+    siren_paysage: Paysage via scanR (S49), lu le 14/12/2026 ; SIRET non retenu (plusieurs SIRET dans Paysage, siège non désigné)
+    ror: Paysage (S49) et registre ROR (S50), statut ROR « active »
+    pic: 'deux lectures : OpenAIRE (fiche liée au ROR) et CORDIS (TVA = SIREN, 43 participations)'
+- code: ENS-PARIS-SACLAY
+  org_id: siren:199406075
+  kind: institution_publique
+  role: établissement-composante
+  nom: École normale supérieure Paris-Saclay
+  sigle: ENS Paris-Saclay
+  siren: '199406075'
+  siret: null
+  ror: 00hx6zz33
+  pic: '999849035'
+  paysage: 6kk6n
+  uai: 0912423P
+  actif: true
+  noeuds:
+  - ETAB-ENS-PARIS-SACLAY
+  - GE-ETAB-COMPOSANTES
+  relations:
+  - parent: UPSACLAY
+    relation: composante
+  provenance:
+    siren_paysage: Paysage via scanR (S49), lu le 14/12/2026 ; SIRET non retenu (plusieurs SIRET dans Paysage, siège non désigné)
+    ror: Paysage (S49) et registre ROR (S50), statut ROR « active »
+    pic: 'deux lectures : OpenAIRE (fiche liée au ROR) et CORDIS (TVA = SIREN, 14 participations)'
+- code: IOGS
+  org_id: siren:784616989
+  kind: association_fondation
+  role: établissement-composante
+  nom: Institut d'optique Graduate School
+  sigle: IOGS
+  siren: '784616989'
+  siret: null
+  ror: 00d0rke27
+  pic: '999633016'
+  paysage: QtZkX
+  uai: 0910725U
+  actif: true
+  noeuds:
+  - ETAB-IOGS
+  - GE-ETAB-COMPOSANTES
+  relations:
+  - parent: UPSACLAY
+    relation: composante
+  provenance:
+    siren_paysage: Paysage via scanR (S49), lu le 14/12/2026 ; SIRET non retenu (plusieurs SIRET dans Paysage, siège non désigné)
+    ror: Paysage (S49) et registre ROR (S50), statut ROR « active »
+    pic: 'deux lectures : OpenAIRE (fiche liée au ROR) et CORDIS (TVA = SIREN, 21 participations)'
+- code: CEA
+  org_id: siren:775685019
+  kind: institution_publique
+  role: organisme national partenaire
+  nom: Commissariat à l’énergie atomique et aux énergies alternatives
+  sigle: CEA
+  siren: '775685019'
+  siret: null
+  ror: 00jjx8s55
+  pic: '999992401'
+  paysage: zYXK8
+  uai: 0912281K
+  actif: true
+  noeuds: []
+  relations: []
+  provenance:
+    siren_paysage: Paysage via scanR (S49), lu le 14/12/2026 ; SIRET non retenu (plusieurs SIRET dans Paysage, siège non désigné)
+    ror: Paysage (S49) et registre ROR (S50), statut ROR « active »
+    pic: 'une lecture : CORDIS, PIC enregistré sous la TVA de l''institution (SIREN), 1290 participations ; OpenAIRE ne relie pas ce PIC au ROR'
+- code: CNRS
+  org_id: siren:180089013
+  kind: institution_publique
+  role: organisme national partenaire
+  nom: Centre national de la recherche scientifique
+  sigle: CNRS
+  siren: '180089013'
+  siret: null
+  ror: 02feahw73
+  pic: '999997930'
+  paysage: n2X5f
+  uai: 0753639Y
+  actif: true
+  noeuds: []
+  relations: []
+  provenance:
+    siren_paysage: Paysage via scanR (S49), lu le 14/12/2026 ; SIRET non retenu (plusieurs SIRET dans Paysage, siège non désigné)
+    ror: Paysage (S49) et registre ROR (S50), statut ROR « active »
+    pic: 'une lecture : CORDIS, PIC enregistré sous la TVA de l''institution (SIREN), 3388 participations ; OpenAIRE ne relie pas ce PIC au ROR ; 7 autres
+      PIC déclarés sous la TVA du CNRS (laboratoires), non retenus pour l''institution'
+- code: INRAE
+  org_id: siren:180070039
+  kind: institution_publique
+  role: organisme national partenaire
+  nom: Institut national de recherche pour l'agriculture, l'alimentation et l'environnement
+  sigle: Inrae
+  siren: '180070039'
+  siret: null
+  ror: 003vg9w96
+  pic: '999993274'
+  paysage: t4SA4
+  uai: 0755361V
+  actif: true
+  noeuds: []
+  relations: []
+  provenance:
+    siren_paysage: Paysage via scanR (S49), lu le 14/12/2026 ; SIRET non retenu (plusieurs SIRET dans Paysage, siège non désigné)
+    ror: Paysage (S49) et registre ROR (S50), statut ROR « active »
+    pic: 'deux lectures : CORDIS (TVA = SIREN, 580 participations) tranche entre les deux PIC de la fiche OpenAIRE'
+- code: INRIA
+  org_id: siren:180089047
+  kind: institution_publique
+  role: organisme national partenaire
+  nom: Institut national de recherche en sciences et technologies du numérique
+  sigle: Inria
+  siren: '180089047'
+  siret: null
+  ror: 02kvxyf05
+  pic: '999547074'
+  paysage: E1Wdn
+  uai: 0780491K
+  actif: true
+  noeuds: []
+  relations: []
+  provenance:
+    siren_paysage: Paysage via scanR (S49), lu le 14/12/2026 ; SIRET non retenu (plusieurs SIRET dans Paysage, siège non désigné)
+    ror: Paysage (S49) et registre ROR (S50), statut ROR « active »
+    pic: 'deux lectures : OpenAIRE (fiche liée au ROR) et CORDIS (TVA = SIREN, 347 participations)'
+- code: INSERM
+  org_id: siren:180036048
+  kind: institution_publique
+  role: organisme national partenaire
+  nom: Institut national de la santé et de la recherche médicale
+  sigle: Inserm
+  siren: '180036048'
+  siret: null
+  ror: 02vjkv261
+  pic: '999997833'
+  paysage: bZiTA
+  uai: 0755364Y
+  actif: true
+  noeuds: []
+  relations: []
+  provenance:
+    siren_paysage: Paysage via scanR (S49), lu le 14/12/2026 ; SIRET non retenu (plusieurs SIRET dans Paysage, siège non désigné)
+    ror: Paysage (S49) et registre ROR (S50), statut ROR « active »
+    pic: 'une lecture : CORDIS, PIC enregistré sous la TVA de l''institution (SIREN), 749 participations ; OpenAIRE ne relie pas ce PIC au ROR'
+- code: IHES
+  org_id: siren:775688252
+  kind: association_fondation
+  role: organisme national partenaire
+  nom: Institut des hautes études scientifiques
+  sigle: IHÉS
+  siren: '775688252'
+  siret: null
+  ror: 05d5m2r55
+  pic: '996617868'
+  paysage: XUWvz
+  uai: null
+  actif: true
+  noeuds: []
+  relations: []
+  provenance:
+    siren_paysage: Paysage via scanR (S49), lu le 14/12/2026 ; SIRET non retenu (plusieurs SIRET dans Paysage, siège non désigné)
+    ror: Paysage (S49) et registre ROR (S50), statut ROR « active »
+    pic: 'deux lectures : OpenAIRE (fiche liée au ROR) et CORDIS (même PIC, même nom, Bures-sur-Yvette ; pas de TVA)'
+- code: ONERA
+  org_id: siren:775722879
+  kind: institution_publique
+  role: organisme national partenaire
+  nom: Office national d’études et de recherches aérospatiales
+  sigle: ONERA
+  siren: '775722879'
+  siret: null
+  ror: 005y2ap84
+  pic: '999994438'
+  paysage: zO154
+  uai: 0922641W
+  actif: true
+  noeuds: []
+  relations: []
+  provenance:
+    siren_paysage: Paysage via scanR (S49), lu le 14/12/2026 ; SIRET non retenu (plusieurs SIRET dans Paysage, siège non désigné)
+    ror: Paysage (S49) et registre ROR (S50), statut ROR « active »
+    pic: 'deux lectures : OpenAIRE (fiche liée au ROR) et CORDIS (TVA = SIREN, 179 participations)'

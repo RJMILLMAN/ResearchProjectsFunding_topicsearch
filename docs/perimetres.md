@@ -95,6 +95,19 @@ Une structure peut relever de plusieurs nœuds. Aucune affectation n'est faite s
 
 Les dates de début des tutelles ne sont pas reportées sur les rattachements (`valid_from` vide) : elles concernent la tutelle, pas l'appartenance au périmètre.
 
+### Institutions du périmètre (M1.4, 14/12/2026)
+
+Référentiel versionné : [`config/referentiels/upsaclay_institutions.yaml`](../config/referentiels/upsaclay_institutions.yaml), chargé par `rpf referentiel institutions` ([`pipeline/src/rpf/link/institutions.py`](../pipeline/src/rpf/link/institutions.py), [journal 0015](../journal/0015_2026-12-14_m1-4-institutions-du-perimetre-chargees.md)). Seize institutions : l'EPE et ses deux prédécesseurs (ComUE Paris-Saclay, Université Paris-Sud), l'UVSQ et l'UEVE, les quatre établissements-composantes, les sept organismes nationaux partenaires. Clé : `siren:<SIREN>`.
+
+| Identifiant | Source | Règle | Résultat |
+|---|---|---|---|
+| SIREN, Paysage | Paysage via scanR ([S49](sources.md#s49)) | Recherche par ROR ou par identifiant Paysage ; contrôle de la clé de Luhn | 16 sur 16 |
+| ROR | Paysage, contrôlé dans le registre ROR ([S50](sources.md#s50)) | Nom et statut lus dans ROR ; un ROR partagé entre deux institutions n'est porté que par l'actuelle | 15 sur 16 (la ComUE partage celui de l'EPE) |
+| PIC | OpenAIRE Graph ([S03](sources.md#s03)) et participants CORDIS Horizon Europe et H2020 ([S27](sources.md#s27)) | Deux lectures concordantes : fiche OpenAIRE liée au ROR et PIC enregistré dans CORDIS sous la TVA de l'institution (TVA française = SIREN) ; une seule lecture CORDIS par la TVA est admise et signalée ; sinon vide | 14 sur 16 : 10 par deux lectures, 4 par la seule lecture CORDIS (AgroParisTech, CEA, CNRS, Inserm) ; aucun PIC pour la ComUE et Paris-Sud |
+| SIRET | Paysage | Non retenu : plusieurs SIRET par institution, siège non désigné | vide |
+
+Le niveau de confiance de chaque identifiant est consigné dans le fichier (champ `provenance`). Relations (`organization_relation`, de l'enfant vers le parent) : ComUE et Paris-Sud `predecesseur` de l'EPE, UVSQ et UEVE `membre`, établissements-composantes `composante`. Rattachements (règle 2 de [`config/perimetres.yaml`](../config/perimetres.yaml)) : l'EPE à `PE-SIGNATURE-GENERIQUE` et `GE-COMPOSANTES-PE`, Paris-Sud à `PE-SIGNATURE-PARIS-SUD` et `GE-COMPOSANTES-PE`, chaque établissement-composante à son nœud `ETAB-*` et à `GE-ETAB-COMPOSANTES`. L'UVSQ, l'UEVE, les organismes et la ComUE n'ont pas de nœud institutionnel : une participation signée par eux sans laboratoire identifié part en file de revue. L'établissement `UPSACLAY` est relié à son entité juridique (`siren:130026024`).
+
 ### Validation provisoire et réalignement (14/12/2026)
 
 Le porteur considère les périmètres chargés comme validés en l'état (D-14, [journal 0012](../journal/0012_2026-12-14_handoff-et-validation-provisoire-des-perimetres.md)). Ils seront réalignés sur le référentiel des structures de l'équipe AppliLabo / CRISalid dès sa réception (tâche M1.6 de [`todo-list.md`](../todo-list.md)), pour que les chiffres de ce projet soient comparables à ceux des autres analyses de l'Université. Écarts déjà relevés avec le recensement bibliométrique « handicap » du 10/12/2026 : référentiel de 484 unités contre 258 ici, unités propres UVSQ / UEVE exclues là-bas et rattachées au GE ici. Ils ne sont pas corrigés avant le réalignement.
