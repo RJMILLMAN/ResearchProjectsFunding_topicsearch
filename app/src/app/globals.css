@@ -231,3 +231,8 @@ ul.legende button.serie.cachee i { opacity: .3; }
 .uppercase-titre { text-transform: uppercase; letter-spacing: .03em; }
 footer.site .logo-pied { height: 44px; width: auto; display: block; margin-bottom: .5rem; }
 @media (max-width: 40rem) { .brand span { display: none; } }
+.grille-une { grid-template-columns: 1fr; }
+.table-outils { align-items: end; }
+.table-outils input[type="search"] { min-width: 20rem; }
+th button.tri { border: 0; background: transparent; font: inherit; font-weight: 600; color: var(--ink); padding: 0; cursor: pointer; }
+th.num button.tri { text-align: right; width: 100%; }

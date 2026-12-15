@@ -11,7 +11,7 @@ L'application lit la base en lecture seule (rôle `rpf_app_lecture`, vues `app_*
 | `/` | Tableau de bord : présentation et bulles « i », formulaire simplifié (périmètre en deux temps, laboratoires multiples), chiffres clés (D-03, D-04), périmètre à 14 (D-27), graphiques au choix avec export PNG (années, financeurs, dispositifs, thématiques D-11, nœuds, laboratoires), proportions de méthode, vingt premiers projets ; assistant à venir (V2) en colonne de droite | M3.2 à M3.6 |
 | `/projets` | Liste filtrée, paginée, recherche plein texte, chiffres et graphiques de la sélection ; `/projets/export` : CSV | M3.7 |
 | `/projets/[id]` | Fiche projet sur le modèle ANR : mots-clés, chiffres clés, résumé, informations générales, consortium et répartition de l'aide, liens utiles (ANR, HAL, CORDIS, DOI), provenance | M3 |
-| `/dispositifs` | Référentiel des dispositifs par programme | M3.3 |
+| `/dispositifs` | Dispositifs de la sélection : mêmes filtres que le tableau de bord (recherche plein texte comprise), synthèse, familles en bulles (famille × année) ou en barres, table avec recherche dans les libellés, tri, export CSV ; le code mène à la page Projets filtrée | M3.3 |
 | `/methode` | Périmètre, rattachement, organismes nationaux (D-21, proportions), compléments, période, limites | M3.6 |
 | `/sources` | Sources, producteurs et licences (ODbL pour les données dérivées, D-20) | M3.6 |
 

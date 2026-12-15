@@ -102,7 +102,7 @@ export const optionsAffichage = unstable_cache(
     ]);
     return { noeuds, financeurs, dispositifs, types: types.map((r) => r.t) };
   },
-  ["options-v3"],
+  ["options-v4"],
   CACHE,
 );
 
@@ -234,8 +234,46 @@ async function vueEnsembleBrute(f: Filtres): Promise<VueEnsemble> {
   };
 }
 
-const vueEnsembleCache = unstable_cache((_cle: string, f: Filtres) => vueEnsembleBrute(f), ["vue-ensemble-v6"], CACHE);
+const vueEnsembleCache = unstable_cache((_cle: string, f: Filtres) => vueEnsembleBrute(f), ["vue-ensemble-v7"], CACHE);
 export const vueEnsemble = (f: Filtres) => vueEnsembleCache(cle(f), f);
+
+// ---------- Dispositifs de la sélection ----------
+
+export type LigneDispositif = {
+  id: string; // instrument_id, vide pour « Dispositif non publié »
+  libelle: string;
+  code: string | null;
+  famille: string;
+  financeur: string;
+  programme: string;
+  debut: number | null;
+  fin: number | null;
+  n_projets: number;
+  n_participations: number;
+  aide: number | null;
+};
+
+async function dispositifsBrute(f: Filtres): Promise<LigneDispositif[]> {
+  return requete<LigneDispositif>(
+    `${SELECTION}, pa as (select s.project_id, count(*) as n, sum(s.funded_amount) as aide from partsel s group by 1)
+     select coalesce(p.instrument_id, '') as id, coalesce(d.label, 'Dispositif non publié') as libelle,
+            ${CODE_BRUT} as code,
+            coalesce(regexp_replace(d.label, '\\s+(19|20)[0-9]{2}$', ''), 'Dispositif non publié') as famille,
+            p.funder_id as financeur, coalesce(d.programme, fi.name, p.funder_id) as programme,
+            min(p.call_year) as debut, max(p.call_year) as fin, count(*)::int as n_projets,
+            coalesce(sum(pa.n), 0)::int as n_participations, sum(pa.aide)::float8 as aide
+     from proj p
+     left join pa on pa.project_id = p.project_id
+     left join app_dispositif d on d.instrument_id = p.instrument_id
+     left join app_financeur fi on fi.funder_id = p.funder_id
+     group by p.instrument_id, d.label, d.code, d.programme, fi.name, p.funder_id
+     order by n_projets desc, libelle`,
+    parametres(f),
+  );
+}
+
+const dispositifsCache = unstable_cache((_cle: string, f: Filtres) => dispositifsBrute(f), ["dispositifs-v1"], CACHE);
+export const dispositifsSelection = (f: Filtres) => dispositifsCache(cle(f), f);
 
 // ---------- Liste ----------
 
@@ -273,7 +311,7 @@ async function listeBrute(f: Filtres, page: number) {
   return { lignes, total: total[0].n };
 }
 
-const listeCache = unstable_cache((_cle: string, f: Filtres, page: number) => listeBrute(f, page), ["liste-v4"], CACHE);
+const listeCache = unstable_cache((_cle: string, f: Filtres, page: number) => listeBrute(f, page), ["liste-v5"], CACHE);
 export const liste = (f: Filtres) => listeCache(cle(f), f, f.page);
 
 export const EXPORT_MAX = 10000;
@@ -337,4 +375,4 @@ async function ficheBrute(id: string): Promise<Fiche | null> {
   return { projet: projet[0], participations, sources, centre: centre[0].c };
 }
 
-export const fiche = unstable_cache(ficheBrute, ["fiche-v4"], CACHE);
+export const fiche = unstable_cache(ficheBrute, ["fiche-v5"], CACHE);
