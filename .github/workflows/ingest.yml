@@ -33,6 +33,8 @@ permissions:
 jobs:
   ingest:
     runs-on: ubuntu-latest
+    # Une exécution normale du lot 1 dure environ 6 minutes ; un téléchargement bloqué ne doit pas la retenir des heures
+    timeout-minutes: 60
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
@@ -49,6 +51,7 @@ jobs:
         run: rpf db check --pooled
       - name: Ingestion (téléchargement et staging)
         if: ${{ github.event.inputs.action == 'ingestion' }}
+        timeout-minutes: 30
         env:
           SOURCE: ${{ github.event.inputs.source }}
         run: |
