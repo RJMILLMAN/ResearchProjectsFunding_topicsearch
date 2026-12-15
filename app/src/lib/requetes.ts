@@ -9,14 +9,21 @@ import { ROLES, type Filtres, type Options } from "./filtres";
 export const ETAB = "UPSACLAY"; // seul établissement chargé avant M9 (D-12)
 const CACHE = { revalidate: 3600 }; // données modifiées seulement à l'ingestion
 
+// Recherche (D-30) : index plein texte de app_recherche (français et anglais, sans accents), et pour un mot seul
+// d'au moins 4 caractères, acronyme approché par trigrammes (fautes de frappe).
+const REQUETE_TEXTE = `(websearch_to_tsquery('rpf_fr', $9::text) || websearch_to_tsquery('rpf_en', $9::text))`;
+const CORRESPONDANCE = `(r.document @@ ${REQUETE_TEXTE}
+  or (length($9::text) >= 4 and $9::text !~ '\\s' and r.acronyme % lower(rpf_unaccent($9::text))))`;
+const PERTINENCE = `case when $9::text is null then 0
+  else ts_rank_cd(r.document, ${REQUETE_TEXTE}) + similarity(r.acronyme, lower(rpf_unaccent($9::text))) end`;
+
 // $1 établissement, $2 périmètre (échelle ou nœud), $3 rôles, $4 début, $5 fin, $6 financeurs, $7 dispositifs, $8 types, $9 texte
 const FILTRE_PROJET = `
   ($4::int is null or p.call_year >= $4) and ($5::int is null or p.call_year <= $5)
   and ($6::text[] is null or p.funder_id = any($6::text[]))
   and ($7::text[] is null or p.instrument_id = any($7::text[]) or p.instrument_parent_id = any($7::text[]))
   and ($8::text[] is null or p.instrument_detail = any($8::text[]))
-  and ($9::text is null or to_tsvector('french', concat_ws(' ', p.acronym, p.title, p.title_en, p.abstract, p.abstract_en))
-                           @@ websearch_to_tsquery('french', $9::text))`;
+  and ($9::text is null or p.project_id in (select r.project_id from app_recherche r where ${CORRESPONDANCE}))`;
 
 const SELECTION = `
 with part as (
@@ -34,6 +41,9 @@ partsel as (
 )`;
 
 const vide = (a: string[]) => (a.length ? a : null);
+
+// Code brut du dispositif tel que publié par la source (affiché à côté du libellé, D-29)
+const CODE_BRUT = `case when d.code like '%/%' then split_part(d.code, '/', 2) else d.code end`;
 
 function parametres(f: Filtres): unknown[] {
   return [
@@ -55,7 +65,7 @@ const cle = (f: Filtres) => JSON.stringify({ ...f, page: 0 });
 // ---------- Options de la barre de filtres ----------
 
 export type Noeud = { node_code: string; scale_code: string; scale_label: string; sort_order: number; label: string };
-export type OptionDispositif = { id: string; label: string; programme: string | null; niveau: "programme" | "dispositif" };
+export type OptionDispositif = { id: string; label: string; code: string; programme: string | null; niveau: "programme" | "dispositif" };
 export type OptionsAffichage = {
   noeuds: Noeud[];
   financeurs: { funder_id: string; name: string }[];
@@ -79,7 +89,7 @@ export const optionsAffichage = unstable_cache(
         `with utilises as (
            select distinct instrument_id as id from app_projet where instrument_id is not null
            union select distinct instrument_parent_id from app_projet where instrument_parent_id is not null)
-         select d.instrument_id as id, d.label, d.programme,
+         select d.instrument_id as id, d.label, ${CODE_BRUT} as code, d.programme,
                 case when d.parent_id is null or d.instrument_id in (select instrument_parent_id from app_projet) then 'programme' else 'dispositif' end as niveau
          from app_dispositif d join utilises u on u.id = d.instrument_id
          order by d.programme nulls last, niveau desc, d.label`,
@@ -90,7 +100,7 @@ export const optionsAffichage = unstable_cache(
     ]);
     return { noeuds, financeurs, dispositifs, types: types.map((r) => r.t) };
   },
-  ["options-v1"],
+  ["options-v2"],
   CACHE,
 );
 
@@ -114,7 +124,7 @@ export type Chiffres = {
   n_financeurs: number;
   n_dispositifs: number;
 };
-export type Ligne = { cle: string; libelle: string; groupe?: string | null; n_projets: number; n_participations?: number; aide?: number | null; n_aide?: number };
+export type Ligne = { cle: string; libelle: string; code?: string | null; groupe?: string | null; n_projets: number; n_participations?: number; aide?: number | null; n_aide?: number };
 export type VueEnsemble = {
   chiffres: Chiffres;
   centres: number | null;
@@ -154,10 +164,11 @@ async function vueEnsembleBrute(f: Filtres): Promise<VueEnsemble> {
                 from proj p left join app_financeur fi on fi.funder_id = p.funder_id
                 group by p.funder_id, fi.name order by 3 desc`),
       q<Ligne>(`select coalesce(p.instrument_id, '') as cle, coalesce(d.label, 'Dispositif non publié') as libelle,
+                  ${CODE_BRUT} as code,
                   coalesce(d.programme, fi.name, p.funder_id) as groupe, count(*)::int as n_projets
                 from proj p left join app_dispositif d on d.instrument_id = p.instrument_id
                 left join app_financeur fi on fi.funder_id = p.funder_id
-                group by 1, 2, 3 order by 4 desc, 2 limit 15`),
+                group by 1, 2, 3, 4 order by 5 desc, 2 limit 15`),
       q<Ligne>(`select coalesce(c.classe, '') as cle, coalesce(rtrim(c.classe, '*'), 'Non classé') as libelle,
                   coalesce(fi.name, p.funder_id) as groupe, count(distinct p.project_id)::int as n_projets
                 from proj p left join lateral unnest(p.funder_classification) as c(classe) on true
@@ -203,7 +214,7 @@ async function vueEnsembleBrute(f: Filtres): Promise<VueEnsemble> {
   };
 }
 
-const vueEnsembleCache = unstable_cache((_cle: string, f: Filtres) => vueEnsembleBrute(f), ["vue-ensemble-v1"], CACHE);
+const vueEnsembleCache = unstable_cache((_cle: string, f: Filtres) => vueEnsembleBrute(f), ["vue-ensemble-v2"], CACHE);
 export const vueEnsemble = (f: Filtres) => vueEnsembleCache(cle(f), f);
 
 // ---------- Liste ----------
@@ -216,13 +227,15 @@ export type LigneProjet = {
   title: string | null;
   funder_id: string;
   dispositif: string | null;
+  dispositif_code: string | null;
   instrument_detail: string | null;
   call_year: number | null;
   roles: string;
   aide_recue: number | null;
 };
 
-const COLONNES_LISTE = `p.project_id, p.acronym, p.title, p.funder_id, d.label as dispositif, p.instrument_detail, p.call_year,
+const COLONNES_LISTE = `p.project_id, p.acronym, p.title, p.funder_id, d.label as dispositif, ${CODE_BRUT} as dispositif_code,
+  p.instrument_detail, p.call_year,
   (select string_agg(distinct s.role, ', ') from partsel s where s.project_id = p.project_id) as roles,
   (select sum(s.funded_amount)::float8 from partsel s where s.project_id = p.project_id) as aide_recue`;
 
@@ -231,7 +244,8 @@ async function listeBrute(f: Filtres, page: number) {
   const [lignes, total] = await Promise.all([
     requete<LigneProjet>(
       `${SELECTION} select ${COLONNES_LISTE} from proj p left join app_dispositif d on d.instrument_id = p.instrument_id
-       order by p.call_year desc nulls last, p.project_id limit ${PAR_PAGE} offset $10`,
+       left join app_recherche r on r.project_id = p.project_id
+       order by ${PERTINENCE} desc, p.call_year desc nulls last, p.project_id limit ${PAR_PAGE} offset $10`,
       [...p, (page - 1) * PAR_PAGE],
     ),
     requete<{ n: number }>(`${SELECTION} select count(*)::int as n from proj`, p),
@@ -239,14 +253,15 @@ async function listeBrute(f: Filtres, page: number) {
   return { lignes, total: total[0].n };
 }
 
-const listeCache = unstable_cache((_cle: string, f: Filtres, page: number) => listeBrute(f, page), ["liste-v1"], CACHE);
+const listeCache = unstable_cache((_cle: string, f: Filtres, page: number) => listeBrute(f, page), ["liste-v2"], CACHE);
 export const liste = (f: Filtres) => listeCache(cle(f), f, f.page);
 
 export const EXPORT_MAX = 10000;
 export async function listeExport(f: Filtres): Promise<LigneProjet[]> {
   return requete<LigneProjet>(
     `${SELECTION} select ${COLONNES_LISTE} from proj p left join app_dispositif d on d.instrument_id = p.instrument_id
-     order by p.call_year desc nulls last, p.project_id limit ${EXPORT_MAX}`,
+     left join app_recherche r on r.project_id = p.project_id
+     order by ${PERTINENCE} desc, p.call_year desc nulls last, p.project_id limit ${EXPORT_MAX}`,
     parametres(f),
   );
 }
@@ -256,7 +271,7 @@ export async function listeExport(f: Filtres): Promise<LigneProjet[]> {
 export type Fiche = {
   projet: {
     project_id: string; funder_id: string; financeur: string | null; acronym: string | null; title: string | null; title_en: string | null;
-    abstract: string | null; dispositif: string | null; programme: string | null; instrument_detail: string | null;
+    abstract: string | null; dispositif: string | null; dispositif_code: string | null; programme: string | null; instrument_detail: string | null;
     call_year: number | null; start_date: string | null; end_date: string | null; aide_totale: number | null; cout_total: number | null;
     grant_doi: string | null; funder_classification: string[] | null;
   };
@@ -269,7 +284,7 @@ async function ficheBrute(id: string): Promise<Fiche | null> {
   const [projet, participations, sources, centre] = await Promise.all([
     requete<Fiche["projet"]>(
       `select p.project_id, p.funder_id, fi.name as financeur, p.acronym, p.title, p.title_en, p.abstract,
-              d.label as dispositif, d.programme, p.instrument_detail, p.call_year,
+              d.label as dispositif, ${CODE_BRUT} as dispositif_code, d.programme, p.instrument_detail, p.call_year,
               to_char(p.start_date, 'DD/MM/YYYY') as start_date, to_char(p.end_date, 'DD/MM/YYYY') as end_date,
               p.aide_totale::float8 as aide_totale, p.cout_total::float8 as cout_total, p.grant_doi, p.funder_classification
        from app_projet p left join app_dispositif d on d.instrument_id = p.instrument_id
@@ -295,4 +310,4 @@ async function ficheBrute(id: string): Promise<Fiche | null> {
   return { projet: projet[0], participations, sources, centre: centre[0].c };
 }
 
-export const fiche = unstable_cache(ficheBrute, ["fiche-v1"], CACHE);
+export const fiche = unstable_cache(ficheBrute, ["fiche-v2"], CACHE);

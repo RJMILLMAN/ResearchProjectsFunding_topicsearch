@@ -2,9 +2,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import BarreFiltres from "@/components/BarreFiltres";
-import { fmt } from "@/lib/data";
 import { versQuery } from "@/lib/filtres";
-import { contexte, eur, raisonIndisponible, type SearchParams } from "@/lib/page";
+import { contexte, eur, pluriel, raisonIndisponible, type SearchParams } from "@/lib/page";
 import { liste, PAR_PAGE } from "@/lib/requetes";
 
 // Toujours rendue à la demande : les filtres sont dans l'adresse, les résultats de la base en cache une heure.
@@ -41,7 +40,7 @@ export default async function Projets({ searchParams }: { searchParams: SearchPa
       <h1>Projets</h1>
       <BarreFiltres action="/projets" filtres={f} options={options} ignores={ignores} />
       <p className="resultat">
-        <strong>{fmt(r.total)} projets</strong> correspondent à ces filtres.{" "}
+        <strong>{pluriel(r.total, "projet")}</strong> {r.total > 1 ? "correspondent" : "correspond"} à ces filtres.{" "}
         <a href={`/projets/export${versQuery(f)}`} download>
           Exporter la liste (CSV)
         </a>
@@ -70,6 +69,9 @@ export default async function Projets({ searchParams }: { searchParams: SearchPa
                   <td>
                     {p.funder_id}
                     {p.dispositif ? ` · ${p.dispositif}` : ""}
+                    {p.dispositif_code && p.dispositif && !p.dispositif.includes(p.dispositif_code) && (
+                      <span className="muted small"> ({p.dispositif_code})</span>
+                    )}
                     {p.instrument_detail ? ` · ${p.instrument_detail}` : ""}
                   </td>
                   <td className="num">{p.call_year ?? ""}</td>

@@ -37,6 +37,9 @@ export default async function FicheProjet({ params }: { params: Params }) {
         <dt>Dispositif</dt>
         <dd>
           {p.dispositif ? `${p.dispositif}${p.programme ? ` (${p.programme})` : ""}` : "non publié par la source"}
+          {p.dispositif_code && p.dispositif && !p.dispositif.includes(p.dispositif_code) && (
+            <span className="muted small"> · code {p.dispositif_code}</span>
+          )}
           {p.instrument_detail ? ` · ${p.instrument_detail}` : ""}
         </dd>
         <dt>Identifiant</dt>

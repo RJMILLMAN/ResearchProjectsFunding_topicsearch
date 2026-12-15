@@ -18,8 +18,9 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "app" / "data" / "referentiels.json"
 PROGRAMMES = ["ANR:DGDS", "ANR:PIA", "EC:H2020", "EC:HE"]
-# Sources utilisées par le lot 1, y compris les compléments décidés (D-19 : S60, D-22 : S27)
-COMPLEMENTS = {"S60": "Complément de S09 (D-19)", "S27": "Complément de S28 à S31 (D-22)"}
+# Sources utilisées par le lot 1, y compris les compléments décidés (D-19 : S60, D-22 : S27, D-29 : S61)
+COMPLEMENTS = {"S60": "Complément de S09 (D-19)", "S27": "Complément de S28 à S31 (D-22)",
+               "S61": "Libellés des dispositifs PIA, complément de S10 (D-29)"}
 PRIVATE = {"S56", "S57"}  # tables internes du périmètre, non diffusées
 
 

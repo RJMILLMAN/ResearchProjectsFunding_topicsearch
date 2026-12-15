@@ -1,0 +1,26 @@
+# Libellés de dispositifs ANR hors France 2030, relevés dans des documents de l'ANR (D-29, 15/12/2026, journal 0038).
+#
+# Le fichier ANR_01 (S09) ne publie que l'acronyme du programme (colonne Programme.Acronyme) : ces libellés viennent
+# de pages ou de documents de l'ANR, cités ligne à ligne. Aucun libellé sans source : un code absent d'ici garde
+# son code comme libellé. Statut : appliqués automatiquement en V1, à valider par le porteur en V2 (comme les alias, D-26).
+# Le code brut reste affiché à côté du libellé dans l'application.
+
+libelles:
+  - instrument_id: "ANR:DGDS/ASTRID"
+    libelle: "ASTRID : Programme d'accompagnement spécifique des travaux d'intérêt défense"
+    source: https://anr.fr/fileadmin/aap/2026/selection/aap-astrid-2026-selection.pdf
+  - instrument_id: "ANR:DGDS/ASTRID-Maturation"
+    libelle: "ASTRID Maturation"
+    source: https://anr.fr/fileadmin/documents/2025/ANR-PA-2026-Plan-Action.pdf
+  - instrument_id: "ANR:DGDS/LabCom"
+    libelle: "Laboratoires communs (LabCom)"
+    source: https://anr.fr/fileadmin/documents/2025/ANR-PA-2026-Plan-Action.pdf
+  - instrument_id: "ANR:DGDS/MRSEI"
+    libelle: "Montage de réseaux scientifiques européens ou internationaux (MRSEI)"
+    source: https://anr.fr/fileadmin/documents/2023/ANR-PA-2024-v2.pdf
+  - instrument_id: "ANR:DGDS/T-ERC"
+    libelle: "Tremplin-ERC (T-ERC)"
+    source: https://anr.fr/fr/detail/call/tremplin-erc-starting-grant-t-erc-stg-2025/
+  - instrument_id: "ANR:DGDS/TSIA"
+    libelle: "Thématiques spécifiques en intelligence artificielle (TSIA)"
+    source: https://anr.fr/fr/detail/call/appel-a-projets-thematiques-specifiques-en-intelligence-artificielle-tsia-2025/

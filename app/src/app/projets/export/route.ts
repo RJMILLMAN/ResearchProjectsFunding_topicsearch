@@ -13,9 +13,11 @@ export async function GET(req: Request) {
     const params = Object.fromEntries(new URL(req.url).searchParams);
     const { filtres } = lireFiltres(params, versOptions(await optionsAffichage()));
     const lignes = await listeExport(filtres);
-    const entete = ["projet", "acronyme", "titre", "financeur", "dispositif", "type", "annee_appel", "role_perimetre", "aide_recue_perimetre_eur"];
+    const entete = ["projet", "acronyme", "titre", "financeur", "dispositif", "code_dispositif", "type", "annee_appel", "role_perimetre", "aide_recue_perimetre_eur"];
     const corps = lignes.map((p) =>
-      [p.project_id, p.acronym, p.title, p.funder_id, p.dispositif, p.instrument_detail, p.call_year, p.roles, p.aide_recue].map(champ).join(";"),
+      [p.project_id, p.acronym, p.title, p.funder_id, p.dispositif, p.dispositif_code, p.instrument_detail, p.call_year, p.roles, p.aide_recue]
+        .map(champ)
+        .join(";"),
     );
     const note = lignes.length >= EXPORT_MAX ? [`# liste tronquée à ${EXPORT_MAX} lignes`] : [];
     const csv = "﻿" + [entete.join(";"), ...corps, ...note].join("\r\n") + "\r\n";

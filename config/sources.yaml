@@ -1420,8 +1420,8 @@ sources:
   licence: Open Database License (ODbL 1.0) ; voir D-20
   statut_verification: Testé le 15/12/2026 (export complet)
   priorite: 2
-  remarques: "Signalé par le porteur le 15/12/2026. Usage proposé : libellés et types des dispositifs ANR:PIA du référentiel M1.5, qui n'ont aujourd'hui que leur code. Codes absents du lexique : CAMP, SACL, CARN, F2II, ACVT, FTAP, APCC, AUTO."
-  lot: hors-perimetre
+  remarques: "Signalé par le porteur le 15/12/2026, intégré par D-29 (15/12/2026) comme complément de S10 pour les libellés des dispositifs ANR:PIA, qui n'avaient que leur code (pipeline/src/rpf/link/libelles.py, rpf referentiel libelles --telecharger). Codes absents du lexique, gardés tels quels : CAMP, SACL, CARN, F2II, ACVT, FTAP, APCC, AUTO."
+  lot: lot-1
   urls:
   - https://data.anr.fr/pages/fr-30-liste-actions/
   - https://data.anr.fr/api/explore/v2.1/catalog/datasets/ods_france2030-actions/exports/csv?delimiter=%3B

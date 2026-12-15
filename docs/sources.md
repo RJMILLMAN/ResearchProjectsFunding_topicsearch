@@ -67,7 +67,7 @@
 | [S58](#s58) | Définition du domaine du handicap à l'Université Paris-Saclay (pages institutionnelles et schéma directeur handicap 2025-2030) | Lot 1 (MVP) | 1 | Testé le 14/12/2026 (deux pages et PDF lus) | <https://www.universite-paris-saclay.fr/vie-de-campus/handicap/propos-du-handicap-luniversite-paris-saclay> |
 | [S59](#s59) | ANR : jeux France 2030 complémentaires (projets IA, indicateurs de cofinancement) | Lot 3 | 3 | Documenté (relevé du porteur), non testé | <https://dataanr.opendatasoft.com> |
 | [S60](#s60) | ANR : appel à projets générique (AAPG), projets, partenaires et tutelles sur data.anr.fr (complément de S09) | Lot 1 (MVP) | 1 | Testé le 15/12/2026 (exports complets, jointure avec S09 : 15 651 projets sur 15 652, 38 807 partenaires sur 38 816) | <https://data.anr.fr/pages/aapg/> |
-| [S61](#s61) | ANR : lexique des actions France 2030 (codes et libellés des actions) | Hors périmètre (parking lot) | 2 | Testé le 15/12/2026 (export complet) | <https://data.anr.fr/pages/fr-30-liste-actions/> |
+| [S61](#s61) | ANR : lexique des actions France 2030 (codes et libellés des actions) | Lot 1 (MVP) | 2 | Testé le 15/12/2026 (export complet) | <https://data.anr.fr/pages/fr-30-liste-actions/> |
 | [S62](#s62) | CRISalid : registre des organisations (crisalid-org-registry), méthode d'alias | Hors périmètre (parking lot) | 3 | Consulté le 15/12/2026 : méthode reprise (noms et alias ROR, noms courts UAI) ; aucune table d'alias publiée pour les noms des sources de financement | <https://github.com/CRISalid-esr/crisalid-org-registry> |
 
 ## Lot 1 (MVP)
@@ -339,6 +339,24 @@
   - <https://data.anr.fr/explore/assets/tutelles-aapg0/view/>
   - <https://data.anr.fr/api/explore/v2.1/catalog/datasets/aapg-projets/exports/csv?delimiter=%3B>
   - <https://data.anr.fr/api/explore/v2.1/catalog/datasets/tutelles-aapg0/exports/csv?delimiter=%3B>
+
+### S61
+
+**ANR : lexique des actions France 2030 (codes et libellés des actions)** (ANR) : B. Opérateurs et financeurs nationaux (FR)
+
+- Financeurs couverts : ANR pour l'État (PIA, France 2030)
+- Granularité : Action : code historique, nom, type d'action (Recherche, Formation, Équipement, Valorisation, Structuration)
+- Clé de rattachement labo : Aucune : référentiel de libellés ; le code rejoint les codes d'action de S10 (158 codes sur 166, 2 416 projets sur 2 828, mesuré le 15/12/2026)
+- Couverture : Actions PIA et France 2030 ; volume constaté : 159 actions (15/12/2026)
+- Formats : CSV, JSON (API Opendatasoft) ; licence : Open Database License (ODbL 1.0) ; voir D-20
+- Endpoint : `GET https://data.anr.fr/api/explore/v2.1/catalog/datasets/ods_france2030-actions/exports/csv?delimiter=%3B`
+- Accès MCP : Aucun MCP
+- data.gouv.fr : n/a ; autre portail : data.anr.fr (Opendatasoft)
+- Statut : Testé le 15/12/2026 (export complet) ; priorité 2
+- Remarques : Signalé par le porteur le 15/12/2026, intégré par D-29 (15/12/2026) comme complément de S10 pour les libellés des dispositifs ANR:PIA, qui n'avaient que leur code (pipeline/src/rpf/link/libelles.py, rpf referentiel libelles --telecharger). Codes absents du lexique, gardés tels quels : CAMP, SACL, CARN, F2II, ACVT, FTAP, APCC, AUTO.
+- Liens :
+  - <https://data.anr.fr/pages/fr-30-liste-actions/>
+  - <https://data.anr.fr/api/explore/v2.1/catalog/datasets/ods_france2030-actions/exports/csv?delimiter=%3B>
 
 
 ## Lot 2
@@ -1235,24 +1253,6 @@
 - Liens :
   - <https://theses.fr>
   - <https://theses.fr/api/v1/theses/recherche/?q=>
-
-### S61
-
-**ANR : lexique des actions France 2030 (codes et libellés des actions)** (ANR) : B. Opérateurs et financeurs nationaux (FR)
-
-- Financeurs couverts : ANR pour l'État (PIA, France 2030)
-- Granularité : Action : code historique, nom, type d'action (Recherche, Formation, Équipement, Valorisation, Structuration)
-- Clé de rattachement labo : Aucune : référentiel de libellés ; le code rejoint les codes d'action de S10 (158 codes sur 166, 2 416 projets sur 2 828, mesuré le 15/12/2026)
-- Couverture : Actions PIA et France 2030 ; volume constaté : 159 actions (15/12/2026)
-- Formats : CSV, JSON (API Opendatasoft) ; licence : Open Database License (ODbL 1.0) ; voir D-20
-- Endpoint : `GET https://data.anr.fr/api/explore/v2.1/catalog/datasets/ods_france2030-actions/exports/csv?delimiter=%3B`
-- Accès MCP : Aucun MCP
-- data.gouv.fr : n/a ; autre portail : data.anr.fr (Opendatasoft)
-- Statut : Testé le 15/12/2026 (export complet) ; priorité 2
-- Remarques : Signalé par le porteur le 15/12/2026. Usage proposé : libellés et types des dispositifs ANR:PIA du référentiel M1.5, qui n'ont aujourd'hui que leur code. Codes absents du lexique : CAMP, SACL, CARN, F2II, ACVT, FTAP, APCC, AUTO.
-- Liens :
-  - <https://data.anr.fr/pages/fr-30-liste-actions/>
-  - <https://data.anr.fr/api/explore/v2.1/catalog/datasets/ods_france2030-actions/exports/csv?delimiter=%3B>
 
 ### S62
 

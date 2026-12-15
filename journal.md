@@ -52,4 +52,5 @@ Pour en créer une : `python scripts/new_journal_entry.py "titre court"` (voir [
 | [0035](journal/0035_2026-12-15_m3-tableau-de-bord-dgsa-barre-de-filtres-vues-app-.md) | 2026-12-15 | M3 tableau de bord DGSA : barre de filtres, vues app et rôle en lecture seule |
 | [0036](journal/0036_2026-12-15_tableau-de-bord-pages-toujours-dynamiques-region-f.md) | 2026-12-15 | Tableau de bord : pages toujours dynamiques, région Francfort |
 | [0037](journal/0037_2026-12-15_tableau-de-bord-connecte-chiffres-verifies.md) | 2026-12-15 | Tableau de bord connecté, chiffres vérifiés |
+| [0038](journal/0038_2026-12-15_d-29-libelles-des-dispositifs-d-30-recherche-index.md) | 2026-12-15 | D-29 libellés des dispositifs, D-30 recherche indexée |
 <!-- nouvelles entrées au-dessus de cette ligne -->

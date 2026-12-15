@@ -345,4 +345,35 @@ group by 1;
 create view app_mise_a_jour as
 select max(finished_at) as derniere_ingestion from ingestion_run where status = 'success';
 
+
+-- Recherche plein texte (D-30, migration 0003, journal 0038) : vue matérialisée rafraîchie par rpf db refresh.
+create extension if not exists unaccent;
+create extension if not exists pg_trgm;
+
+create function rpf_unaccent(text) returns text
+    language sql immutable parallel safe strict
+    as $f$ select public.unaccent('public.unaccent'::regdictionary, $1) $f$;
+
+create text search configuration rpf_fr (copy = pg_catalog.french);
+alter text search configuration rpf_fr alter mapping for hword, hword_part, word with public.unaccent, french_stem;
+create text search configuration rpf_en (copy = pg_catalog.english);
+alter text search configuration rpf_en alter mapping for hword, hword_part, word with public.unaccent, english_stem;
+
+create materialized view app_recherche as
+select p.project_id,
+       setweight(to_tsvector('rpf_fr', concat_ws(' ', p.acronym, p.title)), 'A')
+    || setweight(to_tsvector('rpf_en', coalesce(p.title_en, '')), 'A')
+    || setweight(to_tsvector('rpf_fr', concat_ws(' ', array_to_string(p.keywords, ' '),
+                                                  array_to_string(p.funder_classification, ' '))), 'B')
+    || setweight(to_tsvector('rpf_fr', coalesce(p.abstract, '')), 'C')
+    || setweight(to_tsvector('rpf_en', coalesce(p.abstract_en, '')), 'C') as document,
+       lower(rpf_unaccent(coalesce(p.acronym, ''))) as acronyme
+from app_projet p;
+
+create unique index app_recherche_pk on app_recherche (project_id);
+create index app_recherche_document_idx on app_recherche using gin (document);
+create index app_recherche_acronyme_idx on app_recherche using gin (acronyme gin_trgm_ops);
+
+-- Droits : grant select on app_recherche to rpf_lecture_vues (migration 0003, le rôle est créé par la migration 0002).
+
 commit;

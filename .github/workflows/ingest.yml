@@ -7,11 +7,12 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "controle-connexion : vérifie les secrets sans rien écrire ; ingestion : téléchargement, archives, chargement en base"
+        description: "controle-connexion : vérifie les secrets sans rien écrire ; ingestion : téléchargement, archives, chargement en base ; libelles-s61 : lexique France 2030 (D-29), table affichée dans le journal, sans écriture en base"
         type: choice
         options:
           - controle-connexion
           - ingestion
+          - libelles-s61
         default: controle-connexion
       projets_ue:
         description: "Projets européens : france (D-24, défaut) ; tous (base complète, offre Neon payante : docs/chargement-complet.md)"
@@ -49,6 +50,9 @@ jobs:
         run: rpf db check
       - name: Contrôle de la connexion mutualisée (application)
         run: rpf db check --pooled
+      - name: Libellés des dispositifs avec le lexique S61 (D-29), affichés dans le journal
+        if: ${{ github.event.inputs.action == 'libelles-s61' }}
+        run: rpf referentiel libelles --telecharger --afficher
       - name: Ingestion (téléchargement et staging)
         if: ${{ github.event.inputs.action == 'ingestion' }}
         timeout-minutes: 30
@@ -86,3 +90,6 @@ jobs:
       - name: Rattachement des participations et file de revue (M2.6)
         if: ${{ github.event.inputs.action == 'ingestion' }}
         run: rpf link
+      - name: Vues de l'application (recherche, D-30)
+        if: ${{ github.event.inputs.action == 'ingestion' }}
+        run: rpf db refresh

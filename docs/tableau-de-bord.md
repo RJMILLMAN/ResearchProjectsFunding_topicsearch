@@ -23,7 +23,7 @@ Inspiration : les tableaux de bord de [data.anr.fr](https://data.anr.fr/pages/aa
 | Dispositif | `dispositif` | identifiants de `funding_instrument` (programme, partie ou dispositif) | tous | Le niveau programme regroupe ses dispositifs (ex. `ANR:PIA`) |
 | Type de projet | `type` | instrument fin publié (PRC, JCJC, ERC-STG…) | tous | |
 | Rôle | `role` | `coordinateur`, `partenaire`, `entite_affiliee`, `partenaire_associe` | tous | Rôle d'une participation **du périmètre** dans le projet |
-| Recherche | `q` | texte libre (recherche plein texte de PostgreSQL, configuration `french`, sur l'acronyme, les titres et les résumés) | aucune | Requêtes versionnées de [`config/requetes/`](../config/requetes/) (`requete=handicap`) : M3.7 |
+| Recherche | `q` | texte libre, syntaxe de type moteur de recherche (guillemets pour une expression, `-mot` pour exclure, `or`) | aucune | D-30 : index de la vue `app_recherche` ([migration 0003](../db/migrations/0003_d30_recherche_plein_texte.sql)), accents ignorés, français et anglais, poids titre et acronyme > mots-clés et classements > résumés ; un mot seul d'au moins 4 caractères est aussi cherché dans les acronymes par trigrammes (fautes de frappe) ; liste triée par pertinence. Requêtes versionnées de [`config/requetes/`](../config/requetes/) (`requete=handicap`) : M3.7 |
 | Page de la liste | `page` | entier | 1 | Revient à 1 quand un filtre change |
 
 Exemple : `/?perimetre=ETAB-CENTRALESUPELEC&debut=2018&fin=2024&financeur=ANR&role=coordinateur`. Plusieurs valeurs : séparées par des virgules (`financeur=ANR,EC`).
@@ -72,6 +72,10 @@ Chaque répartition est un tableau accessible avec des barres ; l'export PNG (M3
 | Île-de-France (DIM) : ni dispositif ni dates (145 projets) | Étape dispositif, fiche | Les projets IDF apparaissent sous « dispositif non publié » ; ils sortent dès qu'un filtre `dispositif` est posé, ce que la barre signale |
 | Classement thématique ANR : 62 % des projets (2 384 / 3 807) | Thématiques | « Non classé » affiché comme une catégorie, jamais réparti |
 | Aide par participation connue pour 84 % des participations du périmètre | Chiffres clés, fiche | Montant affiché avec son taux de couverture |
+
+### Libellés des dispositifs (D-29)
+
+Le libellé affiché vient de [`libelles_dispositifs.csv`](../config/referentiels/libelles_dispositifs.csv) : lexique France 2030 de l'ANR (S61) pour les codes PIA, « Appel à projets générique AAAA » pour les éditions AAPG, table sourcée ([`libelles_dispositifs_sources.yaml`](../config/referentiels/libelles_dispositifs_sources.yaml)) pour les autres programmes. Le code brut de la source reste affiché à côté. Statut : automatique en V1, à valider en V2.
 
 ## 6. Encart « Poser une question » (sans modèle de langage, prépare M8)
 

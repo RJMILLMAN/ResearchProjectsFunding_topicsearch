@@ -34,7 +34,8 @@ Jalon actif : **M2**. Ordre proposé, guidé par le cas « handicap » :
 5. ✅ **M2.5 dédoublonnage** (15/12/2026) : clé native, 10 doublons probables en revue, jeu de test figé ; **relancer `lot-1`** pour corriger les DOI CORDIS décalés ;
 6. ✅ **M2.6 rattachement** (15/12/2026) : identifiants exacts, D-21, D-25 et D-26 (alias, méthode CRISalid, à valider en V2) ; **4 542 projets dans le périmètre**, dont 177 (3,9 %) ne tiennent qu'à un alias ;
 7. M2.7, rapport de couverture, avec la couverture du thème handicap (D-17) et les financeurs privés sans source (D-16) ;
-8. **M3, page d'accueil en tableau de bord** ([journal 0035](journal/0035_2026-12-15_m3-tableau-de-bord-dgsa-barre-de-filtres-vues-app-.md)) : D-03, D-04, D-11, D-27 et D-28 décidées ; ensuite M3.7 (requête « handicap » versionnée, exemple DGSA « périmètre à 14 »), M3.5 et M3.8.
+8. **M2.7** : laboratoires pilotes C2N, LSCE, I2BC, MICALIS ([journal 0038](journal/0038_2026-12-15_d-29-libelles-des-dispositifs-d-30-recherche-index.md)) ;
+9. **M3, page d'accueil en tableau de bord** ([journal 0035](journal/0035_2026-12-15_m3-tableau-de-bord-dgsa-barre-de-filtres-vues-app-.md)) : D-03, D-04, D-11, D-27 et D-28 décidées ; ensuite M3.7 (requête « handicap » versionnée, exemple DGSA « périmètre à 14 »), M3.5 et M3.8.
 
 Prérequis à lever avant l'ingestion (décisions du 15/12/2026, [journal 0019](journal/0019_2026-12-15_ingestion-par-github-actions-secrets-et-archives-b.md)) :
 
@@ -87,7 +88,7 @@ Données et secrets :
 - **Lecture de la base par l'application** : variable Vercel `DATABASE_URL_LECTURE` (rôle `rpf_app_lecture`, `SELECT` sur les vues `app_*` seulement, [migration 0002](db/migrations/0002_m31_vues_application.sql)). Ne jamais créer ce genre de rôle dans la console Neon : il hériterait de `neon_superuser`, que le propriétaire de la base ne peut pas retirer.
 - **Base Postgres locale de test** : PostgreSQL 16 de l'environnement (`pg_ctlcluster 16 main start`), base `rpf_test` créée depuis [`db/schema.sql`](db/schema.sql) et les migrations ; les tests du pipeline la lisent par `TEST_DATABASE_URL`, l'application par `DATABASE_URL_LECTURE` (`npx next build && npx next start`). Jamais de copie des données de production : un jeu fictif suffit.
 - **Référentiel de périmètre** : `rpf referentiel perimetre` lit la table S56 depuis un clone local du dépôt privé OpenAlex-PartenairePrive (lecture seule, ne jamais le modifier) et le complément RNSR versionné ([`config/referentiels/`](config/referentiels/)).
-- **Réseau** : si un domaine manque ou coupe, le signaler au porteur et demander l'accès ; ne pas contourner.
+- **Réseau** : si un domaine manque ou coupe, le signaler au porteur et demander l'accès ; ne pas contourner. Le 15/12/2026, data.anr.fr et static.data.gouv.fr coupent à travers le proxy de la session cloud (`ws_closed_mid_exchange`) : ce qui les demande passe par GitHub Actions (action `libelles-s61` du workflow d'ingestion pour S61).
 
 ## 7. Décisions ouvertes
 
@@ -95,7 +96,7 @@ Données et secrets :
 |---|---|---|
 | D-10 | Licence du code (données : ODbL, D-20) | Publication |
 
-Décidées le 14/12/2026 : D-07 (Open WebUI, Ollama, Ministral 3 14B par défaut, hébergement à confirmer avec la DSI), D-08 (modèle [`app/templates/modele_paris-saclay.pptx`](app/templates/modele_paris-saclay.pptx)), D-15 (Île-de-France seule jusqu'à M9), D-16 (manque privé documenté puis chiffré), D-17 (cas handicap), D-05 (depuis 2010 pour l'ANR, 2014 pour l'UE ; réglette et calendrier), D-18 (sources des opérateurs France 2030 au lot 3) ; le 15/12/2026 : D-19 (complément AAPG de data.anr.fr), D-20 (données dérivées sous ODbL), D-21 (organismes nationaux), D-22 (complément CORDIS), D-09 (application publique), D-02 (usage non commercial, plan Hobby), D-23 (M3 en parallèle de M2), D-24 (projets européens avec un participant en France ; base complète plus tard, [`docs/chargement-complet.md`](docs/chargement-complet.md)), D-25, D-26, et pour le tableau de bord D-03 (projets en tête, participations à côté), D-04 (aide reçue par le périmètre et sa couverture), D-11 (nomenclatures des financeurs), D-27 (périmètre à 14 : grand établissement, centres du site à part), D-28 (Open WebUI séparé, D-07 confirmée). Détail et propositions par défaut : section 2 de [`todo-list.md`](todo-list.md). Ne jamais les trancher à la place du porteur.
+Décidées le 14/12/2026 : D-07 (Open WebUI, Ollama, Ministral 3 14B par défaut, hébergement à confirmer avec la DSI), D-08 (modèle [`app/templates/modele_paris-saclay.pptx`](app/templates/modele_paris-saclay.pptx)), D-15 (Île-de-France seule jusqu'à M9), D-16 (manque privé documenté puis chiffré), D-17 (cas handicap), D-05 (depuis 2010 pour l'ANR, 2014 pour l'UE ; réglette et calendrier), D-18 (sources des opérateurs France 2030 au lot 3) ; le 15/12/2026 : D-19 (complément AAPG de data.anr.fr), D-20 (données dérivées sous ODbL), D-21 (organismes nationaux), D-22 (complément CORDIS), D-09 (application publique), D-02 (usage non commercial, plan Hobby), D-23 (M3 en parallèle de M2), D-24 (projets européens avec un participant en France ; base complète plus tard, [`docs/chargement-complet.md`](docs/chargement-complet.md)), D-25, D-26, et pour le tableau de bord D-03 (projets en tête, participations à côté), D-04 (aide reçue par le périmètre et sa couverture), D-11 (nomenclatures des financeurs), D-27 (périmètre à 14 : grand établissement, centres du site à part), D-28 (Open WebUI séparé, D-07 confirmée), D-29 (libellés des dispositifs : S61, règle AAPG, table sourcée), D-30 (recherche plein texte native améliorée, pas d'Elasticsearch). Détail et propositions par défaut : section 2 de [`todo-list.md`](todo-list.md). Ne jamais les trancher à la place du porteur.
 
 ## 8. Commandes
 
@@ -110,6 +111,8 @@ rpf referentiel dispositifs       # script SQL des dispositifs (--construire pou
 rpf ingest --source S01 --structures <csv rnsr>   # scanR (en GitHub Actions : périmètre lu en base)
 rpf referentiel alias --ror <json>  # table d'alias (D-26) ; sans --ror, lecture de l'API ROR
 rpf link                          # rattachement des participations et file de revue (M2.6)
+rpf db refresh                    # vue de recherche de l'application (D-30), après rpf link
+rpf referentiel libelles [--telecharger]  # libellés des dispositifs (D-29), puis rpf referentiel dispositifs
 cd app && npm test && npx next build  # application : tests des filtres, construction (DATABASE_URL_LECTURE pour lire la base)
 rpf dedup                         # doublons probables proposés en revue (M2.5)
 rpf load --source S09              # chargement du staging en base (M2.4) ; rpf archive --sortie <dossier> (M2.8)

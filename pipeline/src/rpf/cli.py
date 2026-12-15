@@ -86,7 +86,10 @@ def cmd_referentiel_dispositifs(args: argparse.Namespace) -> None:
         parts = instruments.build_h2020_parts(Path(args.pcri_h2020))
         instruments.write_seed(instruments.merge_h2020_parts(instruments.load_seed(), parts))
         print(f"{len(parts)} parties de programme Horizon 2020 écrites dans {instruments.SEED}")
-    rows = instruments.load_seed()
+    from rpf.link import libelles
+
+    # Libellés lisibles (D-29) : appliqués au script SQL seulement, le référentiel garde les codes bruts
+    rows = libelles.apply(instruments.load_seed(), libelles.load())
     funder_ids = {r["funder_id"] for r in funders.funder_rows(config.funders())}
     instruments.validate(rows, funder_ids, instruments.alias_instruments(config.funders()))
     out = Path(args.sortie)
@@ -171,6 +174,36 @@ def _latest(path: Path) -> Path:
     return dirs[-1]
 
 
+def cmd_referentiel_libelles(args: argparse.Namespace) -> None:
+    """(D-29) Table des libellés lisibles des dispositifs : règle AAPG, lexique S61, table sourcée."""
+    from pathlib import Path
+
+    from rpf.link import instruments, libelles
+
+    seed = instruments.load_seed()
+    s61_text = None
+    if args.s61:
+        s61_text = Path(args.s61).read_text(encoding="utf-8")
+    elif args.telecharger:
+        import httpx
+
+        from rpf.connectors.anr_aapg import EXPORT_URL
+
+        r = httpx.get(EXPORT_URL.format(libelles.S61_DATASET), timeout=120, follow_redirects=True)
+        r.raise_for_status()
+        s61_text = r.text
+    if s61_text is not None:
+        print("S61 :", libelles.from_s61(s61_text, seed)[1])
+    rows = libelles.build(seed, s61_text, libelles.load())
+    libelles.write(rows)
+    by = {}
+    for r in rows:
+        by[r["methode"]] = by.get(r["methode"], 0) + 1
+    print(f"{len(rows)} libellés écrits dans {libelles.LIBELLES} : {by}")
+    if args.afficher:
+        print(libelles.LIBELLES.read_text(encoding="utf-8"))
+
+
 def cmd_referentiel_alias(args: argparse.Namespace) -> None:
     """Table d'alias des noms sans identifiant (D-26) : ROR, noms officiels et variantes fréquentes."""
     from rpf.link import aliases
@@ -220,6 +253,27 @@ def cmd_dedup(args: argparse.Namespace) -> None:
         raise SystemExit(str(exc)) from None
 
 
+# Vues matérialisées de l'application, à rafraîchir après chaque rattachement (D-30, migration 0003)
+APP_MATVIEWS = ["app_recherche"]
+
+
+def cmd_db_refresh(args: argparse.Namespace) -> None:
+    """Rafraîchit les vues matérialisées de l'application ; ignore celles qui n'existent pas encore."""
+    from rpf import db
+
+    try:
+        with db.connect() as conn:
+            for view in APP_MATVIEWS:
+                if conn.execute("select to_regclass(%s)", (view,)).fetchone()[0] is None:
+                    print(f"{view} : absente, ignorée")
+                    continue
+                conn.execute(f"refresh materialized view concurrently {view}")
+                n = conn.execute(f"select count(*) from {view}").fetchone()[0]
+                print(f"{view} : rafraîchie, {n} lignes")
+    except RuntimeError as exc:
+        raise SystemExit(str(exc)) from None
+
+
 def cmd_link(args: argparse.Namespace) -> None:
     """Rattachement des participations par identifiant exact et file de revue (M2.6, D-21)."""
     import json
@@ -245,6 +299,8 @@ def main() -> None:
     c = dsub.add_parser("check", help="tester la connexion sans afficher la chaîne")
     c.add_argument("--pooled", action="store_true", help="connexion mutualisée (DATABASE_URL)")
     c.set_defaults(func=cmd_db_check)
+    rf_ = dsub.add_parser("refresh", help="(D-30) rafraîchir les vues matérialisées de l'application")
+    rf_.set_defaults(func=cmd_db_refresh)
     r = sub.add_parser("referentiel", help="référentiels (périmètres, financeurs, institutions, dispositifs)")
     rsub = r.add_subparsers(dest="ref_cmd", required=True)
     rp = rsub.add_parser("perimetre", help="script SQL du périmètre UPSACLAY (M1.2, source S56)")
@@ -267,6 +323,11 @@ def main() -> None:
     rd.add_argument("--pcri-h2020", help="PCRI H2020 (S29, parquet) : ajoute les parties de programme Horizon 2020")
     rd.add_argument("--sortie", default="data/staging/dispositifs.sql")
     rd.set_defaults(func=cmd_referentiel_dispositifs)
+    rl = rsub.add_parser("libelles", help="(D-29) libellés lisibles des dispositifs (AAPG, S61, table sourcée)")
+    rl.add_argument("--s61", help="export CSV du lexique des actions France 2030 (S61) déjà téléchargé")
+    rl.add_argument("--telecharger", action="store_true", help="télécharger S61 depuis data.anr.fr")
+    rl.add_argument("--afficher", action="store_true", help="afficher la table produite (journal d'exécution)")
+    rl.set_defaults(func=cmd_referentiel_libelles)
     ra = rsub.add_parser("alias", help="(D-26) table d'alias des noms sans identifiant")
     ra.add_argument("--ror", help="fiches ROR déjà téléchargées (JSON) ; sinon lecture de l'API ROR")
     ra.set_defaults(func=cmd_referentiel_alias)

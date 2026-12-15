@@ -42,7 +42,10 @@ export default function Barres({
                 const href = lien?.(l) ?? null;
                 return (
                   <tr key={`${l.groupe ?? ""}|${l.cle}`}>
-                    <td>{href ? <Link href={href}>{l.libelle}</Link> : l.libelle}</td>
+                    <td>
+                      {href ? <Link href={href}>{l.libelle}</Link> : l.libelle}
+                      {l.code && !l.libelle.includes(l.code) && <span className="muted small"> · {l.code}</span>}
+                    </td>
                     {groupe && <td className="muted">{l.groupe}</td>}
                     <td className="num">{fmt(l.n_projets)}</td>
                     <td className="bar" aria-hidden="true">

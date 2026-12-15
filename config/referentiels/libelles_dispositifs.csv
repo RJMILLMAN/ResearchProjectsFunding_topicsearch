@@ -1,0 +1,19 @@
+instrument_id,code,libelle,methode,source,statut
+ANR:DGDS/AAPG2015,DGDS/AAPG2015,Appel à projets générique 2015,regle_aapg,S09 (code AAPG et année),auto_v1_a_valider_v2
+ANR:DGDS/AAPG2016,DGDS/AAPG2016,Appel à projets générique 2016,regle_aapg,S09 (code AAPG et année),auto_v1_a_valider_v2
+ANR:DGDS/AAPG2017,DGDS/AAPG2017,Appel à projets générique 2017,regle_aapg,S09 (code AAPG et année),auto_v1_a_valider_v2
+ANR:DGDS/AAPG2018,DGDS/AAPG2018,Appel à projets générique 2018,regle_aapg,S09 (code AAPG et année),auto_v1_a_valider_v2
+ANR:DGDS/AAPG2019,DGDS/AAPG2019,Appel à projets générique 2019,regle_aapg,S09 (code AAPG et année),auto_v1_a_valider_v2
+ANR:DGDS/AAPG2020,DGDS/AAPG2020,Appel à projets générique 2020,regle_aapg,S09 (code AAPG et année),auto_v1_a_valider_v2
+ANR:DGDS/AAPG2021,DGDS/AAPG2021,Appel à projets générique 2021,regle_aapg,S09 (code AAPG et année),auto_v1_a_valider_v2
+ANR:DGDS/AAPG2022,DGDS/AAPG2022,Appel à projets générique 2022,regle_aapg,S09 (code AAPG et année),auto_v1_a_valider_v2
+ANR:DGDS/AAPG2023,DGDS/AAPG2023,Appel à projets générique 2023,regle_aapg,S09 (code AAPG et année),auto_v1_a_valider_v2
+ANR:DGDS/AAPG2024,DGDS/AAPG2024,Appel à projets générique 2024,regle_aapg,S09 (code AAPG et année),auto_v1_a_valider_v2
+ANR:DGDS/AAPG2025,DGDS/AAPG2025,Appel à projets générique 2025,regle_aapg,S09 (code AAPG et année),auto_v1_a_valider_v2
+ANR:DGDS/AAPG2026,DGDS/AAPG2026,Appel à projets générique 2026,regle_aapg,S09 (code AAPG et année),auto_v1_a_valider_v2
+ANR:DGDS/ASTRID,DGDS/ASTRID,ASTRID : Programme d'accompagnement spécifique des travaux d'intérêt défense,table_sourcee,https://anr.fr/fileadmin/aap/2026/selection/aap-astrid-2026-selection.pdf,auto_v1_a_valider_v2
+ANR:DGDS/ASTRID-Maturation,DGDS/ASTRID-Maturation,ASTRID Maturation,table_sourcee,https://anr.fr/fileadmin/documents/2025/ANR-PA-2026-Plan-Action.pdf,auto_v1_a_valider_v2
+ANR:DGDS/LabCom,DGDS/LabCom,Laboratoires communs (LabCom),table_sourcee,https://anr.fr/fileadmin/documents/2025/ANR-PA-2026-Plan-Action.pdf,auto_v1_a_valider_v2
+ANR:DGDS/MRSEI,DGDS/MRSEI,Montage de réseaux scientifiques européens ou internationaux (MRSEI),table_sourcee,https://anr.fr/fileadmin/documents/2023/ANR-PA-2024-v2.pdf,auto_v1_a_valider_v2
+ANR:DGDS/T-ERC,DGDS/T-ERC,Tremplin-ERC (T-ERC),table_sourcee,https://anr.fr/fr/detail/call/tremplin-erc-starting-grant-t-erc-stg-2025/,auto_v1_a_valider_v2
+ANR:DGDS/TSIA,DGDS/TSIA,Thématiques spécifiques en intelligence artificielle (TSIA),table_sourcee,https://anr.fr/fr/detail/call/appel-a-projets-thematiques-specifiques-en-intelligence-artificielle-tsia-2025/,auto_v1_a_valider_v2

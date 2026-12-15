@@ -91,7 +91,11 @@ export default function BarreFiltres({
               <optgroup key={prog} label={prog}>
                 {ds.map((d) => (
                   <option key={d.id} value={d.id}>
-                    {d.niveau === "programme" ? `${d.label} (tout le programme)` : d.label}
+                    {d.niveau === "programme"
+                      ? `${d.label} (tout le programme)`
+                      : d.label.includes(d.code)
+                        ? d.label
+                        : `${d.label} · ${d.code}`}
                   </option>
                 ))}
               </optgroup>

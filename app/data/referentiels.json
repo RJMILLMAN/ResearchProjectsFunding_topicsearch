@@ -103,6 +103,14 @@
    "licence": "Open Database License (ODbL 1.0), relevée dans les métadonnées des jeux le 15/12/2026 ; voir D-20",
    "url": "https://data.anr.fr/pages/aapg/",
    "role": "Complément de S09 (D-19)"
+  },
+  {
+   "id": "S61",
+   "nom": "ANR : lexique des actions France 2030 (codes et libellés des actions)",
+   "producteur": "ANR",
+   "licence": "Open Database License (ODbL 1.0) ; voir D-20",
+   "url": "https://data.anr.fr/pages/fr-30-liste-actions/",
+   "role": "Libellés des dispositifs PIA, complément de S10 (D-29)"
   }
  ],
  "dispositifs": [
