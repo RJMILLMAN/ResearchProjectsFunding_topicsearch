@@ -226,6 +226,7 @@ def cmd_referentiel_successions(args: argparse.Namespace) -> None:
     print(f"{len(rows)} successions écrites dans {successions.SUCCESSIONS}")
     print("Par type :", dict(Counter(r["type_de_succession"] for r in rows)))
     print("Chaînes (structure fermée, descendant) :", len(successions.descendants(rows)))
+    print("Successions à plusieurs successeurs, non suivies :", len(successions.ambigues(rows)))
     if args.afficher:
         print(successions.SUCCESSIONS.read_text(encoding="utf-8"))
 

@@ -25,3 +25,10 @@ def test_chaines_et_boucles():
     d = successions.descendants(rows)
     assert ("X", "Z", 2) in d and ("X", "Y", 1) in d
     assert ("A", "B", 1) in d and not any(x == ("A", "A", 2) for x in d)   # une boucle s'arrête
+
+
+def test_plusieurs_successeurs_non_suivis():
+    rows = [{"rnsr": "S", "successeur": "T1;T2"}, {"rnsr": "R", "successeur": "U;U"}]
+    d = successions.descendants(rows)
+    assert ("R", "U", 1) in d and not any(x[0] == "S" for x in d)
+    assert [r["rnsr"] for r in successions.ambigues(rows)] == ["S"]

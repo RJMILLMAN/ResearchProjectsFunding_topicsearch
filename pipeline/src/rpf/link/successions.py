@@ -40,7 +40,7 @@ def from_export(text: str) -> list[dict]:
     out = []
     for r in rows:
         rnsr, succ = (r[cols["rnsr"]] or "").strip().upper(), (r[cols["successeur"]] or "").strip().upper()
-        if rnsr and succ and rnsr != succ:
+        if rnsr and succ and succ != rnsr:
             out.append({"rnsr": rnsr, "successeur": succ,
                         "type_de_succession": (r[cols["type_de_succession"]] or "").strip(),
                         "annee_de_succession": (r[cols["annee_de_succession"]] or "").strip()})
@@ -61,9 +61,21 @@ def load(path: Path = SUCCESSIONS) -> list[dict]:
         return list(csv.DictReader(f))
 
 
+def successeur_unique(valeur: str) -> str | None:
+    """Le RNSR publie plusieurs successeurs séparés par « ; » (éclatement, successions successives) : on ne suit une
+    succession que si elle désigne un seul successeur distinct. Sinon, aucun rattachement (jamais au plus probable)."""
+    distincts = {v.strip().upper() for v in (valeur or "").split(";") if v.strip()}
+    return distincts.pop() if len(distincts) == 1 else None
+
+
+def ambigues(rows: list[dict]) -> list[dict]:
+    return [r for r in rows if successeur_unique(r["successeur"]) is None]
+
+
 def descendants(rows: list[dict]) -> list[tuple[str, str, int]]:
-    """(structure fermée, descendant, distance) pour toute la chaîne des successeurs ; une boucle arrête la chaîne."""
-    succ = {r["rnsr"]: r["successeur"] for r in rows}
+    """(structure fermée, descendant, distance) pour toute la chaîne des successeurs ; une boucle arrête la chaîne ;
+    une structure à plusieurs successeurs arrête aussi la chaîne."""
+    succ = {r["rnsr"]: u for r in rows if (u := successeur_unique(r["successeur"]))}
     out = []
     for start in sorted(succ):
         seen, cur, hop = {start}, succ[start], 1
