@@ -370,7 +370,7 @@
 - Clé de rattachement labo : Aucune : référentiel de classement des projets (D-32)
 - Couverture : Version courante de la taxonomie ; volume constaté : Environ 4 500 thèmes
 - Formats : JSON (API) ; licence : CC0
-- Endpoint : `GET https://api.openalex.org/topics?per-page=200&cursor=*&select=id,display_name,description,keywords,subfield,field,domain`
+- Endpoint : `GET https://api.openalex.org/topics?per-page=200&page=N&select=id,display_name,description,keywords,subfield,field,domain (pages numérotées : la pagination par curseur demande une clé au-delà de la première page)`
 - Accès MCP : MCP OpenAlex : search_entities (topics), get_entity
 - data.gouv.fr : n/a ; autre portail : OpenAlex (api.openalex.org)
 - Statut : Testé le 16/12/2026 : 4 516 thèmes, JSON avec description, mots-clés et hiérarchie ; la réponse affiche un coût de 0,0001 $ par requête (23 requêtes pour la taxonomie complète, sans clé, dans l'accès gratuit d'OpenAlex : budget nul respecté) ; priorité 2

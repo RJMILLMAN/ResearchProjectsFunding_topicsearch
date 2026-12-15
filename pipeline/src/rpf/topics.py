@@ -70,20 +70,25 @@ def theme_depuis_json(t: dict) -> Theme:
 
 
 def telecharger_taxonomie(contact: str | None = None) -> list[Theme]:
-    """Taxonomie complète par pages de 200 (curseur) : environ 23 requêtes."""
+    """Taxonomie complète par pages numérotées de 200 (23 requêtes). La pagination par curseur demande une clé
+    d'API au-delà de la première page (erreur 401 constatée le 16/12/2026) ; les pages numérotées suffisent jusqu'à
+    10 000 résultats."""
     import httpx
 
-    out, curseur = [], "*"
+    out, page, total = [], 1, None
     with httpx.Client(timeout=60, follow_redirects=True) as c:
-        while curseur:
-            params = {"per-page": 200, "cursor": curseur, "select": CHAMPS}
+        while total is None or len(out) < total:
+            params = {"per-page": 200, "page": page, "select": CHAMPS}
             if contact:
                 params["mailto"] = contact
             r = c.get(API, params=params)
             r.raise_for_status()
             data = r.json()
+            total = data["meta"]["count"]
+            if not data["results"]:
+                break
             out += [theme_depuis_json(t) for t in data["results"]]
-            curseur = data["meta"].get("next_cursor")
+            page += 1
     return out
 
 

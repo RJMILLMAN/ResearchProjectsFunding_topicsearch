@@ -1460,7 +1460,7 @@ sources:
   couverture_temporelle: Version courante de la taxonomie
   volume_constate: Environ 4 500 thèmes
   formats: JSON (API)
-  endpoint: "GET https://api.openalex.org/topics?per-page=200&cursor=*&select=id,display_name,description,keywords,subfield,field,domain"
+  endpoint: "GET https://api.openalex.org/topics?per-page=200&page=N&select=id,display_name,description,keywords,subfield,field,domain (pages numérotées : la pagination par curseur demande une clé au-delà de la première page)"
   acces_mcp: "MCP OpenAlex : search_entities (topics), get_entity"
   datagouv: ''
   autre_portail: OpenAlex (api.openalex.org)

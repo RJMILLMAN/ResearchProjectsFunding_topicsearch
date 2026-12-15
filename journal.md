@@ -69,4 +69,5 @@ Pour en créer une : `python scripts/new_journal_entry.py "titre court"` (voir [
 | [0052](journal/0052_2026-12-15_page-dispositifs-reconstruite-aapg-2014-normalise.md) | 2026-12-15 | Page Dispositifs reconstruite, AAPG 2014 normalisé |
 | [0053](journal/0053_2026-12-15_exports-powerpoint-et-excel-de-la-selection.md) | 2026-12-15 | Exports PowerPoint et Excel de la sélection |
 | [0054](journal/0054_2026-12-15_d-32-themes-des-projets-code-et-calibration.md) | 2026-12-15 | D-32 : thèmes des projets, code et calibration |
+| [0055](journal/0055_2026-12-15_d-32-taxonomie-openalex-par-pages-numerotees.md) | 2026-12-15 | D-32 : taxonomie OpenAlex par pages numérotées |
 <!-- nouvelles entrées au-dessus de cette ligne -->
