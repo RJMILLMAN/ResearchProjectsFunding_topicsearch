@@ -95,6 +95,32 @@ def cmd_not_ready(args: argparse.Namespace) -> None:
     raise SystemExit(f"« {args.cmd} » n'est pas encore implémenté (voir todo-list.md, jalon M2).")
 
 
+CONNECTORS = {"S09": "rpf.connectors.anr:Anr01Connector", "S10": "rpf.connectors.anr:Anr02Connector"}
+
+
+def cmd_ingest(args: argparse.Namespace) -> None:
+    """Téléchargement (ou relecture d'un dossier brut) puis normalisation vers le staging, sans écriture en base."""
+    import gzip
+    import importlib
+    import json
+    from pathlib import Path
+
+    if args.source not in CONNECTORS:
+        raise SystemExit(f"Pas de connecteur pour {args.source} (disponibles : {', '.join(sorted(CONNECTORS))}).")
+    module, name = CONNECTORS[args.source].split(":")
+    connector = getattr(importlib.import_module(module), name)(Path(args.raw_dir))
+    raw_path = Path(args.depuis) if args.depuis else connector.fetch_raw()
+    out = Path(args.sortie) / args.source / raw_path.name
+    out.mkdir(parents=True, exist_ok=True)
+    with gzip.open(out / "projects.jsonl.gz", "wt", encoding="utf-8") as f:
+        for rec in connector.to_staging(raw_path):
+            f.write(rec.model_dump_json() + "\n")
+    report = {"source_id": args.source, "brut": str(raw_path), "staging": str(out), **connector.stats,
+              "codes_dispositif_inconnus": dict(connector.unknown_instruments.most_common(20))}
+    (out / "rapport.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(json.dumps(report, ensure_ascii=False, indent=1))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(prog="rpf", description="Projets de recherche financés, Université Paris-Saclay")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -127,7 +153,13 @@ def main() -> None:
     rd.add_argument("--cordis-he", help="CORDIS : archive cordis-HORIZONprojects-csv.zip (S27)")
     rd.add_argument("--sortie", default="data/staging/dispositifs.sql")
     rd.set_defaults(func=cmd_referentiel_dispositifs)
-    for name in ("ingest", "dedup", "link", "coverage"):
+    g = sub.add_parser("ingest", help="(M2) télécharger une source et la normaliser vers le staging")
+    g.add_argument("--source", required=True)
+    g.add_argument("--raw-dir", default="data/raw", help="dossier des fichiers bruts (non versionné)")
+    g.add_argument("--depuis", help="dossier brut déjà téléchargé : pas de téléchargement")
+    g.add_argument("--sortie", default="data/staging")
+    g.set_defaults(func=cmd_ingest)
+    for name in ("dedup", "link", "coverage"):
         q = sub.add_parser(name, help="(M2) non implémenté")
         q.add_argument("--source")
         q.set_defaults(func=cmd_not_ready)

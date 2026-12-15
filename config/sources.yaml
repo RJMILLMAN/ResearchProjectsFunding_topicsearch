@@ -202,7 +202,7 @@ sources:
   producteur: Agence nationale de la recherche
   financeurs_couverts: ANR programmes hors investissements d'avenir
   granularite: Fichier projets + fichier partenaires (une ligne par partenaire, montant d'aide par partenaire)
-  cle_rattachement_labo: Code projet ANR ; nom, SIRET et code unité des partenaires (à apparier au RNSR)
+  cle_rattachement_labo: Code projet ANR ; nom et code RNSR des partenaires (RNSR valide sur 47 210 lignes de partenaires sur 85 993, depuis 2010, mesuré le 15/12/2026) ; pas de SIRET
   couverture_temporelle: 2005-2009 et depuis 2010
   volume_constate: 'CSV projets depuis 2010 : 137 Mo'
   formats: CSV, JSON, XLSX + notice PDF
@@ -1375,3 +1375,29 @@ sources:
   urls:
   - https://dataanr.opendatasoft.com/api/explore/v2.1/catalog/datasets/projetsia/records
   - https://dataanr.opendatasoft.com/api/explore/v2.1/catalog/datasets/public-france2030-indicateurs-cofinancements/records
+- id: S60
+  bloc: B. Opérateurs et financeurs nationaux (FR)
+  nom: "ANR : appel à projets générique (AAPG), projets et partenaires sur data.anr.fr"
+  producteur: ANR
+  financeurs_couverts: ANR (AAPG seulement)
+  granularite: "Projet (instrument PRC, PRCE, JCJC, PRME..., comité, département scientifique) ; partenaire (laboratoire, tutelles gestionnaire et hébergeante, aides demandée et allouée)"
+  cle_rattachement_labo: "Code projet ANR et code partenaire, identiques à ceux de S09 ; nom du laboratoire et des tutelles, sans RNSR ni SIRET"
+  couverture_temporelle: AAPG, depuis 2014 (à confirmer à l'ingestion)
+  volume_constate: "15 652 projets, 38 816 partenaires (API, 15/12/2026)"
+  formats: JSON, CSV (API Opendatasoft)
+  endpoint: "GET https://data.anr.fr/api/explore/v2.1/catalog/datasets/aapg-projets/records ; idem aapg-partenaires"
+  acces_mcp: Aucun MCP
+  datagouv: ''
+  autre_portail: data.anr.fr (Opendatasoft)
+  url: https://data.anr.fr/pages/aapg/
+  licence: À vérifier avant intégration
+  statut_verification: "Testé le 15/12/2026 (échantillons de l'API, champs relevés)"
+  priorite: 2
+  remarques: "Signalé par le porteur le 15/12/2026. Complète S09 sur l'AAPG : instrument fin, absent de S09, et laboratoire et tutelles des partenaires, utiles au rattachement des partenaires sans RNSR. Intégration soumise à D-19. Ne pas lire les éventuelles colonnes nominatives."
+  lot: hors-perimetre
+  urls:
+  - https://data.anr.fr/pages/aapg/
+  - https://data.anr.fr/explore/assets/aapg-projets/view/?orderBy=edition+ASC
+  - https://data.anr.fr/explore/assets/aapg-partenaires/view/?orderBy=edition+ASC
+  - https://data.anr.fr/api/explore/v2.1/catalog/datasets/aapg-projets/records
+  - https://data.anr.fr/api/explore/v2.1/catalog/datasets/aapg-partenaires/records

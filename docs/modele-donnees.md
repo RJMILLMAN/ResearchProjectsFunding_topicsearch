@@ -65,6 +65,24 @@ Référentiel versionné : [`config/referentiels/funding_instruments.csv`](../co
 
 **Limites connues** : les codes ANR_01 restent propres à chaque édition (`AAPG2015` à `AAPG2026`, `Appel à projets générique` en 2014, `BLANC` de 2010 à 2012), et les variantes qui diffèrent par plus que la casse ne sont pas fusionnées (`E-Rare-2` et `E-RARE 2`, `ERA-NET` et `ERAnet`) ; l'instrument fin (PRC, JCJC, PRCE, PRCI) n'est pas publié dans ANR_01. Ces regroupements relèvent de l'affichage des dispositifs (M3.3, D-03).
 
+## Staging ANR (M2.2)
+
+Le connecteur [`pipeline/src/rpf/connectors/anr.py`](../pipeline/src/rpf/connectors/anr.py) produit un `ProjectRecord` par code de décision, avec ses partenaires ([`models.py`](../pipeline/src/rpf/models.py)). `rpf ingest --source S09` (ou `S10`) télécharge les fichiers « depuis 2010 » par l'API data.gouv, ou relit un dossier existant (`--depuis`), et écrit `data/staging/<source>/<date>/projects.jsonl.gz` et `rapport.json`, sans écrire en base. Les colonnes du responsable scientifique (nom, prénom, ORCID) ne sont jamais lues.
+
+Mesures sur les fichiers du 02/12/2026 (ANR_01) et du 10/12/2026 (ANR_02) :
+
+| | ANR_01 ([S09](sources.md#s09)) | ANR_02 ([S10](sources.md#s10)) |
+|---|---|---|
+| Projets retenus | 27 374 (2010-2026) | 2 795 (33 éditions 2006-2007 écartées, D-05) |
+| Lignes de partenaires | 85 993, dont 47 210 avec un RNSR valide (21 codes RNSR mal formés écartés) | 17 100, sans RNSR ni montant |
+| Titre et résumé anglais | 27 025 titres | aucun |
+| Codes de dispositif non reconnus | 0 | 0 |
+| Doublons « projet, nom, rôle » | 1 181 | 159 |
+
+Deux conséquences pour le chargement (M2.4) : le titre et le résumé anglais demandent deux colonnes de plus dans `project` (la requête handicap porte sur les deux langues) ; la clé d'unicité de `participation` doit inclure le code partenaire de la source, sinon deux partenaires homonymes d'un même projet (deux unités CNRS, par exemple) se confondent. Les deux changements passeront par une migration sur branche temporaire.
+
+Sur les seuls RNSR, 3 197 projets ANR_01 comptent au moins un laboratoire du périmètre UPSACLAY, dont 1 452 sur 2022-2026 : c'est une borne basse, avant le rattachement par nom (M2.6).
+
 ## Correspondance avec les besoins du tableau de bord
 
 | Besoin | Tables / vues |

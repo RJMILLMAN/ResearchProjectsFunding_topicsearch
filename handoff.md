@@ -1,6 +1,6 @@
 # handoff.md : point d'entrée d'une nouvelle session
 
-Instantané du 14/12/2026, à l'ouverture de M2 ([journal 0018](journal/0018_2026-12-14_m1-clos-d-05-et-d-18-appliquees-codes-anr-normalis.md)). Il résume et oriente ; en cas d'écart, [`todo-list.md`](todo-list.md) et le [journal](journal.md) font foi. À mettre à jour à chaque changement de jalon.
+Instantané du 15/12/2026, M2 en cours ([journal 0020](journal/0020_2026-12-15_m2-2-connecteurs-anr-01-et-anr-02.md)). Il résume et oriente ; en cas d'écart, [`todo-list.md`](todo-list.md) et le [journal](journal.md) font foi. À mettre à jour à chaque changement de jalon.
 
 ## 1. Mission
 
@@ -14,7 +14,7 @@ Vocation nationale (D-12) : chaque établissement définit son périmètre ; l'U
 |---|---|
 | M0 Cadrage | ✅ |
 | M1 Référentiels et modèle de données | ✅ clos le 14/12/2026 : schéma sur Neon `production` (16 tables, 3 vues) ; périmètre UPSACLAY (275 nœuds, 258 laboratoires) ; 26 financeurs et 7 alias de programme ; 16 institutions (SIREN, Paysage, ROR, PIC avec provenance) ; 559 dispositifs ANR et Horizon Europe. M1.6 reste ouverte, hors DoD |
-| **M2 Ingestion du lot 1 (actif)** | Non commencé. Aucune donnée de projet en base |
+| **M2 Ingestion du lot 1 (actif)** | Secrets GitHub en place et contrôle de connexion réussi (15/12) ; M2.2 connecteurs ANR faits (staging seul) ; aucune donnée de projet en base |
 | M3 à M9 | Non commencés |
 
 Périmètre : **les périmètres institutionnels actuels sont validés provisoirement** (14/12/2026). À réception du référentiel des structures de l'équipe AppliLabo / CRISalid, M1.6 fait un **nouveau run complet** des chargements de référentiel (périmètre, institutions) et compare les empreintes, pour que le projet soit iso avec le périmètre de l'analyse bibliométrique « handicap ». Écarts déjà connus : 484 unités contre 258 ici, unités propres UVSQ / UEVE exclues là-bas et incluses ici. Ne pas les corriger avant.
@@ -25,7 +25,7 @@ Période couverte (D-05, 14/12/2026) : depuis 2010 pour l'ANR, depuis 2014 pour 
 
 Jalon actif : **M2**. Ordre proposé, guidé par le cas « handicap » :
 
-1. **M2.2 connecteurs ANR_01 et ANR_02** : fichiers déjà analysés en M1.5 (colonnes, codes de dispositif, variantes) ; un projet par code de décision, partenaires rattachés par RNSR, SIREN ou nom, sinon `review_queue` ;
+1. ✅ **M2.2 connecteurs ANR_01 et ANR_02** (15/12/2026) : staging seul ; reste à lancer une fois l'action `ingestion` (S09 puis S10) pour valider le téléchargement réel ;
 2. **M2.3 connecteurs PCRI** (Horizon Europe, H2020, ERC, MSCA) : les PIC des institutions sont en base (M1.4) ;
 3. M2.1 scanR, M2.4 à M2.8, puis le rapport de couverture (M2.7), avec la couverture du thème handicap (D-17) et les financeurs privés sans source (D-16).
 
@@ -33,7 +33,9 @@ Prérequis à lever avant l'ingestion (décisions du 15/12/2026, [journal 0019](
 
 - **les ingestions tournent dans GitHub Actions** ([`ingest.yml`](.github/workflows/ingest.yml), lancement manuel) : le porteur crée les secrets `DATABASE_URL_UNPOOLED` et `DATABASE_URL` (procédure dans [`docs/architecture.md`](docs/architecture.md)) et vérifie avec l'action `controle-connexion`. L'agent ne peut pas les créer (proxy) et ne doit jamais afficher une chaîne de connexion ;
 - **données brutes** (M2.8, D-13) : archives compressées jointes à des versions GitHub, stockage Neon écarté ;
-- **D-03** (unité de compte) : à trancher après un test sur données réelles en M2.5 ; les connecteurs M2.2 et M2.3 avancent sans elle.
+- **D-03** (unité de compte) : à trancher après un test sur données réelles en M2.5 ; les connecteurs M2.2 et M2.3 avancent sans elle ;
+- **chargement des projets** (M2.4) : migration préalable (titre et résumé anglais, code partenaire dans la clé de `participation`), voir [`docs/modele-donnees.md`](docs/modele-donnees.md#staging-anr-m22) ;
+- **D-19** (jeux AAPG de data.anr.fr) : proposée, en attente du porteur.
 
 Ensuite : D-02 et D-09, puis M3 (vue par périmètre, recherche plein texte M3.7, filtre de période M3.8).
 
@@ -65,7 +67,7 @@ Garde-fous **à construire** (ne pas les supposer actifs) :
 Données et secrets :
 
 - **le dépôt est public** : ne jamais y recopier les tables privées lues depuis un clone local (S56, S57), ni des statuts internes ou des noms de personnes ; les données brutes vont sur le stockage objet (D-13), pas dans git ;
-- aucune chaîne de connexion affichée ; `.env.local` est un placeholder vide ; les secrets GitHub sont à créer avant toute ingestion automatique (M4.0).
+- aucune chaîne de connexion affichée ; `.env.local` est un placeholder vide ; les secrets GitHub `DATABASE_URL_UNPOOLED` et `DATABASE_URL` sont en place (contrôle réussi le 15/12/2026).
 
 ## 6. Environnement de travail
 
@@ -84,6 +86,7 @@ Données et secrets :
 | D-09 | Visibilité de l'application | M3 |
 | D-11 | Nomenclatures thématiques | M3.4, M6 |
 | D-10 | Licence | Publication |
+| D-19 | Jeux AAPG de data.anr.fr en complément de S09 | M2.4, M2.6 |
 
 Décidées le 14/12/2026 : D-07 (Open WebUI, Ollama, Ministral 3 14B par défaut, hébergement à confirmer avec la DSI), D-08 (modèle [`app/templates/modele_paris-saclay.pptx`](app/templates/modele_paris-saclay.pptx)), D-15 (Île-de-France seule jusqu'à M9), D-16 (manque privé documenté puis chiffré), D-17 (cas handicap), D-05 (depuis 2010 pour l'ANR, 2014 pour l'UE ; réglette et calendrier), D-18 (sources des opérateurs France 2030 au lot 3). Détail et propositions par défaut : section 2 de [`todo-list.md`](todo-list.md). Ne jamais les trancher à la place du porteur.
 
@@ -97,6 +100,7 @@ rpf referentiel perimetre --source <clone OpenAlex-PartenairePrive>/data/export/
 rpf referentiel financeurs        # script SQL de la table funder et empreinte attendue
 rpf referentiel institutions      # script SQL des institutions UPSACLAY et empreinte attendue
 rpf referentiel dispositifs       # script SQL des dispositifs (--construire pour les reconstruire depuis ANR_01, ANR_02, CORDIS)
+rpf ingest --source S09           # téléchargement et staging, sans écriture en base (--depuis <dossier> pour relire)
 python scripts/render_sources_doc.py
 python scripts/new_journal_entry.py "titre"
 ```

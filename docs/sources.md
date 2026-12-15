@@ -66,6 +66,7 @@
 | [S57](#s57) | Référentiel des structures CRISalid (DiBISO), table data/referentiel/structures_crisalidin.csv du projet OpenAlex-PartenairePrive | Lot 1 (MVP) | 2 | Testé le 08/12/2026 | <https://github.com/RJMILLMAN/OpenAlex-PartenairePrive/blob/main/data/referentiel/structures_crisalidin.csv> |
 | [S58](#s58) | Définition du domaine du handicap à l'Université Paris-Saclay (pages institutionnelles et schéma directeur handicap 2025-2030) | Lot 1 (MVP) | 1 | Testé le 14/12/2026 (deux pages et PDF lus) | <https://www.universite-paris-saclay.fr/vie-de-campus/handicap/propos-du-handicap-luniversite-paris-saclay> |
 | [S59](#s59) | ANR : jeux France 2030 complémentaires (projets IA, indicateurs de cofinancement) | Lot 3 | 3 | Documenté (relevé du porteur), non testé | <https://dataanr.opendatasoft.com> |
+| [S60](#s60) | ANR : appel à projets générique (AAPG), projets et partenaires sur data.anr.fr | Hors périmètre (parking lot) | 2 | Testé le 15/12/2026 (échantillons de l'API, champs relevés) | <https://data.anr.fr/pages/aapg/> |
 
 ## Lot 1 (MVP)
 
@@ -94,7 +95,7 @@
 
 - Financeurs couverts : ANR programmes hors investissements d'avenir
 - Granularité : Fichier projets + fichier partenaires (une ligne par partenaire, montant d'aide par partenaire)
-- Clé de rattachement labo : Code projet ANR ; nom, SIRET et code unité des partenaires (à apparier au RNSR)
+- Clé de rattachement labo : Code projet ANR ; nom et code RNSR des partenaires (RNSR valide sur 47 210 lignes de partenaires sur 85 993, depuis 2010, mesuré le 15/12/2026) ; pas de SIRET
 - Couverture : 2005-2009 et depuis 2010 ; volume constaté : CSV projets depuis 2010 : 137 Mo
 - Formats : CSV, JSON, XLSX + notice PDF ; licence : Licence Ouverte Etalab
 - Endpoint : `Fichiers statiques (ressources ci-dessous). Tabular API : https://tabular-api.data.gouv.fr/api/resources/{resource_id}/data/ (à tester sur un fichier de cette taille)`
@@ -1210,4 +1211,25 @@
 - Liens :
   - <https://theses.fr>
   - <https://theses.fr/api/v1/theses/recherche/?q=>
+
+### S60
+
+**ANR : appel à projets générique (AAPG), projets et partenaires sur data.anr.fr** (ANR) : B. Opérateurs et financeurs nationaux (FR)
+
+- Financeurs couverts : ANR (AAPG seulement)
+- Granularité : Projet (instrument PRC, PRCE, JCJC, PRME..., comité, département scientifique) ; partenaire (laboratoire, tutelles gestionnaire et hébergeante, aides demandée et allouée)
+- Clé de rattachement labo : Code projet ANR et code partenaire, identiques à ceux de S09 ; nom du laboratoire et des tutelles, sans RNSR ni SIRET
+- Couverture : AAPG, depuis 2014 (à confirmer à l'ingestion) ; volume constaté : 15 652 projets, 38 816 partenaires (API, 15/12/2026)
+- Formats : JSON, CSV (API Opendatasoft) ; licence : À vérifier avant intégration
+- Endpoint : `GET https://data.anr.fr/api/explore/v2.1/catalog/datasets/aapg-projets/records ; idem aapg-partenaires`
+- Accès MCP : Aucun MCP
+- data.gouv.fr : n/a ; autre portail : data.anr.fr (Opendatasoft)
+- Statut : Testé le 15/12/2026 (échantillons de l'API, champs relevés) ; priorité 2
+- Remarques : Signalé par le porteur le 15/12/2026. Complète S09 sur l'AAPG : instrument fin, absent de S09, et laboratoire et tutelles des partenaires, utiles au rattachement des partenaires sans RNSR. Intégration soumise à D-19. Ne pas lire les éventuelles colonnes nominatives.
+- Liens :
+  - <https://data.anr.fr/pages/aapg/>
+  - <https://data.anr.fr/explore/assets/aapg-projets/view/?orderBy=edition+ASC>
+  - <https://data.anr.fr/explore/assets/aapg-partenaires/view/?orderBy=edition+ASC>
+  - <https://data.anr.fr/api/explore/v2.1/catalog/datasets/aapg-projets/records>
+  - <https://data.anr.fr/api/explore/v2.1/catalog/datasets/aapg-partenaires/records>
 
