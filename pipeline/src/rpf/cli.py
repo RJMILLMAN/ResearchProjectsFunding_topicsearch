@@ -81,6 +81,10 @@ def cmd_referentiel_dispositifs(args: argparse.Namespace) -> None:
         rows = instruments.build_seed(Path(args.anr01), Path(args.anr02), Path(args.cordis_he))
         instruments.write_seed(rows)
         print(f"{len(rows)} dispositifs écrits dans {instruments.SEED}")
+    if args.pcri_h2020:
+        parts = instruments.build_h2020_parts(Path(args.pcri_h2020))
+        instruments.write_seed(instruments.merge_h2020_parts(instruments.load_seed(), parts))
+        print(f"{len(parts)} parties de programme Horizon 2020 écrites dans {instruments.SEED}")
     rows = instruments.load_seed()
     funder_ids = {r["funder_id"] for r in funders.funder_rows(config.funders())}
     instruments.validate(rows, funder_ids, instruments.alias_instruments(config.funders()))
@@ -95,7 +99,11 @@ def cmd_not_ready(args: argparse.Namespace) -> None:
     raise SystemExit(f"« {args.cmd} » n'est pas encore implémenté (voir todo-list.md, jalon M2).")
 
 
-CONNECTORS = {"S09": "rpf.connectors.anr:Anr01Connector", "S10": "rpf.connectors.anr:Anr02Connector"}
+CONNECTORS = {
+    "S09": "rpf.connectors.anr:Anr01Connector", "S10": "rpf.connectors.anr:Anr02Connector",
+    "S28": "rpf.connectors.pcri:HorizonEuropeConnector", "S29": "rpf.connectors.pcri:H2020Connector",
+    "S30": "rpf.connectors.pcri:ErcConnector", "S31": "rpf.connectors.pcri:MscaConnector",
+}
 
 
 def cmd_ingest(args: argparse.Namespace) -> None:
@@ -119,7 +127,8 @@ def cmd_ingest(args: argparse.Namespace) -> None:
     out = Path(args.sortie) / args.source / raw_path.name
     out.mkdir(parents=True, exist_ok=True)
     with gzip.open(out / "projects.jsonl.gz", "wt", encoding="utf-8") as f:
-        for rec in connector.to_staging(raw_path, complement):
+        records = connector.to_staging(raw_path, complement) if complement else connector.to_staging(raw_path)
+        for rec in records:
             f.write(rec.model_dump_json() + "\n")
     report = {"source_id": args.source, "brut": str(raw_path), "staging": str(out), **connector.stats,
               "codes_dispositif_inconnus": dict(connector.unknown_instruments.most_common(20)),
@@ -158,6 +167,7 @@ def main() -> None:
     rd.add_argument("--anr01", help="ANR_01 : classeur des projets (S09)")
     rd.add_argument("--anr02", help="ANR_02 : classeur des projets (S10)")
     rd.add_argument("--cordis-he", help="CORDIS : archive cordis-HORIZONprojects-csv.zip (S27)")
+    rd.add_argument("--pcri-h2020", help="PCRI H2020 (S29, parquet) : ajoute les parties de programme Horizon 2020")
     rd.add_argument("--sortie", default="data/staging/dispositifs.sql")
     rd.set_defaults(func=cmd_referentiel_dispositifs)
     g = sub.add_parser("ingest", help="(M2) télécharger une source et la normaliser vers le staging")

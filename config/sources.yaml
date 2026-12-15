@@ -655,7 +655,7 @@ sources:
   autre_portail: 'ODS : fr-esr-horizon-projects-entities ; voir aussi fr-esr-all-projects-signed-informations (95 369), fr-esr-all-signed-projects-collaborations (343 517)'
   url: https://www.data.gouv.fr/datasets/horizon-europe-projets-laureats-et-participations
   licence: Licence Ouverte Etalab
-  statut_verification: Testé le 07/12/2026
+  statut_verification: 'Testé le 15/12/2026 (export parquet complet, 73 Mo : 25 380 projets, tous pays ; titre et résumé ; RNSR pour 2 938 participations françaises sur 13 250 ; pas de dates de début et de fin)'
   priorite: 1
   remarques: Version enrichie et francisée de CORDIS, à privilégier pour les entités françaises.
   lot: lot-1
@@ -678,7 +678,7 @@ sources:
   autre_portail: 'ODS : fr-esr-h2020-projects-entities'
   url: https://www.data.gouv.fr/datasets/horizon-2020-projets-laureats-et-participations
   licence: Licence Ouverte Etalab
-  statut_verification: Testé le 07/12/2026
+  statut_verification: 'Testé le 15/12/2026 (export parquet complet, 178 Mo : 35 462 projets, tous pays ; résumé sans titre ; identifiants Paysage ou SIREN, sans RNSR ; pas de dates)'
   priorite: 1
   remarques: ''
   lot: lot-1
@@ -701,7 +701,7 @@ sources:
   autre_portail: 'ODS : fr-esr-erc-projects-entities'
   url: https://www.data.gouv.fr/datasets/pcri-erc-participations-et-projets-laureats
   licence: Licence Ouverte Etalab
-  statut_verification: Testé le 07/12/2026
+  statut_verification: 'Testé le 15/12/2026 (export parquet, 20 Mo : 14 037 projets, tous inclus dans S28 ou S29 ; apporte le type de bourse StG, CoG, AdG, PoC, SyG)'
   priorite: 1
   remarques: ''
   lot: lot-1
@@ -724,7 +724,7 @@ sources:
   autre_portail: 'ODS : fr-esr-msca-projects-entities'
   url: https://www.data.gouv.fr/datasets/pcri-actions-marie-curie-participations-et-projets-laureats
   licence: Licence Ouverte Etalab
-  statut_verification: Testé le 07/12/2026
+  statut_verification: 'Testé le 15/12/2026 (export parquet, 56 Mo : 20 691 projets, tous inclus dans S28 ou S29 ; apporte le type d''action DN, PF-EF, SE...)'
   priorite: 1
   remarques: ''
   lot: lot-1

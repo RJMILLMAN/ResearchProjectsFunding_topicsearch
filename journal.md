@@ -37,4 +37,5 @@ Pour en créer une : `python scripts/new_journal_entry.py "titre court"` (voir [
 | [0020](journal/0020_2026-12-15_m2-2-connecteurs-anr-01-et-anr-02.md) | 2026-12-15 | M2.2 connecteurs ANR_01 et ANR_02 |
 | [0021](journal/0021_2026-12-15_d-19-complement-aapg-s60-applique.md) | 2026-12-15 | D-19 complément AAPG S60 appliqué |
 | [0022](journal/0022_2026-12-15_d-20-odbl-et-page-d-attente-mise-a-jour.md) | 2026-12-15 | D-20 ODbL et page d'attente mise à jour |
+| [0023](journal/0023_2026-12-15_m2-3-connecteurs-pcri-et-parties-horizon-2020.md) | 2026-12-15 | M2.3 connecteurs PCRI et parties Horizon 2020 |
 <!-- nouvelles entrées au-dessus de cette ligne -->

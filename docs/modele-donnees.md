@@ -50,14 +50,14 @@ Source : [`config/financeurs.yaml`](../config/financeurs.yaml), chargé par `rpf
 
 ## Dispositifs (M1.5)
 
-Référentiel versionné : [`config/referentiels/funding_instruments.csv`](../config/referentiels/funding_instruments.csv), construit par `rpf referentiel dispositifs --construire` à partir des fichiers sources, puis chargé par `rpf referentiel dispositifs` ([`pipeline/src/rpf/link/instruments.py`](../pipeline/src/rpf/link/instruments.py), [journal 0016](../journal/0016_2026-12-14_m1-5-dispositifs-anr-et-horizon-europe-amorces.md), [journal 0018](../journal/0018_2026-12-14_m1-clos-d-05-et-d-18-appliquees-codes-anr-normalis.md)). 559 dispositifs au 14/12/2026.
+Référentiel versionné : [`config/referentiels/funding_instruments.csv`](../config/referentiels/funding_instruments.csv), construit par `rpf referentiel dispositifs --construire` à partir des fichiers sources, puis chargé par `rpf referentiel dispositifs` ([`pipeline/src/rpf/link/instruments.py`](../pipeline/src/rpf/link/instruments.py), [journal 0016](../journal/0016_2026-12-14_m1-5-dispositifs-anr-et-horizon-europe-amorces.md), [journal 0018](../journal/0018_2026-12-14_m1-clos-d-05-et-d-18-appliquees-codes-anr-normalis.md)). 559 dispositifs au 14/12/2026, 588 depuis le 15/12/2026 (parties Horizon 2020).
 
 | Programme | Source | Codes | Règle |
 |---|---|---|---|
 | `ANR:DGDS` Appels à projets de l'ANR (DOS et DGDS) | ANR_01 ([S09](sources.md#s09)), colonne `Programme.Acronyme` | 345 | Un dispositif par code (`ANR:DGDS/AAPG2021`, `ANR:DGDS/ASTRID`...) ; aucun libellé dans la source, le code sert de libellé ; les codes qui ne diffèrent que par la casse sont fusionnés (voir ci-dessous) |
 | `ANR:PIA` PIA et France 2030 opérés par l'ANR | ANR_02 ([S10](sources.md#s10)), colonne `Action.Titre.Francais` | 166 | Idem (`ANR:PIA/LABX`, `ANR:PIA/EQPX`...) ; le préfixe évite la collision du code `EMCO`, présent dans les deux fichiers |
 | `EC:HE` Horizon Europe | CORDIS ([S27](sources.md#s27)), `project.csv` et `legalBasis.csv` | 15 parties, 29 types d'action | Une partie de programme par base légale (`HORIZON.1.1` ERC, `HORIZON.1.2` MSCA, `HORIZON.3.1` EIC..., libellé officiel) ; un type d'action (`fundingScheme`) sous la partie dont relèvent **tous** ses projets, sinon sous `EC:HE` (ainsi `HORIZON-RIA`, ou `HORIZON-TMA-MSCA-PF-EF`, dont 284 projets relèvent de la partie Widening) |
-| `EC:H2020` Horizon 2020 | Nœud de programme seul | 0 | Ses dispositifs viendront avec l'ingestion H2020 (M2.3) |
+| `EC:H2020` Horizon 2020 | PCRI H2020 ([S29](sources.md#s29)), colonne `programme_code` | 29 parties | Une partie de programme par code (`EC:H2020/ERC`, `EC:H2020/MSCA`, `EC:H2020/HEALTH`...), libellé anglais publié par la source, ajoutées en M2.3 (`rpf referentiel dispositifs --pcri-h2020`) ; pas de type d'action (granularité de la PCRI) |
 
 **Alias de programme** (M1.3) reliés à leur dispositif par le champ `dispositif` de [`config/financeurs.yaml`](../config/financeurs.yaml) : PIA vers `ANR:PIA`, Horizon 2020 vers `EC:H2020`, Horizon Europe vers `EC:HE`, ERC (Horizon Europe) vers `EC:HORIZON.1.1`, MSCA vers `EC:HORIZON.1.2`, EIC vers `EC:HORIZON.3.1`. L'alias ERC toutes périodes (FP7, H2020, Horizon Europe) reste sans dispositif : celui-ci se fixe projet par projet.
 
@@ -84,6 +84,30 @@ Deux conséquences pour le chargement (M2.4) : le titre et le résumé anglais d
 **Complément AAPG** ([S60](sources.md#s60), D-19) : pour ANR_01, `rpf ingest --source S09` télécharge aussi les exports `aapg-projets` et `tutelles-aapg0` de data.anr.fr et les joint par code projet et code partenaire. Sur les fichiers du 15/12/2026 : 15 651 projets reçoivent leur instrument fin (`instrument_detail` : 8 356 PRC, 3 971 JCJC, 1 511 PRCE, 1 504 PRCI, 309 PRME) et leur comité (`funder_classification`) ; 38 805 partenaires reçoivent leurs tutelles hébergeante et gestionnaire. Aucun RNSR nouveau (identique sur 32 262 partenaires, 3 divergences, S09 gardé). L'édition AAPG 2026 n'y est pas encore. Les jeux sont sous ODbL : D-20 avant chargement en base. `--sans-complement` désactive la jointure.
 
 Sur les seuls RNSR, 3 197 projets ANR_01 comptent au moins un laboratoire du périmètre UPSACLAY, dont 1 452 sur 2022-2026 : c'est une borne basse, avant le rattachement par nom (M2.6).
+
+## Staging PCRI (M2.3)
+
+Le connecteur [`pipeline/src/rpf/connectors/pcri.py`](../pipeline/src/rpf/connectors/pcri.py) lit l'export parquet de chaque jeu PCRI et produit un `ProjectRecord` par numéro de projet, avec tous ses participants (tous pays). `rpf ingest --source S28` (Horizon Europe), `S29` (Horizon 2020), `S30` (ERC), `S31` (MSCA).
+
+| | S28 Horizon Europe | S29 Horizon 2020 | S30 ERC | S31 MSCA |
+|---|---|---|---|---|
+| Projets | 25 380 | 35 462 | 14 037 | 20 691 |
+| Avec un participant français | 6 299 | 8 020 | 1 709 | 3 513 |
+| Titre | tous | aucun | aucun | aucun |
+| RNSR des participations françaises | 2 938 sur 13 250 | aucun | aucun | aucun |
+| Dispositif non reconnu | 392 (missions, rattachées à `EC:HE`) | 0 | 0 | 0 |
+
+Règles :
+- le dispositif est la partie de programme : `EC:HORIZON.2.1` pour Horizon Europe, `EC:H2020/HEALTH` pour Horizon 2020 ; un code absent du référentiel rattache au programme et il est compté, sans correspondance devinée ;
+- `instrument_detail` porte le type d'action (`RIA`, `MSCA/MSCA-IF`), le type de bourse ERC (`STG`, `COG`, `ADG`) ou le type d'action MSCA (`PF-EF`, `DN`) ;
+- ERC et MSCA sont inclus dans S28 et S29 (mêmes numéros) : M2.5 les réunit par la clé native ;
+- un participant identifié à un laboratoire (RNSR, Horizon Europe) prend le nom du laboratoire, l'organisme signataire passe en `managing_institution` ;
+- les lignes identiques d'un même projet (même entité, même structure, même rôle) sont réunies et leurs montants additionnés (2 247 réunions sur les quatre jeux).
+
+Constats pour la suite :
+- **organismes nationaux** (D-21) : sans RNSR, une participation du CNRS ou du CEA ne dit pas si un laboratoire de Paris-Saclay est impliqué ; 2 167 projets Horizon Europe et 3 127 projets Horizon 2020 sont dans ce cas, contre 337 et 175 reliés à un établissement du site ou à un laboratoire du périmètre ;
+- **titres et dates** (D-22) : aucun titre pour Horizon 2020, aucune date de début ou de fin ;
+- dans S29, l'Université Paris-Sud n'apparaît pas sous son nom : la PCRI semble la publier sous « Université Paris-Saclay » (86 projets). À contrôler en M2.7 contre CORDIS.
 
 ## Correspondance avec les besoins du tableau de bord
 

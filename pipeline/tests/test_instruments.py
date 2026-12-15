@@ -21,7 +21,8 @@ def test_seed_is_valid_and_aliases_resolve():
 
 def test_seed_structure():
     rows = {r["instrument_id"]: r for r in instruments.load_seed()}
-    assert len(rows) == 559  # 570 codes, dont 11 paires ANR qui ne diffèrent que par la casse
+    assert len(rows) == 588  # 570 codes, dont 11 paires ANR qui ne diffèrent que par la casse, + 29 parties H2020
+    assert rows["EC:H2020/ERC"]["parent_id"] == "EC:H2020" and rows["EC:H2020/ERC"]["source"] == "S29"
     labcom = rows["ANR:DGDS/LabCom"]
     assert labcom["variantes"] == "LABCOM | LabCom" and labcom["n_projets"] == "334" and "ANR:DGDS/LABCOM" not in rows
     assert rows["EC:HORIZON-ERC"]["parent_id"] == "EC:HORIZON.1.1"

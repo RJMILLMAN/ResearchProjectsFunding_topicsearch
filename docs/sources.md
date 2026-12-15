@@ -34,10 +34,10 @@
 | [S25](#s25) | Financeurs sans jeu de projets ouvert (AID, DGA, CNES, ANRT/CIFRE, IUF, fondations FRM, ARC, Ligue, AFM-Téléthon, Fondation de France, Cancéropôle IdF...) | Hors périmètre (parking lot) | 2 | Testé le 07/12/2026 | <https://openalex.org> |
 | [S26](#s26) | Moyens consacrés à la R&D et budgets des collectivités (statistiques) | Hors périmètre (parking lot) | 3 | Testé le 07/12/2026 | <https://data.enseignementsup-recherche.gouv.fr> |
 | [S27](#s27) | CORDIS : projets et participants des programmes-cadres (FP1 à Horizon Europe) | Lot 2 | 1 | Testé le 07/12/2026 | <https://cordis.europa.eu/datalab> |
-| [S28](#s28) | PCRI (MESRE) : Horizon Europe, projets lauréats et participations | Lot 1 (MVP) | 1 | Testé le 07/12/2026 | <https://www.data.gouv.fr/datasets/horizon-europe-projets-laureats-et-participations> |
-| [S29](#s29) | PCRI (MESRE) : Horizon 2020, projets lauréats et participations | Lot 1 (MVP) | 1 | Testé le 07/12/2026 | <https://www.data.gouv.fr/datasets/horizon-2020-projets-laureats-et-participations> |
-| [S30](#s30) | PCRI (MESRE) : ERC, participations et projets lauréats | Lot 1 (MVP) | 1 | Testé le 07/12/2026 | <https://www.data.gouv.fr/datasets/pcri-erc-participations-et-projets-laureats> |
-| [S31](#s31) | PCRI (MESRE) : Actions Marie Skłodowska-Curie, participations et projets lauréats | Lot 1 (MVP) | 1 | Testé le 07/12/2026 | <https://www.data.gouv.fr/datasets/pcri-actions-marie-curie-participations-et-projets-laureats> |
+| [S28](#s28) | PCRI (MESRE) : Horizon Europe, projets lauréats et participations | Lot 1 (MVP) | 1 | Testé le 15/12/2026 (export parquet complet, 73 Mo : 25 380 projets, tous pays ; titre et résumé ; RNSR pour 2 938 participations françaises sur 13 250 ; pas de dates de début et de fin) | <https://www.data.gouv.fr/datasets/horizon-europe-projets-laureats-et-participations> |
+| [S29](#s29) | PCRI (MESRE) : Horizon 2020, projets lauréats et participations | Lot 1 (MVP) | 1 | Testé le 15/12/2026 (export parquet complet, 178 Mo : 35 462 projets, tous pays ; résumé sans titre ; identifiants Paysage ou SIREN, sans RNSR ; pas de dates) | <https://www.data.gouv.fr/datasets/horizon-2020-projets-laureats-et-participations> |
+| [S30](#s30) | PCRI (MESRE) : ERC, participations et projets lauréats | Lot 1 (MVP) | 1 | Testé le 15/12/2026 (export parquet, 20 Mo : 14 037 projets, tous inclus dans S28 ou S29 ; apporte le type de bourse StG, CoG, AdG, PoC, SyG) | <https://www.data.gouv.fr/datasets/pcri-erc-participations-et-projets-laureats> |
+| [S31](#s31) | PCRI (MESRE) : Actions Marie Skłodowska-Curie, participations et projets lauréats | Lot 1 (MVP) | 1 | Testé le 15/12/2026 (export parquet, 56 Mo : 20 691 projets, tous inclus dans S28 ou S29 ; apporte le type d'action DN, PF-EF, SE...) | <https://www.data.gouv.fr/datasets/pcri-actions-marie-curie-participations-et-projets-laureats> |
 | [S32](#s32) | PCRI (MESRE) : synthèses des projets évalués et lauréats (Horizon Europe, ERC, MSCA) | Lot 3 | 2 | Testé le 07/12/2026 | <https://www.data.gouv.fr/datasets/horizon-europe-synthese-des-projets-evalues-et-laureats> |
 | [S33](#s33) | FP7 : contrats signés et participants identifiés (MESRE) | Hors périmètre (parking lot) | 3 | Testé le 07/12/2026 | <https://data.enseignementsup-recherche.gouv.fr> |
 | [S34](#s34) | EU Funding & Tenders Portal (SEDIA) : Search API | Hors périmètre (parking lot) | 2 | Testé le 07/12/2026 | <https://ec.europa.eu/info/funding-tenders/opportunities/portal> |
@@ -139,7 +139,7 @@
 - Endpoint : `https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-horizon-projects-entities/records`
 - Accès MCP : MCP data.gouv : search_datasets / list_dataset_resources / query_resource_data
 - data.gouv.fr : 6657ebeb881a38cb377c6364 ; autre portail : ODS : fr-esr-horizon-projects-entities ; voir aussi fr-esr-all-projects-signed-informations (95 369), fr-esr-all-signed-projects-collaborations (343 517)
-- Statut : Testé le 07/12/2026 ; priorité 1
+- Statut : Testé le 15/12/2026 (export parquet complet, 73 Mo : 25 380 projets, tous pays ; titre et résumé ; RNSR pour 2 938 participations françaises sur 13 250 ; pas de dates de début et de fin) ; priorité 1
 - Remarques : Version enrichie et francisée de CORDIS, à privilégier pour les entités françaises.
 - Liens :
   - <https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-horizon-projects-entities/records>
@@ -161,7 +161,7 @@
 - Endpoint : `https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-h2020-projects-entities/records`
 - Accès MCP : MCP data.gouv : search_datasets / list_dataset_resources / query_resource_data
 - data.gouv.fr : 66593e01ad8723ca657c6364 ; autre portail : ODS : fr-esr-h2020-projects-entities
-- Statut : Testé le 07/12/2026 ; priorité 1
+- Statut : Testé le 15/12/2026 (export parquet complet, 178 Mo : 35 462 projets, tous pays ; résumé sans titre ; identifiants Paysage ou SIREN, sans RNSR ; pas de dates) ; priorité 1
 - Liens :
   - <https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-h2020-projects-entities/records>
   - <https://www.data.gouv.fr/datasets/horizon-2020-projets-laureats-et-participations>
@@ -180,7 +180,7 @@
 - Endpoint : `https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-erc-projects-entities/records`
 - Accès MCP : MCP data.gouv : search_datasets / list_dataset_resources / query_resource_data
 - data.gouv.fr : 65e92dfd2b451edf1d7ba549 ; autre portail : ODS : fr-esr-erc-projects-entities
-- Statut : Testé le 07/12/2026 ; priorité 1
+- Statut : Testé le 15/12/2026 (export parquet, 20 Mo : 14 037 projets, tous inclus dans S28 ou S29 ; apporte le type de bourse StG, CoG, AdG, PoC, SyG) ; priorité 1
 - Liens :
   - <https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-erc-projects-entities/records>
   - <https://www.data.gouv.fr/datasets/pcri-erc-participations-et-projets-laureats>
@@ -199,7 +199,7 @@
 - Endpoint : `https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-msca-projects-entities/records`
 - Accès MCP : MCP data.gouv : search_datasets / list_dataset_resources / query_resource_data
 - data.gouv.fr : 654af9d9fc4ebd1ddeea1a02 ; autre portail : ODS : fr-esr-msca-projects-entities
-- Statut : Testé le 07/12/2026 ; priorité 1
+- Statut : Testé le 15/12/2026 (export parquet, 56 Mo : 20 691 projets, tous inclus dans S28 ou S29 ; apporte le type d'action DN, PF-EF, SE...) ; priorité 1
 - Liens :
   - <https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-msca-projects-entities/records>
   - <https://www.data.gouv.fr/datasets/pcri-actions-marie-curie-participations-et-projets-laureats>

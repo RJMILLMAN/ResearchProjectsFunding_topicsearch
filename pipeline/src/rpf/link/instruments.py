@@ -125,6 +125,29 @@ def build_seed(anr01_xlsx: Path, anr02_xlsx: Path, cordis_he_zip: Path) -> list[
     return sorted(rows, key=lambda r: r["instrument_id"])
 
 
+def build_h2020_parts(pcri_h2020: Path) -> list[dict]:
+    """Parties de programme Horizon 2020 (M2.3) d'après la PCRI H2020 (S29) : un dispositif par programme_code,
+    libellé officiel anglais publié dans la source, rattaché au nœud Horizon 2020."""
+    import pandas as pd
+
+    df = pd.read_parquet(pcri_h2020, columns=["project_id", "programme_code", "programme_name_en", "call_year"])
+    df = df.dropna(subset=["programme_code"]).drop_duplicates("project_id")
+    rows = []
+    for code, items in df.groupby("programme_code"):
+        label = Counter(items["programme_name_en"].dropna().str.strip()).most_common(1)
+        years = items["call_year"].dropna().astype(int)
+        counts = (len(items), years.min() if len(years) else "", years.max() if len(years) else "")
+        rows.append(_row("EC", f"H2020/{code}", label[0][0] if label else code, "Horizon 2020", "H2020", "S29",
+                         counts))
+    return rows
+
+
+def merge_h2020_parts(seed: list[dict], parts: list[dict]) -> list[dict]:
+    """Remplace les parties Horizon 2020 du référentiel par celles de la PCRI, sans toucher au reste."""
+    kept = [r for r in seed if not (r["programme"] == "Horizon 2020" and r["source"] == "S29")]
+    return sorted(kept + parts, key=lambda r: r["instrument_id"])
+
+
 def write_seed(rows: list[dict], path: Path = SEED) -> None:
     with path.open("w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=FIELDS, lineterminator="\n")
