@@ -1,163 +1,344 @@
 "use client";
 
-// Graphique au choix (barres, courbe, anneau) sur le modèle des diapositives institutionnelles : titre-message,
-// sous-titre, note de source. SVG sans dépendance ; survol avec infobulle, légende, vue « données », export PNG (M3.5).
-// Couleurs : une teinte (prune de la charte) pour une série ; pour plusieurs entités, palette catégorielle validée
-// assignée par entité (jamais par rang).
+// Graphique au choix (barres, colonnes, évolution, anneau, bulles), sur le modèle des diapositives institutionnelles
+// (handicap_GEUPSaclay, décembre 2026) : titre descriptif, sous-titre portant le message, note de source.
+// SVG sans dépendance, dessiné à la largeur réelle du conteneur (le texte garde sa taille) ; libellés renvoyés à la
+// ligne, jamais tronqués ; années espacées sans chevauchement. Filtres propres au graphique (groupe, nombre de lignes,
+// séries affichées), survol avec infobulle, tableau des données, export PNG et CSV.
+// Couleurs : une teinte (prune de la charte) pour une série ; une couleur fixe par financeur pour plusieurs entités.
 import Link from "next/link";
-import { useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 
-export type Point = { cle: string; libelle: string; valeur: number; href?: string | null; couleur?: string };
+export type Point = {
+  cle: string;
+  libelle: string;
+  valeur: number;
+  href?: string | null;
+  couleur?: string;
+  groupe?: string | null; // dimension filtrable (financeur, échelle) ; les points de même clé sont additionnés sur « Tous »
+};
 export type Courbe = { nom: string; couleur: string; points: { x: number; y: number }[] };
-export type TypeGraphique = "barres" | "courbe" | "anneau";
+export type Cellule = { ligne: string; libelle: string; x: number; valeur: number; groupe?: string | null; href?: string | null };
+export type TypeGraphique = "barres" | "courbe" | "anneau" | "bulles";
 
 export const PRUNE = "#63003C";
 const ENCRE = "#313E48";
+const GRIS = "#656E76";
 const GRILLE = "#E4E7EB";
-const NOMS: Record<TypeGraphique, string> = { barres: "Barres", courbe: "Évolution", anneau: "Anneau" };
+const POLICE = '"Open Sans", system-ui, sans-serif';
+const NOMS: Record<TypeGraphique, string> = { barres: "Barres", courbe: "Évolution", anneau: "Anneau", bulles: "Bulles" };
 const fmt = (n: number) => new Intl.NumberFormat("fr-FR").format(n);
 
 type Props = {
-  titre: string;
-  sousTitre?: string;
+  titre: string; // ce que montre le graphique
+  sousTitre?: string; // le message à retenir
   source: string;
   types: TypeGraphique[];
   points: Point[];
   courbes?: Courbe[];
-  temporel?: boolean; // barres verticales dans l'ordre chronologique
-  max?: number; // nombre de barres affichées
-  euros?: boolean; // valeurs en euros (fiche projet) au lieu d'un nombre de projets
+  cellules?: Cellule[]; // bulles : lignes × années
+  temporel?: boolean; // colonnes dans l'ordre chronologique
+  max?: number; // lignes affichées par défaut
+  euros?: boolean;
+  filtreGroupe?: { libelle: string; defaut?: string; tous?: boolean };
+  notes?: Record<string, string>; // note propre à un groupe (ex. projets « Non classé » de l'ANR)
+  fichier?: string; // nom des fichiers exportés
 };
 
-export default function Graphique({ titre, sousTitre, source, types, points, courbes, temporel, max = 12, euros = false }: Props) {
+// Largeur réelle du conteneur, pour dessiner en pixels
+function useLargeur(): [React.RefObject<HTMLDivElement | null>, number] {
+  const ref = useRef<HTMLDivElement>(null);
+  const [l, setL] = useState(460);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setL(Math.max(280, Math.round(e.contentRect.width))));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, l];
+}
+
+// Coupe un libellé en lignes d'au plus n caractères (approximation de la largeur d'Open Sans)
+export function lignesDe(t: string, n: number, maxLignes = 3): string[] {
+  const mots = t.split(/\s+/);
+  const out: string[] = [];
+  let cur = "";
+  for (const m of mots) {
+    if (!cur) cur = m;
+    else if ((cur + " " + m).length <= n) cur += " " + m;
+    else {
+      out.push(cur);
+      cur = m;
+    }
+  }
+  if (cur) out.push(cur);
+  if (out.length > maxLignes) {
+    const reste = out.slice(maxLignes - 1).join(" ");
+    return [...out.slice(0, maxLignes - 1), reste.length > n ? `${reste.slice(0, n - 1)}…` : reste];
+  }
+  return out;
+}
+
+// Années à étiqueter : un pas régulier, la dernière toujours, sans chevauchement avec la précédente
+export function etiquettesX(n: number, largeur: number, place = 38): Set<number> {
+  const pas = Math.max(1, Math.ceil((n * place) / Math.max(1, largeur)));
+  const s = new Set<number>();
+  for (let i = 0; i < n; i += pas) s.add(i);
+  if (n > 0 && !s.has(n - 1)) {
+    const precedente = Math.max(...[...s]);
+    if (n - 1 - precedente < pas) s.delete(precedente);
+    s.add(n - 1);
+  }
+  return s;
+}
+
+function csv(lignes: (string | number | null)[][]): string {
+  const echap = (v: string | number | null) => {
+    const s = v === null ? "" : String(v);
+    return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  return "﻿" + lignes.map((l) => l.map(echap).join(";")).join("\r\n");
+}
+
+function telecharger(nom: string, url: string) {
+  const a = document.createElement("a");
+  a.download = nom;
+  a.href = url;
+  a.click();
+}
+
+const nomFichier = (t: string) =>
+  t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
+
+export default function Graphique(props: Props) {
+  const { titre, sousTitre, source, types, points, courbes, cellules, temporel, max = 12, euros = false, filtreGroupe, notes } = props;
   const [type, setType] = useState<TypeGraphique>(types[0]);
   const [survol, setSurvol] = useState<string | null>(null);
+  const groupes = useMemo(
+    () => [...new Set([...points, ...(cellules ?? [])].map((p) => p.groupe).filter((g): g is string => !!g))],
+    [points, cellules],
+  );
+  const [groupe, setGroupe] = useState<string>(filtreGroupe?.defaut && groupes.includes(filtreGroupe.defaut) ? filtreGroupe.defaut : "");
+  const [nb, setNb] = useState<number>(max);
+  const [masquees, setMasquees] = useState<string[]>([]);
   const svgRef = useRef<SVGSVGElement>(null);
+  const [boite, largeur] = useLargeur();
   const id = useId();
-  const visibles = useMemo(() => (temporel ? points : points.slice(0, max)), [points, temporel, max]);
+
+  // Points du groupe choisi, additionnés par clé sur « Tous », triés (sauf chronologie)
+  const filtres = useMemo(() => {
+    const garde = points.filter((p) => !groupe || p.groupe === groupe);
+    const parCle = new Map<string, Point>();
+    for (const p of garde) {
+      const d = parCle.get(p.cle);
+      parCle.set(p.cle, d ? { ...d, valeur: d.valeur + p.valeur } : { ...p });
+    }
+    const out = [...parCle.values()];
+    return temporel ? out : out.sort((a, b) => b.valeur - a.valeur || a.libelle.localeCompare(b.libelle, "fr"));
+  }, [points, groupe, temporel]);
+  const visibles = temporel || type === "anneau" ? filtres : filtres.slice(0, nb);
+  const cellulesVisibles = useMemo(() => {
+    const garde = (cellules ?? []).filter((c) => !groupe || c.groupe === groupe);
+    const tot = new Map<string, number>();
+    const parCase = new Map<string, Cellule>();
+    for (const c of garde) {
+      tot.set(c.ligne, (tot.get(c.ligne) ?? 0) + c.valeur);
+      const k = `${c.ligne}|${c.x}`;
+      const d = parCase.get(k);
+      parCase.set(k, d ? { ...d, valeur: d.valeur + c.valeur } : { ...c });
+    }
+    const lignes = [...tot.entries()].sort((a, b) => b[1] - a[1]).slice(0, nb).map(([l]) => l);
+    return { lignes, cases: [...parCase.values()].filter((c) => lignes.includes(c.ligne)) };
+  }, [cellules, groupe, nb]);
+  const courbesVisibles = (courbes ?? []).filter((c) => !masquees.includes(c.nom));
+  const note = notes ? (notes[groupe] ?? null) : null;
+  const fichier = props.fichier ?? nomFichier(titre);
+
+  function exporterCsv() {
+    if (type === "courbe" && courbes) {
+      const xs = [...new Set(courbes.flatMap((c) => c.points.map((p) => p.x)))].sort((a, b) => a - b);
+      const lignes: (string | number)[][] = [["Année", ...courbes.map((c) => c.nom)]];
+      for (const x of xs) lignes.push([x, ...courbes.map((c) => c.points.find((p) => p.x === x)?.y ?? 0)]);
+      return telecharger(`${fichier}.csv`, URL.createObjectURL(new Blob([csv(lignes)], { type: "text/csv" })));
+    }
+    if (type === "bulles" && cellules) {
+      const lignes: (string | number)[][] = [["Libellé", "Année", "Projets"]];
+      for (const c of [...cellulesVisibles.cases].sort((a, b) => a.libelle.localeCompare(b.libelle, "fr") || a.x - b.x))
+        lignes.push([c.libelle, c.x, c.valeur]);
+      return telecharger(`${fichier}.csv`, URL.createObjectURL(new Blob([csv(lignes)], { type: "text/csv" })));
+    }
+    const lignes: (string | number)[][] = [["Libellé", euros ? "Aide (euros)" : "Projets"]];
+    for (const p of filtres) lignes.push([p.libelle, p.valeur]);
+    telecharger(`${fichier}.csv`, URL.createObjectURL(new Blob([csv(lignes)], { type: "text/csv" })));
+  }
 
   function exporterPng() {
     const svg = svgRef.current;
     if (!svg) return;
     const clone = svg.cloneNode(true) as SVGSVGElement;
     clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-    // La feuille de style ne suit pas le SVG sérialisé : police posée sur la racine
-    clone.setAttribute("font-family", '"Open Sans", system-ui, sans-serif');
+    clone.setAttribute("font-family", POLICE); // la feuille de style ne suit pas le SVG sérialisé
     const { width, height } = svg.viewBox.baseVal;
-    const entete = 46;
-    // Légende des courbes (absente du SVG) et note de source repliée sur la largeur de l'image
-    const legende = type === "courbe" && courbes?.length ? courbes : [];
-    const mesure = document.createElement("canvas").getContext("2d");
-    const lignesSource: string[] = [];
-    if (mesure) {
-      mesure.font = "10px system-ui, sans-serif";
-      let ligne = "";
-      for (const mot of source.split(" ")) {
-        const essai = ligne ? `${ligne} ${mot}` : mot;
-        if (mesure.measureText(essai).width > width - 16 && ligne) {
-          lignesSource.push(ligne);
-          ligne = mot;
-        } else ligne = essai;
+    const ctxMesure = document.createElement("canvas").getContext("2d");
+    const replier = (t: string, police: string) => {
+      if (!ctxMesure) return [t];
+      ctxMesure.font = police;
+      const out: string[] = [];
+      let l = "";
+      for (const m of t.split(" ")) {
+        const e = l ? `${l} ${m}` : m;
+        if (ctxMesure.measureText(e).width > width - 16 && l) {
+          out.push(l);
+          l = m;
+        } else l = e;
       }
-      if (ligne) lignesSource.push(ligne);
-    }
-    const hLegende = legende.length ? 20 * legende.length + 6 : 0;
-    const pied = hLegende + 14 * lignesSource.length + 12;
+      if (l) out.push(l);
+      return out;
+    };
+    const pT = `700 16px ${POLICE}`;
+    const pS = `600 13px ${POLICE}`;
+    const pN = `11px ${POLICE}`;
+    const lT = replier(titre + (groupe ? ` (${groupe})` : ""), pT);
+    const lS = sousTitre ? replier(sousTitre, pS) : [];
+    const lN = replier(source, pN);
+    const legende = type === "courbe" ? courbesVisibles : [];
+    const entete = 12 + lT.length * 20 + lS.length * 17 + 8;
+    const hLeg = legende.length ? 20 * legende.length + 6 : 0;
+    const pied = hLeg + 15 * lN.length + 12;
     const img = new Image();
     img.onload = () => {
-      const echelle = 2;
+      const e = 2;
       const c = document.createElement("canvas");
-      c.width = width * echelle;
-      c.height = (height + entete + pied) * echelle;
+      c.width = width * e;
+      c.height = (height + entete + pied) * e;
       const ctx = c.getContext("2d");
       if (!ctx) return;
-      ctx.scale(echelle, echelle);
+      ctx.scale(e, e);
       ctx.fillStyle = "#fff";
       ctx.fillRect(0, 0, width, height + entete + pied);
+      let y = 8;
       ctx.fillStyle = ENCRE;
-      ctx.font = "bold 15px system-ui, sans-serif";
-      ctx.fillText(titre, 8, 20);
+      ctx.font = pT;
+      for (const l of lT) ctx.fillText(l, 8, (y += 18));
+      y += 2;
       ctx.fillStyle = PRUNE;
-      ctx.font = "12px system-ui, sans-serif";
-      if (sousTitre) ctx.fillText(sousTitre, 8, 38);
+      ctx.font = pS;
+      for (const l of lS) ctx.fillText(l, 8, (y += 17));
       ctx.drawImage(img, 0, entete, width, height);
       legende.forEach((l, i) => {
-        const y = height + entete + 6 + i * 20;
+        const yy = height + entete + 6 + i * 20;
         ctx.fillStyle = l.couleur;
-        ctx.fillRect(8, y, 11, 11);
+        ctx.fillRect(8, yy, 11, 11);
         ctx.fillStyle = ENCRE;
-        ctx.font = "12px system-ui, sans-serif";
-        ctx.fillText(l.nom, 26, y + 10);
+        ctx.font = `12px ${POLICE}`;
+        ctx.fillText(l.nom, 26, yy + 10);
       });
-      ctx.fillStyle = ENCRE;
-      ctx.font = "10px system-ui, sans-serif";
-      lignesSource.forEach((l, i) => ctx.fillText(l, 8, height + entete + hLegende + 14 + i * 14));
-      const a = document.createElement("a");
-      a.download = `${titre.toLowerCase().replace(/[^a-z0-9]+/gi, "-").slice(0, 60)}.png`;
-      a.href = c.toDataURL("image/png");
-      a.click();
+      ctx.fillStyle = GRIS;
+      ctx.font = pN;
+      lN.forEach((l, i) => ctx.fillText(l, 8, height + entete + hLeg + 15 + i * 15));
+      telecharger(`${fichier}.png`, c.toDataURL("image/png"));
     };
     img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(clone));
   }
 
+  const lignesBarres = type === "bulles" ? (cellules ? new Set(cellules.map((c) => c.ligne)).size : 0) : filtres.length;
+  const choixNb = !temporel && type !== "anneau" && type !== "courbe" && lignesBarres > 10;
+
   return (
     <figure className="graphique" aria-labelledby={`${id}-t`}>
       <div className="graphique-entete">
-        <div>
-          <figcaption id={`${id}-t`} className="graphique-titre">
-            {titre}
-          </figcaption>
-          {sousTitre && <p className="graphique-sous-titre">{sousTitre}</p>}
-        </div>
-        <div className="graphique-outils">
-          {types.length > 1 && (
-            <div className="bascule" role="group" aria-label="Type de graphique">
-              {types.map((t) => (
-                <button key={t} type="button" aria-pressed={t === type} onClick={() => setType(t)}>
-                  {NOMS[t]}
-                </button>
+        <figcaption id={`${id}-t`} className="graphique-titre">
+          {titre}
+        </figcaption>
+        {sousTitre && <p className="graphique-message">{sousTitre}</p>}
+      </div>
+      <div className="graphique-outils" role="toolbar" aria-label={`Réglages du graphique « ${titre} »`}>
+        {types.length > 1 && (
+          <div className="bascule" role="group" aria-label="Type de graphique">
+            {types.map((t) => (
+              <button key={t} type="button" aria-pressed={t === type} onClick={() => setType(t)}>
+                {NOMS[t]}
+              </button>
+            ))}
+          </div>
+        )}
+        {filtreGroupe && groupes.length > 1 && type !== "courbe" && (
+          <label className="filtre-local">
+            {filtreGroupe.libelle}
+            <select value={groupe} onChange={(e) => setGroupe(e.target.value)}>
+              {filtreGroupe.tous !== false && <option value="">Tous</option>}
+              {groupes.map((g) => (
+                <option key={g} value={g}>
+                  {g}
+                </option>
               ))}
-            </div>
-          )}
-          <button type="button" className="lien" onClick={exporterPng} title="Télécharger l'image (PNG)">
+            </select>
+          </label>
+        )}
+        {choixNb && (
+          <label className="filtre-local">
+            Afficher
+            <select value={nb} onChange={(e) => setNb(Number(e.target.value))}>
+              {[10, 15, 25, 50].filter((v) => v < lignesBarres).map((v) => (
+                <option key={v} value={v}>
+                  {v} premiers
+                </option>
+              ))}
+              <option value={9999}>tout ({lignesBarres})</option>
+            </select>
+          </label>
+        )}
+        <span className="exports">
+          <button type="button" className="lien" onClick={exporterPng} title="Télécharger le graphique (PNG)">
             PNG
           </button>
-        </div>
+          <button type="button" className="lien" onClick={exporterCsv} title="Télécharger les données (CSV)">
+            CSV
+          </button>
+        </span>
       </div>
 
-      {points.length === 0 ? (
-        <p className="muted small">Aucun projet pour ces filtres.</p>
-      ) : type === "anneau" ? (
-        <Anneau points={visibles} svgRef={svgRef} survol={survol} setSurvol={setSurvol} />
-      ) : type === "courbe" && courbes ? (
-        <Lignes courbes={courbes} svgRef={svgRef} />
-      ) : temporel ? (
-        <Colonnes points={visibles} svgRef={svgRef} survol={survol} setSurvol={setSurvol} />
-      ) : (
-        <Barres points={visibles} svgRef={svgRef} survol={survol} setSurvol={setSurvol} euros={euros} />
-      )}
+      <div ref={boite} className="graphique-zone">
+        {points.length === 0 && !(courbes?.length || cellules?.length) ? (
+          <p className="muted small">Aucun projet pour ces filtres.</p>
+        ) : type === "anneau" ? (
+          <Anneau points={visibles} svgRef={svgRef} survol={survol} setSurvol={setSurvol} largeur={largeur} />
+        ) : type === "courbe" && courbes ? (
+          <Lignes courbes={courbesVisibles} toutes={courbes} masquees={masquees} setMasquees={setMasquees} svgRef={svgRef} largeur={largeur} />
+        ) : type === "bulles" && cellules ? (
+          <Bulles {...cellulesVisibles} svgRef={svgRef} largeur={largeur} />
+        ) : temporel ? (
+          <Colonnes points={visibles} svgRef={svgRef} survol={survol} setSurvol={setSurvol} largeur={largeur} />
+        ) : (
+          <Barres points={visibles} svgRef={svgRef} survol={survol} setSurvol={setSurvol} euros={euros} largeur={largeur} />
+        )}
+      </div>
 
+      {note && <p className="graphique-note">{note}</p>}
       <p className="graphique-source">{source}</p>
       <details className="graphique-donnees">
         <summary>Voir les données</summary>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Libellé</th>
-              <th scope="col" className="num">
-                {euros ? "Aide" : "Projets"}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {points.map((p) => (
-              <tr key={p.cle || p.libelle}>
-                <td>{p.href ? <Link href={p.href}>{p.libelle}</Link> : p.libelle}</td>
-                <td className="num">{valeurCourte(p.valeur, euros)}</td>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Libellé</th>
+                <th scope="col" className="num">
+                  {euros ? "Aide" : "Projets"}
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {filtres.map((p) => (
+                <tr key={p.cle || p.libelle}>
+                  <td>{p.href ? <Link href={p.href}>{p.libelle}</Link> : p.libelle}</td>
+                  <td className="num">{valeurCourte(p.valeur, euros)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </details>
     </figure>
   );
@@ -169,44 +350,44 @@ type SousProps = {
   survol: string | null;
   setSurvol: (c: string | null) => void;
   euros?: boolean;
+  largeur: number;
 };
 
-// Valeur affichée et texte d'accessibilité : « 3 projets », « 1 projet » ou « 250 000 € »
 const valeurCourte = (v: number, euros?: boolean) => (euros ? `${fmt(v)} €` : fmt(v));
 const valeurLongue = (v: number, euros?: boolean) => (euros ? `${fmt(v)} €` : `${fmt(v)} projet${v > 1 ? "s" : ""}`);
 
-function couper(t: string, n: number) {
-  return t.length > n ? `${t.slice(0, n - 1)}…` : t;
-}
-
-// Barres horizontales triées, valeur en bout de barre (modèle des diapositives) ; un clic applique le filtre
-function Barres({ points, svgRef, survol, setSurvol, euros }: SousProps) {
-  const L = 460;
-  const gauche = 160;
-  const h = 26;
-  const H = points.length * h + 8;
+// Barres horizontales triées, valeur en bout de barre ; libellé replié sur trois lignes au plus ; un clic filtre
+function Barres({ points, svgRef, survol, setSurvol, euros, largeur }: SousProps) {
+  const L = largeur;
+  const gauche = Math.round(Math.min(260, Math.max(130, L * 0.42)));
+  const car = Math.floor((gauche - 12) / 6.6); // caractères par ligne à 12 px
+  const lignes = points.map((p) => lignesDe(p.libelle, car));
+  const hauteurs = lignes.map((l) => Math.max(26, l.length * 14 + 10));
+  const ys = hauteurs.reduce<number[]>((acc, h, i) => [...acc, i ? acc[i - 1] + hauteurs[i - 1] : 4], []);
+  const H = (ys.at(-1) ?? 0) + (hauteurs.at(-1) ?? 0) + 4;
   const max = Math.max(1, ...points.map((p) => p.valeur));
-  const largeur = L - gauche - (euros ? 90 : 56);
+  const largeurBarre = L - gauche - (euros ? 100 : 52);
   return (
-    <svg ref={svgRef} viewBox={`0 0 ${L} ${H}`} role="img" aria-label="Diagramme en barres" className="graphique-svg">
+    <svg ref={svgRef} width={L} height={H} viewBox={`0 0 ${L} ${H}`} role="img" aria-label="Diagramme en barres" className="graphique-svg">
       {points.map((p, i) => {
-        const y = 4 + i * h;
-        const w = Math.max(2, (p.valeur / max) * largeur);
+        const y = ys[i];
+        const h = hauteurs[i];
+        const w = Math.max(2, (p.valeur / max) * largeurBarre);
         const actif = survol === p.cle;
+        const t0 = y + h / 2 - ((lignes[i].length - 1) * 14) / 2 + 4;
         const corps = (
-          <g
-            onMouseEnter={() => setSurvol(p.cle)}
-            onMouseLeave={() => setSurvol(null)}
-            onFocus={() => setSurvol(p.cle)}
-            onBlur={() => setSurvol(null)}
-          >
+          <g onMouseEnter={() => setSurvol(p.cle)} onMouseLeave={() => setSurvol(null)} onFocus={() => setSurvol(p.cle)} onBlur={() => setSurvol(null)}>
             <title>{`${p.libelle} : ${valeurLongue(p.valeur, euros)}`}</title>
             <rect x={0} y={y} width={L} height={h} fill="transparent" />
-            <text x={gauche - 8} y={y + h / 2 + 4} textAnchor="end" fontSize="12" fill={ENCRE}>
-              {couper(p.libelle, 25)}
+            <text textAnchor="end" fontSize="12" fill={ENCRE}>
+              {lignes[i].map((l, k) => (
+                <tspan key={k} x={gauche - 10} y={t0 + k * 14}>
+                  {l}
+                </tspan>
+              ))}
             </text>
-            <rect x={gauche} y={y + 6} width={w} height={h - 12} rx={4} fill={p.couleur ?? PRUNE} opacity={survol && !actif ? 0.45 : 1} />
-            <text x={gauche + w + 6} y={y + h / 2 + 4} fontSize="12" fill={ENCRE} fontWeight={actif ? 700 : 400}>
+            <rect x={gauche} y={y + h / 2 - 7} width={w} height={14} rx={4} fill={p.couleur ?? PRUNE} opacity={survol && !actif ? 0.45 : 1} />
+            <text x={gauche + w + 6} y={y + h / 2 + 4} fontSize="12" fill={ENCRE} fontWeight={actif ? 700 : 600}>
               {valeurCourte(p.valeur, euros)}
             </text>
           </g>
@@ -223,38 +404,39 @@ function Barres({ points, svgRef, survol, setSurvol, euros }: SousProps) {
   );
 }
 
-// Colonnes chronologiques (années), étiquette de valeur au survol et aux extrémités
-function Colonnes({ points, svgRef, survol, setSurvol }: SousProps) {
-  const L = 460;
-  const H = 230;
-  const bas = 200;
-  const haut = 20;
+// Colonnes chronologiques (années) ; valeur au survol, au maximum et à la dernière année
+function Colonnes({ points, svgRef, survol, setSurvol, largeur }: SousProps) {
+  const L = largeur;
+  const H = 240;
+  const bas = 208;
+  const haut = 22;
+  const g = 12;
   const n = points.length;
-  const pas = (L - 40) / Math.max(1, n);
+  const pas = (L - 2 * g) / Math.max(1, n);
   const max = Math.max(1, ...points.map((p) => p.valeur));
   const imax = points.findIndex((p) => p.valeur === max);
+  const annees = etiquettesX(n, L - 2 * g);
   return (
-    <svg ref={svgRef} viewBox={`0 0 ${L} ${H}`} role="img" aria-label="Diagramme en colonnes" className="graphique-svg">
-      <line x1={20} x2={L - 20} y1={bas} y2={bas} stroke={GRILLE} />
+    <svg ref={svgRef} width={L} height={H} viewBox={`0 0 ${L} ${H}`} role="img" aria-label="Diagramme en colonnes" className="graphique-svg">
+      <line x1={g} x2={L - g} y1={bas} y2={bas} stroke={GRILLE} />
       {points.map((p, i) => {
-        const w = Math.min(pas * 0.6, 44);
-        const x = 20 + i * pas + (pas - w) / 2;
+        const w = Math.max(4, Math.min(pas - 2, 40));
+        const x = g + i * pas + (pas - w) / 2;
         const hgt = Math.max(2, ((bas - haut) * p.valeur) / max);
         const actif = survol === p.cle;
         const etiquette = actif || i === imax || i === n - 1;
-        const annee = n <= 8 || i % Math.ceil(n / 8) === 0 || i === n - 1;
         const corps = (
           <g onMouseEnter={() => setSurvol(p.cle)} onMouseLeave={() => setSurvol(null)}>
             <title>{`${p.libelle} : ${valeurLongue(p.valeur)}`}</title>
-            <rect x={20 + i * pas} y={haut} width={pas} height={bas - haut} fill="transparent" />
+            <rect x={g + i * pas} y={haut} width={pas} height={bas - haut} fill="transparent" />
             <rect x={x} y={bas - hgt} width={w} height={hgt} rx={4} fill={p.couleur ?? PRUNE} opacity={survol && !actif ? 0.45 : 1} />
             {etiquette && (
-              <text x={x + w / 2} y={bas - hgt - 5} textAnchor="middle" fontSize="11" fill={ENCRE} fontWeight={actif ? 700 : 400}>
+              <text x={x + w / 2} y={bas - hgt - 6} textAnchor="middle" fontSize="11" fill={ENCRE} fontWeight={actif ? 700 : 600}>
                 {fmt(p.valeur)}
               </text>
             )}
-            {annee && (
-              <text x={x + w / 2} y={bas + 15} textAnchor="middle" fontSize="11" fill={ENCRE}>
+            {annees.has(i) && (
+              <text x={x + w / 2} y={bas + 17} textAnchor="middle" fontSize="12" fill={ENCRE}>
                 {p.libelle}
               </text>
             )}
@@ -272,17 +454,24 @@ function Colonnes({ points, svgRef, survol, setSurvol }: SousProps) {
   );
 }
 
-// Courbes par entité (une couleur par financeur), légende et nom en bout de courbe, réticule au survol
-function Lignes({ courbes, svgRef }: { courbes: Courbe[]; svgRef: React.RefObject<SVGSVGElement | null> }) {
+// Courbes par entité (une couleur par financeur) ; légende cliquable pour masquer une série ; réticule au survol
+function Lignes(props: {
+  courbes: Courbe[];
+  toutes: Courbe[];
+  masquees: string[];
+  setMasquees: (m: string[]) => void;
+  svgRef: React.RefObject<SVGSVGElement | null>;
+  largeur: number;
+}) {
+  const { courbes, toutes, masquees, setMasquees, svgRef, largeur } = props;
   const [xSurvol, setXSurvol] = useState<number | null>(null);
-  const L = 460;
-  const H = 240;
-  const g = 34;
-  const d = 12;
+  const L = largeur;
+  const H = 250;
+  const g = 44;
+  const d = 16;
   const haut = 16;
-  const bas = 205;
-  // Toutes les années de la plage, une année sans projet compte zéro (pas de trou dans la courbe)
-  const connus = courbes.flatMap((c) => c.points.map((p) => p.x));
+  const bas = 214;
+  const connus = toutes.flatMap((c) => c.points.map((p) => p.x));
   const x0 = connus.length ? Math.min(...connus) : 0;
   const x1 = connus.length ? Math.max(...connus) : 1;
   const xs = Array.from({ length: x1 - x0 + 1 }, (_, i) => x0 + i);
@@ -291,30 +480,25 @@ function Lignes({ courbes, svgRef }: { courbes: Courbe[]; svgRef: React.RefObjec
   const X = (x: number) => g + ((x - x0) / Math.max(1, x1 - x0)) * (L - g - d);
   const Y = (y: number) => bas - (y / ymax) * (bas - haut);
   const pasX = xs.length > 1 ? (L - g - d) / (xs.length - 1) : L;
-  const pas = ymax <= 4 ? 1 : ymax <= 10 ? 2 : Math.ceil(ymax / 4 / 5) * 5;
+  const brut = ymax / 4;
+  const ordre = 10 ** Math.floor(Math.log10(Math.max(1, brut)));
+  const pas = Math.max(1, [1, 2, 2.5, 5, 10].map((m) => m * ordre).find((v) => v >= brut) ?? ordre * 10);
   const graduations = Array.from({ length: Math.floor(ymax / pas) + 1 }, (_, i) => i * pas);
-  const etiquetteX = (i: number) => xs.length <= 8 || i % Math.ceil(xs.length / 8) === 0 || i === xs.length - 1;
+  const annees = etiquettesX(xs.length, L - g - d);
   return (
     <div className="lignes">
-      <svg
-        ref={svgRef}
-        viewBox={`0 0 ${L} ${H}`}
-        role="img"
-        aria-label="Évolution par année"
-        className="graphique-svg"
-        onMouseLeave={() => setXSurvol(null)}
-      >
+      <svg ref={svgRef} width={L} height={H} viewBox={`0 0 ${L} ${H}`} role="img" aria-label="Évolution par année" className="graphique-svg" onMouseLeave={() => setXSurvol(null)}>
         {graduations.map((t) => (
           <g key={t}>
             <line x1={g} x2={L - d} y1={Y(t)} y2={Y(t)} stroke={GRILLE} />
-            <text x={g - 6} y={Y(t) + 4} textAnchor="end" fontSize="11" fill={ENCRE}>
+            <text x={g - 8} y={Y(t) + 4} textAnchor="end" fontSize="11" fill={GRIS}>
               {fmt(t)}
             </text>
           </g>
         ))}
         {xs.map((x, i) =>
-          etiquetteX(i) ? (
-            <text key={x} x={X(x)} y={bas + 18} textAnchor="middle" fontSize="12" fill={ENCRE}>
+          annees.has(i) ? (
+            <text key={x} x={X(x)} y={bas + 20} textAnchor="middle" fontSize="12" fill={ENCRE}>
               {x}
             </text>
           ) : null,
@@ -324,7 +508,7 @@ function Lignes({ courbes, svgRef }: { courbes: Courbe[]; svgRef: React.RefObjec
           const pts = xs.map((x) => ({ x, y: valeur(c, x) }));
           return (
             <g key={c.nom}>
-              <polyline fill="none" stroke={c.couleur} strokeWidth={2} points={pts.map((p) => `${X(p.x)},${Y(p.y)}`).join(" ")} />
+              <polyline fill="none" stroke={c.couleur} strokeWidth={2} strokeLinejoin="round" points={pts.map((p) => `${X(p.x)},${Y(p.y)}`).join(" ")} />
               {pts.map((p) => (
                 <circle key={p.x} cx={X(p.x)} cy={Y(p.y)} r={xSurvol === p.x ? 4.5 : 2.5} fill={c.couleur} stroke="#fff" strokeWidth={1.5} />
               ))}
@@ -338,34 +522,114 @@ function Lignes({ courbes, svgRef }: { courbes: Courbe[]; svgRef: React.RefObjec
       {xSurvol !== null && (
         <div className="infobulle-graphique" role="status">
           <strong>{xSurvol}</strong>
-          {courbes.map((c) => {
-            return (
-              <span key={c.nom} className="bloc-ligne">
-                <i style={{ background: c.couleur }} /> {c.nom} : {fmt(valeur(c, xSurvol))}
-              </span>
-            );
-          })}
+          {courbes.map((c) => (
+            <span key={c.nom} className="bloc-ligne">
+              <i style={{ background: c.couleur }} /> {c.nom} : {fmt(valeur(c, xSurvol))}
+            </span>
+          ))}
         </div>
       )}
-      <ul className="legende">
-        {courbes.map((c) => (
-          <li key={c.nom}>
-            <i style={{ background: c.couleur }} /> {c.nom}
-          </li>
-        ))}
+      <ul className="legende" aria-label="Séries affichées (cliquer pour masquer ou afficher)">
+        {toutes.map((c) => {
+          const cachee = masquees.includes(c.nom);
+          return (
+            <li key={c.nom}>
+              <button
+                type="button"
+                aria-pressed={!cachee}
+                className={cachee ? "serie cachee" : "serie"}
+                onClick={() => setMasquees(cachee ? masquees.filter((m) => m !== c.nom) : [...masquees, c.nom])}
+              >
+                <i style={{ background: c.couleur }} /> {c.nom}
+              </button>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
 }
 
-// Anneau : réservé aux entités à couleur fixe (financeurs) ; écart de 2 px entre segments, valeur au centre au survol
-function Anneau({ points, svgRef, survol, setSurvol }: SousProps) {
-  const L = 460;
-  const H = Math.max(200, 24 + points.length * 36);
-  const cx = 95;
+// Bulles : répartition lignes (dispositifs) × années ; surface proportionnelle au nombre de projets, une teinte
+function Bulles({ lignes, cases, svgRef, largeur }: { lignes: string[]; cases: Cellule[]; svgRef: React.RefObject<SVGSVGElement | null>; largeur: number }) {
+  const L = largeur;
+  const libelles = new Map(cases.map((c) => [c.ligne, c.libelle]));
+  const hrefs = new Map(cases.filter((c) => c.href).map((c) => [c.ligne, c.href as string]));
+  const gauche = Math.round(Math.min(240, Math.max(120, L * 0.36)));
+  const car = Math.floor((gauche - 12) / 6.4);
+  const etiquettes = lignes.map((l) => lignesDe(libelles.get(l) ?? l, car, 2));
+  const xs = cases.length ? cases.map((c) => c.x) : [0];
+  const x0 = Math.min(...xs);
+  const x1 = Math.max(...xs);
+  const annees = Array.from({ length: x1 - x0 + 1 }, (_, i) => x0 + i);
+  const colonne = (L - gauche - 10) / Math.max(1, annees.length);
+  const hLigne = Math.max(30, Math.min(44, colonne * 1.4));
+  const H = 10 + lignes.length * hLigne + 26;
+  const rmax = Math.max(4, Math.min(colonne, hLigne) / 2 - 1);
+  const vmax = Math.max(1, ...cases.map((c) => c.valeur));
+  const marques = etiquettesX(annees.length, L - gauche - 10);
+  return (
+    <svg ref={svgRef} width={L} height={H} viewBox={`0 0 ${L} ${H}`} role="img" aria-label="Répartition par année, en bulles" className="graphique-svg">
+      {lignes.map((l, i) => {
+        const y = 10 + i * hLigne + hLigne / 2;
+        const t = (
+          <text textAnchor="end" fontSize="12" fill={ENCRE}>
+            {etiquettes[i].map((s, k) => (
+              <tspan key={k} x={gauche - 10} y={y + 4 - ((etiquettes[i].length - 1) * 14) / 2 + k * 14}>
+                {s}
+              </tspan>
+            ))}
+          </text>
+        );
+        return (
+          <g key={l}>
+            <line x1={gauche} x2={L - 10} y1={y} y2={y} stroke={GRILLE} />
+            {hrefs.get(l) ? <a href={hrefs.get(l)}>{t}</a> : t}
+          </g>
+        );
+      })}
+      {annees.map((a, i) =>
+        marques.has(i) ? (
+          <text key={a} x={gauche + (i + 0.5) * colonne} y={H - 8} textAnchor="middle" fontSize="12" fill={ENCRE}>
+            {a}
+          </text>
+        ) : null,
+      )}
+      {cases.map((c) => {
+        const i = lignes.indexOf(c.ligne);
+        const r = Math.max(2, rmax * Math.sqrt(c.valeur / vmax));
+        const cx = gauche + (c.x - x0 + 0.5) * colonne;
+        const cy = 10 + i * hLigne + hLigne / 2;
+        return (
+          <g key={`${c.ligne}|${c.x}`}>
+            <circle cx={cx} cy={cy} r={r} fill={PRUNE} fillOpacity={0.85} stroke="#fff" strokeWidth={1.5}>
+              <title>{`${c.libelle}, ${c.x} : ${valeurLongue(c.valeur)}`}</title>
+            </circle>
+            {r >= 11 && (
+              <text x={cx} y={cy + 4} textAnchor="middle" fontSize="10" fill="#fff" pointerEvents="none">
+                {fmt(c.valeur)}
+              </text>
+            )}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+// Anneau : réservé aux entités à couleur fixe (financeurs) ; 2 px entre segments ; légende repliée, jamais tronquée
+function Anneau({ points, svgRef, survol, setSurvol, largeur }: SousProps) {
+  const L = largeur;
+  const R = Math.min(88, Math.max(60, L * 0.18));
+  const r = R * 0.62;
+  const cx = R + 8;
+  const xLeg = cx + R + 24;
+  const car = Math.max(14, Math.floor((L - xLeg - 24) / 7));
+  const legendes = points.map((p) => lignesDe(p.libelle, car, 2));
+  const hItem = legendes.map((l) => l.length * 16 + 20);
+  const hLeg = hItem.reduce((s, h) => s + h, 0);
+  const H = Math.max(2 * R + 16, hLeg + 8);
   const cy = H / 2;
-  const R = 88;
-  const r = 54;
   const total = points.reduce((s, p) => s + p.valeur, 0) || 1;
   let a0 = -Math.PI / 2;
   const actif = points.find((p) => p.cle === survol);
@@ -374,8 +638,9 @@ function Anneau({ points, svgRef, survol, setSurvol }: SousProps) {
     const P = (rr: number, t: number) => `${cx + rr * Math.cos(t)},${cy + rr * Math.sin(t)}`;
     return `M${P(R, a)} A${R},${R} 0 ${large} 1 ${P(R, b)} L${P(r, b)} A${r},${r} 0 ${large} 0 ${P(r, a)} Z`;
   };
+  let yLeg = cy - hLeg / 2;
   return (
-    <svg ref={svgRef} viewBox={`0 0 ${L} ${H}`} role="img" aria-label="Diagramme en anneau" className="graphique-svg">
+    <svg ref={svgRef} width={L} height={H} viewBox={`0 0 ${L} ${H}`} role="img" aria-label="Diagramme en anneau" className="graphique-svg">
       {points.map((p) => {
         const a1 = a0 + (p.valeur / total) * 2 * Math.PI;
         // Un segment unique (100 %) s'arrête juste avant le tour complet : un arc fermé ne se dessine pas
@@ -400,19 +665,27 @@ function Anneau({ points, svgRef, survol, setSurvol }: SousProps) {
         {fmt(actif ? actif.valeur : total)}
       </text>
       <text x={cx} y={cy + 16} textAnchor="middle" fontSize="11" fill={ENCRE}>
-        {actif ? couper(actif.libelle, 18) : total > 1 ? "projets" : "projet"}
+        {actif ? `${Math.round((100 * actif.valeur) / total)} %` : total > 1 ? "projets" : "projet"}
       </text>
-      {points.map((p, i) => (
-        <g key={p.cle} transform={`translate(205, ${cy - (points.length * 36) / 2 + 6 + i * 36})`}>
-          <rect y={1} width={12} height={12} rx={3} fill={p.couleur ?? PRUNE} />
-          <text x={20} y={12} fontSize="13" fill={ENCRE}>
-            {couper(p.libelle, 32)}
-          </text>
-          <text x={20} y={28} fontSize="12" fill={ENCRE} fontWeight={700}>
-            {fmt(p.valeur)} projet{p.valeur > 1 ? "s" : ""} · {Math.round((100 * p.valeur) / total)} %
-          </text>
-        </g>
-      ))}
+      {points.map((p, i) => {
+        const y = yLeg;
+        yLeg += hItem[i];
+        return (
+          <g key={p.cle} transform={`translate(${xLeg}, ${y})`}>
+            <rect y={4} width={12} height={12} rx={3} fill={p.couleur ?? PRUNE} />
+            <text fontSize="13" fill={ENCRE}>
+              {legendes[i].map((l, k) => (
+                <tspan key={k} x={20} y={15 + k * 16}>
+                  {l}
+                </tspan>
+              ))}
+            </text>
+            <text x={20} y={15 + legendes[i].length * 16} fontSize="12" fill={ENCRE} fontWeight={700}>
+              {fmt(p.valeur)} projet{p.valeur > 1 ? "s" : ""} · {Math.round((100 * p.valeur) / total)} %
+            </text>
+          </g>
+        );
+      })}
     </svg>
   );
 }

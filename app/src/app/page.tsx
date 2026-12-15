@@ -9,12 +9,12 @@ import Graphique, { type Point } from "@/components/Graphique";
 import Info from "@/components/Info";
 import ListeProjets from "@/components/ListeProjets";
 import Presentation from "@/components/Presentation";
-import { couleurFinanceur } from "@/lib/couleurs";
+import { nomCourt } from "@/lib/couleurs";
 import { fmt } from "@/lib/data";
 import { avec, versQuery } from "@/lib/filtres";
 import { contexte, meur, pct, pluriel, raisonIndisponible, type SearchParams } from "@/lib/page";
 import { liste, vueEnsemble, type VueEnsemble } from "@/lib/requetes";
-import { NOTE_AIDE, noteSource, series } from "@/lib/vue";
+import { graphiques, NOTE_AIDE, noteSource, series } from "@/lib/vue";
 
 // Toujours rendue à la demande : les filtres sont dans l'adresse, les résultats de la base en cache une heure.
 export const dynamic = "force-dynamic";
@@ -34,45 +34,11 @@ export default async function Accueil({ searchParams }: { searchParams: SearchPa
   }
   const c = v.chiffres;
   const source = noteSource(f, options, v.miseAJour);
-  const noms = new Map(options.financeurs.map((x) => [x.funder_id, x.name]));
-  const pAnnees: Point[] = v.annees.map((l) => ({
-    cle: l.cle,
-    libelle: l.libelle,
-    valeur: l.n_projets,
-    href: `/${avec(f, { debut: Number(l.cle), fin: Number(l.cle) })}`,
-  }));
-  const pic = [...v.annees].sort((a, b) => b.n_projets - a.n_projets)[0];
-  const pFinanceurs: Point[] = v.financeurs.map((l) => ({
-    cle: l.cle,
-    libelle: l.libelle,
-    valeur: l.n_projets,
-    couleur: couleurFinanceur(l.cle),
-    href: `/${avec(f, { financeur: [l.cle] })}`,
-  }));
+  const g = graphiques(v, f, "/");
   const premier = v.financeurs[0];
-  const pDispositifs: Point[] = v.dispositifs.map((l) => ({
-    cle: l.cle || "aucun",
-    libelle: l.code && !l.libelle.includes(l.code) ? `${l.libelle} (${l.code})` : l.libelle,
-    valeur: l.n_projets,
-    href: l.cle ? `/${avec(f, { dispositif: [l.cle] })}` : null,
-  }));
-  const pThemes: Point[] = v.thematiques.map((l) => ({
-    cle: `${l.groupe}|${l.cle}`,
-    libelle: /^non class/i.test(l.libelle) && l.groupe ? `Non classé (${l.groupe})` : l.libelle.replace(/\*$/, ""),
-    valeur: l.n_projets,
-  }));
-  const pNoeuds: Point[] = v.noeuds.map((l) => ({
-    cle: l.cle,
-    libelle: l.libelle,
-    valeur: l.n_projets,
-    href: `/${avec(f, { perimetre: [l.cle] })}`,
-  }));
-  const pLabos: Point[] = v.laboratoires.map((l) => ({
-    cle: l.cle,
-    libelle: l.libelle,
-    valeur: l.n_projets,
-    href: `/${avec(f, { perimetre: [l.cle] })}`,
-  }));
+  const premiereFamille = [...g.familles].sort((a, b) => b.valeur - a.valeur)[0];
+  const premierLabo = [...g.labos].reduce((m, p) => m.set(p.cle, { ...p, valeur: (m.get(p.cle)?.valeur ?? 0) + p.valeur }), new Map<string, Point>());
+  const labo1 = [...premierLabo.values()].sort((a, b) => b.valeur - a.valeur)[0];
 
   return (
     <div className="page-outils">
@@ -128,51 +94,64 @@ export default async function Accueil({ searchParams }: { searchParams: SearchPa
 
         <section className="grille" aria-label="Graphiques">
           <Graphique
-            titre={pic ? `Pic en ${pic.libelle} : ${pluriel(pic.n_projets, "projet")}` : "Projets par année"}
-            sousTitre="Projets par année d'appel ; l'évolution montre chaque financeur"
+            titre="Projets par année d'appel"
+            sousTitre={g.pic ? `Pic en ${g.pic.annee} : ${pluriel(g.pic.n, "projet")}` : undefined}
             source={source}
             types={["courbe", "barres"]}
-            points={pAnnees}
-            courbes={series(v, noms)}
+            points={g.annees}
+            courbes={series(v)}
             temporel
+            fichier="projets-par-annee"
           />
           <Graphique
-            titre={premier ? `${premier.libelle.replace(/\s*\(.*\)$/, "")} : ${pct(premier.n_projets, c.n_projets)} des projets` : "Financeurs"}
-            sousTitre="Répartition des projets par financeur"
+            titre="Répartition des projets par financeur"
+            sousTitre={premier ? `${nomCourt(premier.cle)} : ${pct(premier.n_projets, c.n_projets)} des projets` : undefined}
             source={source}
             types={["anneau", "barres"]}
-            points={pFinanceurs}
+            points={g.financeurs}
+            fichier="projets-par-financeur"
           />
           <Graphique
-            titre={v.dispositifs[0] ? `Premier dispositif : ${v.dispositifs[0].libelle}` : "Dispositifs"}
-            sousTitre="Les quinze dispositifs qui financent le plus de projets"
-            source={`${source} · DIM Île-de-France, INCa et ANSES : dispositif non publié`}
-            types={["barres"]}
-            points={pDispositifs}
-            max={15}
+            titre="Dispositifs de financement"
+            sousTitre={premiereFamille ? `En tête : ${premiereFamille.libelle} (${pluriel(premiereFamille.valeur, "projet")})` : undefined}
+            source={`${source} · Dispositifs regroupés par libellé, toutes années d'appel (AAPG 2014 à 2026 réunis) · DIM Île-de-France, INCa et Anses : dispositif non publié`}
+            types={["barres", "bulles"]}
+            points={g.familles}
+            cellules={g.cellules}
+            filtreGroupe={{ libelle: "Financeur" }}
+            max={10}
+            fichier="dispositifs"
           />
           <Graphique
             titre="Thématiques des financeurs"
-            sousTitre="Comités ANR, panels ERC et parties Horizon, tels que publiés (D-11) ; « Non classé » compté à part"
+            sousTitre="Comités de l'ANR, actions et piliers européens, tels que publiés (D-11)"
             source={source}
             types={["barres"]}
-            points={pThemes}
+            points={g.themes}
+            filtreGroupe={{ libelle: "Financeur", defaut: "ANR", tous: false }}
+            notes={g.notesThemes}
+            max={10}
+            fichier="thematiques"
+          />
+          <Graphique
+            titre="Projets par ensemble du périmètre"
+            sousTitre="Un projet compte dans chaque ensemble où il a une participation"
+            source={source}
+            types={["barres"]}
+            points={g.noeuds}
+            filtreGroupe={{ libelle: "Échelle" }}
             max={15}
+            fichier="ensembles-du-perimetre"
           />
           <Graphique
-            titre="Où se situent les projets"
-            sousTitre="Projets par nœud de périmètre (un projet compte dans chaque nœud où il a une participation)"
+            titre="Laboratoires présents dans le plus de projets"
+            sousTitre={labo1 ? `${labo1.libelle} en tête (${pluriel(labo1.valeur, "projet")})` : undefined}
             source={source}
             types={["barres"]}
-            points={pNoeuds}
-            max={20}
-          />
-          <Graphique
-            titre={v.laboratoires[0] ? `${v.laboratoires[0].libelle} en tête des laboratoires` : "Laboratoires"}
-            sousTitre="Les dix laboratoires présents dans le plus de projets"
-            source={source}
-            types={["barres"]}
-            points={pLabos}
+            points={g.labos}
+            filtreGroupe={{ libelle: "Financeur" }}
+            max={10}
+            fichier="laboratoires"
           />
         </section>
 

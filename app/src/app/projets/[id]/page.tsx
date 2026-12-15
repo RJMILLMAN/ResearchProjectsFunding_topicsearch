@@ -205,12 +205,11 @@ export default async function FicheProjet({ params }: { params: Params }) {
           )}
           {pAide.length > 1 && (
             <Graphique
-              titre={
-                partCoherente && p.aide_totale
-                  ? `Le périmètre reçoit ${pct(aidePerimetre, p.aide_totale)} de l'aide`
-                  : "Répartition de l'aide entre partenaires"
+              titre="Aide reçue par partenaire (en prune : partenaires du périmètre Paris-Saclay ; en gris : les autres)"
+              sousTitre={
+                partCoherente && p.aide_totale ? `Le périmètre reçoit ${pct(aidePerimetre, p.aide_totale)} de l'aide` : undefined
               }
-              sousTitre="Aide reçue par partenaire ; en prune, les partenaires du périmètre Paris-Saclay, en gris les autres"
+              fichier={`aide-par-partenaire-${code.toLowerCase()}`}
               source={`Source : ${fp.sources.map((s) => s.source_id).join(", ")} · ${code}${
                 parts.some((a) => a.aide_source_defaut) ? " · montants marqués « scanR » : repris de scanR (D-33)" : ""
               }`}

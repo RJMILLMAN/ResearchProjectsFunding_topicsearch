@@ -129,6 +129,8 @@ export type Chiffres = {
 };
 export type Ligne = { cle: string; libelle: string; code?: string | null; groupe?: string | null; n_projets: number; n_participations?: number; aide?: number | null; n_aide?: number };
 export type Serie = { annee: number; funder_id: string; n: number };
+// Famille de dispositifs (libellé sans année : « Appel à projets générique » pour AAPG2014 à AAPG2026) par année
+export type Famille = { famille: string; groupe: string; annee: number | null; n_projets: number; ids: string[] };
 export type VueEnsemble = {
   chiffres: Chiffres;
   series: Serie[];
@@ -139,6 +141,7 @@ export type VueEnsemble = {
   thematiques: Ligne[];
   noeuds: Ligne[];
   laboratoires: Ligne[];
+  familles: Famille[];
   methode: { alias_seul: number; ua_seule: number; revue: { motif: string; n_participations: number; n_projets: number }[] };
   miseAJour: string | null;
 };
@@ -146,7 +149,7 @@ export type VueEnsemble = {
 async function vueEnsembleBrute(f: Filtres): Promise<VueEnsemble> {
   const p = parametres(f);
   const q = <T>(sql: string) => requete<T>(`${SELECTION} ${sql}`, p);
-  const [chiffres, centres, annees, financeurs, dispositifs, thematiques, noeuds, laboratoires, methode, revue, maj, series] =
+  const [chiffres, centres, annees, financeurs, dispositifs, thematiques, noeuds, laboratoires, methode, revue, maj, series, familles] =
     await Promise.all([
       q<Chiffres>(`select (select count(*) from proj)::int as n_projets,
                           (select count(*) from partsel)::int as n_participations,
@@ -175,10 +178,12 @@ async function vueEnsembleBrute(f: Filtres): Promise<VueEnsemble> {
                 from proj p left join app_dispositif d on d.instrument_id = p.instrument_id
                 left join app_financeur fi on fi.funder_id = p.funder_id
                 group by 1, 2, 3, 4 order by 5 desc, 2 limit 15`),
-      q<Ligne>(`select coalesce(c.classe, '') as cle, coalesce(rtrim(c.classe, '*'), 'Non classé') as libelle,
+      q<Ligne>(`select p.funder_id || '|' || coalesce(c.classe, '') as cle,
+                  coalesce(nullif(regexp_replace(rtrim(trim(c.classe), '* '),
+                                                 '^(\\S+) : [0-9]{4}( - [0-9]{4})? - ', '\\1 · '), ''), 'Non classé') as libelle,
                   p.funder_id as groupe, count(distinct p.project_id)::int as n_projets
                 from proj p left join lateral unnest(p.funder_classification) as c(classe) on true
-                group by 1, 2, 3 order by 4 desc, 2 limit 20`),
+                group by 1, 2, 3 order by 4 desc, 2`),
       q<Ligne>(`select n.node_code as cle, n.label as libelle, n.scale_label as groupe, count(distinct pp.project_id)::int as n_projets
                 from app_participation_perimetre pp join app_noeud n
                   on n.establishment_code = pp.establishment_code and n.node_code = pp.node_code
@@ -186,13 +191,14 @@ async function vueEnsembleBrute(f: Filtres): Promise<VueEnsemble> {
                   and pp.project_id in (select project_id from proj)
                   and ($3::text[] is null or pp.role = any($3::text[]))
                 group by n.node_code, n.label, n.scale_label, n.sort_order order by n.sort_order, 4 desc`),
-      q<Ligne>(`select n.node_code as cle, n.label as libelle, count(distinct pp.project_id)::int as n_projets
+      q<Ligne>(`select n.node_code as cle, n.label as libelle, p.funder_id as groupe,
+                  count(distinct pp.project_id)::int as n_projets
                 from app_participation_perimetre pp join app_noeud n
                   on n.establishment_code = pp.establishment_code and n.node_code = pp.node_code
+                join proj p on p.project_id = pp.project_id
                 where pp.establishment_code = $1 and pp.scale_code = 'LABO'
-                  and pp.project_id in (select project_id from proj)
                   and ($3::text[] is null or pp.role = any($3::text[]))
-                group by 1, 2 order by 3 desc, 2 limit 10`),
+                group by 1, 2, 3 order by 4 desc, 2`),
       q<{ alias_seul: number; ua_seule: number }>(`select
                   count(*) filter (where alias_seul)::int as alias_seul, count(*) filter (where ua_seule)::int as ua_seule
                 from (select pp.project_id, bool_and(pp.resolution_method = 'alias_auto') as alias_seul,
@@ -206,6 +212,11 @@ async function vueEnsembleBrute(f: Filtres): Promise<VueEnsemble> {
       requete<{ d: string | null }>(`select to_char(derniere_ingestion at time zone 'Europe/Paris', 'DD/MM/YYYY') as d from app_mise_a_jour`),
       q<Serie>(`select call_year as annee, funder_id, count(*)::int as n from proj
                 where call_year is not null group by 1, 2 order by 1, 2`),
+      q<Famille>(`select coalesce(regexp_replace(d.label, '\\s+(19|20)[0-9]{2}$', ''), 'Dispositif non publié') as famille,
+                  p.funder_id as groupe, p.call_year as annee, count(*)::int as n_projets,
+                  array_agg(distinct p.instrument_id) filter (where p.instrument_id is not null) as ids
+                from proj p left join app_dispositif d on d.instrument_id = p.instrument_id
+                group by 1, 2, 3 order by 1, 3`),
     ]);
   return {
     chiffres: chiffres[0],
@@ -217,12 +228,13 @@ async function vueEnsembleBrute(f: Filtres): Promise<VueEnsemble> {
     thematiques,
     noeuds,
     laboratoires,
+    familles: familles.map((x) => ({ ...x, ids: x.ids ?? [] })),
     methode: { ...methode[0], revue },
     miseAJour: maj[0]?.d ?? null,
   };
 }
 
-const vueEnsembleCache = unstable_cache((_cle: string, f: Filtres) => vueEnsembleBrute(f), ["vue-ensemble-v5"], CACHE);
+const vueEnsembleCache = unstable_cache((_cle: string, f: Filtres) => vueEnsembleBrute(f), ["vue-ensemble-v6"], CACHE);
 export const vueEnsemble = (f: Filtres) => vueEnsembleCache(cle(f), f);
 
 // ---------- Liste ----------

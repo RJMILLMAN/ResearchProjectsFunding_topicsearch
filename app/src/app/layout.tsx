@@ -2,6 +2,9 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import Nav from "@/components/Nav";
 import { MISE_A_JOUR } from "@/lib/data";
+import "@fontsource/open-sans/latin-400.css";
+import "@fontsource/open-sans/latin-600.css";
+import "@fontsource/open-sans/latin-700.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -26,7 +29,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <header className="site">
           <div className="wrap">
             <Link className="brand" href="/">
-              Projets de recherche financés
+              {/* Logo de l'Université Paris-Saclay, version blanche du gabarit institutionnel */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/marque/logo-upsaclay-blanc.png" alt="Université Paris-Saclay" width={120} height={54} />
+              <span>Projets de recherche financés</span>
             </Link>
             <Nav />
           </div>
@@ -36,6 +42,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </main>
         <footer className="site">
           <div className="wrap">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="logo-pied" src="/marque/logo-upsaclay-prune.png" alt="Université Paris-Saclay" width={110} height={50} />
             <span>
               Version de démonstration, mise à jour le {MISE_A_JOUR}. Données ouvertes de l&apos;ANR, de la Commission
               européenne (CORDIS) et du ministère chargé de la recherche (scanR, PCRI).

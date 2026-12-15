@@ -1,7 +1,7 @@
 // Aides d'affichage communes au tableau de bord et à la page Projets.
-import type { Courbe } from "@/components/Graphique";
-import { couleurFinanceur } from "./couleurs";
-import { estGrandEtablissement, type Filtres as TFiltres } from "./filtres";
+import type { Cellule, Courbe, Point } from "@/components/Graphique";
+import { AUTRE, couleurFinanceur, nomCourt } from "./couleurs";
+import { avec, estGrandEtablissement, type Filtres as TFiltres } from "./filtres";
 import type { OptionsAffichage, VueEnsemble } from "./requetes";
 
 export function libellePerimetre(f: TFiltres, o: OptionsAffichage) {
@@ -22,12 +22,109 @@ export function noteSource(f: TFiltres, o: OptionsAffichage, maj: string | null)
   } · Mise à jour : ${maj ?? "?"}`;
 }
 
-export function series(v: VueEnsemble, noms: Map<string, string>): Courbe[] {
-  const financeurs = [...new Set(v.series.map((s) => s.funder_id))];
-  return financeurs.map((fid) => ({
-    nom: noms.get(fid)?.replace(/\s*\(.*\)$/, "") ?? fid,
-    couleur: couleurFinanceur(fid),
-    points: v.series.filter((s) => s.funder_id === fid).map((s) => ({ x: s.annee, y: s.n })),
-  }));
+// Courbes par financeur : ANR, Commission européenne et Île-de-France ; INCa et Anses réunis en « Autres » (gris)
+export function series(v: VueEnsemble, _noms?: Map<string, string>): Courbe[] {
+  const principaux = ["ANR", "EC", "IDF"];
+  const out: Courbe[] = [];
+  for (const fid of principaux) {
+    const pts = v.series.filter((s) => s.funder_id === fid).map((s) => ({ x: s.annee, y: s.n }));
+    if (pts.length) out.push({ nom: nomCourt(fid), couleur: couleurFinanceur(fid), points: pts });
+  }
+  const autres = v.series.filter((s) => !principaux.includes(s.funder_id));
+  if (autres.length) {
+    const parAn = new Map<number, number>();
+    for (const s of autres) parAn.set(s.annee, (parAn.get(s.annee) ?? 0) + s.n);
+    const qui = [...new Set(autres.map((s) => nomCourt(s.funder_id)))].join(", ");
+    out.push({ nom: `Autres (${qui})`, couleur: AUTRE, points: [...parAn].map(([x, y]) => ({ x, y })) });
+  }
+  return out;
 }
 
+// ---------- Données des graphiques (tableau de bord, page Projets, exports) ----------
+
+export type Graphiques = {
+  annees: Point[];
+  pic: { annee: string; n: number } | null;
+  financeurs: Point[];
+  familles: Point[];
+  cellules: Cellule[];
+  themes: Point[];
+  notesThemes: Record<string, string>;
+  noeuds: Point[];
+  labos: Point[];
+};
+
+const nonClasse = (l: string) => /^non (class|renseign)/i.test(l);
+
+// base : chemin de la page où mènent les clics (« / » ou « /projets »)
+export function graphiques(v: VueEnsemble, f: TFiltres, base = "/"): Graphiques {
+  const lien = (m: Partial<TFiltres>) => `${base}${avec(f, m)}`;
+  const annees: Point[] = v.annees.map((l) => ({
+    cle: l.cle,
+    libelle: l.libelle,
+    valeur: l.n_projets,
+    href: lien({ debut: Number(l.cle), fin: Number(l.cle) }),
+  }));
+  const top = [...v.annees].sort((a, b) => b.n_projets - a.n_projets)[0];
+  const financeurs: Point[] = v.financeurs.map((l) => ({
+    cle: l.cle,
+    libelle: nomCourt(l.cle),
+    valeur: l.n_projets,
+    couleur: couleurFinanceur(l.cle),
+    href: lien({ financeur: [l.cle] }),
+  }));
+  // Familles de dispositifs (libellé sans année) : un clic filtre sur tous les dispositifs de la famille
+  const ids = new Map<string, Set<string>>();
+  for (const x of v.familles) {
+    const k = `${x.groupe}|${x.famille}`;
+    if (!ids.has(k)) ids.set(k, new Set());
+    for (const i of x.ids) ids.get(k)!.add(i);
+  }
+  const lienFamille = (k: string) => {
+    const s = [...(ids.get(k) ?? [])];
+    return s.length && s.length <= 20 ? lien({ dispositif: s }) : null;
+  };
+  const familles: Point[] = v.familles.map((x) => ({
+    cle: `${x.groupe}|${x.famille}`,
+    libelle: x.famille,
+    valeur: x.n_projets,
+    groupe: nomCourt(x.groupe),
+    href: lienFamille(`${x.groupe}|${x.famille}`),
+  }));
+  const cellules: Cellule[] = v.familles
+    .filter((x) => x.annee !== null)
+    .map((x) => ({
+      ligne: `${x.groupe}|${x.famille}`,
+      libelle: x.famille,
+      x: x.annee as number,
+      valeur: x.n_projets,
+      groupe: nomCourt(x.groupe),
+      href: lienFamille(`${x.groupe}|${x.famille}`),
+    }));
+  const themes: Point[] = v.thematiques
+    .filter((l) => !nonClasse(l.libelle))
+    .map((l) => ({ cle: l.cle, libelle: l.libelle, valeur: l.n_projets, groupe: nomCourt(l.groupe ?? "") }));
+  const sansTheme = new Map<string, number>();
+  for (const l of v.thematiques.filter((x) => nonClasse(x.libelle))) {
+    const g = nomCourt(l.groupe ?? "");
+    sansTheme.set(g, (sansTheme.get(g) ?? 0) + l.n_projets);
+  }
+  const notesThemes: Record<string, string> = {};
+  for (const [g, n] of sansTheme)
+    notesThemes[g] = `${new Intl.NumberFormat("fr-FR").format(n)} projet${n > 1 ? "s" : ""} de ce financeur sans thématique publiée, non représenté${n > 1 ? "s" : ""}.`;
+  const noeuds: Point[] = v.noeuds.map((l) => ({
+    cle: l.cle,
+    libelle: l.libelle,
+    valeur: l.n_projets,
+    groupe: l.groupe ?? null,
+    href: lien({ perimetre: [l.cle] }),
+  }));
+  const labos: Point[] = v.laboratoires.map((l) => ({
+    cle: l.cle,
+    libelle: l.libelle,
+    valeur: l.n_projets,
+    groupe: nomCourt(l.groupe ?? ""),
+    href: lien({ perimetre: [l.cle] }),
+  }));
+  return { annees, pic: top ? { annee: top.libelle, n: top.n_projets } : null, financeurs, familles, cellules, themes, notesThemes, noeuds, labos };
+}

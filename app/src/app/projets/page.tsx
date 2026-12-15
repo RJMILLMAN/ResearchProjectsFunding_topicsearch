@@ -4,15 +4,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import AssistantAVenir from "@/components/AssistantAVenir";
 import Filtres from "@/components/Filtres";
-import Graphique, { type Point } from "@/components/Graphique";
+import Graphique from "@/components/Graphique";
 import Info from "@/components/Info";
 import ListeProjets from "@/components/ListeProjets";
-import { couleurFinanceur } from "@/lib/couleurs";
 import { fmt } from "@/lib/data";
-import { avec, versQuery } from "@/lib/filtres";
+import { versQuery } from "@/lib/filtres";
 import { contexte, meur, pct, pluriel, raisonIndisponible, type SearchParams } from "@/lib/page";
 import { liste, PAR_PAGE, vueEnsemble } from "@/lib/requetes";
-import { NOTE_AIDE, noteSource, series } from "@/lib/vue";
+import { graphiques, NOTE_AIDE, noteSource, series } from "@/lib/vue";
 
 // Toujours rendue à la demande : les filtres sont dans l'adresse, les résultats de la base en cache une heure.
 export const dynamic = "force-dynamic";
@@ -43,19 +42,10 @@ export default async function Projets({ searchParams }: { searchParams: SearchPa
   }
   const c = v.chiffres;
   const source = noteSource(f, options, v.miseAJour);
-  const noms = new Map(options.financeurs.map((x) => [x.funder_id, x.name]));
   const pages = Math.max(1, Math.ceil(r.total / PAR_PAGE));
   const page = Math.min(f.page, pages);
   const lienPage = (n: number) => `/projets${versQuery({ ...f, page: n }, false)}`;
-  const pAnnees: Point[] = v.annees.map((l) => ({ cle: l.cle, libelle: l.libelle, valeur: l.n_projets }));
-  const pFinanceurs: Point[] = v.financeurs.map((l) => ({
-    cle: l.cle,
-    libelle: l.libelle,
-    valeur: l.n_projets,
-    couleur: couleurFinanceur(l.cle),
-    href: `/projets${avec(f, { financeur: [l.cle] })}`,
-  }));
-
+  const g = graphiques(v, f, "/projets");
   return (
     <div className="page-outils">
       <div className="principal">
@@ -101,20 +91,21 @@ export default async function Projets({ searchParams }: { searchParams: SearchPa
         {r.total > 0 && (
           <div className="grille">
             <Graphique
-              titre="Projets par année"
-              sousTitre="Projets de la sélection par année d'appel"
+              titre="Projets par année d'appel"
+              sousTitre={g.pic ? `Pic en ${g.pic.annee} : ${pluriel(g.pic.n, "projet")}` : undefined}
               source={source}
               types={["barres", "courbe"]}
-              points={pAnnees}
-              courbes={series(v, noms)}
+              points={g.annees}
+              courbes={series(v)}
               temporel
+              fichier="projets-par-annee"
             />
             <Graphique
-              titre="Financeurs"
-              sousTitre="Répartition des projets de la sélection"
+              titre="Répartition des projets par financeur"
               source={source}
               types={["anneau", "barres"]}
-              points={pFinanceurs}
+              points={g.financeurs}
+              fichier="projets-par-financeur"
             />
           </div>
         )}

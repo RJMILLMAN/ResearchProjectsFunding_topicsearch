@@ -81,6 +81,17 @@ Composant commun [`Graphique.tsx`](../app/src/components/Graphique.tsx), sur la 
 - **Couleurs** : prune de la charte (`#63003C`) pour une série ; une couleur fixe par financeur (ANR, Commission européenne, Île-de-France, INCa, ANSES) tirée de la palette catégorielle validée, qui ne change pas quand un filtre retire un financeur ([`couleurs.ts`](../app/src/lib/couleurs.ts)).
 - Infobulle au survol, légende dès deux séries, tableau des données (« Voir les données »), **export PNG** de chaque graphique avec titre, légende et source (M3.5).
 
+### Graphiques et charte (itération du 16/12/2026)
+
+Demande du porteur du 16/12/2026, sur le modèle [handicap_GEUPSaclay_2022-2026](../app/templates/README.md) (gabarit institutionnel, décembre 2026) :
+
+- **Lisibilité** : le graphique dessine à la largeur réelle de son conteneur (le texte garde sa taille) ; libellés repliés sur trois lignes au plus, jamais tronqués ; années étiquetées à pas régulier, la dernière toujours, sans chevauchement.
+- **Titre et message inversés** : titre descriptif (« Projets par année d'appel »), puis le message en prune (« Pic en 2022 : 604 projets »).
+- **Thématiques** : code du comité suivi de son nom (« CE20 · Biologie des animaux… »), sans les années du comité ; filtre Financeur (ANR par défaut) ; les projets sans thématique publiée sont donnés en note, pas en barre.
+- **Dispositifs** : libellés regroupés par famille, sans l'année d'appel (l'Appel à projets générique réunit AAPG 2014 à 2026) ; vue en barres ou en **bulles famille × année** ; un clic filtre sur tous les dispositifs de la famille.
+- **Réglages propres à chaque graphique** : type (évolution, colonnes, anneau, barres, bulles), filtre Financeur ou Échelle, nombre de lignes affichées, séries masquables d'un clic sur la légende ; **export PNG** (titre, message, légende, source) et **export CSV** (point-virgule, UTF-8 avec BOM pour Excel) des données affichées.
+- **Charte** : en-tête prune avec le logo blanc de l'Université, logo prune en pied de page, police Open Sans servie par l'application (paquet `@fontsource/open-sans`, aucun appel à un service de polices). Couleurs des financeurs tirées du gabarit ([`couleurs.ts`](../app/src/lib/couleurs.ts)) : ANR `#970357`, Commission européenne `#0E87C9`, Île-de-France `#E7007B` (contrôles de daltonisme passés deux à deux), INCa et Anses regroupés en « Autres » gris dans les courbes. La charte complète déposée sur Cirrus n'est pas accessible depuis la session (accès authentifié) : à joindre au dépôt si d'autres couleurs secondaires doivent être reprises.
+
 ## 5. Limites des données affichées dans l'interface
 
 | Limite (15/12/2026) | Où l'afficher | Effet sur les filtres |
