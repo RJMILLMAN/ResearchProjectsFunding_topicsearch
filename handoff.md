@@ -14,7 +14,7 @@ Vocation nationale (D-12) : chaque établissement définit son périmètre ; l'U
 |---|---|
 | M0 Cadrage | ✅ |
 | M1 Référentiels et modèle de données | ✅ clos le 14/12/2026 : schéma sur Neon `production` (16 tables, 3 vues) ; périmètre UPSACLAY (275 nœuds, 258 laboratoires) ; 26 financeurs et 7 alias de programme ; 16 institutions (SIREN, Paysage, ROR, PIC avec provenance) ; 559 dispositifs ANR et Horizon Europe. M1.6 reste ouverte, hors DoD |
-| **M2 Ingestion du lot 1 (actif)** | M2.1 à M2.6 et M2.8 faits, rejeu complet de l'ingestion vérifié le 15/12/2026 (chiffres identiques) ; reste M2.7 (rapport de couverture, laboratoires pilotes C2N, LSCE, I2BC, MICALIS) ; base : 44 648 projets, 296 500 participations, 4 542 projets dans le périmètre UPSACLAY, **698 Mo sur 1 Go** avec l'index de recherche |
+| **M2 Ingestion du lot 1 (actif)** | M2.1 à M2.8 faits ; [rapport de couverture](docs/rapport-couverture-lot1.md) le 15/12/2026 (laboratoires pilotes C2N, LSCE, I2BC, MICALIS entre 96,8 % et 99,0 %) ; **reste à la DoD de M2 : la commande unique qui reconstruit la base depuis zéro** ; base : 44 648 projets, 296 500 participations, **4 856 projets dans le périmètre UPSACLAY** (après D-31), environ 700 Mo sur 1 Go |
 | **M3 Tableau de bord (en parallèle, D-23)** | Page d'accueil en tableau de bord pour la DGSA, barre de filtres dans l'adresse, liste, fiche, export CSV, encart « Poser une question » ([`docs/tableau-de-bord.md`](docs/tableau-de-bord.md)) ; vues `app_*` et rôle `rpf_app_lecture` en place (migration 0002), page publique branchée et chiffres vérifiés le 15/12/2026 ; restent M3.5 (PNG), M3.7 (requêtes versionnées), M3.8 (réglette, calendrier) |
 | M4 à M9 | Non commencés |
 
@@ -33,7 +33,7 @@ Jalon actif : **M2**. Ordre proposé, guidé par le cas « handicap » :
 4. ✅ **M2.4 chargement en base** et **M2.8 archives** : premier chargement réel le 15/12/2026 (44 648 projets, 296 500 participations, 373 Mo sur 1 Go) ;
 5. ✅ **M2.5 dédoublonnage** (15/12/2026) : clé native, 10 doublons probables en revue, jeu de test figé ; **relancer `lot-1`** pour corriger les DOI CORDIS décalés ;
 6. ✅ **M2.6 rattachement** (15/12/2026) : identifiants exacts, D-21, D-25 et D-26 (alias, méthode CRISalid, à valider en V2) ; **4 542 projets dans le périmètre**, dont 177 (3,9 %) ne tiennent qu'à un alias ;
-7. M2.7, rapport de couverture, avec la couverture du thème handicap (D-17) et les financeurs privés sans source (D-16) ;
+7. ✅ **M2.7 rapport de couverture** (15/12/2026) : [`docs/rapport-couverture-lot1.md`](docs/rapport-couverture-lot1.md), `rpf rapport couverture` ; D-31 (successions RNSR) appliquée ;
 8. **M2.7** : laboratoires pilotes C2N, LSCE, I2BC, MICALIS ([journal 0038](journal/0038_2026-12-15_d-29-libelles-des-dispositifs-d-30-recherche-index.md)) ;
 9. **M3, page d'accueil en tableau de bord** ([journal 0035](journal/0035_2026-12-15_m3-tableau-de-bord-dgsa-barre-de-filtres-vues-app-.md)) : D-03, D-04, D-11, D-27 et D-28 décidées ; ensuite M3.7 (requête « handicap » versionnée, exemple DGSA « périmètre à 14 »), M3.5 et M3.8.
 

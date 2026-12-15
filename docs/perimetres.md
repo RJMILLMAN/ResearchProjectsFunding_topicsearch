@@ -148,16 +148,20 @@ Une participation résolue vers un établissement, sans laboratoire, se rattache
 
 ### Chiffres à restituer (tableau de bord, page Méthode, diapositive de méthode du PPT)
 
-Production, 15/12/2026, après le second chargement du lot 1 :
+Production, 15/12/2026, après le rattachement par succession (D-31). Détail et reproduction : [rapport de couverture du lot 1](rapport-couverture-lot1.md).
 
 | Indicateur | Valeur |
 |---|---|
-| Projets dans le périmètre UPSACLAY | **4 542** (ANR 3 807, Union européenne 576, DIM Île-de-France 145, INCa 11, ANSES 3) |
-| Participations rattachées | 6 582 : RNSR 4 512, Paysage 1 082, SIREN 123, alias 865 |
-| **Projets qui ne tiennent au périmètre que par un alias (à valider en V2)** | **177 (3,9 %)** ; 597 projets (13,1 %) ont au moins une participation rattachée par alias |
-| Projets qui ne tiennent au périmètre que par l'UVSQ ou l'Université d'Évry sans laboratoire (D-25) | 110 (191 avec au moins une telle participation) ; ex-ComUE : 23 projets |
-| En revue, organisme national sans laboratoire (D-21) | 8 819 participations, non comptées |
+| Projets dans le périmètre UPSACLAY | **4 856** (ANR 4 115, Union européenne 582, DIM Île-de-France 145, INCa 11, ANSES 3) |
+| Participations rattachées du périmètre | 7 016 : RNSR 4 512, Paysage 1 082, alias 865, succession RNSR 435, SIREN 122 |
+| **Projets qui ne tiennent au périmètre que par un alias (à valider en V2)** | **171 (3,5 %)** |
+| Projets qui ne tiennent au périmètre que par la succession d'un laboratoire fermé (D-31) | 314 (6,5 %) |
+| Projets qui ne tiennent au périmètre que par l'UVSQ ou l'Université d'Évry sans laboratoire (D-25) | 109 |
+| Centres d'organismes nationaux du site, à part (D-27) | 540 projets de plus |
+| En revue, organisme national sans laboratoire (D-21) | 8 816 participations, non comptées |
 | En revue, centre d'un organisme national sur le site (D-21, D-26) | 889 participations, non comptées |
+
+Mesures antérieures (avant D-31, 15/12/2026) : 4 542 projets, 177 par alias seul, 110 par l'UVSQ ou l'Université d'Évry seules ([journal 0034](../journal/0034_2026-12-15_d-25-et-d-26-appliquees-aliasing-methode-crisalid.md)).
 
 ## Identifiants de Paris-Saclay
 

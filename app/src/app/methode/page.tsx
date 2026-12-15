@@ -47,23 +47,27 @@ export default function Methode() {
           <tbody>
             <tr>
               <td>Projets dans le périmètre</td>
-              <td className="num">4 542</td>
+              <td className="num">4 856</td>
             </tr>
             <tr>
               <td>dont ANR / Union européenne / DIM Île-de-France / INCa / ANSES</td>
-              <td className="num">3 807 / 576 / 145 / 11 / 3</td>
+              <td className="num">4 115 / 582 / 145 / 11 / 3</td>
             </tr>
             <tr>
               <td>Projets qui ne tiennent au périmètre que par un rattachement par le nom (à valider)</td>
-              <td className="num">177 (3,9 %)</td>
+              <td className="num">171 (3,5 %)</td>
+            </tr>
+            <tr>
+              <td>Projets qui ne tiennent qu&apos;à la succession d&apos;un laboratoire fermé (historique du RNSR)</td>
+              <td className="num">314 (6,5 %)</td>
             </tr>
             <tr>
               <td>Projets qui ne tiennent qu&apos;à l&apos;UVSQ ou à l&apos;Université d&apos;Évry, sans laboratoire</td>
-              <td className="num">110</td>
+              <td className="num">109</td>
             </tr>
             <tr>
               <td>Participations d&apos;organismes nationaux sans laboratoire, non comptées</td>
-              <td className="num">8 819</td>
+              <td className="num">8 816</td>
             </tr>
             <tr>
               <td>Participations de centres d&apos;organismes nationaux du site, sans laboratoire, non comptées</td>
