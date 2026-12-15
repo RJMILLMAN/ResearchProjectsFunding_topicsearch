@@ -37,7 +37,9 @@ Prérequis à lever avant l'ingestion (décisions du 15/12/2026, [journal 0019](
 - **chargement des projets** (M2.4) : migration préalable (titre et résumé anglais, code partenaire dans la clé de `participation`), voir [`docs/modele-donnees.md`](docs/modele-donnees.md#staging-anr-m22) ;
 - **D-19** décidée le 15/12/2026 : complément AAPG (S60) appliqué au staging de S09 ;
 - **D-20** décidée le 15/12/2026 : données dérivées publiées sous ODbL, avec mention des producteurs ;
-- **D-21** (organismes nationaux sans laboratoire dans les projets européens) et **D-22** (titres et dates des projets européens par CORDIS) : proposées le 15/12/2026.
+- **D-21** décidée le 15/12/2026 : organismes nationaux sans laboratoire en `review_queue` avec motif, comptés à part, proportions et choix de méthode restitués dans le tableau de bord et le PPT ;
+- **D-22** décidée le 15/12/2026 : complément CORDIS (titres, dates) appliqué au staging PCRI ;
+- **D-09** décidée le 15/12/2026 : application publique (partagée avec la DGSA) à l'adresse https://projets-recherche-finances.vercel.app.
 
 Ensuite : D-02 et D-09, puis M3 (vue par périmètre, recherche plein texte M3.7, filtre de période M3.8).
 
@@ -74,7 +76,7 @@ Données et secrets :
 ## 6. Environnement de travail
 
 - **Base** : projet Neon `fr-research-funding-db`, branche `production`, PostgreSQL 18 (Francfort). Dans une session cloud, `neon login` est impossible (pas de navigateur) : passer par le connecteur MCP Neon (`run_sql`, `run_sql_transaction`, `prepare_database_migration` puis `complete_database_migration`).
-- **Vercel** : projet `research-projects-funding-topicsearch`, page d'attente statique ([`app/placeholder/`](app/placeholder/index.html)) jusqu'à M3.1 ; vérifier après chaque push que le déploiement est `READY`.
+- **Vercel** : projet `research-projects-funding-topicsearch`, adresse publique https://projets-recherche-finances.vercel.app (D-09) ; page d'attente statique ([`app/placeholder/`](app/placeholder/index.html)) jusqu'à M3.1 ; vérifier après chaque push que le déploiement est `READY`.
 - **Référentiel de périmètre** : `rpf referentiel perimetre` lit la table S56 depuis un clone local du dépôt privé OpenAlex-PartenairePrive (lecture seule, ne jamais le modifier) et le complément RNSR versionné ([`config/referentiels/`](config/referentiels/)).
 - **Réseau** : si un domaine manque ou coupe, le signaler au porteur et demander l'accès ; ne pas contourner.
 
@@ -85,13 +87,10 @@ Données et secrets :
 | D-02 | Plan Vercel et usage institutionnel | M3 |
 | D-03 | Unité de compte (projet ou participation) | M2.5, M3 |
 | D-04 | Montants affichés | M3 |
-| D-09 | Visibilité de l'application | M3 |
 | D-11 | Nomenclatures thématiques | M3.4, M6 |
 | D-10 | Licence du code (données : ODbL, D-20) | Publication |
-| D-21 | Organismes nationaux sans laboratoire (projets européens) | M2.6, M2.7 |
-| D-22 | Titres et dates des projets européens (CORDIS) | M2.4, M3.8 |
 
-Décidées le 14/12/2026 : D-07 (Open WebUI, Ollama, Ministral 3 14B par défaut, hébergement à confirmer avec la DSI), D-08 (modèle [`app/templates/modele_paris-saclay.pptx`](app/templates/modele_paris-saclay.pptx)), D-15 (Île-de-France seule jusqu'à M9), D-16 (manque privé documenté puis chiffré), D-17 (cas handicap), D-05 (depuis 2010 pour l'ANR, 2014 pour l'UE ; réglette et calendrier), D-18 (sources des opérateurs France 2030 au lot 3) ; le 15/12/2026 : D-19 (complément AAPG de data.anr.fr), D-20 (données dérivées sous ODbL). Détail et propositions par défaut : section 2 de [`todo-list.md`](todo-list.md). Ne jamais les trancher à la place du porteur.
+Décidées le 14/12/2026 : D-07 (Open WebUI, Ollama, Ministral 3 14B par défaut, hébergement à confirmer avec la DSI), D-08 (modèle [`app/templates/modele_paris-saclay.pptx`](app/templates/modele_paris-saclay.pptx)), D-15 (Île-de-France seule jusqu'à M9), D-16 (manque privé documenté puis chiffré), D-17 (cas handicap), D-05 (depuis 2010 pour l'ANR, 2014 pour l'UE ; réglette et calendrier), D-18 (sources des opérateurs France 2030 au lot 3) ; le 15/12/2026 : D-19 (complément AAPG de data.anr.fr), D-20 (données dérivées sous ODbL), D-21 (organismes nationaux), D-22 (complément CORDIS), D-09 (application publique). Détail et propositions par défaut : section 2 de [`todo-list.md`](todo-list.md). Ne jamais les trancher à la place du porteur.
 
 ## 8. Commandes
 

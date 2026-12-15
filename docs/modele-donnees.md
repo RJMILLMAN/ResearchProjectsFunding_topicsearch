@@ -105,8 +105,8 @@ Règles :
 - les lignes identiques d'un même projet (même entité, même structure, même rôle) sont réunies et leurs montants additionnés (2 247 réunions sur les quatre jeux).
 
 Constats pour la suite :
-- **organismes nationaux** (D-21) : sans RNSR, une participation du CNRS ou du CEA ne dit pas si un laboratoire de Paris-Saclay est impliqué ; 2 167 projets Horizon Europe et 3 127 projets Horizon 2020 sont dans ce cas, contre 337 et 175 reliés à un établissement du site ou à un laboratoire du périmètre ;
-- **titres et dates** (D-22) : aucun titre pour Horizon 2020, aucune date de début ou de fin ;
+- **organismes nationaux** (D-21, décidée : aucun rattachement automatique, motif en `review_queue`, compte à part et restitué dans le tableau de bord et le PPT) : sans RNSR, une participation du CNRS ou du CEA ne dit pas si un laboratoire de Paris-Saclay est impliqué ; 2 167 projets Horizon Europe et 3 127 projets Horizon 2020 sont dans ce cas, contre 337 et 175 reliés à un établissement du site ou à un laboratoire du périmètre ;
+- **titres et dates** (D-22, décidée) : la PCRI ne donne ni titre pour Horizon 2020, l'ERC et les MSCA, ni dates ; le complément CORDIS ([S27](sources.md#s27), `project.csv`) les ajoute sans remplacer une valeur de la PCRI : titres pour 35 387 projets Horizon 2020, 14 034 ERC et 20 648 MSCA ; dates pour 23 211 projets Horizon Europe (2 169 projets, surtout 2023-2026, absents de CORDIS au 27/11/2026) ; `rpf ingest --source S28` télécharge l'archive CORDIS nécessaire (`--complement`, `--sans-complement`) ;
 - dans S29, l'Université Paris-Sud n'apparaît pas sous son nom : la PCRI semble la publier sous « Université Paris-Saclay » (86 projets). À contrôler en M2.7 contre CORDIS.
 
 ## Correspondance avec les besoins du tableau de bord

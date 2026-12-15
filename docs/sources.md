@@ -430,7 +430,7 @@
 - Accès MCP : Indirect : Alien MCP (projets EC via OpenAIRE, alimenté par CORDA)
 - data.gouv.fr : n/a ; autre portail : data.europa.eu : cordis-eu-research-projects-under-horizon-europe-2021-2027, cordish2020projects, cordisfp7projects, cordisfp6projects, cordisref-data, named-graphs-from-eurio-knowledge-graph
 - Statut : Testé le 07/12/2026 ; priorité 1
-- Remarques : Source primaire UE. Les participants sont des entités juridiques (tutelles), pas des labos : le rattachement labo passe par HAL / scanR / OpenAlex.
+- Remarques : Source primaire UE. Les participants sont des entités juridiques (tutelles), pas des labos : le rattachement labo passe par HAL / scanR / OpenAlex. Fichier project.csv utilisé depuis le 15/12/2026 comme complément de S28 à S31 (D-22, pipeline/src/rpf/connectors/cordis.py) : titre, dates, coût total, DOI ; jointure 35 387 projets H2020 sur 35 462, 23 211 Horizon Europe sur 25 380 (manquent surtout des projets 2023-2026). Participants et résultats restent au lot 2.
 - Liens :
   - <https://cordis.europa.eu/datalab>
   - <https://cordis.europa.eu/datalab/sparql-endpoint>

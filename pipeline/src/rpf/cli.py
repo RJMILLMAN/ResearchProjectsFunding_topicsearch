@@ -124,6 +124,12 @@ def cmd_ingest(args: argparse.Namespace) -> None:
 
         s60 = Path(args.complement) if args.complement else anr_aapg.fetch_raw(Path(args.raw_dir))
         complement = anr_aapg.AapgComplement.load(s60)
+    elif args.source in ("S28", "S29", "S30", "S31") and not args.sans_complement:
+        from rpf.connectors import cordis
+
+        s27 = Path(args.complement) if args.complement else cordis.fetch_raw(
+            Path(args.raw_dir), cordis.NEEDED[args.source])
+        complement = cordis.CordisComplement.load(s27)
     out = Path(args.sortie) / args.source / raw_path.name
     out.mkdir(parents=True, exist_ok=True)
     with gzip.open(out / "projects.jsonl.gz", "wt", encoding="utf-8") as f:
@@ -132,7 +138,7 @@ def cmd_ingest(args: argparse.Namespace) -> None:
             f.write(rec.model_dump_json() + "\n")
     report = {"source_id": args.source, "brut": str(raw_path), "staging": str(out), **connector.stats,
               "codes_dispositif_inconnus": dict(connector.unknown_instruments.most_common(20)),
-              **({f"S60_{k}": v for k, v in complement.stats.items()} if complement else {})}
+              **({f"complement_{k}": v for k, v in complement.stats.items()} if complement else {})}
     (out / "rapport.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=1))
 
@@ -175,8 +181,8 @@ def main() -> None:
     g.add_argument("--raw-dir", default="data/raw", help="dossier des fichiers bruts (non versionné)")
     g.add_argument("--depuis", help="dossier brut déjà téléchargé : pas de téléchargement")
     g.add_argument("--sortie", default="data/staging")
-    g.add_argument("--complement", help="S09 : dossier S60 (AAPG, D-19) déjà téléchargé")
-    g.add_argument("--sans-complement", action="store_true", help="S09 : ne pas appliquer le complément S60")
+    g.add_argument("--complement", help="dossier du complément déjà téléchargé (S60 pour S09, S27 pour S28 à S31)")
+    g.add_argument("--sans-complement", action="store_true", help="ne pas appliquer le complément (S60 ou S27)")
     g.set_defaults(func=cmd_ingest)
     for name in ("dedup", "link", "coverage"):
         q = sub.add_parser(name, help="(M2) non implémenté")

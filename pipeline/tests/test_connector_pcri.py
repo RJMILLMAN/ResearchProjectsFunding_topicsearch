@@ -89,3 +89,30 @@ def test_h2020_parts_and_fetch(tmp_path):
            "fr-esr-h2020-projects-entities/exports/parquet")
     target = H2020Connector(tmp_path / "raw", seed=SEED).fetch_raw(http_get={url: b"PAR1"}.__getitem__)
     assert json.loads((target / "manifest.json").read_text())["files"]["participations"]["bytes"] == 4
+
+
+def test_cordis_complement_fills_title_dates_without_overwriting(tmp_path):
+    import io
+    import zipfile
+
+    from rpf.connectors.cordis import ARCHIVES, URL, CordisComplement, fetch_raw
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("project.csv", "﻿id;title;startDate;endDate;totalCost;grantDoi\n"
+                   "694512;An ERC title;2016-01-01;2020-12-31;2500000,5;10.3030/694512\n")
+    url = URL.format(ARCHIVES["H2020"])
+    s27 = fetch_raw(tmp_path / "raw", ("H2020",), http_get={url: buf.getvalue()}.__getitem__)
+    comp = CordisComplement.load(s27)
+    rows = [{"framework": "Horizon 2020", "project_id": 694512, "call_year": 2015, "destination_code": "ADG",
+             "entities_name": "Université Paris-Saclay", "entities_id": "G2qA7", "entities_id_source": "paysage",
+             "role_entity": "PI", "funding_project": 2500000.0, "country_name_fr": "France"},
+            {"framework": "Horizon 2020", "project_id": 700000, "call_year": 2015, "title_project": "PCRI title",
+             "entities_name": "X", "role_entity": "PI", "country_name_fr": "France"}]
+    d = _write(tmp_path, "S30", "fr-esr-erc-projects-entities", rows)
+    recs = {r.source_record_id: r for r in ErcConnector(tmp_path / "raw", seed=SEED).to_staging(d, comp)}
+    r = recs["694512"]
+    assert r.title == "An ERC title" and str(r.start_date) == "2016-01-01" and str(r.end_date) == "2020-12-31"
+    assert r.total_cost == 2500000.5 and r.grant_doi == "10.3030/694512"
+    assert recs["700000"].title == "PCRI title" and recs["700000"].start_date is None
+    assert comp.stats["titres_ajoutes"] == 1 and comp.stats["projets_absents"] == 1

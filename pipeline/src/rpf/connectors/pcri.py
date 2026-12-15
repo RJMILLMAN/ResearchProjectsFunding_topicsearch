@@ -12,7 +12,8 @@ Catalogue : ../../../../docs/sources.md#s28
 - Participants : les lignes identiques (même entité, même structure, même rôle) sont réunies et leurs montants
   additionnés ; la PCRI publie ainsi plusieurs établissements sous un libellé commun (« CERCA Institution »).
   Aucune colonne nominative dans ces jeux.
-- Pas de dates de début et de fin, pas de titre pour Horizon 2020 et l'ERC : voir le journal 0023.
+- Pas de dates de début et de fin, pas de titre pour Horizon 2020, l'ERC et les MSCA : complément CORDIS (S27, D-22),
+  appliqué par to_staging quand il est fourni.
 """
 from __future__ import annotations
 
@@ -134,7 +135,8 @@ class PcriConnector(Connector):
         )
         return key, part, amount
 
-    def to_staging(self, raw_path: Path) -> Iterable[ProjectRecord]:
+    def to_staging(self, raw_path: Path, complement=None) -> Iterable[ProjectRecord]:
+        """complement : CordisComplement (S27, D-22) pour le titre, les dates, le coût total et le DOI."""
         projects: dict[str, list[dict]] = {}
         for r in self._rows(raw_path):
             pid = _text(r.get("project_id"))
@@ -180,7 +182,7 @@ class PcriConnector(Connector):
             self.stats["projets"] += 1
             self.stats[f"statut_{(_text(first.get('status_code')) or 'inconnu').lower()}"] += 1
             self.stats["projets_avec_participant_fr"] += any(p.country == "France" for p in participants.values())
-            yield ProjectRecord(
+            rec = ProjectRecord(
                 source_id=self.source_id, source_record_id=pid, funder_id="EC", grant_id_raw=pid,
                 acronym=_text(first.get("acronym")), title=_text(first.get("title_project")),
                 abstract=_text(first.get("abstract")), language="en",
@@ -189,6 +191,7 @@ class PcriConnector(Connector):
                 keywords=_keywords(first.get("free_keywords")), funder_classification=classification,
                 participants=list(participants.values()),
             )
+            yield complement.apply(rec) if complement is not None else rec
 
 
 class HorizonEuropeConnector(PcriConnector):

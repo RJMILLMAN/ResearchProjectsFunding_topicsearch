@@ -632,7 +632,7 @@ sources:
   licence: CC-BY 4.0
   statut_verification: Testé le 07/12/2026
   priorite: 1
-  remarques: 'Source primaire UE. Les participants sont des entités juridiques (tutelles), pas des labos : le rattachement labo passe par HAL / scanR / OpenAlex.'
+  remarques: "Source primaire UE. Les participants sont des entités juridiques (tutelles), pas des labos : le rattachement labo passe par HAL / scanR / OpenAlex. Fichier project.csv utilisé depuis le 15/12/2026 comme complément de S28 à S31 (D-22, pipeline/src/rpf/connectors/cordis.py) : titre, dates, coût total, DOI ; jointure 35 387 projets H2020 sur 35 462, 23 211 Horizon Europe sur 25 380 (manquent surtout des projets 2023-2026). Participants et résultats restent au lot 2."
   lot: lot-2
   urls:
   - https://cordis.europa.eu/datalab
