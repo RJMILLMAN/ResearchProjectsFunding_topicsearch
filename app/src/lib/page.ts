@@ -34,8 +34,12 @@ export const meur = (x: number | null | undefined) =>
 export const eur = (x: number | null | undefined) =>
   x == null ? "non publiée" : `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(x)} €`;
 
-export const pct = (n: number, d: number) =>
-  d === 0 ? "0 %" : `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format((100 * n) / d)} %`;
+// Une décimale sous 10 % (177 projets sur 4 542 : « 3,9 % », comme dans docs/perimetres.md), entier au-delà
+export const pct = (n: number, d: number) => {
+  if (d === 0) return "0 %";
+  const v = (100 * n) / d;
+  return `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: v < 10 ? 1 : 0 }).format(v)} %`;
+};
 
 export const pluriel = (n: number, mot: string, motPluriel = `${mot}s`) =>
   `${new Intl.NumberFormat("fr-FR").format(n)} ${n > 1 ? motPluriel : mot}`;
