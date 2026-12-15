@@ -43,4 +43,5 @@ Pour en créer une : `python scripts/new_journal_entry.py "titre court"` (voir [
 | [0026](journal/0026_2026-12-15_m3-1-iteration-1-de-l-application-next-js.md) | 2026-12-15 | M3.1 itération 1 de l'application Next.js |
 | [0027](journal/0027_2026-12-15_application-tableau-de-la-page-methode-lisible.md) | 2026-12-15 | Application : tableau de la page Méthode lisible |
 | [0028](journal/0028_2026-12-15_m2-4-chargement-en-base-et-archives-brutes-m2-8.md) | 2026-12-15 | M2.4 chargement en base et archives brutes (M2.8) |
+| [0029](journal/0029_2026-12-15_d-24-validee-et-procedure-de-chargement-complet.md) | 2026-12-15 | D-24 validée et procédure de chargement complet |
 <!-- nouvelles entrées au-dessus de cette ligne -->

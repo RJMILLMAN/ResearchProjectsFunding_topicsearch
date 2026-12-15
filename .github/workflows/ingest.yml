@@ -13,6 +13,13 @@ on:
           - controle-connexion
           - ingestion
         default: controle-connexion
+      projets_ue:
+        description: "Projets européens : france (D-24, défaut) ; tous (base complète, offre Neon payante : docs/chargement-complet.md)"
+        type: choice
+        options:
+          - france
+          - tous
+        default: france
       source:
         description: "Ingestion seulement : lot-1 (toutes les sources du lot 1) ou un ID de source (S01, S09, S10, S28 à S31)"
         required: false
@@ -64,4 +71,9 @@ jobs:
           echo "TAG=$TAG" >> "$GITHUB_ENV"
       - name: Chargement en base (M2.4)
         if: ${{ github.event.inputs.action == 'ingestion' }}
-        run: for s in $SOURCES; do rpf load --source "$s" --version "$TAG"; done
+        env:
+          PROJETS_UE: ${{ github.event.inputs.projets_ue }}
+        run: |
+          OPTION=""
+          if [ "$PROJETS_UE" = "tous" ]; then OPTION="--tous-les-projets-ue"; fi
+          for s in $SOURCES; do rpf load --source "$s" --version "$TAG" $OPTION; done
