@@ -1,0 +1,59 @@
+# Grammaire des questions de l'encart « Poser une question » (M3, docs/tableau-de-bord.md, section 6).
+#
+# Sans modèle de langage : une question est une phrase à trous, chaque trou est un filtre de la barre commune,
+# donc un paramètre de l'adresse de la page. Une réponse se vérifie en rouvrant le lien.
+# Préparation de M8 (D-28, 15/12/2026 : Open WebUI séparé) : le serveur MCP en lecture seule (M8.1 bis) exposera
+# les mêmes intentions avec les mêmes paramètres, et le modèle n'aura qu'à remplir les mêmes trous.
+# Toute modification passe par le journal. Repris dans app/data/referentiels.json par scripts/build_app_data.py.
+
+version: 1
+
+intentions:
+  - code: lister_projets
+    page: /projets
+    phrase: "Combien de projets {financeur} {dispositif} {type}, pour {perimetre}, de {debut} à {fin}, où le périmètre est {role}, {q} ?"
+    resultat: "Nombre de projets distincts (D-03), participations du périmètre à côté, puis la liste."
+
+trous:
+  - parametre: financeur
+    libelle: "financés par"
+    valeurs: referentiel des financeurs (app_financeur)
+    defaut: tous
+  - parametre: dispositif
+    libelle: "au titre de"
+    valeurs: dispositifs et programmes présents en base (app_dispositif, app_projet)
+    defaut: tous
+  - parametre: type
+    libelle: "de type"
+    valeurs: instrument fin publié (PRC, JCJC, StG...)
+    defaut: tous
+  - parametre: perimetre
+    libelle: "pour"
+    valeurs: nœuds de périmètre de l'établissement (app_noeud) ou échelle entière (GE, PE, ETAB, LABO)
+    defaut: GE
+  - parametre: debut
+    libelle: "de"
+    valeurs: année d'appel ou d'édition, 2010 au plus tôt (D-05)
+    defaut: 2010
+  - parametre: fin
+    libelle: "à"
+    valeurs: année d'appel ou d'édition
+    defaut: aucune
+  - parametre: role
+    libelle: "où le périmètre est"
+    valeurs: [coordinateur, partenaire, entite_affiliee, partenaire_associe]
+    defaut: tous
+  - parametre: q
+    libelle: "portant sur"
+    valeurs: mots cherchés dans le titre, l'acronyme et le résumé (recherche plein texte de PostgreSQL)
+    defaut: aucun
+
+exemples:
+  - question: "Combien de projets ANR coordonnés par le périmètre depuis 2020 ?"
+    parametres: {financeur: ANR, role: coordinateur, debut: "2020"}
+  - question: "Combien de projets Horizon Europe pour CentraleSupélec ?"
+    parametres: {dispositif: "EC:HE", perimetre: ETAB-CENTRALESUPELEC}
+  - question: "Projets de recherche liés au handicap pour le périmètre à 14, de 2022 à 2026"
+    parametres: {perimetre: GE, debut: "2022", fin: "2026", requete: handicap}
+    disponible: false
+    remarque: "Requête versionnée config/requetes/handicap.yaml (D-17), servie par M3.7. Périmètre à 14 (D-27) : le grand établissement, centres des organismes nationaux du site comptés à part."

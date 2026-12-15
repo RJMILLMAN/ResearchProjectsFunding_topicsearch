@@ -1,0 +1,298 @@
+// Requêtes du tableau de bord sur les vues app_* (migration 0002). Toutes paramétrées, toutes filtrées par la barre commune.
+// Unité de compte (D-03, 15/12/2026) : projets distincts en tête, participations du périmètre à côté.
+// Montant (D-04, 15/12/2026) : aide reçue par les participations du périmètre, avec son taux de couverture.
+// Périmètre à 14 (D-27, 15/12/2026) : le grand établissement, centres des organismes nationaux du site comptés à part.
+import { unstable_cache } from "next/cache";
+import { requete } from "./db";
+import { ROLES, type Filtres, type Options } from "./filtres";
+
+export const ETAB = "UPSACLAY"; // seul établissement chargé avant M9 (D-12)
+const CACHE = { revalidate: 3600 }; // données modifiées seulement à l'ingestion
+
+// $1 établissement, $2 périmètre (échelle ou nœud), $3 rôles, $4 début, $5 fin, $6 financeurs, $7 dispositifs, $8 types, $9 texte
+const FILTRE_PROJET = `
+  ($4::int is null or p.call_year >= $4) and ($5::int is null or p.call_year <= $5)
+  and ($6::text[] is null or p.funder_id = any($6::text[]))
+  and ($7::text[] is null or p.instrument_id = any($7::text[]) or p.instrument_parent_id = any($7::text[]))
+  and ($8::text[] is null or p.instrument_detail = any($8::text[]))
+  and ($9::text is null or to_tsvector('french', concat_ws(' ', p.acronym, p.title, p.title_en, p.abstract, p.abstract_en))
+                           @@ websearch_to_tsquery('french', $9::text))`;
+
+const SELECTION = `
+with part as (
+  select pp.project_id, pp.participation_id, pp.role, pp.funded_amount, pp.resolution_method, pp.node_code, pp.scale_code
+  from app_participation_perimetre pp
+  where pp.establishment_code = $1 and (pp.scale_code = $2 or pp.node_code = $2)
+    and ($3::text[] is null or pp.role = any($3::text[]))
+),
+proj as (
+  select p.* from app_projet p
+  where p.project_id in (select project_id from part) and ${FILTRE_PROJET}
+),
+partsel as (
+  select distinct participation_id, project_id, role, funded_amount from part where project_id in (select project_id from proj)
+)`;
+
+const vide = (a: string[]) => (a.length ? a : null);
+
+function parametres(f: Filtres): unknown[] {
+  return [
+    ETAB,
+    f.perimetre,
+    vide(f.role.map((r) => ROLES[r])),
+    f.debut,
+    f.fin,
+    vide(f.financeur),
+    vide(f.dispositif),
+    vide(f.type),
+    f.q || null,
+  ];
+}
+
+// Clé de cache : les filtres sans la page
+const cle = (f: Filtres) => JSON.stringify({ ...f, page: 0 });
+
+// ---------- Options de la barre de filtres ----------
+
+export type Noeud = { node_code: string; scale_code: string; scale_label: string; sort_order: number; label: string };
+export type OptionDispositif = { id: string; label: string; programme: string | null; niveau: "programme" | "dispositif" };
+export type OptionsAffichage = {
+  noeuds: Noeud[];
+  financeurs: { funder_id: string; name: string }[];
+  dispositifs: OptionDispositif[];
+  types: string[];
+};
+
+export const optionsAffichage = unstable_cache(
+  async (): Promise<OptionsAffichage> => {
+    const [noeuds, financeurs, dispositifs, types] = await Promise.all([
+      requete<Noeud>(
+        `select node_code, scale_code, scale_label, sort_order, label from app_noeud
+         where establishment_code = $1 order by sort_order, scale_code, label`,
+        [ETAB],
+      ),
+      requete<{ funder_id: string; name: string }>(
+        `select f.funder_id, f.name from app_financeur f
+         where f.funder_id in (select distinct funder_id from app_projet) order by f.name`,
+      ),
+      requete<OptionDispositif>(
+        `with utilises as (
+           select distinct instrument_id as id from app_projet where instrument_id is not null
+           union select distinct instrument_parent_id from app_projet where instrument_parent_id is not null)
+         select d.instrument_id as id, d.label, d.programme,
+                case when d.parent_id is null or d.instrument_id in (select instrument_parent_id from app_projet) then 'programme' else 'dispositif' end as niveau
+         from app_dispositif d join utilises u on u.id = d.instrument_id
+         order by d.programme nulls last, niveau desc, d.label`,
+      ),
+      requete<{ t: string }>(
+        `select distinct instrument_detail as t from app_projet where instrument_detail is not null order by 1`,
+      ),
+    ]);
+    return { noeuds, financeurs, dispositifs, types: types.map((r) => r.t) };
+  },
+  ["options-v1"],
+  CACHE,
+);
+
+export function versOptions(o: OptionsAffichage): Options {
+  const scales = new Set(o.noeuds.map((n) => n.scale_code));
+  return {
+    perimetres: new Set([...scales, ...o.noeuds.map((n) => n.node_code)]),
+    financeurs: new Set(o.financeurs.map((x) => x.funder_id)),
+    dispositifs: new Set(o.dispositifs.map((x) => x.id)),
+    types: new Set(o.types),
+  };
+}
+
+// ---------- Vue d'ensemble ----------
+
+export type Chiffres = {
+  n_projets: number;
+  n_participations: number;
+  aide_recue: number | null;
+  n_part_aide: number;
+  n_financeurs: number;
+  n_dispositifs: number;
+};
+export type Ligne = { cle: string; libelle: string; groupe?: string | null; n_projets: number; n_participations?: number; aide?: number | null; n_aide?: number };
+export type VueEnsemble = {
+  chiffres: Chiffres;
+  centres: number | null;
+  annees: Ligne[];
+  financeurs: Ligne[];
+  dispositifs: Ligne[];
+  thematiques: Ligne[];
+  noeuds: Ligne[];
+  laboratoires: Ligne[];
+  methode: { alias_seul: number; ua_seule: number; revue: { motif: string; n_participations: number; n_projets: number }[] };
+  miseAJour: string | null;
+};
+
+async function vueEnsembleBrute(f: Filtres): Promise<VueEnsemble> {
+  const p = parametres(f);
+  const q = <T>(sql: string) => requete<T>(`${SELECTION} ${sql}`, p);
+  const [chiffres, centres, annees, financeurs, dispositifs, thematiques, noeuds, laboratoires, methode, revue, maj] =
+    await Promise.all([
+      q<Chiffres>(`select (select count(*) from proj)::int as n_projets,
+                          (select count(*) from partsel)::int as n_participations,
+                          (select sum(funded_amount)::float8 from partsel) as aide_recue,
+                          (select count(funded_amount) from partsel)::int as n_part_aide,
+                          (select count(distinct funder_id) from proj)::int as n_financeurs,
+                          (select count(distinct instrument_id) from proj)::int as n_dispositifs`),
+      f.perimetre === "GE"
+        ? q<{ n: number }>(`select count(distinct cs.project_id)::int as n
+             from app_centre_site cs join app_projet p on p.project_id = cs.project_id
+             where cs.establishment_code = $1 and ($3::text[] is null or cs.role = any($3::text[]))
+               and cs.project_id not in (select project_id from proj) and ${FILTRE_PROJET}`)
+        : Promise.resolve(null),
+      q<Ligne>(`select call_year::text as cle, call_year::text as libelle, count(*)::int as n_projets
+                from proj where call_year is not null group by 1 order by 1`),
+      q<Ligne>(`select p.funder_id as cle, coalesce(fi.name, p.funder_id) as libelle, count(distinct p.project_id)::int as n_projets,
+                  (select count(*) from partsel s join proj p2 on p2.project_id = s.project_id where p2.funder_id = p.funder_id)::int as n_participations,
+                  (select sum(s.funded_amount) from partsel s join proj p2 on p2.project_id = s.project_id where p2.funder_id = p.funder_id)::float8 as aide,
+                  (select count(s.funded_amount) from partsel s join proj p2 on p2.project_id = s.project_id where p2.funder_id = p.funder_id)::int as n_aide
+                from proj p left join app_financeur fi on fi.funder_id = p.funder_id
+                group by p.funder_id, fi.name order by 3 desc`),
+      q<Ligne>(`select coalesce(p.instrument_id, '') as cle, coalesce(d.label, 'Dispositif non publié') as libelle,
+                  coalesce(d.programme, fi.name, p.funder_id) as groupe, count(*)::int as n_projets
+                from proj p left join app_dispositif d on d.instrument_id = p.instrument_id
+                left join app_financeur fi on fi.funder_id = p.funder_id
+                group by 1, 2, 3 order by 4 desc, 2 limit 15`),
+      q<Ligne>(`select coalesce(c.classe, '') as cle, coalesce(rtrim(c.classe, '*'), 'Non classé') as libelle,
+                  coalesce(fi.name, p.funder_id) as groupe, count(distinct p.project_id)::int as n_projets
+                from proj p left join lateral unnest(p.funder_classification) as c(classe) on true
+                left join app_financeur fi on fi.funder_id = p.funder_id
+                group by 1, 2, 3 order by 4 desc, 2 limit 20`),
+      q<Ligne>(`select n.node_code as cle, n.label as libelle, n.scale_label as groupe, count(distinct pp.project_id)::int as n_projets
+                from app_participation_perimetre pp join app_noeud n
+                  on n.establishment_code = pp.establishment_code and n.node_code = pp.node_code
+                where pp.establishment_code = $1 and pp.scale_code in ('GE', 'PE', 'ETAB')
+                  and pp.project_id in (select project_id from proj)
+                  and ($3::text[] is null or pp.role = any($3::text[]))
+                group by n.node_code, n.label, n.scale_label, n.sort_order order by n.sort_order, 4 desc`),
+      q<Ligne>(`select n.node_code as cle, n.label as libelle, count(distinct pp.project_id)::int as n_projets
+                from app_participation_perimetre pp join app_noeud n
+                  on n.establishment_code = pp.establishment_code and n.node_code = pp.node_code
+                where pp.establishment_code = $1 and pp.scale_code = 'LABO'
+                  and pp.project_id in (select project_id from proj)
+                  and ($3::text[] is null or pp.role = any($3::text[]))
+                group by 1, 2 order by 3 desc, 2 limit 10`),
+      q<{ alias_seul: number; ua_seule: number }>(`select
+                  count(*) filter (where alias_seul)::int as alias_seul, count(*) filter (where ua_seule)::int as ua_seule
+                from (select pp.project_id, bool_and(pp.resolution_method = 'alias_auto') as alias_seul,
+                             bool_and(pp.node_code = 'GE-UNIVERSITES-ASSOCIEES') as ua_seule
+                      from app_participation_perimetre pp
+                      where pp.establishment_code = $1 and pp.scale_code = 'GE' and pp.project_id in (select project_id from proj)
+                      group by 1) g`),
+      requete<{ motif: string; n_participations: number; n_projets: number }>(
+        `select motif, n_participations::int, n_projets::int from app_revue_compte order by motif`,
+      ),
+      requete<{ d: string | null }>(`select to_char(derniere_ingestion at time zone 'Europe/Paris', 'DD/MM/YYYY') as d from app_mise_a_jour`),
+    ]);
+  return {
+    chiffres: chiffres[0],
+    centres: centres ? centres[0].n : null,
+    annees,
+    financeurs,
+    dispositifs,
+    thematiques,
+    noeuds,
+    laboratoires,
+    methode: { ...methode[0], revue },
+    miseAJour: maj[0]?.d ?? null,
+  };
+}
+
+const vueEnsembleCache = unstable_cache((_cle: string, f: Filtres) => vueEnsembleBrute(f), ["vue-ensemble-v1"], CACHE);
+export const vueEnsemble = (f: Filtres) => vueEnsembleCache(cle(f), f);
+
+// ---------- Liste ----------
+
+export const PAR_PAGE = 50;
+
+export type LigneProjet = {
+  project_id: string;
+  acronym: string | null;
+  title: string | null;
+  funder_id: string;
+  dispositif: string | null;
+  instrument_detail: string | null;
+  call_year: number | null;
+  roles: string;
+  aide_recue: number | null;
+};
+
+const COLONNES_LISTE = `p.project_id, p.acronym, p.title, p.funder_id, d.label as dispositif, p.instrument_detail, p.call_year,
+  (select string_agg(distinct s.role, ', ') from partsel s where s.project_id = p.project_id) as roles,
+  (select sum(s.funded_amount)::float8 from partsel s where s.project_id = p.project_id) as aide_recue`;
+
+async function listeBrute(f: Filtres, page: number) {
+  const p = parametres(f);
+  const [lignes, total] = await Promise.all([
+    requete<LigneProjet>(
+      `${SELECTION} select ${COLONNES_LISTE} from proj p left join app_dispositif d on d.instrument_id = p.instrument_id
+       order by p.call_year desc nulls last, p.project_id limit ${PAR_PAGE} offset $10`,
+      [...p, (page - 1) * PAR_PAGE],
+    ),
+    requete<{ n: number }>(`${SELECTION} select count(*)::int as n from proj`, p),
+  ]);
+  return { lignes, total: total[0].n };
+}
+
+const listeCache = unstable_cache((_cle: string, f: Filtres, page: number) => listeBrute(f, page), ["liste-v1"], CACHE);
+export const liste = (f: Filtres) => listeCache(cle(f), f, f.page);
+
+export const EXPORT_MAX = 10000;
+export async function listeExport(f: Filtres): Promise<LigneProjet[]> {
+  return requete<LigneProjet>(
+    `${SELECTION} select ${COLONNES_LISTE} from proj p left join app_dispositif d on d.instrument_id = p.instrument_id
+     order by p.call_year desc nulls last, p.project_id limit ${EXPORT_MAX}`,
+    parametres(f),
+  );
+}
+
+// ---------- Fiche projet ----------
+
+export type Fiche = {
+  projet: {
+    project_id: string; funder_id: string; financeur: string | null; acronym: string | null; title: string | null; title_en: string | null;
+    abstract: string | null; dispositif: string | null; programme: string | null; instrument_detail: string | null;
+    call_year: number | null; start_date: string | null; end_date: string | null; aide_totale: number | null; cout_total: number | null;
+    grant_doi: string | null; funder_classification: string[] | null;
+  };
+  participations: { organisation: string; role: string | null; funded_amount: number | null; perimetre: boolean; source_ids: string[] | null }[];
+  sources: { source_id: string; source_record_id: string; fetched_at: string }[];
+  centre: boolean;
+};
+
+async function ficheBrute(id: string): Promise<Fiche | null> {
+  const [projet, participations, sources, centre] = await Promise.all([
+    requete<Fiche["projet"]>(
+      `select p.project_id, p.funder_id, fi.name as financeur, p.acronym, p.title, p.title_en, p.abstract,
+              d.label as dispositif, d.programme, p.instrument_detail, p.call_year,
+              to_char(p.start_date, 'DD/MM/YYYY') as start_date, to_char(p.end_date, 'DD/MM/YYYY') as end_date,
+              p.aide_totale::float8 as aide_totale, p.cout_total::float8 as cout_total, p.grant_doi, p.funder_classification
+       from app_projet p left join app_dispositif d on d.instrument_id = p.instrument_id
+       left join app_financeur fi on fi.funder_id = p.funder_id where p.project_id = $1`,
+      [id],
+    ),
+    requete<Fiche["participations"][number]>(
+      `select a.organisation, a.role, a.funded_amount::float8 as funded_amount, a.source_ids,
+              exists (select 1 from app_participation_perimetre pp where pp.participation_id = a.participation_id
+                      and pp.establishment_code = $2) as perimetre
+       from app_participation a where a.project_id = $1
+       order by perimetre desc, a.role = 'coordinateur' desc, a.organisation`,
+      [id, ETAB],
+    ),
+    requete<Fiche["sources"][number]>(
+      `select source_id, source_record_id, to_char(fetched_at, 'DD/MM/YYYY') as fetched_at
+       from app_source_projet where project_id = $1 order by source_id`,
+      [id],
+    ),
+    requete<{ c: boolean }>(`select exists (select 1 from app_centre_site where project_id = $1 and establishment_code = $2) as c`, [id, ETAB]),
+  ]);
+  if (!projet[0]) return null;
+  return { projet: projet[0], participations, sources, centre: centre[0].c };
+}
+
+export const fiche = unstable_cache(ficheBrute, ["fiche-v1"], CACHE);

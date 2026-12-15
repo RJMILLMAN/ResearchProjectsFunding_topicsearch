@@ -49,6 +49,8 @@ jobs:
           cache-dependency-path: app/package-lock.json
       - name: Installer
         run: npm ci
+      - name: Tester la barre de filtres
+        run: npm test
       - name: Construire l'application
         run: npx next build
         env:

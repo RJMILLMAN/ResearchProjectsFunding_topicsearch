@@ -1,7 +1,7 @@
 """Données de l'application (M3, itération 1) : extraits publics des référentiels versionnés, au format JSON.
 
 Sorties : app/data/referentiels.json. Lit seulement des fichiers publics du dépôt (catalogue des sources, financeurs,
-dispositifs) : aucune donnée privée (S56, S57) ni nominative.
+dispositifs, grammaire des questions) : aucune donnée privée (S56, S57) ni nominative.
 Le test pipeline/tests/test_app_data.py vérifie que le fichier versionné est à jour.
 
 Usage : python scripts/build_app_data.py [--verifier]
@@ -66,8 +66,16 @@ def financeurs() -> list[dict]:
 
 
 
+def questions() -> dict:
+    """Grammaire de l'encart « Poser une question » (config/questions.yaml), sans les commentaires."""
+    data = yaml.safe_load((ROOT / "config" / "questions.yaml").read_text(encoding="utf-8"))
+    return {"version": data["version"], "intentions": data["intentions"],
+            "trous": [{"parametre": t["parametre"], "libelle": t["libelle"]} for t in data["trous"]],
+            "exemples": data["exemples"]}
+
+
 def build() -> dict:
-    return {"sources": sources(), "dispositifs": dispositifs(), "financeurs": financeurs()}
+    return {"sources": sources(), "dispositifs": dispositifs(), "financeurs": financeurs(), "questions": questions()}
 
 
 def main() -> None:

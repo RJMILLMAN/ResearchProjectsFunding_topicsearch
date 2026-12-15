@@ -1,39 +1,35 @@
 # Application : tableau de bord (Next.js sur Vercel)
 
-Statut : **itération 1 en ligne** (M3, commencé en parallèle de M2 par D-23, 15/12/2026), à l'adresse publique https://projets-recherche-finances.vercel.app (D-09).
+Statut : **tableau de bord en ligne** (M3, en parallèle de M2 par D-23), à l'adresse publique https://projets-recherche-finances.vercel.app (D-09). Conception : [`../docs/tableau-de-bord.md`](../docs/tableau-de-bord.md).
 
-L'itération 1 ne lit pas encore la base : elle affiche les référentiels publics du dépôt (sources, financeurs, dispositifs), extraits dans [`data/referentiels.json`](data/referentiels.json) par [`../scripts/build_app_data.py`](../scripts/build_app_data.py). Un test ([`../pipeline/tests/test_app_data.py`](../pipeline/tests/test_app_data.py)) vérifie que ce fichier est à jour et ne contient aucune table privée (S56, S57). La connexion en lecture seule à la base arrive avec le chargement des projets (M2.4).
+L'application lit la base en lecture seule (rôle `rpf_app_lecture`, vues `app_*` de la [migration 0002](../db/migrations/0002_m31_vues_application.sql), variable `DATABASE_URL_LECTURE`). Si la base ne répond pas, la page d'accueil affiche les référentiels publics du dépôt, extraits dans [`data/referentiels.json`](data/referentiels.json) par [`../scripts/build_app_data.py`](../scripts/build_app_data.py) avec la grammaire des questions ([`../config/questions.yaml`](../config/questions.yaml)). Un test ([`../pipeline/tests/test_app_data.py`](../pipeline/tests/test_app_data.py)) vérifie que ce fichier est à jour et ne contient aucune table privée (S56, S57).
 
 ## Pages
 
 | Page | Contenu | Jalon |
 |---|---|---|
-| `/` | Objet, état d'avancement, chiffres des référentiels, cas d'usage handicap | M3.1 |
-| `/dispositifs` | Dispositifs par programme (ANR, PIA, Horizon 2020, Horizon Europe), recherche et filtre | aperçu de M3.3 |
+| `/` | Tableau de bord : barre de filtres, chiffres clés (D-03, D-04), périmètre à 14 (D-27), années, financeurs, dispositifs, thématiques (D-11), nœuds et laboratoires, proportions de méthode, « Poser une question » | M3.2 à M3.4, M3.6 |
+| `/projets` | Liste filtrée, paginée, recherche plein texte ; `/projets/export` : CSV | M3.7 |
+| `/projets/[id]` | Fiche projet : organisations, rôles, aide, sources | M3 |
+| `/dispositifs` | Référentiel des dispositifs par programme | M3.3 |
 | `/methode` | Périmètre, rattachement, organismes nationaux (D-21, proportions), compléments, période, limites | M3.6 |
 | `/sources` | Sources, producteurs et licences (ODbL pour les données dérivées, D-20) | M3.6 |
 
-## Vues prévues (M3, lot 1)
-
-| Vue | Données | Jalon |
-|---|---|---|
-| Par périmètre institutionnel (GE / PE / ETAB / labo) | `mart_project_perimeter` | M3.2 |
-| Financeurs : nombre de contrats par financeur, nombre de dispositifs | `mart_funder_counts` | M3.3 |
-| Thématiques (nomenclatures des financeurs) | `project.funder_classification` | M3.4 |
-| Topics | `topic`, `project_topic` | M6.3 |
+Tous les filtres sont dans l'adresse de la page (`perimetre`, `debut`, `fin`, `financeur`, `dispositif`, `type`, `role`, `q`, `page`) : [`src/lib/filtres.ts`](src/lib/filtres.ts), testé par [`src/lib/filtres.test.ts`](src/lib/filtres.test.ts).
 
 ## Développement
 
 ```bash
-cd app && npm ci && npx next dev      # http://localhost:3000
-python ../scripts/build_app_data.py    # après une modification des référentiels
+cd app && npm ci && npm test           # tests de la barre de filtres
+DATABASE_URL_LECTURE=... npx next dev  # http://localhost:3000 ; sans la variable, accueil sur les référentiels
+python ../scripts/build_app_data.py    # après une modification des référentiels ou de config/questions.yaml
 ```
 
 Vercel : dossier racine `app`, préréglage Next.js (réglages du projet, 15/12/2026). La CI construit l'application à chaque push ([`../.github/workflows/ci.yml`](../.github/workflows/ci.yml)).
 
 ## Contraintes
 
-- Lecture seule sur la base (rôle SQL dédié, à créer par le porteur au moment de M2.4 : l'agent ne manipule pas les mots de passe).
+- Lecture seule sur la base : rôle `rpf_app_lecture` créé par la migration, mot de passe fixé par le porteur (l'agent ne manipule pas les mots de passe) ; chaîne de connexion jamais affichée ni journalisée ([`src/lib/db.ts`](src/lib/db.ts)) ; requêtes paramétrées seulement.
 - Aucune clé d'API payante.
 - Pas de données nominatives de chercheurs ; pas de table privée du périmètre.
 - Modèle PowerPoint institutionnel : [`templates/`](templates/README.md) (D-08).

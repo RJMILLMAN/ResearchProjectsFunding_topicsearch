@@ -108,3 +108,30 @@ footer.site .wrap { padding-block: 1.25rem; display: grid; gap: .35rem; }
   .toolbar input, .toolbar select { min-width: 0; width: 100%; }
   .toolbar label { width: 100%; }
 }
+
+/* Tableau de bord (M3, docs/tableau-de-bord.md) */
+.filtres { border: 1px solid var(--line); border-radius: var(--radius); background: var(--soft); padding: .25rem 1rem .5rem; margin: 1.25rem 0; }
+.filtres .toolbar select, .filtres .toolbar input { min-width: 11rem; background: #fff; }
+.filtres .toolbar input[type="number"] { min-width: 0; width: 6.5rem; }
+.filtres .toolbar .large input { min-width: 18rem; }
+.actions { display: flex; gap: .75rem; align-items: center; }
+button { font: inherit; cursor: pointer; padding: .45rem .9rem; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: #fff; }
+button.secondaire { background: #fff; color: var(--accent); }
+.grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(28rem, 1fr)); gap: 1.25rem; margin: 1.25rem 0; }
+figure.bloc, section.bloc { margin: 0; }
+figure.bloc figcaption { font-weight: 600; margin-bottom: .5rem; }
+figure.bloc .table-wrap { max-height: 28rem; overflow-y: auto; }
+section.methode { border-left: 4px solid var(--accent); padding-left: 1rem; margin: 2rem 0; max-width: var(--measure); }
+section.methode h2 { margin-top: 0; }
+section.question { border: 1px solid var(--line); border-radius: var(--radius); padding: .25rem 1.25rem 1rem; margin: 2rem 0; }
+form.phrase { display: flex; flex-wrap: wrap; gap: .5rem .4rem; align-items: center; line-height: 2.2; }
+form.phrase select, form.phrase input { font: inherit; padding: .3rem .4rem; border: 1px solid #bcccdc; border-radius: 6px; max-width: 18rem; }
+form.phrase input[type="number"] { width: 6rem; }
+ul.exemples { padding-left: 1.1rem; }
+.resultat { margin: 1rem 0; }
+nav.pagination { display: flex; gap: 1.25rem; justify-content: center; margin: 1.25rem 0; }
+
+@media (max-width: 40rem) {
+  .grille { grid-template-columns: 1fr; }
+  .filtres .toolbar .large input { min-width: 0; }
+}

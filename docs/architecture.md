@@ -72,7 +72,8 @@ Secrets du dépôt (Settings, Secrets and variables, Actions), créés par le po
 | Secret | Valeur | Usage |
 |---|---|---|
 | `DATABASE_URL_UNPOOLED` | Chaîne de connexion **directe** à la branche Neon `production` (console Neon, bouton *Connect*, option *Connection pooling* désactivée) | Pipeline : écritures, transactions longues |
-| `DATABASE_URL` | Même chaîne avec *Connection pooling* activé (hôte `-pooler`) | Application (M3), contrôle |
+| `DATABASE_URL` | Même chaîne avec *Connection pooling* activé (hôte `-pooler`) | Contrôle |
+| `DATABASE_URL_LECTURE` (Vercel seulement) | Chaîne mutualisée du rôle `rpf_app_lecture`, créé par la [migration 0002](../db/migrations/0002_m31_vues_application.sql), mot de passe fixé par le porteur dans l'éditeur SQL de Neon, à saisir dans la **valeur** de la variable (jamais dans son commentaire) | Application (M3) : `SELECT` sur les vues `app_*` seulement |
 | `CONTACT_EMAIL` | Adresse de contact (facultatif) | En-tête de politesse des API OpenAlex et Crossref |
 
 Contrôle : lancer le workflow « Ingestion » avec l'action `controle-connexion` ; les deux étapes « Contrôle de la connexion » doivent afficher `Connexion directe OK` et `Connexion mutualisée OK`, sans jamais montrer la chaîne.

@@ -143,3 +143,7 @@ Essai sur une base PostgreSQL locale avec tout le lot 1 (15/12/2026) : 91 170 pr
 | Clé `(establishment_code, node_code)` vers `perimeter_node` | Impossible de rattacher une organisation au nœud d'un autre établissement |
 | Format du code d'établissement | Majuscules, chiffres, `-` ou `_`, 2 à 32 caractères |
 | `source_record.run_id` vers `ingestion_run` | Toute provenance renvoie à une exécution réelle |
+
+## Vues de l'application (M3.1)
+
+Migration [`db/migrations/0002_m31_vues_application.sql`](../db/migrations/0002_m31_vues_application.sql), appliquée sur `production` le 15/12/2026 après essai sur une branche temporaire ([journal 0035](../journal/0035_2026-12-15_m3-tableau-de-bord-dgsa-barre-de-filtres-vues-app-.md)) : dix vues `app_*` (participations du périmètre, centres du site, projets, participations et sources d'un projet, nœuds, financeurs, dispositifs, comptes de la revue, date de mise à jour), seules lisibles par le rôle `rpf_app_lecture`. Détail : [`tableau-de-bord.md`](tableau-de-bord.md#7-accès-aux-données).

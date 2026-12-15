@@ -23,8 +23,9 @@ export default function Sources() {
           </thead>
           <tbody>
             {sources.map((s) => (
-              <tr key={s.id}>
+              <tr key={s.id} id={s.id}>
                 <td>
+                  <span className="muted small">{s.id}</span>{" "}
                   <a href={s.url} rel="noopener noreferrer">
                     {s.nom}
                   </a>
