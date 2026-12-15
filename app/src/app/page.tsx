@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import AccueilReferentiels from "@/components/AccueilReferentiels";
 import AssistantAVenir from "@/components/AssistantAVenir";
+import BoiteExport from "@/components/BoiteExport";
 import Filtres from "@/components/Filtres";
 import Graphique, { type Point } from "@/components/Graphique";
 import Info from "@/components/Info";
@@ -44,7 +45,10 @@ export default async function Accueil({ searchParams }: { searchParams: SearchPa
     <div className="page-outils">
       <div className="principal">
         <Presentation miseAJour={v.miseAJour} />
-        <Filtres action="/" filtres={f} options={options} ignores={ignores} />
+        <div className="formulaire-et-export">
+          <Filtres action="/" filtres={f} options={options} ignores={ignores} />
+          <BoiteExport query={versQuery(f)} />
+        </div>
 
         <section aria-labelledby="chiffres">
           <h2 id="chiffres" className="sr-only">

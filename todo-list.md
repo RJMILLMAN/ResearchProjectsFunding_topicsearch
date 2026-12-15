@@ -143,7 +143,7 @@ Sources du lot 1 : S01 scanR, S09 ANR_01, S10 ANR_02, S28-S31 PCRI (Horizon Euro
 ### M7 : Export PowerPoint sur modèle institutionnel
 
 - [x] M7.1 Recevoir le modèle : reçu le 14/12/2026 (D-08), [`app/templates/modele_paris-saclay.pptx`](app/templates/modele_paris-saclay.pptx) ([journal 0013](journal/0013_2026-12-14_d-07-d-08-d-15-a-d-17-decisions-du-porteur-appliqu.md))
-- [ ] M7.2 Export complet du tableau de bord vers PPTX (une diapositive par vue, sources en pied de page, une diapositive de méthode avec les proportions de D-21, D-25 et D-26 et le choix du montant d'aide de D-33 (montant du financeur, à défaut scanR plafonné, part de l'aide venant de scanR) : chiffres de [`docs/perimetres.md`](docs/perimetres.md#chiffres-à-restituer-tableau-de-bord-page-méthode-diapositive-de-méthode-du-ppt))
+- [ ] M7.2 (première version en ligne le 16/12/2026, avancée dans M3 à la demande du porteur, journal 0053 : export PowerPoint et Excel de la sélection depuis la boîte d'export ; reste à faire valider par le porteur et à reprendre le gabarit `modele_paris-saclay.pptx` lui-même plutôt que sa reproduction) Export complet du tableau de bord vers PPTX (une diapositive par vue, sources en pied de page, une diapositive de méthode avec les proportions de D-21, D-25 et D-26 et le choix du montant d'aide de D-33 (montant du financeur, à défaut scanR plafonné, part de l'aide venant de scanR) : chiffres de [`docs/perimetres.md`](docs/perimetres.md#chiffres-à-restituer-tableau-de-bord-page-méthode-diapositive-de-méthode-du-ppt))
 
 ### M9 : Plusieurs établissements (D-12)
 

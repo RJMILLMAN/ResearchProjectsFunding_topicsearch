@@ -67,4 +67,5 @@ Pour en créer une : `python scripts/new_journal_entry.py "titre court"` (voir [
 | [0050](journal/0050_2026-12-15_incident-du-tableau-de-bord-apres-d-33-statistique.md) | 2026-12-15 | Incident du tableau de bord après D-33 : statistiques du planificateur |
 | [0051](journal/0051_2026-12-15_graphiques-lisibles-filtres-et-exports-par-graphiq.md) | 2026-12-15 | Graphiques lisibles, filtres et exports par graphique, charte Paris-Saclay |
 | [0052](journal/0052_2026-12-15_page-dispositifs-reconstruite-aapg-2014-normalise.md) | 2026-12-15 | Page Dispositifs reconstruite, AAPG 2014 normalisé |
+| [0053](journal/0053_2026-12-15_exports-powerpoint-et-excel-de-la-selection.md) | 2026-12-15 | Exports PowerPoint et Excel de la sélection |
 <!-- nouvelles entrées au-dessus de cette ligne -->

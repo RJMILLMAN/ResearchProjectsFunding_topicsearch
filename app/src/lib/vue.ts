@@ -84,13 +84,15 @@ export function graphiques(v: VueEnsemble, f: TFiltres, base = "/"): Graphiques 
     const s = [...(ids.get(k) ?? [])];
     return s.length && s.length <= 20 ? lien({ dispositif: s }) : null;
   };
-  const familles: Point[] = v.familles.map((x) => ({
-    cle: `${x.groupe}|${x.famille}`,
-    libelle: x.famille,
-    valeur: x.n_projets,
-    groupe: nomCourt(x.groupe),
-    href: lienFamille(`${x.groupe}|${x.famille}`),
-  }));
+  // Une barre par famille : total de toutes les années d'appel
+  const parFamille = new Map<string, Point>();
+  for (const x of v.familles) {
+    const k = `${x.groupe}|${x.famille}`;
+    const d = parFamille.get(k);
+    if (d) d.valeur += x.n_projets;
+    else parFamille.set(k, { cle: k, libelle: x.famille, valeur: x.n_projets, groupe: nomCourt(x.groupe), href: lienFamille(k) });
+  }
+  const familles: Point[] = [...parFamille.values()].sort((a, b) => b.valeur - a.valeur);
   const cellules: Cellule[] = v.familles
     .filter((x) => x.annee !== null)
     .map((x) => ({

@@ -1,0 +1,95 @@
+// Rapport de la sélection, commun aux exports PowerPoint et Excel : données, description de la sélection, méthode.
+// Les chiffres sont ceux du tableau de bord pour les mêmes filtres (mêmes requêtes, même cache).
+import { nomCourt } from "./couleurs";
+import { sources } from "./data";
+import { ANNEE_MIN, ROLES, type Filtres } from "./filtres";
+import {
+  dispositifsSelection,
+  listeExport,
+  vueEnsemble,
+  type LigneDispositif,
+  type LigneProjet,
+  type OptionsAffichage,
+  type VueEnsemble,
+} from "./requetes";
+import { graphiques, libellePerimetre, NOTE_AIDE, type Graphiques } from "./vue";
+
+export type Rapport = {
+  filtres: Filtres;
+  v: VueEnsemble;
+  g: Graphiques;
+  dispositifs: LigneDispositif[];
+  projets: LigneProjet[];
+  selection: { libelle: string; valeur: string }[];
+  titreSelection: string;
+  dateEdition: string;
+  source: string;
+};
+
+export function decrireSelection(f: Filtres, o: OptionsAffichage): { libelle: string; valeur: string }[] {
+  const nomsDispositifs = new Map(o.dispositifs.map((d) => [d.id, d.label]));
+  const out = [
+    { libelle: "Périmètre", valeur: libellePerimetre(f, o) },
+    { libelle: "Années d'appel", valeur: `${f.debut ?? ANNEE_MIN} à ${f.fin ?? "aujourd'hui"}` },
+    { libelle: "Financeur", valeur: f.financeur.length ? f.financeur.map(nomCourt).join(", ") : "tous" },
+    {
+      libelle: "Dispositif",
+      valeur: f.dispositif.length
+        ? f.dispositif.length > 4
+          ? `${f.dispositif.length} dispositifs`
+          : f.dispositif.map((d) => nomsDispositifs.get(d) ?? d).join(", ")
+        : "tous",
+    },
+    { libelle: "Type de projet", valeur: f.type.length ? f.type.join(", ") : "tous" },
+    { libelle: "Rôle du périmètre", valeur: f.role.length ? f.role.map((r) => ROLES[r] ?? r).join(", ") : "tous" },
+  ];
+  if (f.q) out.push({ libelle: "Recherche", valeur: `« ${f.q} » (titres, résumés, mots-clés)` });
+  return out;
+}
+
+export const METHODE: { titre: string; texte: string }[] = [
+  {
+    titre: "Sources",
+    texte:
+      "Données ouvertes : projets de l'ANR depuis 2010 (data.gouv.fr, data.anr.fr), projets européens depuis 2014 (PCRI du ministère, CORDIS), participations complétées par scanR. Données dérivées sous licence ODbL, avec mention des producteurs.",
+  },
+  {
+    titre: "Unité de compte",
+    texte:
+      "Un projet est compté une fois, même s'il réunit plusieurs laboratoires du périmètre (D-03). Une participation publiée par plusieurs sources n'est comptée qu'une fois (D-33).",
+  },
+  {
+    titre: "Rattachement au périmètre",
+    texte:
+      "Par identifiant exact (RNSR, SIREN, PIC, ROR, Paysage), par la succession d'un laboratoire fermé publiée par le RNSR (D-31) ou par un nom reconnu d'établissement du site, à valider (D-26). Jamais « au plus probable ». Un organisme national sans laboratoire identifié n'est pas compté (D-21) ; les centres des organismes du site sont montrés à part (D-27).",
+  },
+  { titre: "Aide reçue", texte: NOTE_AIDE },
+  {
+    titre: "Thématiques et dispositifs",
+    texte:
+      "Thématiques telles que publiées par les financeurs (comités de l'ANR, actions européennes, D-11). Dispositifs avec leurs libellés lisibles (D-29) ; l'Appel à projets générique réunit les appels 2014 à 2026.",
+  },
+  {
+    titre: "Limites",
+    texte:
+      "L'ANR ne publie pas la date de fin de ses projets ; la Région Île-de-France, l'INCa et l'Anses ne publient pas de dispositif ; l'année en cours est provisoire.",
+  },
+];
+
+export async function construireRapport(f: Filtres, o: OptionsAffichage): Promise<Rapport> {
+  const [v, dispositifs, projets] = await Promise.all([vueEnsemble(f), dispositifsSelection(f), listeExport(f)]);
+  const date = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" }).format(new Date());
+  return {
+    filtres: f,
+    v,
+    g: graphiques(v, f, "/"),
+    dispositifs,
+    projets,
+    selection: decrireSelection(f, o),
+    titreSelection: `${libellePerimetre(f, o)}, ${f.debut ?? ANNEE_MIN}-${f.fin ?? "aujourd'hui"}${f.q ? `, recherche « ${f.q} »` : ""}`,
+    dateEdition: date,
+    source: `Source : ANR, Commission européenne, scanR ; mise à jour des données : ${v.miseAJour ?? "?"} ; édité le ${date}`,
+  };
+}
+
+export const SOURCES_RAPPORT = sources;

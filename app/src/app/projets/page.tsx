@@ -3,6 +3,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import AssistantAVenir from "@/components/AssistantAVenir";
+import BoiteExport from "@/components/BoiteExport";
 import Filtres from "@/components/Filtres";
 import Graphique from "@/components/Graphique";
 import Info from "@/components/Info";
@@ -59,7 +60,10 @@ export default async function Projets({ searchParams }: { searchParams: SearchPa
             <>Tous les projets de la sélection, du plus récent au plus ancien.</>
           )}
         </p>
-        <Filtres action="/projets" filtres={f} options={options} ignores={ignores} />
+        <div className="formulaire-et-export">
+          <Filtres action="/projets" filtres={f} options={options} ignores={ignores} />
+          <BoiteExport query={versQuery(f)} />
+        </div>
 
         <div className="cards">
           <div className="card">

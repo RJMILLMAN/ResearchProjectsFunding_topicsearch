@@ -60,7 +60,7 @@ function useLargeur(): [React.RefObject<HTMLDivElement | null>, number] {
 }
 
 // Coupe un libellé en lignes d'au plus n caractères (approximation de la largeur d'Open Sans)
-export function lignesDe(t: string, n: number, maxLignes = 3): string[] {
+export function lignesDe(t: string, n: number, maxLignes = 4): string[] {
   const mots = t.split(/\s+/);
   const out: string[] = [];
   let cur = "";
@@ -353,14 +353,21 @@ type SousProps = {
   largeur: number;
 };
 
+// Part en pour cent : une décimale sous 10 %, « < 0,1 % » pour une part non nulle plus petite
+export function part(v: number, total: number): string {
+  const x = (100 * v) / (total || 1);
+  if (x > 0 && x < 0.1) return "< 0,1 %";
+  return `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: x < 10 ? 1 : 0 }).format(x)} %`;
+}
+
 const valeurCourte = (v: number, euros?: boolean) => (euros ? `${fmt(v)} €` : fmt(v));
 const valeurLongue = (v: number, euros?: boolean) => (euros ? `${fmt(v)} €` : `${fmt(v)} projet${v > 1 ? "s" : ""}`);
 
 // Barres horizontales triées, valeur en bout de barre ; libellé replié sur trois lignes au plus ; un clic filtre
 function Barres({ points, svgRef, survol, setSurvol, euros, largeur }: SousProps) {
   const L = largeur;
-  const gauche = Math.round(Math.min(260, Math.max(130, L * 0.42)));
-  const car = Math.floor((gauche - 12) / 6.6); // caractères par ligne à 12 px
+  const gauche = Math.round(Math.min(300, Math.max(130, L * 0.5)));
+  const car = Math.floor((gauche - 12) / 6.4); // caractères par ligne à 12 px
   const lignes = points.map((p) => lignesDe(p.libelle, car));
   const hauteurs = lignes.map((l) => Math.max(26, l.length * 14 + 10));
   const ys = hauteurs.reduce<number[]>((acc, h, i) => [...acc, i ? acc[i - 1] + hauteurs[i - 1] : 4], []);
@@ -657,7 +664,7 @@ function Anneau({ points, svgRef, survol, setSurvol, largeur }: SousProps) {
             onMouseEnter={() => setSurvol(p.cle)}
             onMouseLeave={() => setSurvol(null)}
           >
-            <title>{`${p.libelle} : ${valeurLongue(p.valeur)} (${Math.round((100 * p.valeur) / total)} %)`}</title>
+            <title>{`${p.libelle} : ${valeurLongue(p.valeur)} (${part(p.valeur, total)})`}</title>
           </path>
         );
       })}
@@ -665,7 +672,7 @@ function Anneau({ points, svgRef, survol, setSurvol, largeur }: SousProps) {
         {fmt(actif ? actif.valeur : total)}
       </text>
       <text x={cx} y={cy + 16} textAnchor="middle" fontSize="11" fill={ENCRE}>
-        {actif ? `${Math.round((100 * actif.valeur) / total)} %` : total > 1 ? "projets" : "projet"}
+        {actif ? part(actif.valeur, total) : total > 1 ? "projets" : "projet"}
       </text>
       {points.map((p, i) => {
         const y = yLeg;
@@ -681,7 +688,7 @@ function Anneau({ points, svgRef, survol, setSurvol, largeur }: SousProps) {
               ))}
             </text>
             <text x={20} y={15 + legendes[i].length * 16} fontSize="12" fill={ENCRE} fontWeight={700}>
-              {fmt(p.valeur)} projet{p.valeur > 1 ? "s" : ""} · {Math.round((100 * p.valeur) / total)} %
+              {fmt(p.valeur)} projet{p.valeur > 1 ? "s" : ""} · {part(p.valeur, total)}
             </text>
           </g>
         );

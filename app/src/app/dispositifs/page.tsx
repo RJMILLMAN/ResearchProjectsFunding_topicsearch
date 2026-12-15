@@ -3,12 +3,13 @@
 // filtrée sur ce dispositif ; assistant à venir en colonne de droite.
 import type { Metadata } from "next";
 import AssistantAVenir from "@/components/AssistantAVenir";
+import BoiteExport from "@/components/BoiteExport";
 import Filtres from "@/components/Filtres";
 import Graphique from "@/components/Graphique";
 import Info from "@/components/Info";
 import { nomCourt } from "@/lib/couleurs";
 import { fmt } from "@/lib/data";
-import { avec } from "@/lib/filtres";
+import { avec, versQuery } from "@/lib/filtres";
 import { contexte, meur, pluriel, raisonIndisponible, type SearchParams } from "@/lib/page";
 import { dispositifsSelection, vueEnsemble } from "@/lib/requetes";
 import { graphiques, noteSource } from "@/lib/vue";
@@ -59,7 +60,10 @@ export default async function Dispositifs({ searchParams }: { searchParams: Sear
           Appels, programmes et actions qui financent les projets de la sélection. Les filtres et la recherche s&apos;appliquent
           aux projets ; le code d&apos;un dispositif ouvre la liste de ses projets.
         </p>
-        <Filtres action="/dispositifs" filtres={f} options={options} ignores={ignores} />
+        <div className="formulaire-et-export">
+          <Filtres action="/dispositifs" filtres={f} options={options} ignores={ignores} />
+          <BoiteExport query={versQuery(f)} />
+        </div>
 
         <div className="cards">
           <div className="card">

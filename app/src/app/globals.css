@@ -236,3 +236,12 @@ footer.site .logo-pied { height: 44px; width: auto; display: block; margin-botto
 .table-outils input[type="search"] { min-width: 20rem; }
 th button.tri { border: 0; background: transparent; font: inherit; font-weight: 600; color: var(--ink); padding: 0; cursor: pointer; }
 th.num button.tri { text-align: right; width: 100%; }
+/* Formulaire et boîte d'export côte à côte */
+.formulaire-et-export { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; gap: 1rem; align-items: start; }
+.formulaire-et-export > .filtres { margin: 0; }
+aside.boite-export { border: 1px solid var(--line); border-radius: var(--radius); padding: .9rem 1rem; background: #fff; }
+aside.boite-export h2 { font-size: 1rem; margin: 0 0 .6rem; color: var(--accent); }
+aside.boite-export p { margin: .5rem 0; }
+a.bouton-export { display: inline-block; padding: .45rem .8rem; border-radius: 6px; background: var(--accent); color: #fff; text-decoration: none; font-weight: 600; font-size: .92rem; }
+a.bouton-export:hover { background: #4d002f; }
+@media (max-width: 62rem) { .formulaire-et-export { grid-template-columns: 1fr; } }
