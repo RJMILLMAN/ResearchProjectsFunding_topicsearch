@@ -204,6 +204,32 @@ def cmd_referentiel_libelles(args: argparse.Namespace) -> None:
         print(libelles.LIBELLES.read_text(encoding="utf-8"))
 
 
+def cmd_referentiel_successions(args: argparse.Namespace) -> None:
+    """(D-31) Table nationale des successions de structures du RNSR (S48)."""
+    from collections import Counter
+    from pathlib import Path
+
+    from rpf.link import successions
+
+    if args.fichier:
+        text = Path(args.fichier).read_text(encoding="utf-8")
+    elif args.telecharger:
+        import httpx
+
+        r = httpx.get(successions.EXPORT_URL, timeout=300, follow_redirects=True)
+        r.raise_for_status()
+        text = r.text
+    else:
+        raise SystemExit("--telecharger ou --fichier")
+    rows = successions.from_export(text)
+    successions.write(rows)
+    print(f"{len(rows)} successions écrites dans {successions.SUCCESSIONS}")
+    print("Par type :", dict(Counter(r["type_de_succession"] for r in rows)))
+    print("Chaînes (structure fermée, descendant) :", len(successions.descendants(rows)))
+    if args.afficher:
+        print(successions.SUCCESSIONS.read_text(encoding="utf-8"))
+
+
 def cmd_referentiel_alias(args: argparse.Namespace) -> None:
     """Table d'alias des noms sans identifiant (D-26) : ROR, noms officiels et variantes fréquentes."""
     from rpf.link import aliases
@@ -328,6 +354,11 @@ def main() -> None:
     rl.add_argument("--telecharger", action="store_true", help="télécharger S61 depuis data.anr.fr")
     rl.add_argument("--afficher", action="store_true", help="afficher la table produite (journal d'exécution)")
     rl.set_defaults(func=cmd_referentiel_libelles)
+    rs = rsub.add_parser("successions", help="(D-31) successions de structures du RNSR (S48)")
+    rs.add_argument("--telecharger", action="store_true", help="télécharger le répertoire RNSR")
+    rs.add_argument("--fichier", help="export CSV du répertoire RNSR déjà téléchargé")
+    rs.add_argument("--afficher", action="store_true", help="afficher la table produite (journal d'exécution)")
+    rs.set_defaults(func=cmd_referentiel_successions)
     ra = rsub.add_parser("alias", help="(D-26) table d'alias des noms sans identifiant")
     ra.add_argument("--ror", help="fiches ROR déjà téléchargées (JSON) ; sinon lecture de l'API ROR")
     ra.set_defaults(func=cmd_referentiel_alias)

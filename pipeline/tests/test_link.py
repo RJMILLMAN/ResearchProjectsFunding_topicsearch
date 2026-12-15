@@ -27,8 +27,12 @@ def test_national_org_ids_from_referential():
 
 
 @pytest.mark.skipif(not DB, reason="TEST_DATABASE_URL absent")
-def test_link_rules():
+def test_link_rules(monkeypatch):
     import psycopg
+
+    # D-31 : OLD0001A, fermé, intégré à OLD0002B, lui-même intégré à C2N (201622200R) ; le SIREN du CNRS n'y change rien
+    monkeypatch.setattr(participations, "load_successions", lambda: [
+        {"rnsr": "OLD0001A", "successeur": "OLD0002B"}, {"rnsr": "OLD0002B", "successeur": "201622200R"}])
 
     with psycopg.connect(DB, autocommit=True) as conn:
         conn.execute("drop schema public cascade")
@@ -52,6 +56,7 @@ def test_link_rules():
             ("nom:universite paris saclay|orsay", {"S09": {"city": "Orsay"}}),            # alias : rattaché (V1)
             ("nom:cea saclay|gif sur yvette", {"S09": {}}),                                # centre national du site
             ("nom:societe x|paris", {"S09": {}}),                                           # rien
+            ("rnsr:OLD0001A", {"S09": {"rnsr": "old0001a", "siren": "180089013"}}),        # D-31 : successeur
         ]
         for i, (key, ids) in enumerate(rows):
             conn.execute("insert into participation (project_id, participant_key, role, raw_name, raw_identifiers) "
@@ -67,6 +72,8 @@ def test_link_rules():
         assert got["nom:societe x|paris"] == "siren:130026024 manuel"            # manuel jamais modifié
         assert got["nom:universite paris saclay|orsay"] == "siren:130026024 alias_auto"   # dernière appellation
         assert got["nom:cea saclay|gif sur yvette"].strip() == ""
+        assert got["rnsr:OLD0001A"] == "rnsr:201622200R rnsr_successeur"            # chaîne de deux successions
+        assert stats["successions_chargees"] == 3
         assert stats["revue_par_motif"] == {"organisme_national_sans_laboratoire": 1,
                                             "identifiants_contradictoires": 1,
                                             "organisme_national_centre_du_site": 1}

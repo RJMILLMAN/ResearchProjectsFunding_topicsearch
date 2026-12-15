@@ -11,6 +11,9 @@ Règles (docs/perimetres.md, section « Rattachement des participations ») :
    rpf.link.aliases). Alias d'un établissement du site : rattachement automatique, méthode alias_auto, confiance 0,9
    (à valider en V2). Alias d'un organisme national : pas de rattachement, revue D-21 (motif
    organisme_national_centre_du_site pour un centre du site). Les autres noms restent sans rattachement ni revue.
+1 bis. RNSR d'une structure fermée (D-31) : rattachement au descendant le plus proche présent dans le référentiel,
+   d'après les successions publiées par le RNSR (rpf.link.successions) ; méthode rnsr_successeur, confiance 0,95.
+   Ce niveau passe avant le SIREN : un laboratoire fermé désigne mieux la participation que sa tutelle.
 5. Un rattachement manuel (resolution_method = 'manuel') n'est jamais modifié. Un rattachement automatique (par
    identifiant ou par alias) qui ne tient plus est retiré.
 La file de revue est idempotente : une proposition déjà faite, quel que soit son statut, ne revient pas ; une
@@ -22,10 +25,23 @@ from pathlib import Path
 
 from rpf.config import CONFIG_DIR
 from rpf.link.aliases import load_aliases
+from rpf.link.successions import descendants
+from rpf.link.successions import load as load_successions
 
-# Ordre de docs/perimetres.md (« Chaîne de rattachement ») : RNSR > SIREN > PIC > ROR > Paysage
-METHODS = (("rnsr", "rnsr_exact", 1), ("siren", "siren_exact", 2), ("pic", "pic_exact", 3), ("ror", "ror_exact", 4),
-           ("paysage_id", "paysage_exact", 5))
+# Ordre de docs/perimetres.md (« Chaîne de rattachement ») : RNSR > RNSR d'un prédécesseur (D-31) > SIREN > PIC > ROR
+# > Paysage
+METHODS = (("rnsr", "rnsr_exact", 1), ("siren", "siren_exact", 3), ("pic", "pic_exact", 4), ("ror", "ror_exact", 5),
+           ("paysage_id", "paysage_exact", 6))
+SUCCESSION_RANK = 2
+SUCCESSION_CONFIDENCE = 0.95
+
+SUCCESSION_CANDIDATES = """
+insert into tmp_cand
+select distinct on (t.participation_id) t.participation_id, o.org_id, 'rnsr_successeur', %s
+from tmp_ids t join tmp_succ s on s.rnsr = t.rnsr join organization o on o.rnsr = s.descendant
+where t.rnsr is not null and not exists (select 1 from organization o2 where o2.rnsr = t.rnsr)
+order by t.participation_id, s.distance
+"""
 
 
 def national_org_ids(path: Path = CONFIG_DIR / "referentiels" / "upsaclay_institutions.yaml") -> list[str]:
@@ -96,11 +112,18 @@ def link(conn) -> dict:
     with conn.transaction():
         conn.execute(_ids_sql())
         conn.execute(_candidates_sql())
+        pairs = descendants(load_successions())
+        conn.execute("create temp table tmp_succ on commit drop as select * from "
+                     "unnest(%s::text[], %s::text[], %s::int[]) as s(rnsr, descendant, distance)",
+                     ([p[0] for p in pairs], [p[1] for p in pairs], [p[2] for p in pairs]))
+        stats["successions_chargees"] = len(pairs)
+        conn.execute(SUCCESSION_CANDIDATES, (SUCCESSION_RANK,))
         conn.execute(BEST_SQL)
         # Rattachements automatiques retenus : une seule organisation, hors organisme national
         conn.execute("create temp table tmp_link on commit drop as select participation_id, org_id, method, "
-                     "1.0::numeric as confidence from tmp_best where n_orgs = 1 and not (org_id = any(%s))",
-                     (national,))
+                     "case when method = 'rnsr_successeur' then %s else 1.0 end::numeric as confidence "
+                     "from tmp_best where n_orgs = 1 and not (org_id = any(%s))",
+                     (SUCCESSION_CONFIDENCE, national))
         conn.execute("create temp table tmp_alias on commit drop as select * from "
                      "unnest(%s::text[], %s::text[], %s::text[]) as a(alias, org_id, nature)",
                      ([a["alias"] for a in alias], [a["org_id"] for a in alias], [a["nature"] for a in alias]))
@@ -115,7 +138,8 @@ def link(conn) -> dict:
             "or pa.resolution_method is distinct from l.method)").rowcount
         stats["rattachements_retires"] = conn.execute(
             "update participation pa set org_id = null, resolution_method = null, resolution_confidence = null "
-            "where (pa.resolution_method like '%%_exact' or pa.resolution_method = 'alias_auto') "
+            "where (pa.resolution_method like '%%_exact' "
+            "or pa.resolution_method in ('alias_auto', 'rnsr_successeur')) "
             "and not exists (select 1 from tmp_link l "
             "where l.participation_id = pa.participation_id)").rowcount
         conn.execute("create temp table tmp_review (participation_id bigint, motif text, org_id text, reason text) "

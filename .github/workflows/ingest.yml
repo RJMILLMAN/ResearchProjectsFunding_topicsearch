@@ -7,12 +7,14 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "controle-connexion : vérifie les secrets sans rien écrire ; ingestion : téléchargement, archives, chargement en base ; libelles-s61 : lexique France 2030 (D-29), table affichée dans le journal, sans écriture en base"
+        description: "controle-connexion : vérifie les secrets sans rien écrire ; ingestion : téléchargement, archives, chargement en base ; libelles-s61 : lexique France 2030 (D-29), table affichée dans le journal, sans écriture en base ; successions-rnsr : successions de structures du RNSR (D-31), table affichée dans le journal, sans écriture en base ; rattachement : rejoue rpf link et rpf db refresh sur la base, sans téléchargement"
         type: choice
         options:
           - controle-connexion
           - ingestion
           - libelles-s61
+          - successions-rnsr
+          - rattachement
         default: controle-connexion
       projets_ue:
         description: "Projets européens : france (D-24, défaut) ; tous (base complète, offre Neon payante : docs/chargement-complet.md)"
@@ -53,6 +55,14 @@ jobs:
       - name: Libellés des dispositifs avec le lexique S61 (D-29), affichés dans le journal
         if: ${{ github.event.inputs.action == 'libelles-s61' }}
         run: rpf referentiel libelles --telecharger --afficher
+      - name: Successions de structures du RNSR (D-31), affichées dans le journal
+        if: ${{ github.event.inputs.action == 'successions-rnsr' }}
+        run: rpf referentiel successions --telecharger --afficher
+      - name: Rattachement seul (rpf link) et vues de l'application
+        if: ${{ github.event.inputs.action == 'rattachement' }}
+        run: |
+          rpf link
+          rpf db refresh
       - name: Ingestion (téléchargement et staging)
         if: ${{ github.event.inputs.action == 'ingestion' }}
         timeout-minutes: 30

@@ -55,4 +55,5 @@ Pour en créer une : `python scripts/new_journal_entry.py "titre court"` (voir [
 | [0038](journal/0038_2026-12-15_d-29-libelles-des-dispositifs-d-30-recherche-index.md) | 2026-12-15 | D-29 libellés des dispositifs, D-30 recherche indexée |
 | [0039](journal/0039_2026-12-15_s61-colonnes-reelles-du-lexique.md) | 2026-12-15 | S61 : colonnes réelles du lexique |
 | [0040](journal/0040_2026-12-15_libelles-s61-appliques.md) | 2026-12-15 | Libellés S61 appliqués |
+| [0041](journal/0041_2026-12-15_d-31-successions-rnsr-des-structures-fermees.md) | 2026-12-15 | D-31 successions RNSR des structures fermées |
 <!-- nouvelles entrées au-dessus de cette ligne -->

@@ -121,6 +121,7 @@ Mise en œuvre : [`pipeline/src/rpf/link/participations.py`](../pipeline/src/rpf
 | Cas | Traitement | `resolution_method` (confiance) |
 |---|---|---|
 | Identifiant exact d'une organisation du référentiel, lu dans les identifiants publiés par une des sources de la participation, dans l'ordre RNSR > SIREN > PIC > ROR > Paysage | Rattachement | `rnsr_exact`, `siren_exact`, `pic_exact`, `ror_exact`, `paysage_exact` (1) |
+| RNSR d'une structure fermée, dont la chaîne des successeurs publiée par le RNSR (S48) mène à une organisation du référentiel (D-31, [`successions_rnsr.csv`](../config/referentiels/successions_rnsr.csv)) ; passe avant le SIREN | Rattachement au descendant le plus proche | `rnsr_successeur` (0,95) |
 | Organisme national (CNRS, CEA, Inserm, INRAE, Inria, ONERA, IHES) reconnu sans laboratoire, par identifiant ou par alias (D-21, tous financeurs) | Pas de rattachement ; revue, motif `organisme_national_sans_laboratoire` | |
 | Centre d'un organisme national sur le site (« CEA Saclay », « CNRS DR Île-de-France Sud », « INRAE Versailles-Saclay », « Inria Saclay »…), reconnu par alias (D-26) | Pas de rattachement ; revue, motif `organisme_national_centre_du_site`, compté à part | |
 | Deux organisations différentes au même niveau d'identifiant | Pas de rattachement ; revue, motif `identifiants_contradictoires` | |
