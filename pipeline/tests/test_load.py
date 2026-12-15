@@ -15,6 +15,11 @@ from rpf.config import REPO_ROOT
 DB = os.environ.get("TEST_DATABASE_URL")
 
 
+def test_norm_text_typographic_apostrophe():
+    assert load.norm_text("Commissariat à l’énergie") == load.norm_text("COMMISSARIAT A L'ENERGIE") == \
+        "commissariat a l energie"
+
+
 def test_participant_key_prefers_identifiers():
     assert load.participant_key({"rnsr": "200919203n", "paysage_id": "x"}) == "rnsr:200919203N"
     assert load.participant_key({"paysage_id": "G2qA7", "siren": "1"}) == "paysage:G2qA7"

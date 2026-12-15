@@ -127,7 +127,7 @@ Mise en œuvre : [`pipeline/src/rpf/link/participations.py`](../pipeline/src/rpf
 
 Un rattachement automatique qui ne tient plus est retiré ; une proposition ouverte dont la participation est rattachée ou a disparu est close (`resolu`). Une proposition déjà faite, quel que soit son statut, n'est pas refaite.
 
-Mesures sur une copie locale du premier chargement (15/12/2026) : 5 717 participations rattachées (4 512 par RNSR, 124 par SIREN, 1 081 par Paysage), **4 266 projets dans le périmètre** (ANR 3 577, Union européenne 534, DIM Île-de-France 145, INCa 8, ANSES 2) ; en revue : 8 352 participations d'organismes nationaux sans laboratoire, 467 noms identiques à un établissement du site. Questions ouvertes : D-25 (établissements rattachés mais hors périmètre : UVSQ, Université d'Évry, ComUE) et D-26 (noms sans identifiant).
+Mesures en production (15/12/2026, après le premier chargement) : 5 717 participations rattachées (4 512 par RNSR, 123 par SIREN, 1 082 par Paysage), **4 266 projets dans le périmètre** (ANR 3 577, Union européenne 534, DIM Île-de-France 145, INCa 8, ANSES 2) ; en revue : 8 539 participations d'organismes nationaux sans laboratoire, 467 noms identiques à un établissement du site. Questions ouvertes : D-25 (établissements rattachés mais hors périmètre : UVSQ, Université d'Évry, ComUE) et D-26 (noms sans identifiant).
 
 ## Identifiants de Paris-Saclay
 

@@ -41,7 +41,8 @@ _ID_ORDER = (("rnsr", "rnsr"), ("paysage_id", "paysage"), ("siren", "siren"), ("
 
 def norm_text(s: str | None) -> str:
     """Minuscules sans accents ni ponctuation, espaces réduits."""
-    s = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode().lower()
+    s = (s or "").replace("\u2019", "'").replace("\u2018", "'")  # apostrophes typographiques : séparateurs
+    s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower()
     return re.sub(r"[^a-z0-9]+", " ", s).strip()
 
 

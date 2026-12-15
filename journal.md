@@ -46,4 +46,5 @@ Pour en créer une : `python scripts/new_journal_entry.py "titre court"` (voir [
 | [0029](journal/0029_2026-12-15_d-24-validee-et-procedure-de-chargement-complet.md) | 2026-12-15 | D-24 validée et procédure de chargement complet |
 | [0030](journal/0030_2026-12-15_m2-5-dedoublonnage-controles-doublons-probables-et.md) | 2026-12-15 | M2.5 dédoublonnage : contrôles, doublons probables et jeu de test figé |
 | [0031](journal/0031_2026-12-15_m2-6-rattachement-des-participations-et-file-de-re.md) | 2026-12-15 | M2.6 rattachement des participations et file de revue |
+| [0032](journal/0032_2026-12-15_m2-6-en-production-et-normalisation-des-apostrophe.md) | 2026-12-15 | M2.6 en production et normalisation des apostrophes |
 <!-- nouvelles entrées au-dessus de cette ligne -->
