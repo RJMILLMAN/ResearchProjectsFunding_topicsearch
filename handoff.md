@@ -14,7 +14,7 @@ Vocation nationale (D-12) : chaque établissement définit son périmètre ; l'U
 |---|---|
 | M0 Cadrage | ✅ |
 | M1 Référentiels et modèle de données | ✅ clos le 14/12/2026 : schéma sur Neon `production` (16 tables, 3 vues) ; périmètre UPSACLAY (275 nœuds, 258 laboratoires) ; 26 financeurs et 7 alias de programme ; 16 institutions (SIREN, Paysage, ROR, PIC avec provenance) ; 559 dispositifs ANR et Horizon Europe. M1.6 reste ouverte, hors DoD |
-| **M2 Ingestion du lot 1 (actif)** | M2.1 à M2.6 et M2.8 faits ; reste M2.7 (rapport de couverture) ; base : 44 648 projets, environ 296 500 participations, 4 542 projets dans le périmètre UPSACLAY |
+| **M2 Ingestion du lot 1 (actif)** | M2.1 à M2.6 et M2.8 faits, rejeu complet de l'ingestion vérifié le 15/12/2026 (chiffres identiques) ; reste M2.7 (rapport de couverture, laboratoires pilotes C2N, LSCE, I2BC, MICALIS) ; base : 44 648 projets, 296 500 participations, 4 542 projets dans le périmètre UPSACLAY, **698 Mo sur 1 Go** avec l'index de recherche |
 | **M3 Tableau de bord (en parallèle, D-23)** | Page d'accueil en tableau de bord pour la DGSA, barre de filtres dans l'adresse, liste, fiche, export CSV, encart « Poser une question » ([`docs/tableau-de-bord.md`](docs/tableau-de-bord.md)) ; vues `app_*` et rôle `rpf_app_lecture` en place (migration 0002), page publique branchée et chiffres vérifiés le 15/12/2026 ; restent M3.5 (PNG), M3.7 (requêtes versionnées), M3.8 (réglette, calendrier) |
 | M4 à M9 | Non commencés |
 

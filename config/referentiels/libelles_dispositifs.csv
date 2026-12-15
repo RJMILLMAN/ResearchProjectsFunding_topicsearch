@@ -17,3 +17,162 @@ ANR:DGDS/LabCom,DGDS/LabCom,Laboratoires communs (LabCom),table_sourcee,https://
 ANR:DGDS/MRSEI,DGDS/MRSEI,Montage de réseaux scientifiques européens ou internationaux (MRSEI),table_sourcee,https://anr.fr/fileadmin/documents/2023/ANR-PA-2024-v2.pdf,auto_v1_a_valider_v2
 ANR:DGDS/T-ERC,DGDS/T-ERC,Tremplin-ERC (T-ERC),table_sourcee,https://anr.fr/fr/detail/call/tremplin-erc-starting-grant-t-erc-stg-2025/,auto_v1_a_valider_v2
 ANR:DGDS/TSIA,DGDS/TSIA,Thématiques spécifiques en intelligence artificielle (TSIA),table_sourcee,https://anr.fr/fr/detail/call/appel-a-projets-thematiques-specifiques-en-intelligence-artificielle-tsia-2025/,auto_v1_a_valider_v2
+ANR:PIA/AIBB,PIA/AIBB,Intégrateurs Biothérapie-Bioproduction (AIBB),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/AIRT,PIA/AIRT,Instituts de recherche technologique (AIRT),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/APDY,PIA/APDY,Agence de programme DYNABIOD (APDY),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/APEC,PIA/APEC,Agence de programme Carburants durables hybrides (APEC),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/APEV,PIA/APEV,Agence de programme EVALUATION DE L'IA (APEV),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/APIA,PIA/APIA,Agence de programme COMPOSANTS IA (APIA),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/APIP,PIA/APIP,Agence de programme INITIATIVE PACKAGING (APIP),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/APJN,PIA/APJN,Agence de programme Jumeau numérique (APJN),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/APKO,PIA/APKO,Agence de programme AI for publication KnOwledge (APKO),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/APMN,PIA/APMN,Agence de programme PRODROM-ND (APMN),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/APNU,PIA/APNU,Agence de programme Science amont pour le nucléaire de fission (APNU),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/APRE,PIA/APRE,Agence de programme RESFUT (APRE),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/APSE,PIA/APSE,Agence de programme ELEVAGES DURABLES (APSE),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/APSV,PIA/APSV,Agence de programme SOLS VIVANTS (APSV),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/APTI,PIA/APTI,Agence de programme TRANSCEND (APTI),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/APTR,PIA/APTR,Agence de programme TREASURE (APTR),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/ASDR,PIA/ASDR,Accélération des stratégies de développement des établissements d'enseignement supérieur et de recherche (ASDR),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/ATOM,PIA/ATOM,Soutien au déploiement Quantique (ATOM),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/BCOM,PIA/BCOM,Numérique B-COM (BCOM),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/BINF,PIA/BINF,Bio-informatique (BINF),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/BIOC,PIA/BIOC,Bioclusters (BIOC),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/BTBR,PIA/BTBR,Biotech - Bioressources (BTBR),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/CFFS,PIA/CFFS,Choose France For Science (CFFS),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/CHBS,PIA/CHBS,Chaire d'excellence en biologie/santé (CHBS),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/CMAQ,PIA/CMAQ,Soutien à la formation dans le cadre de la stratégie nationale quantique (CMAQ),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/CMAS,PIA/CMAS,Compétences et Métiers d'Avenir (CMAS),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/COHO,PIA/COHO,Cohortes (COHO),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/CONV,PIA/CONV,Instituts de convergence (CONV),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/CRNT,PIA/CRNT,Instituts Carnot (CRNT),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/CRYO,PIA/CRYO,Soutien au déploiement Quantique CRYO-NEXT (CRYO),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/DEGR,PIA/DEGR,DeepGreen Plateforme de Deep Learning open source et indépendante dédiée à l'embarqué (DEGR),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/DIME,PIA/DIME,"Réseaux d'investigations cliniques, dispositifs médicaux et dispositifs médicaux de diagnostics in vitro (DIME)",s61,S61,auto_v1_a_valider_v2
+ANR:PIA/DIVP,PIA/DIVP,Développer les protéines végétales et diversifier les sources de protéine phase 2 (DIVP),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/DMAV,PIA/DMAV,"Démonstration en conditions réelles, amorçage et premières commerciales (DMAV)",s61,S61,auto_v1_a_valider_v2
+ANR:PIA/DMES,PIA/DMES,Démonstrateurs numériques dans l'enseignement supérieur (DMES),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/DMRO,PIA/DMRO,Défi Transfert Robotique (DMRO),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/DPBS,PIA/DPBS,Démonstrateurs Préindustriels en Biotechnologie (DPBS),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/DSLA,PIA/DSLA,Data Space Lab (DSLA),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/DUNE,PIA/DUNE,Développement d'Universités Numériques Expérimentales (DUNE),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/EMCO,PIA/EMCO,Emballages et contenants alimentaires et politiques de durabilité: nouvelles contraintes d'alimentarité et impacts sur la nutrition et la santé (EMCO),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/EQPX,PIA/EQPX,Equipements d'excellence (EQPX),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/ESRE,PIA/ESRE,Equipements structurants pour la recherche (ESRE),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/EURE,PIA/EURE,Ecole universitaires de recherche (EURE),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/EXAT,PIA/EXAT,PEPR ATLASea Un atlas des génomes marins (EXAT),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/EXBR,PIA/EXBR,PEPR Exploratoire BRIDGES Pêche et biodiversité dans l'océan Indien (EXBR),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/EXCI,PIA/EXCI,PEPR CELL-ID Identités et destins cellulaires (EXCI),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/EXEN,PIA/EXEN,PEPR eNSEMBLE Futur de la collaboration numérique (EXEN),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/EXES,PIA/EXES,Excellence sous toutes ses formes (EXES),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/EXIR,PIA/EXIR,PEPR IRiMa Gestion intégrée des risques pour des sociétés plus résilientes à l'ère des changements globaux (EXIR),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/EXLU,PIA/EXLU,PEPR LUMA Valoriser les interactions Lumière-Matière (EXLU),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/EXMA,PIA/EXMA,"PEPR MATHS VivES Mathématiques en interaction, pour le vivant, l’environnement et la société (EXMA)",s61,S61,auto_v1_a_valider_v2
+ANR:PIA/EXME,PIA/EXME,PEPR Organes et organoïdes sur puces (MED-OOC) (EXME),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/EXNU,PIA/EXNU,PEPR NumPEx Le Numérique Pour l'Exascale (EXNU),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/EXOD,PIA/EXOD,PEPR Exploratoire Robotique Organique (EXOD),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/EXOR,PIA/EXOR,PEPR ORIGINS Comprendre nos origines : de la formation des planètes à la vie. (EXOR),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/EXPR,PIA/EXPR,PEPR Exploratoire PROPSY Psychiatrie de Précision (EXPR),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/EXSF,PIA/EXSF,Programme de recherche Supraconducteurs à haute température de fusion (EXSF),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/EXSO,PIA/EXSO,PEPR Exploratoire SOLU-BIOD Solutions fondées sur la Nature (EXSO),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/EXSP,PIA/EXSP,PEPR SPIN SPINtronique (EXSP),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/EXSS,PIA/EXSS,"PEPR SousSol Sous-sol, bien commun (EXSS)",s61,S61,auto_v1_a_valider_v2
+ANR:PIA/EXTF,PIA/EXTF,PEPR Transform Pour une Terre habitable (EXTF),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/EXTR,PIA/EXTR,PEPR TRACCS Transformer la modélisation du climat (EXTR),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/FCSN,PIA/FCSN,France Cohortes Santé Numérique (FCSN),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/FR6G,PIA/FR6G,Stratégie d'accélération 5G et réseaux du futur (FR6G),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/FRAN,PIA/FRAN,Soutien au déploiement des projets e-FRAN (FRAN),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/FRAT,PIA/FRAT,Un nouveau démonstrateur pour la radiothérapie FLASH avec des électrons de très haute énergie (FRAT),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/FRBN,PIA/FRBN,Structuration des biobanques (FRBN),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/FRMI,PIA/FRMI,Matériaux durables (FRMI),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/FRVC,PIA/FRVC,France Vaccin (FRVC),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/GDBB,PIA/GDBB,Grand Défi Biocontrôle Biostimulant (GDBB),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/GDFF,PIA/GDFF,Grand défi Ferments du futur (GDFF),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/GDRA,PIA/GDRA,Grand défi Robotique Agricole (GDRA),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/GURE,PIA/GURE,Universités européennes (GURE),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/IACL,PIA/IACL,IA-CLUSTER (IACL),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/IAHU,PIA/IAHU,Instituts Hospitalo-Universitaires (IAHU),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/IBHU,PIA/IBHU,Instituts Hospitalo-Universitaires B (IBHU),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/IDES,PIA/IDES,Intégration et développement des IdEx et des ISITE (IDES),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/IDEX,PIA/IDEX,Initiative d'excellence (IDEX),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/IDFI,PIA/IDFI,Initiatives d'excellence en formations innovantes (IDFI),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/IDFN,PIA/IDFN,Initiative d'excellence en formation numérique (IDFN),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/IEEC,PIA/IEEC,Internats d'excellence et égalité des chances (IEEC),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/IEED,PIA/IEED,Instituts d'Excellence en Energies Décarbonées (IEED),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/INBS,PIA/INBS,Infrastructures en biologie santé (INBS),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/INDF,PIA/INDF,Soutien à l'offre de solutions pour l'industrie du futur (INDF),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/IRMC,PIA/IRMC,Métaux critiques (IRMC),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/JZAY,PIA/JZAY,Plan d'investissement pour l'extension des capacités de calcul du supercalculateur Jean Zay (JZAY),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/LABX,PIA/LABX,Laboratoires d'excellence (LABX),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/MAFM,PIA/MAFM,Grands Fonds Marins (MAFM),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/MATP,PIA/MATP,Maturation - Pré-maturation (MATP),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/MIEM,PIA/MIEM,Maladies infectieuses émergentes et menaces NRBC (MIEM),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/MPGA,PIA/MPGA,PPR Make Our Planet Great Again (MPGA),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/NANB,PIA/NANB,Nanobiotechnologies (NANB),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/NCUN,PIA/NCUN,Hybridation des formations de l'enseignement supérieur (NCUN),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/NEXG,PIA/NEXG,NextGen (NEXG),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/NMRC,PIA/NMRC,"Evaluation des nouveaux outils, nouveaux usages et nouvelles approches méthodologiques de recherche clinique (NMRC)",s61,S61,auto_v1_a_valider_v2
+ANR:PIA/NUDD,PIA/NUDD,Nucléaire de demain (NUDD),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/NUWA,PIA/NUWA,Nuward (NUWA),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/P3IA,PIA/P3IA,PPR Instituts interdisciplinaires d'intelligence artificielle (P3IA),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PAMR,PIA/PAMR,"PPR ANTIBIORESISTANCE: comprendre, innover, agir (PAMR)",s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PAST,PIA/PAST,Pastis (PAST),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PAVH,PIA/PAVH,PPR Autonomie: vieillissement et situation de handicap (PAVH),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PCPA,PIA/PCPA,PPR Cultiver et Protéger Autrement (PCPA),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PEAE,PIA/PEAE,PEPR Agroécologie et Numérique (PEAE),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PEBA,PIA/PEBA,PEPR Batteries (PEBA),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PEBB,PIA/PEBB,PEPR Produits biosourcés et biotechnologies industrielles - Carburants durables B-BEST (PEBB),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PEBI,PIA/PEBI,PEPR Biothérapie et Bioproduction de thérapies innovantes BBIT (PEBI),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PECL,PIA/PECL,PEPR Cloud (PECL),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PECY,PIA/PECY,PEPR Cybersécurité (PECY),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PEEL,PIA/PEEL,PEPR Electronique (PEEL),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PEFM,PIA/PEFM,PEPR Grands Fonds Marins (PEFM),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PEFO,PIA/PEFO,PEPR FORESTT (PEFO),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PEFT,PIA/PEFT,PEPR 5G et réseaux du futur (PEFT),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PEHY,PIA/PEHY,PEPR Hydrogène décarboné H2 (PEHY),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PEIA,PIA/PEIA,PEPR Intelligence Artificielle (PEIA),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PEIC,PIA/PEIC,PEPR Industries culturelles et créatives ICC (PEIC),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PEMI,PIA/PEMI,PEPR Maladies infectieuses émergentes (MIE) (PEMI),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PEMO,PIA/PEMO,PEPR Le numérique au service de la mobilité dans les territoires (Mobilités) (PEMO),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PENE,PIA/PENE,PEPR Numérique écoresponsable (PENE),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PEPZ,PIA/PEPZ,PEPR Prézode (PEPZ),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PERE,PIA/PERE,"PEPR Recyclabilité, recyclage et réincorporation des matériaux (PERE)",s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PERO,PIA/PERO,PEPR Robotique (PERO),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PESA,PIA/PESA,PEPR Système Alimentaire Microbiote et Santé (SAMS) (PESA),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PESF,PIA/PESF,"PEPR Santé des femmes, santé des couples - SFSC (PESF)",s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PESN,PIA/PESN,PEPR Santé numérique (PESN),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PESP,PIA/PESP,PEPR Soutenir l'innovation pour développer de nouveaux procédés industriels largement décarbonés SPLEEN (PESP),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PESV,PIA/PESV,PEPR Sélection végétale avancée pour faire face au changement climatique et assurer la transition agroécologique (PESV),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PETA,PIA/PETA,Technologies Avancées des Systèmes Energétiques (TASE) (PETA),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PETQ,PIA/PETQ,PEPR sur les technologies quantiques (PETQ),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PEVD,PIA/PEVD,PEPR Solutions pour la ville durable et les bâtiments innovants (PEVD),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PEXD,PIA/PEXD,PEPR DIADEME Dispositif intégrés pour l'accélaration du déploiement de matériaux émergents (PEXD),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PEXF,PIA/PEXF,PEPR FairCarboN Le carbone dans les écosystèmes continentaux: léviers et trajectoires pour la neutralité carbone (PEXF),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PEXM,PIA/PEXM,PEPR MoleculArXiv Stockage de données massives sur Adn et polymères artificiels (PEXM),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PEXO,PIA/PEXO,PEPR OneWater Eau bien commun (PEXO),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PFAN,PIA/PFAN,ProFAN-Transfert (PFAN),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PHUC,PIA/PHUC,Pôle hospitalier Universitaire Cancer (PHUC) (PHUC),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PLEG,PIA/PLEG,Développer les protéines végétales et diversifier les sources de protéine (PLEG),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PMRB,PIA/PMRB,PPR Maladies rares: accélérer la recherche et l'innovation grâce aux bases de données (PMRB),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PNCQ,PIA/PNCQ,Plateforme Nationale de calcul quantique hybride (PNCQ),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/POCE,PIA/POCE,PPR Un océan de solutions (POCE),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/POUM,PIA/POUM,PPR Outre-Mer (POUM),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PSPE,PIA/PSPE,Science pour l'éducation (PSPE),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PTCC,PIA/PTCC,Programme de transfert du campus cyber (PTCC),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/PVIL,PIA/PVIL,PREVAIL (PVIL),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/QMET,PIA/QMET,Développement des référentiels de mesure et d'évaluation des technologies quantiques et habilitantes associés (QMET),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/RDIA,PIA/RDIA,"Soutenir la mise en place et le développement d’une plateforme souveraine ouverte et interopérable de librairies logicielles de l’IA pour les entreprises françaises, et son passage à l’échelle européenne. (RDIA)",s61,S61,auto_v1_a_valider_v2
+ANR:PIA/RESH,PIA/RESH,France Recherche en Santé Humaine (RESH),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/RHUS,PIA/RHUS,Recherches Hospitalo-universitaires en santé (RHUS),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/RIIA,PIA/RIIA,Réseau des ingénieurs du Programme National de Recherche en Intelligence Artificielle (RIIA),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/RRII,PIA/RRII,Recherche à risque (RRII),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/RSHS,PIA/RSHS,Programmes de recherche en sciences humaines et sociales (RSHS),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/RSNR,PIA/RSNR,Sûreté nucléaire (RSNR),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/SATE,PIA/SATE,Expérimentations complémentaires des SATT (SATE),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/SATM,PIA/SATM,Actions mutualisées des SATT (SATM),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/SATT,PIA/SATT,Sociétés d'Accelération Transfert technologique (SATT),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/SFRI,PIA/SFRI,Structuration de la formation par la recherche dans les initiatives d'excellence (SFRI),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/SIRC,PIA/SIRC,Structuration de la recherche clinique (SIRC),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/STHP,PIA/STHP,PPR Sport de Très Haute Performance (STHP),s61,S61,auto_v1_a_valider_v2
+ANR:PIA/ZEUS,PIA/ZEUS,Financement structurel de l'écosystème de l'éducation (ZEUS),s61,S61,auto_v1_a_valider_v2
+
