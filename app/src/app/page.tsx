@@ -10,6 +10,9 @@ import { avec, estDefaut, versQuery } from "@/lib/filtres";
 import { contexte, meur, pct, pluriel, raisonIndisponible, type SearchParams } from "@/lib/page";
 import { vueEnsemble, type VueEnsemble } from "@/lib/requetes";
 
+// Toujours rendue à la demande : les filtres sont dans l'adresse, les résultats de la base en cache une heure.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = { title: "Tableau de bord" };
 
 const MOTIFS: Record<string, string> = {

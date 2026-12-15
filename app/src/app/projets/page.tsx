@@ -7,6 +7,9 @@ import { versQuery } from "@/lib/filtres";
 import { contexte, eur, raisonIndisponible, type SearchParams } from "@/lib/page";
 import { liste, PAR_PAGE } from "@/lib/requetes";
 
+// Toujours rendue à la demande : les filtres sont dans l'adresse, les résultats de la base en cache une heure.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = { title: "Projets" };
 
 export default async function Projets({ searchParams }: { searchParams: SearchParams }) {

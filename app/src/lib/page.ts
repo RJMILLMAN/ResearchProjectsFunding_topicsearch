@@ -16,9 +16,12 @@ export function raisonIndisponible(e: unknown): string {
 }
 
 export async function contexte(searchParams: SearchParams): Promise<Contexte> {
+  // L'adresse est lue avant la base : la page reste dynamique même si la base ne répond pas
+  // (sinon Next la pré-rend comme page statique, sans ses filtres).
+  const brut = await searchParams;
   try {
     const options = await optionsAffichage();
-    const { filtres, ignores } = lireFiltres(await searchParams, versOptions(options));
+    const { filtres, ignores } = lireFiltres(brut, versOptions(options));
     return { ok: true, options, filtres, ignores };
   } catch (e) {
     return { ok: false, raison: raisonIndisponible(e) };
