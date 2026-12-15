@@ -202,9 +202,10 @@ def rendre(m: dict, date: str) -> str:
                  "rôle et le montant de la source du financeur.")
     if m.get("montants_defaut") is not None:
         n, ecartes, n_per, aide_per = m["montants_defaut"]
+        meur = round(float(aide_per or 0) / 1e6)  # la base renvoie un Decimal
         L.append(f"\nMontant à défaut (D-33 précisée) : {_n(n)} participations sans montant publié par le financeur "
                  f"(projets PIA / France 2030 de l'ANR) reprennent celui de scanR, dont {_n(n_per)} du périmètre pour "
-                 f"{_n(round((aide_per or 0) / 1e6))} M€ ; {_n(ecartes)} montants supérieurs à l'aide totale du projet "
+                 f"{_n(meur)} M€ ; {_n(ecartes)} montants supérieurs à l'aide totale du projet "
                  "sont écartés.")
     np_, npart, nmulti, naide = m["perimetre"]
     a, u, s = m["tient_seul"]

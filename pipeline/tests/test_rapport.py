@@ -50,6 +50,9 @@ def test_rapport_complet(monkeypatch):
                      "resolution_method) values ('ANR:1', 'rnsr:201622200R', 'C2N', 'rnsr:201622200R', "
                      "'coordinateur', 'rnsr_exact'), ('ANR:2', null, 'Centre de nanosciences et de "
                      "nanotechnologies (C2N)', 'nom:c2n', 'partenaire', null)")
+        # D-33 : montant à défaut repris de scanR (la base renvoie un Decimal)
+        conn.execute("update participation set complement_amount = 1234567.5, complement_source = 'S01' "
+                     "where project_id = 'ANR:1'")
         m = rapport.mesurer(conn)
         assert m["perimetre"][0] == 1
         p = m["pilotes"][0]
@@ -57,3 +60,4 @@ def test_rapport_complet(monkeypatch):
         assert [x["project_id"] for x in m["handicap"]["projets"]] == ["ANR:1"]
         texte = rapport.rendre(m, "15/12/2026")
         assert "non atteint" in texte and "## 4. Thème handicap" in texte
+        assert "dont 1 du périmètre pour 1 M€" in texte
