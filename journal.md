@@ -36,4 +36,5 @@ Pour en créer une : `python scripts/new_journal_entry.py "titre court"` (voir [
 | [0019](journal/0019_2026-12-15_ingestion-par-github-actions-secrets-et-archives-b.md) | 2026-12-15 | Ingestion par GitHub Actions : secrets et archives brutes |
 | [0020](journal/0020_2026-12-15_m2-2-connecteurs-anr-01-et-anr-02.md) | 2026-12-15 | M2.2 connecteurs ANR_01 et ANR_02 |
 | [0021](journal/0021_2026-12-15_d-19-complement-aapg-s60-applique.md) | 2026-12-15 | D-19 complément AAPG S60 appliqué |
+| [0022](journal/0022_2026-12-15_d-20-odbl-et-page-d-attente-mise-a-jour.md) | 2026-12-15 | D-20 ODbL et page d'attente mise à jour |
 <!-- nouvelles entrées au-dessus de cette ligne -->

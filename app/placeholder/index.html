@@ -5,20 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>Projets de recherche financés : tableau de bord en préparation</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231f2933'/%3E%3Crect x='3' y='8' width='2' height='5' fill='%23fff'/%3E%3Crect x='7' y='5' width='2' height='8' fill='%23fff'/%3E%3Crect x='11' y='3' width='2' height='10' fill='%23fff'/%3E%3C/svg%3E">
   <style>
     body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 40rem; margin: 4rem auto; padding: 0 1.25rem; line-height: 1.55; color: #1f2933; }
     h1 { font-size: 1.5rem; margin-bottom: .25rem; }
-    .statut { color: #52606d; margin-top: 0; }
+    .statut, footer { color: #52606d; }
+    .statut { margin-top: 0; }
     li { margin: .25rem 0; }
+    .nowrap { white-space: nowrap; }
+    footer { margin-top: 2rem; font-size: .9rem; }
+    a { color: #1f4e8c; }
   </style>
 </head>
 <body>
-  <h1>Projets de recherche financés</h1>
-  <p class="statut">Tableau de bord en préparation. Cette page d'attente sera remplacée par l'application au jalon M3.</p>
-  <ul>
-    <li>Base de données : schéma créé (jalon M1.1), aucune donnée ingérée.</li>
-    <li>Premier établissement : Université Paris-Saclay.</li>
-    <li>Sources : données ouvertes (scanR, ANR, Commission européenne, ministères, Région Île-de-France).</li>
-  </ul>
+  <main>
+    <h1>Projets de recherche financés</h1>
+    <p class="statut">Tableau de bord en préparation. Cette page d'attente sera remplacée par l'application au jalon M3.</p>
+    <ul>
+      <li>Référentiels chargés (jalon M1)&nbsp;: périmètre de l'<span class="nowrap">Université Paris-Saclay</span>, financeurs, dispositifs ANR et Horizon Europe.</li>
+      <li>Collecte des projets en cours (jalon M2)&nbsp;: aucun projet n'est encore publié.</li>
+      <li>Sources&nbsp;: données ouvertes (ANR, Commission européenne, scanR, puis ministères et <span class="nowrap">Région Île-de-France</span>).</li>
+    </ul>
+  </main>
+  <footer>
+    <p>Mise à jour le 15/12/2026. Code et méthode&nbsp;: <a href="https://github.com/RJMILLMAN/ResearchProjectsFunding_topicsearch">dépôt GitHub du projet</a>.</p>
+  </footer>
 </body>
 </html>
