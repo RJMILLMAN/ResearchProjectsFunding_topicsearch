@@ -137,7 +137,7 @@ sources:
   couverture_temporelle: Depuis 2005
   volume_constate: Voir contenu
   formats: JSON, XML, CSV (Solr)
-  endpoint: GET https://api.archives-ouvertes.fr/ref/anrproject/?q=... ; /ref/europeanproject/ ; GET https://api.archives-ouvertes.fr/search/UNIV-PARIS-SACLAY/?fq=anrProjectReference_s:*
+  endpoint: GET https://api.archives-ouvertes.fr/ref/anrproject/?q=... ; recherche publique https://hal.science/search/index/?q=anrProjectReference_s:"{CODE}" ; /ref/europeanproject/ ; GET https://api.archives-ouvertes.fr/search/UNIV-PARIS-SACLAY/?fq=anrProjectReference_s:*
   acces_mcp: Aucun MCP
   datagouv: ''
   autre_portail: 'Collection : UNIV-PARIS-SACLAY'
@@ -274,7 +274,7 @@ sources:
   couverture_temporelle: Depuis 2005
   volume_constate: ''
   formats: HTML ; DOI Crossref
-  endpoint: https://anr.fr/Projet-{CODE} ; DOI https://doi.org/10.67599/{code-en-minuscules}
+  endpoint: https://anr.fr/Projet-{CODE} (appels génériques) ; https://anr.fr/ProjetIA-{CODE sans ANR-} (PIA / France 2030, ex. https://anr.fr/ProjetIA-22-PETQ-0006) ; DOI https://doi.org/10.67599/{code-en-minuscules}
   acces_mcp: Aucun MCP
   datagouv: ''
   autre_portail: ''
@@ -287,6 +287,7 @@ sources:
   urls:
   - https://anr.fr
   - https://anr.fr/Projet-{CODE}
+  - https://anr.fr/ProjetIA-22-PETQ-0006
   - https://doi.org/10.67599/{code-en-minuscules}
 - id: S13
   bloc: B. Opérateurs et financeurs nationaux (FR)
@@ -636,6 +637,7 @@ sources:
   lot: lot-2
   urls:
   - https://cordis.europa.eu/datalab
+  - https://cordis.europa.eu/project/id/{grantId}
   - https://cordis.europa.eu/datalab/sparql-endpoint
   - https://cordis.europa.eu/data/cordis-HORIZONprojects-csv.zip
   - https://cordis.europa.eu/data/cordis-h2020projects-csv.zip

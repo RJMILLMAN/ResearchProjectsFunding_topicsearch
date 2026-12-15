@@ -390,7 +390,7 @@
 - Clé de rattachement labo : Collection HAL (UNIV-PARIS-SACLAY, collections de labos) ; structId (AuréHAL)
 - Couverture : Depuis 2005 ; volume constaté : Voir contenu
 - Formats : JSON, XML, CSV (Solr) ; licence : Licence Ouverte (métadonnées)
-- Endpoint : `GET https://api.archives-ouvertes.fr/ref/anrproject/?q=... ; /ref/europeanproject/ ; GET https://api.archives-ouvertes.fr/search/UNIV-PARIS-SACLAY/?fq=anrProjectReference_s:*`
+- Endpoint : `GET https://api.archives-ouvertes.fr/ref/anrproject/?q=... ; recherche publique https://hal.science/search/index/?q=anrProjectReference_s:"{CODE}" ; /ref/europeanproject/ ; GET https://api.archives-ouvertes.fr/search/UNIV-PARIS-SACLAY/?fq=anrProjectReference_s:*`
 - Accès MCP : Aucun MCP
 - data.gouv.fr : n/a ; autre portail : Collection : UNIV-PARIS-SACLAY
 - Statut : Testé le 07/12/2026 ; priorité 1
@@ -452,6 +452,7 @@
 - Remarques : Source primaire UE. Les participants sont des entités juridiques (tutelles), pas des labos : le rattachement labo passe par HAL / scanR / OpenAlex. Fichier project.csv utilisé depuis le 15/12/2026 comme complément de S28 à S31 (D-22, pipeline/src/rpf/connectors/cordis.py) : titre, dates, coût total, DOI ; jointure 35 387 projets H2020 sur 35 462, 23 211 Horizon Europe sur 25 380 (manquent surtout des projets 2023-2026). Participants et résultats restent au lot 2.
 - Liens :
   - <https://cordis.europa.eu/datalab>
+  - <https://cordis.europa.eu/project/id/{grantId}>
   - <https://cordis.europa.eu/datalab/sparql-endpoint>
   - <https://cordis.europa.eu/data/cordis-HORIZONprojects-csv.zip>
   - <https://cordis.europa.eu/data/cordis-h2020projects-csv.zip>
@@ -839,7 +840,7 @@
 - Clé de rattachement labo : Code ANR
 - Couverture : Depuis 2005 ; volume constaté : 
 - Formats : HTML ; DOI Crossref ; licence : Site public
-- Endpoint : `https://anr.fr/Projet-{CODE} ; DOI https://doi.org/10.67599/{code-en-minuscules}`
+- Endpoint : `https://anr.fr/Projet-{CODE} (appels génériques) ; https://anr.fr/ProjetIA-{CODE sans ANR-} (PIA / France 2030, ex. https://anr.fr/ProjetIA-22-PETQ-0006) ; DOI https://doi.org/10.67599/{code-en-minuscules}`
 - Accès MCP : Aucun MCP
 - data.gouv.fr : n/a ; autre portail : n/a
 - Statut : Testé le 07/12/2026 ; priorité 3
@@ -847,6 +848,7 @@
 - Liens :
   - <https://anr.fr>
   - <https://anr.fr/Projet-{CODE}>
+  - <https://anr.fr/ProjetIA-22-PETQ-0006>
   - <https://doi.org/10.67599/{code-en-minuscules}>
 
 ### S18

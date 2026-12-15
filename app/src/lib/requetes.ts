@@ -4,7 +4,7 @@
 // Périmètre à 14 (D-27, 15/12/2026) : le grand établissement, centres des organismes nationaux du site comptés à part.
 import { unstable_cache } from "next/cache";
 import { requete } from "./db";
-import { ROLES, type Filtres, type Options } from "./filtres";
+import { estGrandEtablissement, ROLES, type Filtres, type Options } from "./filtres";
 
 export const ETAB = "UPSACLAY"; // seul établissement chargé avant M9 (D-12)
 const CACHE = { revalidate: 3600 }; // données modifiées seulement à l'ingestion
@@ -17,7 +17,7 @@ const CORRESPONDANCE = `(r.document @@ ${REQUETE_TEXTE}
 const PERTINENCE = `case when $9::text is null then 0
   else ts_rank_cd(r.document, ${REQUETE_TEXTE}) + similarity(r.acronyme, lower(rpf_unaccent($9::text))) end`;
 
-// $1 établissement, $2 périmètre (échelle ou nœud), $3 rôles, $4 début, $5 fin, $6 financeurs, $7 dispositifs, $8 types, $9 texte
+// $1 établissement, $2 périmètre (échelles ou nœuds, tableau), $3 rôles, $4 début, $5 fin, $6 financeurs, $7 dispositifs, $8 types, $9 texte
 const FILTRE_PROJET = `
   ($4::int is null or p.call_year >= $4) and ($5::int is null or p.call_year <= $5)
   and ($6::text[] is null or p.funder_id = any($6::text[]))
@@ -29,7 +29,7 @@ const SELECTION = `
 with part as (
   select pp.project_id, pp.participation_id, pp.role, pp.funded_amount, pp.resolution_method, pp.node_code, pp.scale_code
   from app_participation_perimetre pp
-  where pp.establishment_code = $1 and (pp.scale_code = $2 or pp.node_code = $2)
+  where pp.establishment_code = $1 and (pp.scale_code = any($2::text[]) or pp.node_code = any($2::text[]))
     and ($3::text[] is null or pp.role = any($3::text[]))
 ),
 proj as (
@@ -100,7 +100,7 @@ export const optionsAffichage = unstable_cache(
     ]);
     return { noeuds, financeurs, dispositifs, types: types.map((r) => r.t) };
   },
-  ["options-v2"],
+  ["options-v3"],
   CACHE,
 );
 
@@ -125,8 +125,10 @@ export type Chiffres = {
   n_dispositifs: number;
 };
 export type Ligne = { cle: string; libelle: string; code?: string | null; groupe?: string | null; n_projets: number; n_participations?: number; aide?: number | null; n_aide?: number };
+export type Serie = { annee: number; funder_id: string; n: number };
 export type VueEnsemble = {
   chiffres: Chiffres;
+  series: Serie[];
   centres: number | null;
   annees: Ligne[];
   financeurs: Ligne[];
@@ -141,7 +143,7 @@ export type VueEnsemble = {
 async function vueEnsembleBrute(f: Filtres): Promise<VueEnsemble> {
   const p = parametres(f);
   const q = <T>(sql: string) => requete<T>(`${SELECTION} ${sql}`, p);
-  const [chiffres, centres, annees, financeurs, dispositifs, thematiques, noeuds, laboratoires, methode, revue, maj] =
+  const [chiffres, centres, annees, financeurs, dispositifs, thematiques, noeuds, laboratoires, methode, revue, maj, series] =
     await Promise.all([
       q<Chiffres>(`select (select count(*) from proj)::int as n_projets,
                           (select count(*) from partsel)::int as n_participations,
@@ -149,7 +151,7 @@ async function vueEnsembleBrute(f: Filtres): Promise<VueEnsemble> {
                           (select count(funded_amount) from partsel)::int as n_part_aide,
                           (select count(distinct funder_id) from proj)::int as n_financeurs,
                           (select count(distinct instrument_id) from proj)::int as n_dispositifs`),
-      f.perimetre === "GE"
+      estGrandEtablissement(f)
         ? q<{ n: number }>(`select count(distinct cs.project_id)::int as n
              from app_centre_site cs join app_projet p on p.project_id = cs.project_id
              where cs.establishment_code = $1 and ($3::text[] is null or cs.role = any($3::text[]))
@@ -170,9 +172,8 @@ async function vueEnsembleBrute(f: Filtres): Promise<VueEnsemble> {
                 left join app_financeur fi on fi.funder_id = p.funder_id
                 group by 1, 2, 3, 4 order by 5 desc, 2 limit 15`),
       q<Ligne>(`select coalesce(c.classe, '') as cle, coalesce(rtrim(c.classe, '*'), 'Non classé') as libelle,
-                  coalesce(fi.name, p.funder_id) as groupe, count(distinct p.project_id)::int as n_projets
+                  p.funder_id as groupe, count(distinct p.project_id)::int as n_projets
                 from proj p left join lateral unnest(p.funder_classification) as c(classe) on true
-                left join app_financeur fi on fi.funder_id = p.funder_id
                 group by 1, 2, 3 order by 4 desc, 2 limit 20`),
       q<Ligne>(`select n.node_code as cle, n.label as libelle, n.scale_label as groupe, count(distinct pp.project_id)::int as n_projets
                 from app_participation_perimetre pp join app_noeud n
@@ -199,9 +200,12 @@ async function vueEnsembleBrute(f: Filtres): Promise<VueEnsemble> {
         `select motif, n_participations::int, n_projets::int from app_revue_compte order by motif`,
       ),
       requete<{ d: string | null }>(`select to_char(derniere_ingestion at time zone 'Europe/Paris', 'DD/MM/YYYY') as d from app_mise_a_jour`),
+      q<Serie>(`select call_year as annee, funder_id, count(*)::int as n from proj
+                where call_year is not null group by 1, 2 order by 1, 2`),
     ]);
   return {
     chiffres: chiffres[0],
+    series,
     centres: centres ? centres[0].n : null,
     annees,
     financeurs,
@@ -214,7 +218,7 @@ async function vueEnsembleBrute(f: Filtres): Promise<VueEnsemble> {
   };
 }
 
-const vueEnsembleCache = unstable_cache((_cle: string, f: Filtres) => vueEnsembleBrute(f), ["vue-ensemble-v2"], CACHE);
+const vueEnsembleCache = unstable_cache((_cle: string, f: Filtres) => vueEnsembleBrute(f), ["vue-ensemble-v4"], CACHE);
 export const vueEnsemble = (f: Filtres) => vueEnsembleCache(cle(f), f);
 
 // ---------- Liste ----------
@@ -253,7 +257,7 @@ async function listeBrute(f: Filtres, page: number) {
   return { lignes, total: total[0].n };
 }
 
-const listeCache = unstable_cache((_cle: string, f: Filtres, page: number) => listeBrute(f, page), ["liste-v2"], CACHE);
+const listeCache = unstable_cache((_cle: string, f: Filtres, page: number) => listeBrute(f, page), ["liste-v3"], CACHE);
 export const liste = (f: Filtres) => listeCache(cle(f), f, f.page);
 
 export const EXPORT_MAX = 10000;
@@ -273,9 +277,12 @@ export type Fiche = {
     project_id: string; funder_id: string; financeur: string | null; acronym: string | null; title: string | null; title_en: string | null;
     abstract: string | null; dispositif: string | null; dispositif_code: string | null; programme: string | null; instrument_detail: string | null;
     call_year: number | null; start_date: string | null; end_date: string | null; aide_totale: number | null; cout_total: number | null;
-    grant_doi: string | null; funder_classification: string[] | null;
+    grant_doi: string | null; funder_classification: string[] | null; keywords: string[] | null; abstract_en: string | null;
   };
-  participations: { organisation: string; role: string | null; funded_amount: number | null; perimetre: boolean; source_ids: string[] | null }[];
+  participations: {
+    organisation: string; role: string | null; funded_amount: number | null; perimetre: boolean; source_ids: string[] | null;
+    laboratoires: string | null;
+  }[];
   sources: { source_id: string; source_record_id: string; fetched_at: string }[];
   centre: boolean;
 };
@@ -286,7 +293,8 @@ async function ficheBrute(id: string): Promise<Fiche | null> {
       `select p.project_id, p.funder_id, fi.name as financeur, p.acronym, p.title, p.title_en, p.abstract,
               d.label as dispositif, ${CODE_BRUT} as dispositif_code, d.programme, p.instrument_detail, p.call_year,
               to_char(p.start_date, 'DD/MM/YYYY') as start_date, to_char(p.end_date, 'DD/MM/YYYY') as end_date,
-              p.aide_totale::float8 as aide_totale, p.cout_total::float8 as cout_total, p.grant_doi, p.funder_classification
+              p.aide_totale::float8 as aide_totale, p.cout_total::float8 as cout_total, p.grant_doi, p.funder_classification,
+              p.keywords, case when p.abstract_en is distinct from p.abstract then p.abstract_en end as abstract_en
        from app_projet p left join app_dispositif d on d.instrument_id = p.instrument_id
        left join app_financeur fi on fi.funder_id = p.funder_id where p.project_id = $1`,
       [id],
@@ -294,7 +302,10 @@ async function ficheBrute(id: string): Promise<Fiche | null> {
     requete<Fiche["participations"][number]>(
       `select a.organisation, a.role, a.funded_amount::float8 as funded_amount, a.source_ids,
               exists (select 1 from app_participation_perimetre pp where pp.participation_id = a.participation_id
-                      and pp.establishment_code = $2) as perimetre
+                      and pp.establishment_code = $2) as perimetre,
+              (select string_agg(distinct n.label, ', ') from app_participation_perimetre pp
+                 join app_noeud n on n.establishment_code = pp.establishment_code and n.node_code = pp.node_code
+                where pp.participation_id = a.participation_id and pp.establishment_code = $2 and pp.scale_code = 'LABO') as laboratoires
        from app_participation a where a.project_id = $1
        order by perimetre desc, a.role = 'coordinateur' desc, a.organisation`,
       [id, ETAB],
@@ -310,4 +321,4 @@ async function ficheBrute(id: string): Promise<Fiche | null> {
   return { projet: projet[0], participations, sources, centre: centre[0].c };
 }
 
-export const fiche = unstable_cache(ficheBrute, ["fiche-v2"], CACHE);
+export const fiche = unstable_cache(ficheBrute, ["fiche-v3"], CACHE);

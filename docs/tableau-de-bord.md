@@ -1,6 +1,6 @@
 # Tableau de bord : conception de la page d'accueil (M3)
 
-Statut : **conception du 15/12/2026, construite le même jour** ([journal 0035](../journal/0035_2026-12-15_m3-tableau-de-bord-dgsa-barre-de-filtres-vues-app-.md)). Ce document précise M3.1 à M3.8 pour la page d'accueil destinée à la DGSA. Décisions du porteur du 15/12/2026 qui s'y appliquent : **D-03** (projets distincts en tête, participations à côté), **D-04** (aide reçue par le périmètre, avec sa couverture), **D-11** (nomenclatures des financeurs), **D-27** (périmètre à 14) et **D-28** (Open WebUI séparé).
+Statut : **conception du 15/12/2026, construite le même jour** ([journal 0035](../journal/0035_2026-12-15_m3-tableau-de-bord-dgsa-barre-de-filtres-vues-app-.md)) ; **deuxième itération de l'interface le 15/12/2026** (journal 0045 : présentation, formulaire simplifié, graphiques au choix, fiche projet sur le modèle ANR, emplacement de l'assistant). Ce document précise M3.1 à M3.8 pour la page d'accueil destinée à la DGSA. Décisions du porteur du 15/12/2026 qui s'y appliquent : **D-03** (projets distincts en tête, participations à côté), **D-04** (aide reçue par le périmètre, avec sa couverture), **D-11** (nomenclatures des financeurs), **D-27** (périmètre à 14) et **D-28** (Open WebUI séparé).
 
 Inspiration : les tableaux de bord de [data.anr.fr](https://data.anr.fr/pages/aapg/) ([S60](sources.md#s60)), avec leurs filtres par édition, instrument, comité et action France 2030 appliqués à toutes les visualisations d'une page.
 
@@ -17,7 +17,7 @@ Inspiration : les tableaux de bord de [data.anr.fr](https://data.anr.fr/pages/aa
 | Filtre | Paramètre | Valeurs | Défaut | Remarque |
 |---|---|---|---|---|
 | Établissement | `etab` | `UPSACLAY` | `UPSACLAY` | Réservé à M9 (D-12) ; masqué tant qu'il n'y a qu'un établissement |
-| Périmètre | `perimetre` | une échelle entière (`GE`, `PE`, `ETAB`, `LABO`) ou un nœud ([`perimetres.yaml`](../config/perimetres.yaml)) | `GE` | `GE` = tout le grand établissement ; « périmètre à 14 » : D-27, section 4 |
+| Périmètre | `perimetre` | une échelle entière (`GE`, `PE`, `ETAB`, `LABO`), un nœud ([`perimetres.yaml`](../config/perimetres.yaml)) ou plusieurs laboratoires séparés par des virgules | `GE` | `GE` = tout le grand établissement ; « périmètre à 14 » : D-27, section 4. Le formulaire le choisit en deux temps (section 2 bis) |
 | Période | `debut`, `fin` | années d'appel ou d'édition, de 2010 à 2035 | `debut=2010` (D-05), pas de fin | Calendrier des dates de début et de fin : M3.8, après la levée des limites ANR et IDF |
 | Financeur | `financeur` | codes du référentiel ([`financeurs.yaml`](../config/financeurs.yaml)), plusieurs valeurs séparées par des virgules | tous | |
 | Dispositif | `dispositif` | identifiants de `funding_instrument` (programme, partie ou dispositif) | tous | Le niveau programme regroupe ses dispositifs (ex. `ANR:PIA`) |
@@ -33,15 +33,23 @@ Règles :
 - les filtres s'écrivent dans l'adresse sans recharger la page, et le formulaire fonctionne aussi sans JavaScript (envoi `GET`) ;
 - un bouton « Réinitialiser » revient aux valeurs par défaut, un bouton « Copier le lien » copie l'adresse.
 
+### 2 bis. Formulaire simplifié (itération du 15/12/2026)
+
+- **Recherche** en tête, sur toute la largeur.
+- **Périmètre en deux temps** : un niveau (tout le grand établissement, université, établissements-composantes, regroupements du grand établissement, laboratoires), puis un sous-périmètre en liste déroulante.
+- **Laboratoires** : le choix « Laboratoires » ouvre un champ de recherche déroulante dans le même champ (sigle ou nom, accents ignorés, Entrée retient la première proposition) ; plusieurs laboratoires peuvent être retenus, affichés en pastilles retirables. Sans laboratoire retenu, tous les laboratoires comptent.
+- Période et financeur restent visibles ; dispositif, type de projet et rôle sont repliés sous « Plus de filtres » (ouverts d'office quand l'un d'eux est posé).
+- Sans JavaScript, le formulaire reste un envoi `GET` (le niveau « Laboratoires » vaut alors tous les laboratoires).
+
 ## 3. Parcours et pages
 
 | Étape | Adresse | Contenu | Dépend de |
 |---|---|---|---|
-| Vue d'ensemble | `/` | Chiffres clés, projets par année, par financeur, par dispositif, par thématique, par nœud de périmètre ; proportions de méthode (D-21, D-25, D-26) ; encart « Poser une question » | fait (15/12/2026) |
+| Vue d'ensemble | `/` | Présentation de l'outil et des données (bulles « i » pour le détail), formulaire, chiffres clés, graphiques au choix, proportions de méthode (D-21, D-25, D-26), vingt premiers projets ; assistant à venir en colonne de droite | fait (15/12/2026) |
 | Financeur et dispositif | `/?financeur=…`, `/?dispositif=…` | Un clic sur un financeur ou un dispositif filtre toute la vue d'ensemble ; une page dédiée par financeur reste possible si le besoin s'en fait sentir | fait, sous forme de filtres |
 | Thématiques | bloc de la vue d'ensemble | Nomenclatures des financeurs telles que publiées : comités ANR (CES), panels ERC, parties Horizon (D-11) | fait |
-| Liste | `/projets` | Tableau paginé (50 par page, par année décroissante), recherche plein texte, export CSV de la liste filtrée | fait ; requêtes versionnées : M3.7 |
-| Fiche projet | `/projets/[id]` | Titre, acronyme, financeur, dispositif, années, résumé, participations (organisation, rôle, aide si publiée, appartenance au périmètre, sources), provenance | fait |
+| Liste | `/projets` | Chiffres clés et deux graphiques de la sélection (années, financeurs), tableau paginé (50 par page, par pertinence si une recherche est posée, sinon par année décroissante), export CSV ; assistant à venir en colonne de droite | fait ; requêtes versionnées : M3.7 |
+| Fiche projet | `/projets/[id]` | Sur le modèle des pages projets de l'ANR ([S12](sources.md#s12), ex. [ProjetIA-22-PETQ-0006](https://anr.fr/ProjetIA-22-PETQ-0006)) : financeur et programme, titre, acronyme, mots-clés et classement du financeur, chiffres clés (aide totale, partenaires, aide reçue par le périmètre et sa part, durée), résumé (anglais replié), informations générales (référence, dispositif et code, dates, aide, organisation coordinatrice), consortium (graphique de l'aide par partenaire, périmètre en prune ; laboratoire du périmètre ; jamais de personne), liens utiles (fiche ANR `Projet-` ou `ProjetIA-` selon le programme, publications HAL citant le projet [S06](sources.md#s06), fiche CORDIS [S27](sources.md#s27), DOI du financement), provenance | fait |
 
 La page Dispositifs actuelle devient l'onglet référentiel de « Financeur et dispositif ». Méthode et Sources restent en l'état.
 
@@ -49,20 +57,29 @@ La page Dispositifs actuelle devient l'onglet référentiel de « Financeur et d
 
 Ordre de lecture, de haut en bas :
 
-1. **Barre de filtres** et rappel en une ligne des filtres actifs.
+0. **Présentation** : titre, ce que fait l'outil, les données (sources, date de mise à jour), le mode d'emploi en trois temps ; le détail (sources, méthode de rattachement, partage d'une vue) dans des bulles « i » pour garder la section courte.
+1. **Formulaire** (section 2 bis).
 2. **Chiffres clés** : projets distincts du périmètre (mis en avant, D-03) ; participations du périmètre ; aide reçue par le périmètre avec la part des participations dont elle est publiée (D-04) ; nombre de financeurs et de dispositifs.
    **Périmètre à 14 (D-27)** : quand le filtre de périmètre vaut `GE`, une ligne distincte donne le nombre de projets de plus si l'on comptait les centres des organismes nationaux du site sans laboratoire (549 au 15/12/2026, vue `app_centre_site`). Ils ne sont jamais additionnés aux chiffres clés. Les participations des organismes sans laboratoire hors du site restent exclues (D-21).
-3. **Projets par année** : clic sur une année = filtres `debut` et `fin`.
-4. **Projets par financeur** (barres) : clic = étape « Financeur et dispositif ».
+3. **Projets par année** : courbes par financeur (une couleur fixe par financeur) ou colonnes ; clic sur une colonne = filtres `debut` et `fin`. Le titre donne le message (« Pic en 2022 : … »), comme les diapositives de la charte.
+4. **Projets par financeur** : anneau ou barres ; clic = étape « Financeur et dispositif ».
 5. **Projets par dispositif** (quinze premiers) et **par thématique** (vingt premières classes, « Non classé » compris, D-11).
 6. **Projets par nœud de périmètre** (GE, PE, ETAB, puis les dix premiers laboratoires) : clic = filtre `perimetre`. Rappel : les sommes par nœud ne s'additionnent pas.
 7. **Choix de méthode et proportions** : projets qui ne tiennent qu'à un alias (177, 3,9 %), qu'à l'UVSQ ou l'Université d'Évry (110), participations en revue (8 819 organismes nationaux sans laboratoire, 889 centres du site), avec lien vers Méthode (M3.6).
-8. **Poser une question** (section 6).
+8. **Liste des vingt premiers projets** de la sélection, avec lien vers la liste complète et l'export CSV.
 9. Sources, date de mise à jour, licence ODbL.
+
+En colonne de droite : l'**assistant à venir** (section 6).
 
 Si la base ne répond pas, la page d'accueil affiche l'accueil sur les référentiels publics, avec la raison.
 
-Chaque répartition est un tableau accessible avec des barres ; l'export PNG (M3.5) reste à faire.
+### Graphiques (itération du 15/12/2026)
+
+Composant commun [`Graphique.tsx`](../app/src/components/Graphique.tsx), sur la charte des diapositives de l'Université ([`app/templates/README.md`](../app/templates/README.md)) : titre-message, sous-titre, note de source.
+
+- **Choix du type** quand il a un sens : évolution (courbes) ou colonnes pour les années, anneau ou barres pour les financeurs ; barres horizontales triées, valeur en bout de barre, pour les dispositifs, thématiques, nœuds et laboratoires. L'anneau est réservé aux financeurs (peu de parts, couleur fixe).
+- **Couleurs** : prune de la charte (`#63003C`) pour une série ; une couleur fixe par financeur (ANR, Commission européenne, Île-de-France, INCa, ANSES) tirée de la palette catégorielle validée, qui ne change pas quand un filtre retire un financeur ([`couleurs.ts`](../app/src/lib/couleurs.ts)).
+- Infobulle au survol, légende dès deux séries, tableau des données (« Voir les données »), **export PNG** de chaque graphique avec titre, légende et source (M3.5).
 
 ## 5. Limites des données affichées dans l'interface
 
@@ -77,7 +94,11 @@ Chaque répartition est un tableau accessible avec des barres ; l'export PNG (M3
 
 Le libellé affiché vient de [`libelles_dispositifs.csv`](../config/referentiels/libelles_dispositifs.csv) : lexique France 2030 de l'ANR (S61) pour les codes PIA, « Appel à projets générique AAAA » pour les éditions AAPG, table sourcée ([`libelles_dispositifs_sources.yaml`](../config/referentiels/libelles_dispositifs_sources.yaml)) pour les autres programmes. Le code brut de la source reste affiché à côté. Statut : automatique en V1, à valider en V2.
 
-## 6. Encart « Poser une question » (sans modèle de langage, prépare M8)
+## 6. Assistant à venir (V2) et grammaire des questions
+
+**Itération du 15/12/2026** (demande du porteur) : l'encart « Poser une question » (phrase à trous en bas de page) est retiré des pages. À sa place, une colonne de droite sur le tableau de bord, la liste et la fiche annonce l'assistant conversationnel de la V2 ([`AssistantAVenir.tsx`](../app/src/components/AssistantAVenir.tsx)) ; une bulle « i » en donne les contraintes : modèle de langage ouvert (Mistral ou Ministral, servi par Ollama) hébergé sur un serveur de l'Université, à confirmer avec la DSI, aucune donnée envoyée à un service payant, lecture seule. Le dialogue de M8 reste dans Open WebUI (D-28). La grammaire [`config/questions.yaml`](../config/questions.yaml) est gardée pour le serveur MCP de M8.1 bis.
+
+Conception initiale de l'encart, gardée pour mémoire :
 
 Une phrase à compléter, dont chaque blanc est un filtre de la barre :
 
@@ -86,7 +107,7 @@ Une phrase à compléter, dont chaque blanc est un filtre de la barre :
 - Valider la phrase ouvre la liste (`/projets`) avec les filtres dans l'adresse. Aucune interprétation libre : seuls des choix fermés et la recherche plein texte.
 - Quelques questions d'exemple sont proposées sous forme de liens, dont la question DGSA : « projets de recherche liés au handicap, périmètre à 14, 2022-2026 ». Son périmètre dépend de **D-27**.
 - **Préparation de M8** : la phrase est décrite par une grammaire versionnée (`config/questions.yaml` : intention, filtres, valeurs admises). Les fonctions de requête qui la servent sont celles que le serveur MCP en lecture seule exposera en M8.1 bis. Le modèle de langage n'aura qu'à remplir les mêmes blancs, et la réponse se vérifie en rouvrant le lien.
-- **D-28** (15/12/2026) : le dialogue de M8 reste dans Open WebUI, séparé (D-07 confirmée) ; l'encart de Vercel n'appelle aucun modèle.
+- **D-28** (15/12/2026) : le dialogue de M8 reste dans Open WebUI, séparé (D-07 confirmée) ; l'application Vercel n'appelle aucun modèle.
 
 ## 7. Accès aux données
 
@@ -106,3 +127,5 @@ Une phrase à compléter, dont chaque blanc est un filtre de la barre :
 | D | Liste et fiche projet, export CSV | fait |
 | E | Thématiques (D-11) | fait, bloc de la vue d'ensemble |
 | F | Question d'exemple DGSA, requête handicap | M3.7 |
+| G | Itération de l'interface : présentation et bulles « i », formulaire simplifié et laboratoires multiples, graphiques au choix et export PNG (M3.5), liste en bas de page, fiche projet sur le modèle ANR, emplacement de l'assistant (V2) | fait (15/12/2026) |
+| H | Thèmes des projets (taxonomie OpenAlex, méthode CRISalid) classés par nombre de projets de la sélection | **D-32 à décider** |

@@ -8,14 +8,14 @@ L'application lit la base en lecture seule (rôle `rpf_app_lecture`, vues `app_*
 
 | Page | Contenu | Jalon |
 |---|---|---|
-| `/` | Tableau de bord : barre de filtres, chiffres clés (D-03, D-04), périmètre à 14 (D-27), années, financeurs, dispositifs, thématiques (D-11), nœuds et laboratoires, proportions de méthode, « Poser une question » | M3.2 à M3.4, M3.6 |
-| `/projets` | Liste filtrée, paginée, recherche plein texte ; `/projets/export` : CSV | M3.7 |
-| `/projets/[id]` | Fiche projet : organisations, rôles, aide, sources | M3 |
+| `/` | Tableau de bord : présentation et bulles « i », formulaire simplifié (périmètre en deux temps, laboratoires multiples), chiffres clés (D-03, D-04), périmètre à 14 (D-27), graphiques au choix avec export PNG (années, financeurs, dispositifs, thématiques D-11, nœuds, laboratoires), proportions de méthode, vingt premiers projets ; assistant à venir (V2) en colonne de droite | M3.2 à M3.6 |
+| `/projets` | Liste filtrée, paginée, recherche plein texte, chiffres et graphiques de la sélection ; `/projets/export` : CSV | M3.7 |
+| `/projets/[id]` | Fiche projet sur le modèle ANR : mots-clés, chiffres clés, résumé, informations générales, consortium et répartition de l'aide, liens utiles (ANR, HAL, CORDIS, DOI), provenance | M3 |
 | `/dispositifs` | Référentiel des dispositifs par programme | M3.3 |
 | `/methode` | Périmètre, rattachement, organismes nationaux (D-21, proportions), compléments, période, limites | M3.6 |
 | `/sources` | Sources, producteurs et licences (ODbL pour les données dérivées, D-20) | M3.6 |
 
-Tous les filtres sont dans l'adresse de la page (`perimetre`, `debut`, `fin`, `financeur`, `dispositif`, `type`, `role`, `q`, `page`) : [`src/lib/filtres.ts`](src/lib/filtres.ts), testé par [`src/lib/filtres.test.ts`](src/lib/filtres.test.ts).
+Tous les filtres sont dans l'adresse de la page (`perimetre`, `debut`, `fin`, `financeur`, `dispositif`, `type`, `role`, `q`, `page`) : [`src/lib/filtres.ts`](src/lib/filtres.ts), testé par [`src/lib/filtres.test.ts`](src/lib/filtres.test.ts). Composants : formulaire [`Filtres.tsx`](src/components/Filtres.tsx), graphiques [`Graphique.tsx`](src/components/Graphique.tsx) (couleurs fixes par financeur : [`couleurs.ts`](src/lib/couleurs.ts)), bulles [`Info.tsx`](src/components/Info.tsx), emplacement de l'assistant [`AssistantAVenir.tsx`](src/components/AssistantAVenir.tsx).
 
 ## Développement
 

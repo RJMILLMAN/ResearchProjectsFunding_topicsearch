@@ -3,7 +3,7 @@
 // Règle : une valeur inconnue est ignorée et signalée, jamais interprétée au plus proche.
 
 export type Filtres = {
-  perimetre: string;
+  perimetre: string[]; // échelles (GE, PE, ETAB, LABO) ou nœuds ; plusieurs laboratoires possibles
   debut: number | null;
   fin: number | null;
   financeur: string[];
@@ -35,7 +35,7 @@ export const ANNEE_MIN = 2010; // D-05
 export const ANNEE_MAX = 2035;
 
 export const DEFAUTS: Filtres = {
-  perimetre: "GE",
+  perimetre: ["GE"],
   debut: ANNEE_MIN,
   fin: null,
   financeur: [],
@@ -83,11 +83,8 @@ export function lireFiltres(brut: Brut, options: Options): { filtres: Filtres; i
   const ignores: string[] = [];
   const f: Filtres = { ...DEFAUTS };
 
-  const p = premier(brut.perimetre);
-  if (p !== "") {
-    if (options.perimetres.has(p)) f.perimetre = p;
-    else ignores.push(`périmètre « ${p} »`);
-  }
+  const p = garder(liste(brut.perimetre), options.perimetres, "périmètre", ignores);
+  if (p.length) f.perimetre = p;
 
   const d = annee(premier(brut.debut), "début", ignores);
   if (d !== undefined) f.debut = d;
@@ -117,7 +114,7 @@ export function lireFiltres(brut: Brut, options: Options): { filtres: Filtres; i
 export function versQuery(f: Partial<Filtres>, sansPage = true): string {
   const g: Filtres = { ...DEFAUTS, ...f };
   const out = new URLSearchParams();
-  if (g.perimetre !== DEFAUTS.perimetre) out.set("perimetre", g.perimetre);
+  if (g.perimetre.join(",") !== DEFAUTS.perimetre.join(",")) out.set("perimetre", g.perimetre.join(","));
   if (g.debut !== DEFAUTS.debut) out.set("debut", g.debut === null ? "" : String(g.debut));
   if (g.fin !== null) out.set("fin", String(g.fin));
   if (g.financeur.length) out.set("financeur", g.financeur.join(","));
@@ -133,6 +130,9 @@ export function versQuery(f: Partial<Filtres>, sansPage = true): string {
 export function avec(f: Filtres, change: Partial<Filtres>): string {
   return versQuery({ ...f, ...change, page: 1 });
 }
+
+// Le « périmètre à 14 » (D-27) ne s'affiche que pour le grand établissement entier
+export const estGrandEtablissement = (f: Filtres) => f.perimetre.length === 1 && f.perimetre[0] === "GE";
 
 export function estDefaut(f: Filtres): boolean {
   return versQuery(f) === "";

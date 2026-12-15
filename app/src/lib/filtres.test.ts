@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { lireFiltres, versQuery, avec, DEFAUTS, PARAMETRES, type Options } from "./filtres.ts";
 
 const options: Options = {
-  perimetres: new Set(["GE", "PE", "ETAB-CENTRALESUPELEC", "rnsr:201622200R"]),
+  perimetres: new Set(["GE", "PE", "ETAB-CENTRALESUPELEC", "LABO-201622200R", "LABO-200611689J"]),
   financeurs: new Set(["ANR", "EC", "IDF"]),
   dispositifs: new Set(["ANR:PIA", "EC:HE", "ANR:DGDS/AAPG2020"]),
   types: new Set(["PRC", "JCJC"]),
@@ -32,7 +32,7 @@ test("valeurs inconnues ignorées et signalées, jamais rapprochées", () => {
     { perimetre: "ETAB-CENTRALE", financeur: "ANR,anr", role: "porteur", debut: "1999", fin: "20x4", type: "prc" },
     options,
   );
-  assert.equal(filtres.perimetre, "GE");
+  assert.deepEqual(filtres.perimetre, ["GE"]);
   assert.deepEqual(filtres.financeur, ["ANR"]);
   assert.deepEqual(filtres.role, []);
   assert.deepEqual(filtres.type, []);
@@ -66,4 +66,11 @@ test("la grammaire des questions n'utilise que des paramètres de la barre", () 
   const connus = new Set<string>([...PARAMETRES, "requete"]);
   for (const t of data.questions.trous) assert.ok(connus.has(t.parametre), t.parametre);
   for (const e of data.questions.exemples) for (const k of Object.keys(e.parametres)) assert.ok(connus.has(k), k);
+});
+
+test("plusieurs laboratoires dans le périmètre", () => {
+  const { filtres, ignores } = lireFiltres({ perimetre: "LABO-201622200R,LABO-200611689J,LABO-X" }, options);
+  assert.deepEqual(filtres.perimetre, ["LABO-201622200R", "LABO-200611689J"]);
+  assert.equal(ignores.length, 1);
+  assert.equal(versQuery(filtres), "?perimetre=LABO-201622200R%2CLABO-200611689J");
 });

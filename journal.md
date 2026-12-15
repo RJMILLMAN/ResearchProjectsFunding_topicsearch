@@ -59,4 +59,5 @@ Pour en créer une : `python scripts/new_journal_entry.py "titre court"` (voir [
 | [0042](journal/0042_2026-12-15_d-31-table-des-successions-rnsr-versionnee.md) | 2026-12-15 | D-31 table des successions RNSR versionnée |
 | [0043](journal/0043_2026-12-15_m2-7-commande-du-rapport-de-couverture.md) | 2026-12-15 | M2.7 commande du rapport de couverture |
 | [0044](journal/0044_2026-12-15_m2-7-rapport-de-couverture-du-lot-1.md) | 2026-12-15 | M2.7 rapport de couverture du lot 1 |
+| [0045](journal/0045_2026-12-15_interface-presentation-formulaire-simplifie-graphi.md) | 2026-12-15 | Interface : présentation, formulaire simplifié, graphiques au choix, fiche projet ANR, assistant V2 |
 <!-- nouvelles entrées au-dessus de cette ligne -->
