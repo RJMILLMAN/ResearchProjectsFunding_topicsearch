@@ -1,6 +1,6 @@
 # handoff.md : point d'entrée d'une nouvelle session
 
-Instantané du 15/12/2026, M2 en cours et M3 commencé en parallèle ([journal 0028](journal/0028_2026-12-15_m2-4-chargement-en-base-et-archives-brutes-m2-8.md)). Il résume et oriente ; en cas d'écart, [`todo-list.md`](todo-list.md) et le [journal](journal.md) font foi. À mettre à jour à chaque changement de jalon.
+Instantané du 15/12/2026, M2 en cours et M3 commencé en parallèle ([journal 0030](journal/0030_2026-12-15_m2-5-dedoublonnage-controles-doublons-probables-et.md)). Il résume et oriente ; en cas d'écart, [`todo-list.md`](todo-list.md) et le [journal](journal.md) font foi. À mettre à jour à chaque changement de jalon.
 
 ## 1. Mission
 
@@ -29,8 +29,9 @@ Jalon actif : **M2**. Ordre proposé, guidé par le cas « handicap » :
 2. ✅ **M2.3 connecteurs PCRI** (15/12/2026) : Horizon Europe, H2020, ERC, MSCA, staging seul ; 29 parties Horizon 2020 au référentiel ; D-21 (organismes nationaux) et D-22 (titres et dates CORDIS) proposées ;
 3. ✅ **M2.1 scanR** (15/12/2026) : staging seul, 4 306 projets du périmètre ;
    - **M3 en parallèle** (D-23) : itération 1 de l'application en ligne (référentiels, méthode, sources) ; itérations suivantes au fil de M2.4 à M2.7 ;
-4. **M2.4 chargement en base** (15/12/2026) : migration appliquée, `rpf load` et archives (M2.8) prêts et testés en local ; premier chargement réel par l'action `ingestion` (source `lot-1`) lancé par le porteur le 15/12/2026 ;
-5. M2.5 à M2.7, puis le rapport de couverture (M2.7), avec la couverture du thème handicap (D-17) et les financeurs privés sans source (D-16).
+4. ✅ **M2.4 chargement en base** et **M2.8 archives** : premier chargement réel le 15/12/2026 (44 648 projets, 296 500 participations, 373 Mo sur 1 Go) ;
+5. ✅ **M2.5 dédoublonnage** (15/12/2026) : clé native, 10 doublons probables en revue, jeu de test figé ; **relancer `lot-1`** pour corriger les DOI CORDIS décalés ;
+6. **M2.6 rattachement** (prochaine tâche), puis M2.7, puis le rapport de couverture (M2.7), avec la couverture du thème handicap (D-17) et les financeurs privés sans source (D-16).
 
 Prérequis à lever avant l'ingestion (décisions du 15/12/2026, [journal 0019](journal/0019_2026-12-15_ingestion-par-github-actions-secrets-et-archives-b.md)) :
 
@@ -105,6 +106,7 @@ rpf referentiel financeurs        # script SQL de la table funder et empreinte a
 rpf referentiel institutions      # script SQL des institutions UPSACLAY et empreinte attendue
 rpf referentiel dispositifs       # script SQL des dispositifs (--construire pour les reconstruire depuis ANR_01, ANR_02, CORDIS)
 rpf ingest --source S01 --structures <csv rnsr>   # scanR (en GitHub Actions : périmètre lu en base)
+rpf dedup                         # doublons probables proposés en revue (M2.5)
 rpf load --source S09              # chargement du staging en base (M2.4) ; rpf archive --sortie <dossier> (M2.8)
 rpf ingest --source S28           # PCRI Horizon Europe (S29 H2020, S30 ERC, S31 MSCA), staging seul
 rpf ingest --source S09           # téléchargement et staging, avec le complément AAPG S60, sans écriture en base (--depuis, --complement pour relire)

@@ -77,3 +77,6 @@ jobs:
           OPTION=""
           if [ "$PROJETS_UE" = "tous" ]; then OPTION="--tous-les-projets-ue"; fi
           for s in $SOURCES; do rpf load --source "$s" --version "$TAG" $OPTION; done
+      - name: Doublons probables proposés en revue (M2.5)
+        if: ${{ github.event.inputs.action == 'ingestion' }}
+        run: rpf dedup

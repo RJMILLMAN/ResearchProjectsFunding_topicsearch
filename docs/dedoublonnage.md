@@ -20,7 +20,9 @@ Le DOI de projet (préfixe [10.67599 pour l'ANR](https://api.crossref.org/prefix
 
 1. **Clé native exacte** (tableau ci-dessus) : fusion automatique.
 2. **Correspondance d'identifiants croisés déclarés par la source** : par exemple l'identifiant scanR d'un projet ANR contient le code ANR ; l'enregistrement OpenAIRE `anr_________::<hash>` porte le code dans son champ `code`. Fusion automatique.
-3. **Correspondance floue** (même financeur, acronyme identique, titre très proche, même année) : **jamais fusionnée automatiquement**. Une ligne `doublon_probable` est créée dans `review_queue`.
+3. **Correspondance floue** (même financeur, acronyme identique, titre très proche, même année) : **jamais fusionnée automatiquement**. Une ligne `doublon_probable` est créée dans `review_queue`. Mise en œuvre (M2.5, [`probable.py`](../pipeline/src/rpf/dedup/probable.py), `rpf dedup`, lancé par l'ingestion) : même financeur, même acronyme, même année et même titre normalisé ; un groupe déjà proposé ne l'est pas deux fois. Premier chargement (15/12/2026) : 10 groupes, tous des financements distincts en apparence (deux tranches d'un même programme ANR, un projet ANR et sa suite « tremplin ERC », plusieurs bourses EIC d'une même entreprise), à confirmer en revue.
+
+Codes ANR à suffixe : ANR_02 publie à la fois `ANR-10-CAMP-0039` et `ANR-10-CAMP-0039-01`, `-02`... (opérations distinctes d'une même action, titres et montants différents, 180 codes) ; la normalisation les garde distincts, comme la source.
 
 ## 3. Priorité des valeurs en cas de conflit
 

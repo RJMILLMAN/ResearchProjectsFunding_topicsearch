@@ -198,6 +198,20 @@ def cmd_archive(args: argparse.Namespace) -> None:
     print(f"{len(entries)} fichiers archivés dans {args.sortie} ({removed} sans leurs colonnes nominatives)")
 
 
+def cmd_dedup(args: argparse.Namespace) -> None:
+    """Doublons probables proposés en revue (M2.5), jamais fusionnés."""
+    import json
+
+    from rpf import db
+    from rpf.dedup import probable
+
+    try:
+        with db.connect() as conn:
+            print(json.dumps(probable.detect(conn), ensure_ascii=False))
+    except RuntimeError as exc:
+        raise SystemExit(str(exc)) from None
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(prog="rpf", description="Projets de recherche financés, Université Paris-Saclay")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -253,7 +267,9 @@ def main() -> None:
     ar.add_argument("--brut", default="data/raw")
     ar.add_argument("--sortie", required=True)
     ar.set_defaults(func=cmd_archive)
-    for name in ("dedup", "link", "coverage"):
+    dd = sub.add_parser("dedup", help="(M2.5) doublons probables proposés en file de revue, sans fusion")
+    dd.set_defaults(func=cmd_dedup)
+    for name in ("link", "coverage"):
         q = sub.add_parser(name, help="(M2) non implémenté")
         q.add_argument("--source")
         q.set_defaults(func=cmd_not_ready)

@@ -4,8 +4,9 @@ Règles : ../../../docs/dedoublonnage.md et ../../../docs/modele-donnees.md (sec
 
 - Clé de projet : funder_id:grant_id_norm (rpf.dedup.keys) ; un même projet venu de plusieurs sources n'a qu'une ligne.
 - Priorité des valeurs (dedoublonnage.md, section 3) : une source de rang inférieur (plus proche du financeur)
-  remplace les valeurs ; une source de rang égal ou supérieur ne fait que combler les champs vides. Une source
-  qui se recharge elle-même remplace ses propres valeurs.
+  remplace les valeurs non vides ; une source de rang égal ou supérieur ne fait que combler les champs vides. La
+  source retenue qui se recharge remplace toutes ses valeurs, vides comprises (une valeur erronée disparaît) ; les
+  champs comblés par les autres sources reviennent quand on recharge tout le lot (source lot-1).
 - Participation : clé de participant (identifiant le plus sûr, sinon nom et ville normalisés) et rôle ; les
   participations sans organisation résolue restent avec org_id vide (le rattachement est M2.6).
 - Provenance : participation_source relie chaque participation aux enregistrements sources qui la portent ; une
@@ -119,13 +120,15 @@ def prepare(records: Iterable[dict], source_id: str, france_only: bool = True
 
 _PROJECT_COLS = ("project_id", "funder_id", "grant_id_norm") + PROJECT_FIELDS + ("primary_source", "source_rank")
 
-# Priorité : la nouvelle valeur l'emporte si la source est mieux classée ou s'il s'agit de la même source
-_WINS = "(excluded.source_rank < project.source_rank or excluded.primary_source = project.primary_source)"
+# Priorité : même source retenue (remplacement complet), source mieux classée (valeurs non vides), sinon comblement
+_SAME = "excluded.primary_source = project.primary_source"
+_WINS = f"({_SAME} or excluded.source_rank < project.source_rank)"
 
 
 def _project_upsert() -> str:
     sets = ",\n  ".join(
-        f"{c} = case when {_WINS} then coalesce(excluded.{c}, project.{c}) else coalesce(project.{c}, excluded.{c}) end"
+        f"{c} = case when {_SAME} then excluded.{c} when excluded.source_rank < project.source_rank "
+        f"then coalesce(excluded.{c}, project.{c}) else coalesce(project.{c}, excluded.{c}) end"
         for c in PROJECT_FIELDS)
     return (
         f"insert into project ({', '.join(_PROJECT_COLS)})\n"
