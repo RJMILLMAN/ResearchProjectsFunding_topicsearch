@@ -29,11 +29,11 @@ Jalon actif : **M2**. Ordre proposé, guidé par le cas « handicap » :
 2. **M2.3 connecteurs PCRI** (Horizon Europe, H2020, ERC, MSCA) : les PIC des institutions sont en base (M1.4) ;
 3. M2.1 scanR, M2.4 à M2.8, puis le rapport de couverture (M2.7), avec la couverture du thème handicap (D-17) et les financeurs privés sans source (D-16).
 
-Prérequis à lever avant l'ingestion :
+Prérequis à lever avant l'ingestion (décisions du 15/12/2026, [journal 0019](journal/0019_2026-12-15_ingestion-par-github-actions-secrets-et-archives-b.md)) :
 
-- **accès en écriture à la base depuis le pipeline** : les volumes (environ 30 000 projets ANR et leurs partenaires) ne passent pas par le connecteur MCP. Il faut `DATABASE_URL` comme secret de l'environnement d'exécution, ou les secrets GitHub de M4.0 pour une ingestion lancée par GitHub Actions ;
-- **stockage des données brutes** (M2.8, D-13) : identifiants du stockage objet Neon ;
-- **D-03** (unité de compte) bloque M2.5 ; les connecteurs M2.2 et M2.3 peuvent avancer sans elle.
+- **les ingestions tournent dans GitHub Actions** ([`ingest.yml`](.github/workflows/ingest.yml), lancement manuel) : le porteur crée les secrets `DATABASE_URL_UNPOOLED` et `DATABASE_URL` (procédure dans [`docs/architecture.md`](docs/architecture.md)) et vérifie avec l'action `controle-connexion`. L'agent ne peut pas les créer (proxy) et ne doit jamais afficher une chaîne de connexion ;
+- **données brutes** (M2.8, D-13) : archives compressées jointes à des versions GitHub, stockage Neon écarté ;
+- **D-03** (unité de compte) : à trancher après un test sur données réelles en M2.5 ; les connecteurs M2.2 et M2.3 avancent sans elle.
 
 Ensuite : D-02 et D-09, puis M3 (vue par périmètre, recherche plein texte M3.7, filtre de période M3.8).
 

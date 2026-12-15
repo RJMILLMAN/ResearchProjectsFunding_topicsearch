@@ -1,27 +1,44 @@
 name: Ingestion
 
-# M4 : la planification n'est activée qu'une fois le jalon M2 terminé (voir todo-list.md).
+# Ingestion lancée à la main depuis l'onglet Actions (D-13 et M4.0, journal 0019).
+# Les chaînes de connexion viennent des secrets du dépôt ; GitHub les masque dans les journaux d'exécution.
+# La planification n'est activée qu'une fois le jalon M2 terminé (voir todo-list.md, M4.1).
 on:
   workflow_dispatch:
     inputs:
+      action:
+        description: "controle-connexion : vérifie les secrets sans rien écrire ; ingestion : lance rpf ingest"
+        type: choice
+        options:
+          - controle-connexion
+          - ingestion
+        default: controle-connexion
       source:
-        description: "ID de source (S01, S09...) ; vide = toutes les sources du lot 1"
+        description: "Ingestion seulement : ID de source (S09, S10...)"
         required: false
   # schedule:
   #   - cron: "17 3 * * 1"   # lundi 03:17 UTC, à activer en M4.1
 
+permissions:
+  contents: read
+
 jobs:
   ingest:
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
+      CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
       - run: pip install -e "pipeline[db]"
+      - name: Contrôle de la connexion directe (pipeline)
+        run: rpf db check
+      - name: Contrôle de la connexion mutualisée (application)
+        run: rpf db check --pooled
       - name: Ingestion
-        env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
-          DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
-          CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
+        if: ${{ github.event.inputs.action == 'ingestion' }}
         run: rpf ingest --source "${{ github.event.inputs.source }}"
