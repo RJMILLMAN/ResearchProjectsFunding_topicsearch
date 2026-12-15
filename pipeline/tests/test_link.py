@@ -86,3 +86,33 @@ def test_link_rules(monkeypatch):
                      "where participant_key = 'paysage:n2X5f'")
         third = participations.link(conn)                                         # un labo apparaît : revue close
         assert third["rattachees"] == 1 and third["revue_close"] == 1
+
+
+@pytest.mark.skipif(not DB, reason="TEST_DATABASE_URL absent")
+def test_link_fusion_d33():
+    """D-33 : le laboratoire publié par la PCRI et par scanR ne compte qu'une fois, montant de la PCRI."""
+    import psycopg
+
+    with psycopg.connect(DB, autocommit=True) as conn:
+        conn.execute("drop schema public cascade")
+        conn.execute("create schema public")
+        conn.execute((REPO_ROOT / "db" / "schema.sql").read_text(encoding="utf-8"))
+        conn.execute("insert into funder (funder_id, name) values ('EC', 'EC')")
+        conn.execute("insert into organization (org_id, kind, name, rnsr) values "
+                     "('rnsr:201622200R', 'structure_recherche', 'C2N', '201622200R')")
+        conn.execute("insert into project (project_id, funder_id, grant_id_norm) values ('EC:1', 'EC', '1')")
+        lignes = [("pic:999", "coordinateur", 1000, "S28", {"S28": {"rnsr": "201622200R"}}),
+                  ("rnsr:201622200R", "partenaire", 1000, "S01", {"S01": {"rnsr": "201622200R"}})]
+        for key, role, montant, src, ids in lignes:
+            pid = conn.execute("insert into participation (project_id, participant_key, role, raw_name, "
+                               "raw_identifiers, funded_amount) values ('EC:1', %s, %s, 'C2N', %s, %s) "
+                               "returning participation_id", (key, role, json.dumps(ids), montant)).fetchone()[0]
+            conn.execute("insert into source_record (source_id, source_record_id, project_id, fetched_at, "
+                         "payload_hash, payload_uri) values (%s, %s, 'EC:1', now(), 'h', 'repo://x')", (src, key))
+            conn.execute("insert into participation_source values (%s, %s, %s)", (pid, src, key))
+        stats = participations.link(conn)
+        assert stats["fusions"] == 1
+        gardee = conn.execute("select participant_key from participation where merged_into is null").fetchall()
+        assert gardee == [("pic:999",)]
+        again = participations.link(conn)
+        assert again["fusions"] == 1 and again["fusions_precedentes"] == 1

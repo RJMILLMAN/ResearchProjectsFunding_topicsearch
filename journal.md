@@ -60,4 +60,5 @@ Pour en créer une : `python scripts/new_journal_entry.py "titre court"` (voir [
 | [0043](journal/0043_2026-12-15_m2-7-commande-du-rapport-de-couverture.md) | 2026-12-15 | M2.7 commande du rapport de couverture |
 | [0044](journal/0044_2026-12-15_m2-7-rapport-de-couverture-du-lot-1.md) | 2026-12-15 | M2.7 rapport de couverture du lot 1 |
 | [0045](journal/0045_2026-12-15_interface-presentation-formulaire-simplifie-graphi.md) | 2026-12-15 | Interface : présentation, formulaire simplifié, graphiques au choix, fiche projet ANR, assistant V2 |
+| [0046](journal/0046_2026-12-15_d-33-fusion-exacte-des-participations-repetees-d-3.md) | 2026-12-15 | D-33 fusion exacte des participations répétées, D-32 décidée |
 <!-- nouvelles entrées au-dessus de cette ligne -->

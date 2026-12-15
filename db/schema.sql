@@ -161,10 +161,13 @@ create table participation (
     resolution_method     text,                              -- rnsr_exact, siret_exact, pic_exact, ror_exact, manuel
     resolution_confidence numeric check (resolution_confidence between 0 and 1),
     source_rank           int,                               -- rang de la source retenue pour raw_name et funded_amount
+    merged_into           bigint references participation (participation_id) on delete set null,
+                                                             -- D-33 : participation gardée quand celle-ci la répète
     unique nulls not distinct (project_id, participant_key, role)
 );
 
 create index participation_org_idx on participation (org_id);
+create index participation_merged_idx on participation (merged_into) where merged_into is not null;
 
 -- ============================================================
 -- 4. Provenance : exécutions et enregistrements sources
@@ -280,7 +283,8 @@ select distinct op.establishment_code, op.node_code, pn.scale_code,
 from participation pa
 join org_perimeter op on op.org_id = pa.org_id
 join perimeter_node pn on pn.establishment_code = op.establishment_code
-                      and pn.node_code = op.node_code;
+                      and pn.node_code = op.node_code
+where pa.merged_into is null;  -- D-33, migration 0004
 
 -- Centres d'organismes nationaux du site, sans laboratoire (D-21, D-26). Comptés à part du périmètre (D-27).
 -- Le motif vient de la table d'alias de l'Université Paris-Saclay, seul établissement chargé avant M9.
@@ -312,11 +316,15 @@ where exists (select 1 from participation pa join org_perimeter op on op.org_id 
 create view app_participation as
 select pa.project_id, pa.participation_id, pa.org_id,
        coalesce(o.name, pa.raw_name) as organisation, pa.raw_name as nom_publie,
-       pa.role, pa.funded_amount, pa.resolution_method, ms.source_ids
+       pa.role, pa.funded_amount, pa.resolution_method,
+       array(select distinct ps.source_id from participation_source ps
+             join participation m on m.participation_id = ps.participation_id
+             where m.participation_id = pa.participation_id or m.merged_into = pa.participation_id
+             order by 1) as source_ids
 from participation pa
 left join organization o on o.org_id = pa.org_id
-left join mart_participation_sources ms on ms.participation_id = pa.participation_id
-where pa.project_id in (select project_id from app_projet);
+where pa.project_id in (select project_id from app_projet)
+  and pa.merged_into is null;  -- D-33, migration 0004
 
 create view app_source_projet as
 select sr.project_id, sr.source_id, sr.source_record_id, sr.fetched_at

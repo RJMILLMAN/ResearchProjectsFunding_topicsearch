@@ -38,6 +38,7 @@ erDiagram
 | **Nœud de périmètre** | Un regroupement institutionnel d'un établissement (`perimeter_node`), défini pour Paris-Saclay dans [`config/perimetres.yaml`](../config/perimetres.yaml). Un même labo peut appartenir aux périmètres de plusieurs établissements. |
 | **Enregistrement source** | Un enregistrement tel que publié par une source (`source_record`). La base garde son empreinte (`payload_hash`) et l'adresse du fichier brut (`payload_uri`, `s3://` ou `repo://`), pas son contenu (D-13). |
 | **Provenance d'une participation** | Les enregistrements sources qui la déclarent (`participation_source`), lisibles dans la vue `mart_participation_sources`. |
+| **Participation fusionnée** | Une participation qui répète, d'une source à l'autre, la participation du même projet et de la même organisation rattachée (D-33). Elle pointe vers la participation gardée (`participation.merged_into`, [migration 0004](../db/migrations/0004_d33_fusion_participations.sql)) et sort des vues de l'application ; la fiche réunit ses sources à celles de la participation gardée. |
 
 ## Référentiel des financeurs (M1.3)
 

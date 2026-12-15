@@ -72,6 +72,9 @@ export default async function FicheProjet({ params }: { params: Params }) {
     valeur: Math.round(a.funded_amount ?? 0),
     couleur: a.perimetre ? PRUNE : GRIS,
   }));
+  // Garde : la somme des aides publiées pour le périmètre ne peut pas dépasser l'aide totale du projet
+  const partCoherente = !!p.aide_totale && aidePerimetre > 0 && aidePerimetre <= p.aide_totale * 1.001;
+  const incoherente = !!p.aide_totale && aidePerimetre > p.aide_totale * 1.001;
   const d = duree(p.start_date, p.end_date);
   const motsCles = [...(p.keywords ?? []), ...(p.funder_classification ?? []).map((c) => c.replace(/\*$/, ""))];
   const ls = liens(p);
@@ -111,7 +114,7 @@ export default async function FicheProjet({ params }: { params: Params }) {
             <div className="value">{duPerimetre.some((a) => a.funded_amount !== null) ? meur(aidePerimetre) : "non publiée"}</div>
             <div className="label">
               aide reçue par le périmètre
-              {p.aide_totale && aidePerimetre > 0 ? `, ${pct(aidePerimetre, p.aide_totale)} du projet` : ""}
+              {partCoherente && p.aide_totale ? `, ${pct(aidePerimetre, p.aide_totale)} du projet` : ""}
             </div>
           </div>
           <div className="card">
@@ -190,10 +193,17 @@ export default async function FicheProjet({ params }: { params: Params }) {
               quand le rattachement au périmètre est établi par un identifiant ; sinon la participation reste en revue.
             </Info>
           </h2>
+          {incoherente && (
+            <p className="notice small">
+              La somme des aides publiées pour les partenaires du périmètre dépasse l&apos;aide totale du projet : une
+              même aide peut être publiée pour une tutelle et pour son laboratoire. La part du périmètre n&apos;est pas
+              calculée.
+            </p>
+          )}
           {pAide.length > 1 && (
             <Graphique
               titre={
-                aidePerimetre > 0 && p.aide_totale
+                partCoherente && p.aide_totale
                   ? `Le périmètre reçoit ${pct(aidePerimetre, p.aide_totale)} de l'aide`
                   : "Répartition de l'aide entre partenaires"
               }

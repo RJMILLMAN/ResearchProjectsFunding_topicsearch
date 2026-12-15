@@ -87,6 +87,7 @@ def mesurer(conn) -> dict:
     m["base"] = _rows(conn, "select (select count(*) from project), (select count(*) from participation)")[0]
     m["methodes"] = _rows(conn, """select coalesce(resolution_method, 'non rattachée'), count(*) from participation
                                    group by 1 order by 2 desc""")
+    m["fusions"] = _rows(conn, "select count(*) from participation where merged_into is not null")[0][0]
     m["perimetre"] = _rows(conn, """
         with pp as (select distinct participation_id, project_id, resolution_method, funded_amount, node_code,
                            scale_code
@@ -183,6 +184,11 @@ def rendre(m: dict, date: str) -> str:
              "en revue, jamais fusionnés.\n")
     L += ["## 2. Rattachement des participations\n", "| Méthode | Participations |", "|---|---:|"]
     L += [f"| `{k}` | {_n(v)} |" for k, v in m["methodes"]]
+    if m.get("fusions") is not None:
+        L.append(f"\nFusion exacte (D-33) : {_n(m['fusions'])} participations répètent, d'une source à l'autre, une "
+                 "participation du même projet et de la même organisation rattachée (scanR et le financeur, ou deux "
+                 "fichiers PCRI). Elles restent en base avec leurs sources mais ne sont comptées qu'une fois, avec le "
+                 "rôle et le montant de la source du financeur.")
     np_, npart, nmulti, naide = m["perimetre"]
     a, u, s = m["tient_seul"]
     L.append("\n### Périmètre UPSACLAY\n")

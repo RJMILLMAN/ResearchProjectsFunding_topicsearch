@@ -128,4 +128,4 @@ Une phrase à compléter, dont chaque blanc est un filtre de la barre :
 | E | Thématiques (D-11) | fait, bloc de la vue d'ensemble |
 | F | Question d'exemple DGSA, requête handicap | M3.7 |
 | G | Itération de l'interface : présentation et bulles « i », formulaire simplifié et laboratoires multiples, graphiques au choix et export PNG (M3.5), liste en bas de page, fiche projet sur le modèle ANR, emplacement de l'assistant (V2) | fait (15/12/2026) |
-| H | Thèmes des projets (taxonomie OpenAlex, méthode CRISalid) classés par nombre de projets de la sélection | **D-32 à décider** |
+| H | Thèmes des projets (taxonomie OpenAlex, méthode CRISalid) classés par nombre de projets de la sélection | D-32 décidée le 15/12/2026 (multilingual-e5-small, puis bge-m3) ; à construire |

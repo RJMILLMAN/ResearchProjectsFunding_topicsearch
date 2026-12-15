@@ -36,7 +36,15 @@ Les valeurs écartées restent consultables dans le fichier brut désigné par `
 
 ## 4. Participations
 
-Une participation est dédoublonnée sur `(project_id, participant_key, rôle)` (M2.4, [`load.py`](../pipeline/src/rpf/load.py)). La clé de participant est l'identifiant le plus sûr publié par la source, dans cet ordre : RNSR, Paysage, SIREN, PIC, ROR ; à défaut, le nom et la ville normalisés (`nom:<nom>|<ville>`). Deux partenaires homonymes d'un même projet restent distincts s'ils ont des identifiants ou des villes différents ; deux lignes d'une même source avec la même clé sont réunies et leurs montants additionnés (863 cas dans ANR_01, 159 dans ANR_02, mesurés le 15/12/2026). Après rattachement (M2.6), la clé de l'organisation résolue servira à réunir les participations d'une même structure publiées sous des identifiants différents. Le rattachement aux organisations suit [`perimetres.md`](perimetres.md).
+Une participation est dédoublonnée sur `(project_id, participant_key, rôle)` (M2.4, [`load.py`](../pipeline/src/rpf/load.py)). La clé de participant est l'identifiant le plus sûr publié par la source, dans cet ordre : RNSR, Paysage, SIREN, PIC, ROR ; à défaut, le nom et la ville normalisés (`nom:<nom>|<ville>`). Deux partenaires homonymes d'un même projet restent distincts s'ils ont des identifiants ou des villes différents ; deux lignes d'une même source avec la même clé sont réunies et leurs montants additionnés (863 cas dans ANR_01, 159 dans ANR_02, mesurés le 15/12/2026). Le rattachement aux organisations suit [`perimetres.md`](perimetres.md).
+
+**Fusion exacte après rattachement (D-33, décidée le 15/12/2026)** : une même participation peut être chargée une fois par source, sous des clés différentes (RNSR chez scanR, PIC ou nom chez le financeur) ou avec des rôles différents. Mesure du 15/12/2026 dans le périmètre UPSACLAY : environ 800 participations répétées et environ 125 M€ d'aide comptés deux fois, presque tout sur les projets européens. Après `rpf link`, les participations d'un même projet rattachées à la même organisation sont regroupées ([`fusion.py`](../pipeline/src/rpf/link/fusion.py)) :
+- la participation gardée est celle de la source du financeur (scanR seul n'apporte que le lien au laboratoire), puis celle qui publie un montant, puis le meilleur rang de source, puis le coordinateur ;
+- une participation n'est fusionnée que si ses sources n'ont aucune source en commun avec celles de la participation gardée : deux partenaires d'une même source (deux équipes d'un même laboratoire) restent distincts ;
+- la participation fusionnée reste en base avec ses sources, pointe vers la participation gardée (`participation.merged_into`, [migration 0004](../db/migrations/0004_d33_fusion_participations.sql)) et sort des vues de l'application ;
+- le calcul est refait à chaque rattachement.
+
+C'est une égalité d'organisation rattachée, pas une fusion floue. Une tutelle et son laboratoire, rattachés à deux organisations différentes, restent deux participations : la fiche projet le signale quand la somme des aides du périmètre dépasse l'aide totale.
 
 ## 5. Chargement et priorité, en pratique
 

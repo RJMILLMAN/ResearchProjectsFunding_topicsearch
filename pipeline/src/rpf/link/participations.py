@@ -16,6 +16,8 @@ Règles (docs/perimetres.md, section « Rattachement des participations ») :
    Ce niveau passe avant le SIREN : un laboratoire fermé désigne mieux la participation que sa tutelle.
 5. Un rattachement manuel (resolution_method = 'manuel') n'est jamais modifié. Un rattachement automatique (par
    identifiant ou par alias) qui ne tient plus est retiré.
+6. Fusion exacte (D-33) : une participation répétée d'une source à l'autre (même projet, même organisation, sources
+   disjointes) pointe vers la participation gardée et sort des comptes (rpf.link.fusion).
 La file de revue est idempotente : une proposition déjà faite, quel que soit son statut, ne revient pas ; une
 proposition ouverte dont la participation est désormais rattachée, ou a disparu, est close (resolu).
 """
@@ -24,6 +26,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from rpf.config import CONFIG_DIR
+from rpf.link import fusion
 from rpf.link.aliases import load_aliases
 from rpf.link.successions import descendants
 from rpf.link.successions import load as load_successions
@@ -160,6 +163,7 @@ def link(conn) -> dict:
         stats["revue_close"] = conn.execute(CLOSE_REVIEWS).rowcount
         rows = conn.execute("select motif, count(*) from tmp_review group by 1").fetchall()
         stats["revue_par_motif"] = dict(rows)
+        stats.update(fusion.appliquer(conn))
     rows = conn.execute("select coalesce(resolution_method, 'non_rattachee'), count(*) from participation "
                         "group by 1").fetchall()
     stats["participations_par_methode"] = dict(rows)
