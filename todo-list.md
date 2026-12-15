@@ -97,7 +97,7 @@ Sources du lot 1 : S01 scanR, S09 ANR_01, S10 ANR_02, S28-S31 PCRI (Horizon Euro
 
 *Definition of Done* : application déployée (accès selon D-09), quatre vues fonctionnelles et une recherche plein texte par périmètre (D-17), filtrables par période (D-05), chaque graphique exportable en PNG, chiffres identiques au rapport de couverture ; la recherche « handicap » au périmètre du GE redonne la liste du rapport de couverture et s'exporte.
 
-- [ ] M3.1 Initialiser l'app Next.js dans [`app/`](app/README.md) et la connexion en lecture seule à la base. Côté Vercel : régler le dossier racine du projet (aujourd'hui la racine du dépôt) et remplacer la page d'attente statique ([`app/placeholder/`](app/placeholder/index.html)) par l'application : dans [`vercel.json`](vercel.json), préréglage Next.js, commandes d'installation et de build, sortie de l'application ; supprimer `app/placeholder/` ([journal 0005](journal/0005_2026-12-08_vercel-page-d-attente-statique-a-la-place-de-la-su.md))
+- [ ] M3.1 Initialiser l'app Next.js dans [`app/`](app/README.md) et la connexion en lecture seule à la base. **Itération 1 en ligne le 15/12/2026** ([journal 0026](journal/0026_2026-12-15_m3-1-iteration-1-de-l-application-next-js.md)) : application Next.js (dossier racine Vercel `app`, page d'attente retirée), pages Accueil, Dispositifs, Méthode, Sources sur les référentiels publics ; reste la connexion en lecture seule (rôle SQL créé par le porteur), avec M2.4
 - [ ] M3.2 Vue par périmètre institutionnel (GE / PE / ETAB / labo)
 - [ ] M3.3 Vue financeurs : nombre de contrats par financeur, nombre de dispositifs — *bloqué par D-03*
 - [ ] M3.4 Vue thématiques à partir des nomenclatures des financeurs — *bloqué par D-11*

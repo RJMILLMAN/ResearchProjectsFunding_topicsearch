@@ -22,3 +22,22 @@ jobs:
         run: |
           python scripts/render_sources_doc.py
           git diff --exit-code docs/sources.md || (echo "docs/sources.md n'est pas à jour : lancer scripts/render_sources_doc.py" && exit 1)
+
+  app:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Installer
+        run: npm ci
+      - name: Construire l'application
+        run: npx next build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"

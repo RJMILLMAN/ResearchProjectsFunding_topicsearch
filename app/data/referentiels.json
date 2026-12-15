@@ -1,0 +1,4942 @@
+{
+ "sources": [
+  {
+   "id": "S01",
+   "nom": "scanR : index des financements (scanr-projects)",
+   "producteur": "MESRE (SIES / DOAD)",
+   "licence": "Licence Ouverte Etalab",
+   "url": "https://scanr.enseignementsup-recherche.gouv.fr",
+   "role": "Source du lot 1"
+  },
+  {
+   "id": "S09",
+   "nom": "ANR_01 : projets ANR DOS et DGDS (appels génériques, AAPG, JCJC, PRCE, bilatéraux...)",
+   "producteur": "Agence nationale de la recherche",
+   "licence": "Licence Ouverte Etalab",
+   "url": "https://www.data.gouv.fr/datasets/anr-01-projets-anr-dos-et-dgds-detail-des-projets-et-des-partenaires",
+   "role": "Source du lot 1"
+  },
+  {
+   "id": "S10",
+   "nom": "ANR_02 : projets ANR DGPIE (PIA / France 2030 opérés par l'ANR)",
+   "producteur": "Agence nationale de la recherche",
+   "licence": "Licence Ouverte Etalab",
+   "url": "https://www.data.gouv.fr/datasets/anr-02-projets-anr-dgpie-detail-des-projets-et-des-partenaires",
+   "role": "Source du lot 1"
+  },
+  {
+   "id": "S27",
+   "nom": "CORDIS : projets et participants des programmes-cadres (FP1 à Horizon Europe)",
+   "producteur": "Office des publications de l'UE / Commission",
+   "licence": "CC-BY 4.0",
+   "url": "https://cordis.europa.eu/datalab",
+   "role": "Complément de S28 à S31 (D-22)"
+  },
+  {
+   "id": "S28",
+   "nom": "PCRI (MESRE) : Horizon Europe, projets lauréats et participations",
+   "producteur": "MESRE (DOAD) d'après données Commission",
+   "licence": "Licence Ouverte Etalab",
+   "url": "https://www.data.gouv.fr/datasets/horizon-europe-projets-laureats-et-participations",
+   "role": "Source du lot 1"
+  },
+  {
+   "id": "S29",
+   "nom": "PCRI (MESRE) : Horizon 2020, projets lauréats et participations",
+   "producteur": "MESRE (DOAD)",
+   "licence": "Licence Ouverte Etalab",
+   "url": "https://www.data.gouv.fr/datasets/horizon-2020-projets-laureats-et-participations",
+   "role": "Source du lot 1"
+  },
+  {
+   "id": "S30",
+   "nom": "PCRI (MESRE) : ERC, participations et projets lauréats",
+   "producteur": "MESRE (DOAD)",
+   "licence": "Licence Ouverte Etalab",
+   "url": "https://www.data.gouv.fr/datasets/pcri-erc-participations-et-projets-laureats",
+   "role": "Source du lot 1"
+  },
+  {
+   "id": "S31",
+   "nom": "PCRI (MESRE) : Actions Marie Skłodowska-Curie, participations et projets lauréats",
+   "producteur": "MESRE (DOAD)",
+   "licence": "Licence Ouverte Etalab",
+   "url": "https://www.data.gouv.fr/datasets/pcri-actions-marie-curie-participations-et-projets-laureats",
+   "role": "Source du lot 1"
+  },
+  {
+   "id": "S48",
+   "nom": "RNSR : Répertoire national des structures de recherche",
+   "producteur": "MESRE",
+   "licence": "Licence Ouverte Etalab",
+   "url": "https://data.enseignementsup-recherche.gouv.fr",
+   "role": "Source du lot 1"
+  },
+  {
+   "id": "S49",
+   "nom": "scanR / Paysage : référentiel des organisations",
+   "producteur": "MESRE",
+   "licence": "Licence Ouverte Etalab",
+   "url": "https://scanr.enseignementsup-recherche.gouv.fr",
+   "role": "Source du lot 1"
+  },
+  {
+   "id": "S50",
+   "nom": "ROR",
+   "producteur": "Research Organization Registry",
+   "licence": "CC0",
+   "url": "https://ror.readme.io",
+   "role": "Source du lot 1"
+  },
+  {
+   "id": "S58",
+   "nom": "Définition du domaine du handicap à l'Université Paris-Saclay (pages institutionnelles et schéma directeur handicap 2025-2030)",
+   "producteur": "Université Paris-Saclay",
+   "licence": "Pages publiques de l'Université Paris-Saclay ; seuls les termes de recherche sont repris",
+   "url": "https://www.universite-paris-saclay.fr/vie-de-campus/handicap/propos-du-handicap-luniversite-paris-saclay",
+   "role": "Source du lot 1"
+  },
+  {
+   "id": "S60",
+   "nom": "ANR : appel à projets générique (AAPG), projets, partenaires et tutelles sur data.anr.fr (complément de S09)",
+   "producteur": "ANR",
+   "licence": "Open Database License (ODbL 1.0), relevée dans les métadonnées des jeux le 15/12/2026 ; voir D-20",
+   "url": "https://data.anr.fr/pages/aapg/",
+   "role": "Complément de S09 (D-19)"
+  }
+ ],
+ "dispositifs": [
+  {
+   "id": "ANR:DGDS",
+   "libelle": "Appels à projets de l'ANR (DOS et DGDS)",
+   "programme": "ANR hors PIA",
+   "dispositifs": [
+    {
+     "code": "AAPG2021",
+     "libelle": "AAPG2021",
+     "projets": 1783,
+     "debut": 2021,
+     "fin": 2021,
+     "niveau": "partie"
+    },
+    {
+     "code": "AAPG2025",
+     "libelle": "AAPG2025",
+     "projets": 1736,
+     "debut": 2025,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "AAPG2022",
+     "libelle": "AAPG2022",
+     "projets": 1714,
+     "debut": 2022,
+     "fin": 2022,
+     "niveau": "partie"
+    },
+    {
+     "code": "AAPG2024",
+     "libelle": "AAPG2024",
+     "projets": 1712,
+     "debut": 2024,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "AAPG2023",
+     "libelle": "AAPG2023",
+     "projets": 1639,
+     "debut": 2023,
+     "fin": 2023,
+     "niveau": "partie"
+    },
+    {
+     "code": "BLANC",
+     "libelle": "BLANC",
+     "projets": 1460,
+     "debut": 2010,
+     "fin": 2012,
+     "niveau": "partie"
+    },
+    {
+     "code": "AAPG2026",
+     "libelle": "AAPG2026",
+     "projets": 1397,
+     "debut": 2026,
+     "fin": 2026,
+     "niveau": "partie"
+    },
+    {
+     "code": "AAPG2020",
+     "libelle": "AAPG2020",
+     "projets": 1227,
+     "debut": 2020,
+     "fin": 2020,
+     "niveau": "partie"
+    },
+    {
+     "code": "AAPG2019",
+     "libelle": "AAPG2019",
+     "projets": 1155,
+     "debut": 2019,
+     "fin": 2019,
+     "niveau": "partie"
+    },
+    {
+     "code": "AAPG2018",
+     "libelle": "AAPG2018",
+     "projets": 1133,
+     "debut": 2018,
+     "fin": 2018,
+     "niveau": "partie"
+    },
+    {
+     "code": "AAPG2017",
+     "libelle": "AAPG2017",
+     "projets": 1064,
+     "debut": 2017,
+     "fin": 2017,
+     "niveau": "partie"
+    },
+    {
+     "code": "AAPG2016",
+     "libelle": "AAPG2016",
+     "projets": 946,
+     "debut": 2016,
+     "fin": 2016,
+     "niveau": "partie"
+    },
+    {
+     "code": "Appel à projets générique",
+     "libelle": "Appel à projets générique",
+     "projets": 819,
+     "debut": 2014,
+     "fin": 2014,
+     "niveau": "partie"
+    },
+    {
+     "code": "AAPG2015",
+     "libelle": "AAPG2015",
+     "projets": 768,
+     "debut": 2015,
+     "fin": 2015,
+     "niveau": "partie"
+    },
+    {
+     "code": "ASTRID",
+     "libelle": "ASTRID",
+     "projets": 510,
+     "debut": 2011,
+     "fin": 2026,
+     "niveau": "partie"
+    },
+    {
+     "code": "MRSEI",
+     "libelle": "MRSEI",
+     "projets": 480,
+     "debut": 2016,
+     "fin": 2026,
+     "niveau": "partie"
+    },
+    {
+     "code": "JCJC",
+     "libelle": "JCJC",
+     "projets": 392,
+     "debut": 2010,
+     "fin": 2011,
+     "niveau": "partie"
+    },
+    {
+     "code": "JC",
+     "libelle": "JC",
+     "projets": 376,
+     "debut": 2012,
+     "fin": 2013,
+     "niveau": "partie"
+    },
+    {
+     "code": "Blanc 2013",
+     "libelle": "Blanc 2013",
+     "projets": 347,
+     "debut": 2013,
+     "fin": 2013,
+     "niveau": "partie"
+    },
+    {
+     "code": "SAPS",
+     "libelle": "SAPS",
+     "projets": 335,
+     "debut": 2021,
+     "fin": 2026,
+     "niveau": "partie"
+    },
+    {
+     "code": "LabCom",
+     "libelle": "LabCom",
+     "projets": 334,
+     "debut": 2013,
+     "fin": 2026,
+     "niveau": "partie"
+    },
+    {
+     "code": "COVID-19",
+     "libelle": "COVID-19",
+     "projets": 239,
+     "debut": 2020,
+     "fin": 2021,
+     "niveau": "partie"
+    },
+    {
+     "code": "FRAL",
+     "libelle": "FRAL",
+     "projets": 211,
+     "debut": 2010,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "T-ERC",
+     "libelle": "T-ERC",
+     "projets": 166,
+     "debut": 2020,
+     "fin": 2026,
+     "niveau": "partie"
+    },
+    {
+     "code": "Emergence",
+     "libelle": "Emergence",
+     "projets": 156,
+     "debut": 2010,
+     "fin": 2012,
+     "niveau": "partie"
+    },
+    {
+     "code": "Blanc International II",
+     "libelle": "Blanc International II",
+     "projets": 109,
+     "debut": 2011,
+     "fin": 2012,
+     "niveau": "partie"
+    },
+    {
+     "code": "TERC",
+     "libelle": "TERC",
+     "projets": 104,
+     "debut": 2016,
+     "fin": 2019,
+     "niveau": "partie"
+    },
+    {
+     "code": "CHIST-ERA",
+     "libelle": "CHIST-ERA",
+     "projets": 103,
+     "debut": 2011,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "CHIN",
+     "libelle": "CHIN",
+     "projets": 91,
+     "debut": 2012,
+     "fin": 2026,
+     "niveau": "partie"
+    },
+    {
+     "code": "PAUSE-ANR Ukraine",
+     "libelle": "PAUSE-ANR Ukraine",
+     "projets": 84,
+     "debut": 2022,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "P2N",
+     "libelle": "P2N",
+     "projets": 83,
+     "debut": 2010,
+     "fin": 2013,
+     "niveau": "partie"
+    },
+    {
+     "code": "CONTINT",
+     "libelle": "CONTINT",
+     "projets": 78,
+     "debut": 2010,
+     "fin": 2013,
+     "niveau": "partie"
+    },
+    {
+     "code": "Access ERC",
+     "libelle": "Access ERC",
+     "projets": 76,
+     "debut": 2023,
+     "fin": 2026,
+     "niveau": "partie"
+    },
+    {
+     "code": "MRSE",
+     "libelle": "MRSE",
+     "projets": 73,
+     "debut": 2019,
+     "fin": 2019,
+     "niveau": "partie"
+    },
+    {
+     "code": "TecSan",
+     "libelle": "TecSan",
+     "projets": 73,
+     "debut": 2010,
+     "fin": 2013,
+     "niveau": "partie"
+    },
+    {
+     "code": "ASTRID-Maturation",
+     "libelle": "ASTRID-Maturation",
+     "projets": 72,
+     "debut": 2013,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "MATETPRO",
+     "libelle": "MATETPRO",
+     "projets": 71,
+     "debut": 2010,
+     "fin": 2013,
+     "niveau": "partie"
+    },
+    {
+     "code": "JPND",
+     "libelle": "JPND",
+     "projets": 70,
+     "debut": 2012,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "PDOC",
+     "libelle": "PDOC",
+     "projets": 70,
+     "debut": 2012,
+     "fin": 2013,
+     "niveau": "partie"
+    },
+    {
+     "code": "Blanc – Accords bilatéraux 2013",
+     "libelle": "Blanc – Accords bilatéraux 2013",
+     "projets": 69,
+     "debut": 2013,
+     "fin": 2013,
+     "niveau": "partie"
+    },
+    {
+     "code": "IA",
+     "libelle": "IA",
+     "projets": 67,
+     "debut": 2021,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "MN",
+     "libelle": "MN",
+     "projets": 56,
+     "debut": 2011,
+     "fin": 2013,
+     "niveau": "partie"
+    },
+    {
+     "code": "RPDOC",
+     "libelle": "RPDOC",
+     "projets": 54,
+     "debut": 2010,
+     "fin": 2011,
+     "niveau": "partie"
+    },
+    {
+     "code": "EJP RD",
+     "libelle": "EJP RD",
+     "projets": 52,
+     "debut": 2019,
+     "fin": 2023,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERA PerMed",
+     "libelle": "ERA PerMed",
+     "projets": 52,
+     "debut": 2018,
+     "fin": 2022,
+     "niveau": "partie"
+    },
+    {
+     "code": "JPI AMR",
+     "libelle": "JPI AMR",
+     "projets": 52,
+     "debut": 2014,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "SRSEI",
+     "libelle": "SRSEI",
+     "projets": 52,
+     "debut": 2022,
+     "fin": 2026,
+     "niveau": "partie"
+    },
+    {
+     "code": "Belmont Forum",
+     "libelle": "Belmont Forum",
+     "projets": 51,
+     "debut": 2013,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "BiodivERsA+",
+     "libelle": "BiodivERsA+",
+     "projets": 51,
+     "debut": 2022,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "Blanc international 2010",
+     "libelle": "Blanc international 2010",
+     "projets": 49,
+     "debut": 2010,
+     "fin": 2010,
+     "niveau": "partie"
+    },
+    {
+     "code": "RPIB",
+     "libelle": "RPIB",
+     "projets": 49,
+     "debut": 2011,
+     "fin": 2013,
+     "niveau": "partie"
+    },
+    {
+     "code": "PROGELEC",
+     "libelle": "PROGELEC",
+     "projets": 48,
+     "debut": 2011,
+     "fin": 2013,
+     "niveau": "partie"
+    },
+    {
+     "code": "BiodivERsA",
+     "libelle": "BiodivERsA",
+     "projets": 46,
+     "debut": 2011,
+     "fin": 2021,
+     "niveau": "partie"
+    },
+    {
+     "code": "Percée JCJC",
+     "libelle": "Percée JCJC",
+     "projets": 46,
+     "debut": 2026,
+     "fin": 2026,
+     "niveau": "partie"
+    },
+    {
+     "code": "PNIA",
+     "libelle": "PNIA",
+     "projets": 45,
+     "debut": 2020,
+     "fin": 2020,
+     "niveau": "partie"
+    },
+    {
+     "code": "CESA",
+     "libelle": "CESA",
+     "projets": 42,
+     "debut": 2011,
+     "fin": 2013,
+     "niveau": "partie"
+    },
+    {
+     "code": "CSOSG",
+     "libelle": "CSOSG",
+     "projets": 42,
+     "debut": 2010,
+     "fin": 2013,
+     "niveau": "partie"
+    },
+    {
+     "code": "BIOADAPT",
+     "libelle": "BIOADAPT",
+     "projets": 38,
+     "debut": 2012,
+     "fin": 2013,
+     "niveau": "partie"
+    },
+    {
+     "code": "CD2I",
+     "libelle": "CD2I",
+     "projets": 37,
+     "debut": 2010,
+     "fin": 2013,
+     "niveau": "partie"
+    },
+    {
+     "code": "CHEX",
+     "libelle": "CHEX",
+     "projets": 37,
+     "debut": 2010,
+     "fin": 2012,
+     "niveau": "partie"
+    },
+    {
+     "code": "INS",
+     "libelle": "INS",
+     "projets": 37,
+     "debut": 2011,
+     "fin": 2013,
+     "niveau": "partie"
+    },
+    {
+     "code": "Construction de l Espace Europeen de la Recherche",
+     "libelle": "Construction de l Espace Europeen de la Recherche",
+     "projets": 36,
+     "debut": 2015,
+     "fin": 2015,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERA4Health",
+     "libelle": "ERA4Health",
+     "projets": 35,
+     "debut": 2023,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERAnet NEURON",
+     "libelle": "ERAnet NEURON",
+     "projets": 35,
+     "debut": 2010,
+     "fin": 2020,
+     "niveau": "partie"
+    },
+    {
+     "code": "ORA",
+     "libelle": "ORA",
+     "projets": 35,
+     "debut": 2010,
+     "fin": 2022,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERA-CVD",
+     "libelle": "ERA-CVD",
+     "projets": 34,
+     "debut": 2016,
+     "fin": 2020,
+     "niveau": "partie"
+    },
+    {
+     "code": "Ecophyto Maturation",
+     "libelle": "Ecophyto Maturation",
+     "projets": 33,
+     "debut": 2019,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "NEUC",
+     "libelle": "NEUC",
+     "projets": 31,
+     "debut": 2013,
+     "fin": 2023,
+     "niveau": "partie"
+    },
+    {
+     "code": "@RAction",
+     "libelle": "@RAction",
+     "projets": 30,
+     "debut": 2014,
+     "fin": 2014,
+     "niveau": "partie"
+    },
+    {
+     "code": "INFRA",
+     "libelle": "INFRA",
+     "projets": 30,
+     "debut": 2011,
+     "fin": 2013,
+     "niveau": "partie"
+    },
+    {
+     "code": "SAMENTA",
+     "libelle": "SAMENTA",
+     "projets": 30,
+     "debut": 2012,
+     "fin": 2013,
+     "niveau": "partie"
+    },
+    {
+     "code": "ECOTECH",
+     "libelle": "ECOTECH",
+     "projets": 29,
+     "debut": 2010,
+     "fin": 2011,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERAnet EURONANOMED",
+     "libelle": "ERAnet EURONANOMED",
+     "projets": 29,
+     "debut": 2010,
+     "fin": 2018,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERAnet NEURON 2",
+     "libelle": "ERAnet NEURON 2",
+     "projets": 29,
+     "debut": 2021,
+     "fin": 2023,
+     "niveau": "partie"
+    },
+    {
+     "code": "EuroNanoMed III",
+     "libelle": "EuroNanoMed III",
+     "projets": 29,
+     "debut": 2019,
+     "fin": 2021,
+     "niveau": "partie"
+    },
+    {
+     "code": "MALZ",
+     "libelle": "MALZ",
+     "projets": 29,
+     "debut": 2010,
+     "fin": 2012,
+     "niveau": "partie"
+    },
+    {
+     "code": "NEURON II",
+     "libelle": "NEURON II",
+     "projets": 28,
+     "debut": 2012,
+     "fin": 2015,
+     "niveau": "partie"
+    },
+    {
+     "code": "PRIMA",
+     "libelle": "PRIMA",
+     "projets": 28,
+     "debut": 2018,
+     "fin": 2019,
+     "niveau": "partie"
+    },
+    {
+     "code": "CETP",
+     "libelle": "CETP",
+     "projets": 27,
+     "debut": 2023,
+     "fin": 2026,
+     "niveau": "partie"
+    },
+    {
+     "code": "QuantERA II",
+     "libelle": "QuantERA II",
+     "projets": 27,
+     "debut": 2022,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "Montage de Réseaux Scientifiques Européens et/ou Internationaux",
+     "libelle": "Montage de Réseaux Scientifiques Européens et/ou Internationaux",
+     "projets": 26,
+     "debut": 2020,
+     "fin": 2020,
+     "niveau": "partie"
+    },
+    {
+     "code": "DONNEES",
+     "libelle": "DONNEES",
+     "projets": 25,
+     "debut": 2019,
+     "fin": 2019,
+     "niveau": "partie"
+    },
+    {
+     "code": "Agrobiosphere",
+     "libelle": "Agrobiosphere",
+     "projets": 24,
+     "debut": 2011,
+     "fin": 2013,
+     "niveau": "partie"
+    },
+    {
+     "code": "CRCNS",
+     "libelle": "CRCNS",
+     "projets": 24,
+     "debut": 2014,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "E-Rare-3",
+     "libelle": "E-Rare-3",
+     "projets": 24,
+     "debut": 2015,
+     "fin": 2018,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERA-NET Cofund QuantERA",
+     "libelle": "ERA-NET Cofund QuantERA",
+     "projets": 24,
+     "debut": 2018,
+     "fin": 2019,
+     "niveau": "partie"
+    },
+    {
+     "code": "M-ERA.NET 3",
+     "libelle": "M-ERA.NET 3",
+     "projets": 24,
+     "debut": 2022,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "PEA",
+     "libelle": "PEA",
+     "projets": 24,
+     "debut": 2021,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "JPI HDHL",
+     "libelle": "JPI HDHL",
+     "projets": 23,
+     "debut": 2014,
+     "fin": 2023,
+     "niveau": "partie"
+    },
+    {
+     "code": "PRIMA 2020",
+     "libelle": "PRIMA 2020",
+     "projets": 23,
+     "debut": 2021,
+     "fin": 2021,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERA-Net MED",
+     "libelle": "ERA-Net MED",
+     "projets": 22,
+     "debut": 2015,
+     "fin": 2016,
+     "niveau": "partie"
+    },
+    {
+     "code": "SEED",
+     "libelle": "SEED",
+     "projets": 22,
+     "debut": 2011,
+     "fin": 2013,
+     "niveau": "partie"
+    },
+    {
+     "code": "TSIA",
+     "libelle": "TSIA",
+     "projets": 22,
+     "debut": 2025,
+     "fin": 2026,
+     "niveau": "partie"
+    },
+    {
+     "code": "DUT",
+     "libelle": "DUT",
+     "projets": 21,
+     "debut": 2023,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "INOV",
+     "libelle": "INOV",
+     "projets": 21,
+     "debut": 2011,
+     "fin": 2013,
+     "niveau": "partie"
+    },
+    {
+     "code": "PRTS",
+     "libelle": "PRTS",
+     "projets": 21,
+     "debut": 2013,
+     "fin": 2013,
+     "niveau": "partie"
+    },
+    {
+     "code": "CoEN",
+     "libelle": "CoEN",
+     "projets": 20,
+     "debut": 2016,
+     "fin": 2023,
+     "niveau": "partie"
+    },
+    {
+     "code": "EP PerMed",
+     "libelle": "EP PerMed",
+     "projets": 20,
+     "debut": 2024,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "Programme national pour l’Intelligence Artificielle",
+     "libelle": "Programme national pour l’Intelligence Artificielle",
+     "projets": 20,
+     "debut": 2019,
+     "fin": 2019,
+     "niveau": "partie"
+    },
+    {
+     "code": "VBD",
+     "libelle": "VBD",
+     "projets": 20,
+     "debut": 2012,
+     "fin": 2013,
+     "niveau": "partie"
+    },
+    {
+     "code": "AALI",
+     "libelle": "AALI",
+     "projets": 19,
+     "debut": 2010,
+     "fin": 2012,
+     "niveau": "partie"
+    },
+    {
+     "code": "ALID",
+     "libelle": "ALID",
+     "projets": 19,
+     "debut": 2011,
+     "fin": 2013,
+     "niveau": "partie"
+    },
+    {
+     "code": "CES",
+     "libelle": "CES",
+     "projets": 19,
+     "debut": 2010,
+     "fin": 2010,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERA-Net ARIMNet",
+     "libelle": "ERA-Net ARIMNet",
+     "projets": 19,
+     "debut": 2012,
+     "fin": 2017,
+     "niveau": "partie"
+    },
+    {
+     "code": "PRIMA 2024",
+     "libelle": "PRIMA 2024",
+     "projets": 19,
+     "debut": 2024,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "Corpus",
+     "libelle": "Corpus",
+     "projets": 18,
+     "debut": 2012,
+     "fin": 2012,
+     "niveau": "partie"
+    },
+    {
+     "code": "Génomique",
+     "libelle": "Génomique",
+     "projets": 18,
+     "debut": 2010,
+     "fin": 2010,
+     "niveau": "partie"
+    },
+    {
+     "code": "OH-Risque",
+     "libelle": "OH-Risque",
+     "projets": 18,
+     "debut": 2014,
+     "fin": 2014,
+     "niveau": "partie"
+    },
+    {
+     "code": "AGROECOLOGY",
+     "libelle": "AGROECOLOGY",
+     "projets": 17,
+     "debut": 2025,
+     "fin": 2026,
+     "niveau": "partie"
+    },
+    {
+     "code": "ARPEGE",
+     "libelle": "ARPEGE",
+     "projets": 17,
+     "debut": 2010,
+     "fin": 2010,
+     "niveau": "partie"
+    },
+    {
+     "code": "E-Rare",
+     "libelle": "E-Rare",
+     "projets": 17,
+     "debut": 2014,
+     "fin": 2017,
+     "niveau": "partie"
+    },
+    {
+     "code": "FR-DE AMR Bilateral call",
+     "libelle": "FR-DE AMR Bilateral call",
+     "projets": 17,
+     "debut": 2019,
+     "fin": 2020,
+     "niveau": "partie"
+    },
+    {
+     "code": "TDM",
+     "libelle": "TDM",
+     "projets": 17,
+     "debut": 2012,
+     "fin": 2013,
+     "niveau": "partie"
+    },
+    {
+     "code": "Water4All",
+     "libelle": "Water4All",
+     "projets": 17,
+     "debut": 2023,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "ANIHWA",
+     "libelle": "ANIHWA",
+     "projets": 16,
+     "debut": 2014,
+     "fin": 2015,
+     "niveau": "partie"
+    },
+    {
+     "code": "Bio-ME",
+     "libelle": "Bio-ME",
+     "projets": 16,
+     "debut": 2012,
+     "fin": 2013,
+     "niveau": "partie"
+    },
+    {
+     "code": "COSINUS",
+     "libelle": "COSINUS",
+     "projets": 16,
+     "debut": 2010,
+     "fin": 2010,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERA-NET SusCrop",
+     "libelle": "ERA-NET SusCrop",
+     "projets": 16,
+     "debut": 2018,
+     "fin": 2022,
+     "niveau": "partie"
+    },
+    {
+     "code": "FLAG-ERA JTC 2019",
+     "libelle": "FLAG-ERA JTC 2019",
+     "projets": 16,
+     "debut": 2019,
+     "fin": 2019,
+     "niveau": "partie"
+    },
+    {
+     "code": "ICCER",
+     "libelle": "ICCER",
+     "projets": 16,
+     "debut": 2025,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "PRIMA 2025",
+     "libelle": "PRIMA 2025",
+     "projets": 16,
+     "debut": 2025,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "Programme franco-allemand en SHS",
+     "libelle": "Programme franco-allemand en SHS",
+     "projets": 16,
+     "debut": 2012,
+     "fin": 2012,
+     "niveau": "partie"
+    },
+    {
+     "code": "VERSO",
+     "libelle": "VERSO",
+     "projets": 16,
+     "debut": 2010,
+     "fin": 2010,
+     "niveau": "partie"
+    },
+    {
+     "code": "DFG",
+     "libelle": "DFG",
+     "projets": 15,
+     "debut": 2011,
+     "fin": 2011,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERA NET Co-Fund ICRAD",
+     "libelle": "ERA NET Co-Fund ICRAD",
+     "projets": 15,
+     "debut": 2021,
+     "fin": 2022,
+     "niveau": "partie"
+    },
+    {
+     "code": "EuronanoMed II",
+     "libelle": "EuronanoMed II",
+     "projets": 15,
+     "debut": 2013,
+     "fin": 2015,
+     "niveau": "partie"
+    },
+    {
+     "code": "PICF",
+     "libelle": "PICF",
+     "projets": 15,
+     "debut": 2010,
+     "fin": 2011,
+     "niveau": "partie"
+    },
+    {
+     "code": "PRGES",
+     "libelle": "PRGES",
+     "projets": 15,
+     "debut": 2020,
+     "fin": 2020,
+     "niveau": "partie"
+    },
+    {
+     "code": "PRHDF",
+     "libelle": "PRHDF",
+     "projets": 15,
+     "debut": 2021,
+     "fin": 2021,
+     "niveau": "partie"
+    },
+    {
+     "code": "QuantERA III",
+     "libelle": "QuantERA III",
+     "projets": 15,
+     "debut": 2026,
+     "fin": 2026,
+     "niveau": "partie"
+    },
+    {
+     "code": "SUDS II",
+     "libelle": "SUDS II",
+     "projets": 15,
+     "debut": 2010,
+     "fin": 2010,
+     "niveau": "partie"
+    },
+    {
+     "code": "T-AP",
+     "libelle": "T-AP",
+     "projets": 15,
+     "debut": 2016,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "ANR-BMBF",
+     "libelle": "ANR-BMBF",
+     "projets": 14,
+     "debut": 2019,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "ARIMNet2",
+     "libelle": "ARIMNet2",
+     "projets": 14,
+     "debut": 2015,
+     "fin": 2016,
+     "niveau": "partie"
+    },
+    {
+     "code": "BIOTECS",
+     "libelle": "BIOTECS",
+     "projets": 14,
+     "debut": 2010,
+     "fin": 2010,
+     "niveau": "partie"
+    },
+    {
+     "code": "Création",
+     "libelle": "Création",
+     "projets": 14,
+     "debut": 2010,
+     "fin": 2010,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERA CoBioTech",
+     "libelle": "ERA CoBioTech",
+     "projets": 14,
+     "debut": 2017,
+     "fin": 2021,
+     "niveau": "partie"
+    },
+    {
+     "code": "Eranet EMIDA",
+     "libelle": "Eranet EMIDA",
+     "projets": 14,
+     "debut": 2010,
+     "fin": 2011,
+     "niveau": "partie"
+    },
+    {
+     "code": "EuroHPC",
+     "libelle": "EuroHPC",
+     "projets": 14,
+     "debut": 2020,
+     "fin": 2021,
+     "niveau": "partie"
+    },
+    {
+     "code": "FLAG-ERA JTC",
+     "libelle": "FLAG-ERA JTC",
+     "projets": 14,
+     "debut": 2017,
+     "fin": 2017,
+     "niveau": "partie"
+    },
+    {
+     "code": "M-ERA.NET",
+     "libelle": "M-ERA.NET",
+     "projets": 14,
+     "debut": 2014,
+     "fin": 2026,
+     "niveau": "partie"
+    },
+    {
+     "code": "MI2",
+     "libelle": "MI2",
+     "projets": 14,
+     "debut": 2010,
+     "fin": 2010,
+     "niveau": "partie"
+    },
+    {
+     "code": "PRIMA 2021",
+     "libelle": "PRIMA 2021",
+     "projets": 14,
+     "debut": 2022,
+     "fin": 2022,
+     "niveau": "partie"
+    },
+    {
+     "code": "RTB",
+     "libelle": "RTB",
+     "projets": 14,
+     "debut": 2010,
+     "fin": 2017,
+     "niveau": "partie"
+    },
+    {
+     "code": "SIOMRI",
+     "libelle": "SIOMRI",
+     "projets": 14,
+     "debut": 2021,
+     "fin": 2021,
+     "niveau": "partie"
+    },
+    {
+     "code": "ALIA",
+     "libelle": "ALIA",
+     "projets": 13,
+     "debut": 2010,
+     "fin": 2010,
+     "niveau": "partie"
+    },
+    {
+     "code": "Action Liban",
+     "libelle": "Action Liban",
+     "projets": 13,
+     "debut": 2021,
+     "fin": 2021,
+     "niveau": "partie"
+    },
+    {
+     "code": "EMCO",
+     "libelle": "EMCO",
+     "projets": 13,
+     "debut": 2011,
+     "fin": 2011,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERA RARE",
+     "libelle": "ERA RARE",
+     "projets": 13,
+     "debut": 2011,
+     "fin": 2011,
+     "niveau": "partie"
+    },
+    {
+     "code": "LEAP-RE",
+     "libelle": "LEAP-RE",
+     "projets": 13,
+     "debut": 2022,
+     "fin": 2023,
+     "niveau": "partie"
+    },
+    {
+     "code": "M-ERANET",
+     "libelle": "M-ERANET",
+     "projets": 13,
+     "debut": 2013,
+     "fin": 2020,
+     "niveau": "partie"
+    },
+    {
+     "code": "MARTERA",
+     "libelle": "MARTERA",
+     "projets": 13,
+     "debut": 2017,
+     "fin": 2021,
+     "niveau": "partie"
+    },
+    {
+     "code": "META",
+     "libelle": "META",
+     "projets": 13,
+     "debut": 2011,
+     "fin": 2013,
+     "niveau": "partie"
+    },
+    {
+     "code": "PRIMA 2022",
+     "libelle": "PRIMA 2022",
+     "projets": 13,
+     "debut": 2023,
+     "fin": 2023,
+     "niveau": "partie"
+    },
+    {
+     "code": "THCS",
+     "libelle": "THCS",
+     "projets": 13,
+     "debut": 2024,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "VTT",
+     "libelle": "VTT",
+     "projets": 13,
+     "debut": 2010,
+     "fin": 2010,
+     "niveau": "partie"
+    },
+    {
+     "code": "APPR",
+     "libelle": "APPR",
+     "projets": 12,
+     "debut": 2013,
+     "fin": 2013,
+     "niveau": "partie"
+    },
+    {
+     "code": "CEP",
+     "libelle": "CEP",
+     "projets": 12,
+     "debut": 2010,
+     "fin": 2010,
+     "niveau": "partie"
+    },
+    {
+     "code": "CEP&S",
+     "libelle": "CEP&S",
+     "projets": 12,
+     "debut": 2011,
+     "fin": 2011,
+     "niveau": "partie"
+    },
+    {
+     "code": "ESPACE ET TERRITOIRE",
+     "libelle": "ESPACE ET TERRITOIRE",
+     "projets": 12,
+     "debut": 2010,
+     "fin": 2010,
+     "niveau": "partie"
+    },
+    {
+     "code": "FLAG-ERA JTC 2015",
+     "libelle": "FLAG-ERA JTC 2015",
+     "projets": 12,
+     "debut": 2015,
+     "fin": 2015,
+     "niveau": "partie"
+    },
+    {
+     "code": "IFEC",
+     "libelle": "IFEC",
+     "projets": 12,
+     "debut": 2013,
+     "fin": 2014,
+     "niveau": "partie"
+    },
+    {
+     "code": "JPco-fuND",
+     "libelle": "JPco-fuND",
+     "projets": 12,
+     "debut": 2015,
+     "fin": 2015,
+     "niveau": "partie"
+    },
+    {
+     "code": "PRSP",
+     "libelle": "PRSP",
+     "projets": 12,
+     "debut": 2010,
+     "fin": 2010,
+     "niveau": "partie"
+    },
+    {
+     "code": "SARG",
+     "libelle": "SARG",
+     "projets": 12,
+     "debut": 2019,
+     "fin": 2022,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERA-Net SusAn",
+     "libelle": "ERA-Net SusAn",
+     "projets": 11,
+     "debut": 2016,
+     "fin": 2019,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERACoSysMed",
+     "libelle": "ERACoSysMed",
+     "projets": 11,
+     "debut": 2015,
+     "fin": 2019,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERDERA",
+     "libelle": "ERDERA",
+     "projets": 11,
+     "debut": 2025,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "HABISOL",
+     "libelle": "HABISOL",
+     "projets": 11,
+     "debut": 2010,
+     "fin": 2010,
+     "niveau": "partie"
+    },
+    {
+     "code": "INEG",
+     "libelle": "INEG",
+     "projets": 11,
+     "debut": 2011,
+     "fin": 2011,
+     "niveau": "partie"
+    },
+    {
+     "code": "SYSTERRA",
+     "libelle": "SYSTERRA",
+     "projets": 11,
+     "debut": 2010,
+     "fin": 2010,
+     "niveau": "partie"
+    },
+    {
+     "code": "ANR-FRQSC",
+     "libelle": "ANR-FRQSC",
+     "projets": 10,
+     "debut": 2016,
+     "fin": 2016,
+     "niveau": "partie"
+    },
+    {
+     "code": "ECO-TS",
+     "libelle": "ECO-TS",
+     "projets": 10,
+     "debut": 2013,
+     "fin": 2013,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERA-NET COFUND AQUATICPOLLUTANTS",
+     "libelle": "ERA-NET COFUND AQUATICPOLLUTANTS",
+     "projets": 10,
+     "debut": 2021,
+     "fin": 2021,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERA-Net BiodivERsA",
+     "libelle": "ERA-Net BiodivERsA",
+     "projets": 10,
+     "debut": 2019,
+     "fin": 2019,
+     "niveau": "partie"
+    },
+    {
+     "code": "PESDIR",
+     "libelle": "PESDIR",
+     "projets": 10,
+     "debut": 2022,
+     "fin": 2023,
+     "niveau": "partie"
+    },
+    {
+     "code": "PRIMA 2026",
+     "libelle": "PRIMA 2026",
+     "projets": 10,
+     "debut": 2026,
+     "fin": 2026,
+     "niveau": "partie"
+    },
+    {
+     "code": "SBEP",
+     "libelle": "SBEP",
+     "projets": 10,
+     "debut": 2024,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "SEBM",
+     "libelle": "SEBM",
+     "projets": 10,
+     "debut": 2016,
+     "fin": 2021,
+     "niveau": "partie"
+    },
+    {
+     "code": "Science ouverte",
+     "libelle": "Science ouverte",
+     "projets": 10,
+     "debut": 2024,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "Stock-E",
+     "libelle": "Stock-E",
+     "projets": 10,
+     "debut": 2010,
+     "fin": 2010,
+     "niveau": "partie"
+    },
+    {
+     "code": "Systèmes Energétiques et Décarbonés",
+     "libelle": "Systèmes Energétiques et Décarbonés",
+     "projets": 10,
+     "debut": 2012,
+     "fin": 2012,
+     "niveau": "partie"
+    },
+    {
+     "code": "TTD",
+     "libelle": "TTD",
+     "projets": 10,
+     "debut": 2011,
+     "fin": 2011,
+     "niveau": "partie"
+    },
+    {
+     "code": "BVD",
+     "libelle": "BVD",
+     "projets": 9,
+     "debut": 2011,
+     "fin": 2011,
+     "niveau": "partie"
+    },
+    {
+     "code": "BiodivScen",
+     "libelle": "BiodivScen",
+     "projets": 9,
+     "debut": 2018,
+     "fin": 2018,
+     "niveau": "partie"
+    },
+    {
+     "code": "E-Rare-2",
+     "libelle": "E-Rare-2",
+     "projets": 9,
+     "debut": 2013,
+     "fin": 2013,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERA-HDHL",
+     "libelle": "ERA-HDHL",
+     "projets": 9,
+     "debut": 2018,
+     "fin": 2021,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERA-NET NEURON",
+     "libelle": "ERA-NET NEURON",
+     "projets": 9,
+     "debut": 2024,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "EUPAHW",
+     "libelle": "EUPAHW",
+     "projets": 9,
+     "debut": 2025,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "Era4CS",
+     "libelle": "Era4CS",
+     "projets": 9,
+     "debut": 2017,
+     "fin": 2017,
+     "niveau": "partie"
+    },
+    {
+     "code": "FLAG-ERA JTC 2021",
+     "libelle": "FLAG-ERA JTC 2021",
+     "projets": 9,
+     "debut": 2021,
+     "fin": 2021,
+     "niveau": "partie"
+    },
+    {
+     "code": "Flash POX Ruminants",
+     "libelle": "Flash POX Ruminants",
+     "projets": 9,
+     "debut": 2026,
+     "fin": 2026,
+     "niveau": "partie"
+    },
+    {
+     "code": "IA ANR-DFG-JST",
+     "libelle": "IA ANR-DFG-JST",
+     "projets": 9,
+     "debut": 2020,
+     "fin": 2020,
+     "niveau": "partie"
+    },
+    {
+     "code": "Infect-ERA",
+     "libelle": "Infect-ERA",
+     "projets": 9,
+     "debut": 2015,
+     "fin": 2015,
+     "niveau": "partie"
+    },
+    {
+     "code": "JAPON",
+     "libelle": "JAPON",
+     "projets": 9,
+     "debut": 2011,
+     "fin": 2011,
+     "niveau": "partie"
+    },
+    {
+     "code": "ORA8",
+     "libelle": "ORA8",
+     "projets": 9,
+     "debut": 2025,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "Sociétés et Changements Environnementaux",
+     "libelle": "Sociétés et Changements Environnementaux",
+     "projets": 9,
+     "debut": 2012,
+     "fin": 2012,
+     "niveau": "partie"
+    },
+    {
+     "code": "ANR-FQRSC-SHS",
+     "libelle": "ANR-FQRSC-SHS",
+     "projets": 8,
+     "debut": 2011,
+     "fin": 2011,
+     "niveau": "partie"
+    },
+    {
+     "code": "ASEA",
+     "libelle": "ASEA",
+     "projets": 8,
+     "debut": 2017,
+     "fin": 2017,
+     "niveau": "partie"
+    },
+    {
+     "code": "BIOE",
+     "libelle": "BIOE",
+     "projets": 8,
+     "debut": 2010,
+     "fin": 2010,
+     "niveau": "partie"
+    },
+    {
+     "code": "Blanc International I",
+     "libelle": "Blanc International I",
+     "projets": 8,
+     "debut": 2011,
+     "fin": 2012,
+     "niveau": "partie"
+    },
+    {
+     "code": "EITS",
+     "libelle": "EITS",
+     "projets": 8,
+     "debut": 2011,
+     "fin": 2011,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERA-NET Cofund WaterWorks",
+     "libelle": "ERA-NET Cofund WaterWorks",
+     "projets": 8,
+     "debut": 2018,
+     "fin": 2018,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERA-NET EuronanoMed II",
+     "libelle": "ERA-NET EuronanoMed II",
+     "projets": 8,
+     "debut": 2016,
+     "fin": 2016,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERA-Net BiodivERsA 2013",
+     "libelle": "ERA-Net BiodivERsA 2013",
+     "projets": 8,
+     "debut": 2013,
+     "fin": 2013,
+     "niveau": "partie"
+    },
+    {
+     "code": "EpiG",
+     "libelle": "EpiG",
+     "projets": 8,
+     "debut": 2013,
+     "fin": 2015,
+     "niveau": "partie"
+    },
+    {
+     "code": "FLAG-ERA JTC 2023",
+     "libelle": "FLAG-ERA JTC 2023",
+     "projets": 8,
+     "debut": 2023,
+     "fin": 2023,
+     "niveau": "partie"
+    },
+    {
+     "code": "HAITI 2010",
+     "libelle": "HAITI 2010",
+     "projets": 8,
+     "debut": 2010,
+     "fin": 2010,
+     "niveau": "partie"
+    },
+    {
+     "code": "LEAP-SE",
+     "libelle": "LEAP-SE",
+     "projets": 8,
+     "debut": 2026,
+     "fin": 2026,
+     "niveau": "partie"
+    },
+    {
+     "code": "Métamorphose des sociétés. Emergence et évolution des cultures et des phénomènes culturels.",
+     "libelle": "Métamorphose des sociétés. Emergence et évolution des cultures et des phénomènes culturels.",
+     "projets": 8,
+     "debut": 2012,
+     "fin": 2012,
+     "niveau": "partie"
+    },
+    {
+     "code": "NORFACE",
+     "libelle": "NORFACE",
+     "projets": 8,
+     "debut": 2020,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "Pathogenomics",
+     "libelle": "Pathogenomics",
+     "projets": 8,
+     "debut": 2010,
+     "fin": 2010,
+     "niveau": "partie"
+    },
+    {
+     "code": "Programme bilatéral franco-allemand MESRI - BMBF",
+     "libelle": "Programme bilatéral franco-allemand MESRI - BMBF",
+     "projets": 8,
+     "debut": 2020,
+     "fin": 2020,
+     "niveau": "partie"
+    },
+    {
+     "code": "RFCS",
+     "libelle": "RFCS",
+     "projets": 8,
+     "debut": 2010,
+     "fin": 2010,
+     "niveau": "partie"
+    },
+    {
+     "code": "Solar-driven Chemistry",
+     "libelle": "Solar-driven Chemistry",
+     "projets": 8,
+     "debut": 2020,
+     "fin": 2023,
+     "niveau": "partie"
+    },
+    {
+     "code": "TMOL",
+     "libelle": "TMOL",
+     "projets": 8,
+     "debut": 2014,
+     "fin": 2016,
+     "niveau": "partie"
+    },
+    {
+     "code": "VILL",
+     "libelle": "VILL",
+     "projets": 8,
+     "debut": 2010,
+     "fin": 2010,
+     "niveau": "partie"
+    },
+    {
+     "code": "E-RARE 2",
+     "libelle": "E-RARE 2",
+     "projets": 7,
+     "debut": 2012,
+     "fin": 2012,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERA-CAPS",
+     "libelle": "ERA-CAPS",
+     "projets": 7,
+     "debut": 2017,
+     "fin": 2017,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERA-MIN 2",
+     "libelle": "ERA-MIN 2",
+     "projets": 7,
+     "debut": 2019,
+     "fin": 2020,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERA-MIN 3",
+     "libelle": "ERA-MIN 3",
+     "projets": 7,
+     "debut": 2022,
+     "fin": 2022,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERA-NET ERASynBio",
+     "libelle": "ERA-NET ERASynBio",
+     "projets": 7,
+     "debut": 2014,
+     "fin": 2015,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERAGAS",
+     "libelle": "ERAGAS",
+     "projets": 7,
+     "debut": 2017,
+     "fin": 2017,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERANET NEURON III",
+     "libelle": "ERANET NEURON III",
+     "projets": 7,
+     "debut": 2016,
+     "fin": 2016,
+     "niveau": "partie"
+    },
+    {
+     "code": "Eranet LEAP-Agri",
+     "libelle": "Eranet LEAP-Agri",
+     "projets": 7,
+     "debut": 2018,
+     "fin": 2018,
+     "niveau": "partie"
+    },
+    {
+     "code": "FACCE SURPLUS",
+     "libelle": "FACCE SURPLUS",
+     "projets": 7,
+     "debut": 2015,
+     "fin": 2015,
+     "niveau": "partie"
+    },
+    {
+     "code": "H-PAC",
+     "libelle": "H-PAC",
+     "projets": 7,
+     "debut": 2010,
+     "fin": 2010,
+     "niveau": "partie"
+    },
+    {
+     "code": "JFAC",
+     "libelle": "JFAC",
+     "projets": 7,
+     "debut": 2014,
+     "fin": 2014,
+     "niveau": "partie"
+    },
+    {
+     "code": "JPI-EC-AMR",
+     "libelle": "JPI-EC-AMR",
+     "projets": 7,
+     "debut": 2016,
+     "fin": 2016,
+     "niveau": "partie"
+    },
+    {
+     "code": "LabCom Consolidation",
+     "libelle": "LabCom Consolidation",
+     "projets": 7,
+     "debut": 2019,
+     "fin": 2019,
+     "niveau": "partie"
+    },
+    {
+     "code": "M-ERA.NET 2",
+     "libelle": "M-ERA.NET 2",
+     "projets": 7,
+     "debut": 2021,
+     "fin": 2021,
+     "niveau": "partie"
+    },
+    {
+     "code": "MOBILEX",
+     "libelle": "MOBILEX",
+     "projets": 7,
+     "debut": 2023,
+     "fin": 2023,
+     "niveau": "partie"
+    },
+    {
+     "code": "Métamorphose des sociétés. Inégalité - Inégalités.",
+     "libelle": "Métamorphose des sociétés. Inégalité - Inégalités.",
+     "projets": 7,
+     "debut": 2012,
+     "fin": 2012,
+     "niveau": "partie"
+    },
+    {
+     "code": "Net-Biome 2010",
+     "libelle": "Net-Biome 2010",
+     "projets": 7,
+     "debut": 2011,
+     "fin": 2011,
+     "niveau": "partie"
+    },
+    {
+     "code": "ORAR",
+     "libelle": "ORAR",
+     "projets": 7,
+     "debut": 2015,
+     "fin": 2015,
+     "niveau": "partie"
+    },
+    {
+     "code": "PLANT-KBBE",
+     "libelle": "PLANT-KBBE",
+     "projets": 7,
+     "debut": 2010,
+     "fin": 2010,
+     "niveau": "partie"
+    },
+    {
+     "code": "Soc&Env",
+     "libelle": "Soc&Env",
+     "projets": 7,
+     "debut": 2013,
+     "fin": 2013,
+     "niveau": "partie"
+    },
+    {
+     "code": "ANR - JST CREST",
+     "libelle": "ANR - JST CREST",
+     "projets": 6,
+     "debut": 2020,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "CHLD",
+     "libelle": "CHLD",
+     "projets": 6,
+     "debut": 2022,
+     "fin": 2022,
+     "niveau": "partie"
+    },
+    {
+     "code": "Capteurs quantiques",
+     "libelle": "Capteurs quantiques",
+     "projets": 6,
+     "debut": 2023,
+     "fin": 2023,
+     "niveau": "partie"
+    },
+    {
+     "code": "DH",
+     "libelle": "DH",
+     "projets": 6,
+     "debut": 2017,
+     "fin": 2017,
+     "niveau": "partie"
+    },
+    {
+     "code": "DSS",
+     "libelle": "DSS",
+     "projets": 6,
+     "debut": 2012,
+     "fin": 2012,
+     "niveau": "partie"
+    },
+    {
+     "code": "EBID/JFAC",
+     "libelle": "EBID/JFAC",
+     "projets": 6,
+     "debut": 2014,
+     "fin": 2014,
+     "niveau": "partie"
+    },
+    {
+     "code": "EESI",
+     "libelle": "EESI",
+     "projets": 6,
+     "debut": 2010,
+     "fin": 2010,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERA-NET ANIHWA",
+     "libelle": "ERA-NET ANIHWA",
+     "projets": 6,
+     "debut": 2013,
+     "fin": 2013,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERA-NET COFUND FACCE SURPLUS",
+     "libelle": "ERA-NET COFUND FACCE SURPLUS",
+     "projets": 6,
+     "debut": 2017,
+     "fin": 2020,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERA-NET Cofund EN-UAC",
+     "libelle": "ERA-NET Cofund EN-UAC",
+     "projets": 6,
+     "debut": 2020,
+     "fin": 2022,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERA-NET Infect-ERA",
+     "libelle": "ERA-NET Infect-ERA",
+     "projets": 6,
+     "debut": 2016,
+     "fin": 2016,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERA-NET NEURON II",
+     "libelle": "ERA-NET NEURON II",
+     "projets": 6,
+     "debut": 2025,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERA-neuron",
+     "libelle": "ERA-neuron",
+     "projets": 6,
+     "debut": 2017,
+     "fin": 2017,
+     "niveau": "partie"
+    },
+    {
+     "code": "FOSC",
+     "libelle": "FOSC",
+     "projets": 6,
+     "debut": 2021,
+     "fin": 2021,
+     "niveau": "partie"
+    },
+    {
+     "code": "Flash JOP",
+     "libelle": "Flash JOP",
+     "projets": 6,
+     "debut": 2019,
+     "fin": 2019,
+     "niveau": "partie"
+    },
+    {
+     "code": "IC4WATER",
+     "libelle": "IC4WATER",
+     "projets": 6,
+     "debut": 2018,
+     "fin": 2018,
+     "niveau": "partie"
+    },
+    {
+     "code": "JPI-CH",
+     "libelle": "JPI-CH",
+     "projets": 6,
+     "debut": 2023,
+     "fin": 2023,
+     "niveau": "partie"
+    },
+    {
+     "code": "JPI-FACCE",
+     "libelle": "JPI-FACCE",
+     "projets": 6,
+     "debut": 2013,
+     "fin": 2013,
+     "niveau": "partie"
+    },
+    {
+     "code": "KBBE",
+     "libelle": "KBBE",
+     "projets": 6,
+     "debut": 2013,
+     "fin": 2013,
+     "niveau": "partie"
+    },
+    {
+     "code": "ORA V",
+     "libelle": "ORA V",
+     "projets": 6,
+     "debut": 2018,
+     "fin": 2018,
+     "niveau": "partie"
+    },
+    {
+     "code": "ORA-Chine",
+     "libelle": "ORA-Chine",
+     "projets": 6,
+     "debut": 2014,
+     "fin": 2014,
+     "niveau": "partie"
+    },
+    {
+     "code": "SLA",
+     "libelle": "SLA",
+     "projets": 6,
+     "debut": 2026,
+     "fin": 2026,
+     "niveau": "partie"
+    },
+    {
+     "code": "TRANSMED",
+     "libelle": "TRANSMED",
+     "projets": 6,
+     "debut": 2012,
+     "fin": 2012,
+     "niveau": "partie"
+    },
+    {
+     "code": "WaterWorks2015",
+     "libelle": "WaterWorks2015",
+     "projets": 6,
+     "debut": 2016,
+     "fin": 2016,
+     "niveau": "partie"
+    },
+    {
+     "code": "ANR - NRF IA Biotechnologies",
+     "libelle": "ANR - NRF IA Biotechnologies",
+     "projets": 5,
+     "debut": 2025,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "CHORUS",
+     "libelle": "CHORUS",
+     "projets": 5,
+     "debut": 2011,
+     "fin": 2011,
+     "niveau": "partie"
+    },
+    {
+     "code": "COFA",
+     "libelle": "COFA",
+     "projets": 5,
+     "debut": 2014,
+     "fin": 2016,
+     "niveau": "partie"
+    },
+    {
+     "code": "EIG CONCERT - JAPAN",
+     "libelle": "EIG CONCERT - JAPAN",
+     "projets": 5,
+     "debut": 2022,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERA-NET Cofund EN-UTC",
+     "libelle": "ERA-NET Cofund EN-UTC",
+     "projets": 5,
+     "debut": 2022,
+     "fin": 2022,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERA-NET Cofund HDHL-INTIMIC",
+     "libelle": "ERA-NET Cofund HDHL-INTIMIC",
+     "projets": 5,
+     "debut": 2020,
+     "fin": 2021,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERA-NET ERA-HDHL",
+     "libelle": "ERA-NET ERA-HDHL",
+     "projets": 5,
+     "debut": 2016,
+     "fin": 2016,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERANETMED",
+     "libelle": "ERANETMED",
+     "projets": 5,
+     "debut": 2017,
+     "fin": 2017,
+     "niveau": "partie"
+    },
+    {
+     "code": "FlashASI",
+     "libelle": "FlashASI",
+     "projets": 5,
+     "debut": 2016,
+     "fin": 2016,
+     "niveau": "partie"
+    },
+    {
+     "code": "G8 Recherche sur le calcul exascale pour l’environnement",
+     "libelle": "G8 Recherche sur le calcul exascale pour l’environnement",
+     "projets": 5,
+     "debut": 2010,
+     "fin": 2010,
+     "niveau": "partie"
+    },
+    {
+     "code": "InnoEnergy",
+     "libelle": "InnoEnergy",
+     "projets": 5,
+     "debut": 2012,
+     "fin": 2012,
+     "niveau": "partie"
+    },
+    {
+     "code": "JPI CH",
+     "libelle": "JPI CH",
+     "projets": 5,
+     "debut": 2021,
+     "fin": 2022,
+     "niveau": "partie"
+    },
+    {
+     "code": "JPI Cultural Heritage",
+     "libelle": "JPI Cultural Heritage",
+     "projets": 5,
+     "debut": 2020,
+     "fin": 2020,
+     "niveau": "partie"
+    },
+    {
+     "code": "JPI OCEANS",
+     "libelle": "JPI OCEANS",
+     "projets": 5,
+     "debut": 2015,
+     "fin": 2019,
+     "niveau": "partie"
+    },
+    {
+     "code": "JPI Urban Europe",
+     "libelle": "JPI Urban Europe",
+     "projets": 5,
+     "debut": 2016,
+     "fin": 2016,
+     "niveau": "partie"
+    },
+    {
+     "code": "JRP PS",
+     "libelle": "JRP PS",
+     "projets": 5,
+     "debut": 2019,
+     "fin": 2019,
+     "niveau": "partie"
+    },
+    {
+     "code": "MALIN",
+     "libelle": "MALIN",
+     "projets": 5,
+     "debut": 2017,
+     "fin": 2017,
+     "niveau": "partie"
+    },
+    {
+     "code": "Métamorphose des sociétés. Globalisation et gouvernance.",
+     "libelle": "Métamorphose des sociétés. Globalisation et gouvernance.",
+     "projets": 5,
+     "debut": 2012,
+     "fin": 2012,
+     "niveau": "partie"
+    },
+    {
+     "code": "ORA+",
+     "libelle": "ORA+",
+     "projets": 5,
+     "debut": 2013,
+     "fin": 2013,
+     "niveau": "partie"
+    },
+    {
+     "code": "Programme bilatéral Franco-Tchèque sur le nucléaire - ANR TACR",
+     "libelle": "Programme bilatéral Franco-Tchèque sur le nucléaire - ANR TACR",
+     "projets": 5,
+     "debut": 2024,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "Programme franco-québécois",
+     "libelle": "Programme franco-québécois",
+     "projets": 5,
+     "debut": 2019,
+     "fin": 2019,
+     "niveau": "partie"
+    },
+    {
+     "code": "SEAS-ERA",
+     "libelle": "SEAS-ERA",
+     "projets": 5,
+     "debut": 2012,
+     "fin": 2012,
+     "niveau": "partie"
+    },
+    {
+     "code": "Belmont Forum JPI-Climate",
+     "libelle": "Belmont Forum JPI-Climate",
+     "projets": 4,
+     "debut": 2015,
+     "fin": 2015,
+     "niveau": "partie"
+    },
+    {
+     "code": "COFASP",
+     "libelle": "COFASP",
+     "projets": 4,
+     "debut": 2015,
+     "fin": 2015,
+     "niveau": "partie"
+    },
+    {
+     "code": "Chaires d'excellence - Tremplin Outre-Mer",
+     "libelle": "Chaires d'excellence - Tremplin Outre-Mer",
+     "projets": 4,
+     "debut": 2026,
+     "fin": 2026,
+     "niveau": "partie"
+    },
+    {
+     "code": "Challenge ROSE",
+     "libelle": "Challenge ROSE",
+     "projets": 4,
+     "debut": 2017,
+     "fin": 2017,
+     "niveau": "partie"
+    },
+    {
+     "code": "Circularité",
+     "libelle": "Circularité",
+     "projets": 4,
+     "debut": 2021,
+     "fin": 2021,
+     "niveau": "partie"
+    },
+    {
+     "code": "DEFALS",
+     "libelle": "DEFALS",
+     "projets": 4,
+     "debut": 2016,
+     "fin": 2016,
+     "niveau": "partie"
+    },
+    {
+     "code": "DIAL",
+     "libelle": "DIAL",
+     "projets": 4,
+     "debut": 2017,
+     "fin": 2017,
+     "niveau": "partie"
+    },
+    {
+     "code": "EJP SOIL",
+     "libelle": "EJP SOIL",
+     "projets": 4,
+     "debut": 2022,
+     "fin": 2022,
+     "niveau": "partie"
+    },
+    {
+     "code": "EJP SOIL- 2",
+     "libelle": "EJP SOIL- 2",
+     "projets": 4,
+     "debut": 2023,
+     "fin": 2023,
+     "niveau": "partie"
+    },
+    {
+     "code": "EQUIP",
+     "libelle": "EQUIP",
+     "projets": 4,
+     "debut": 2018,
+     "fin": 2018,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERA-Net SUSFOOD",
+     "libelle": "ERA-Net SUSFOOD",
+     "projets": 4,
+     "debut": 2014,
+     "fin": 2018,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERANET Cofund ERA-MIN 2",
+     "libelle": "ERANET Cofund ERA-MIN 2",
+     "projets": 4,
+     "debut": 2017,
+     "fin": 2017,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERAnet Priomedchild",
+     "libelle": "ERAnet Priomedchild",
+     "projets": 4,
+     "debut": 2010,
+     "fin": 2010,
+     "niveau": "partie"
+    },
+    {
+     "code": "FLASHGENO",
+     "libelle": "FLASHGENO",
+     "projets": 4,
+     "debut": 2019,
+     "fin": 2019,
+     "niveau": "partie"
+    },
+    {
+     "code": "Flash Groenland",
+     "libelle": "Flash Groenland",
+     "projets": 4,
+     "debut": 2026,
+     "fin": 2026,
+     "niveau": "partie"
+    },
+    {
+     "code": "JPOC",
+     "libelle": "JPOC",
+     "projets": 4,
+     "debut": 2019,
+     "fin": 2019,
+     "niveau": "partie"
+    },
+    {
+     "code": "JTIC 2015 ex -TMOL 2015",
+     "libelle": "JTIC 2015 ex -TMOL 2015",
+     "projets": 4,
+     "debut": 2015,
+     "fin": 2015,
+     "niveau": "partie"
+    },
+    {
+     "code": "Ouragans 2017 - Catastrophe, risque et résilience",
+     "libelle": "Ouragans 2017 - Catastrophe, risque et résilience",
+     "projets": 4,
+     "debut": 2018,
+     "fin": 2018,
+     "niveau": "partie"
+    },
+    {
+     "code": "SIOMPA",
+     "libelle": "SIOMPA",
+     "projets": 4,
+     "debut": 2024,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "SOLAR-ERA.NET Cofund 2",
+     "libelle": "SOLAR-ERA.NET Cofund 2",
+     "projets": 4,
+     "debut": 2019,
+     "fin": 2019,
+     "niveau": "partie"
+    },
+    {
+     "code": "STIC-Nano bilatéral JST-ANR",
+     "libelle": "STIC-Nano bilatéral JST-ANR",
+     "projets": 4,
+     "debut": 2010,
+     "fin": 2010,
+     "niveau": "partie"
+    },
+    {
+     "code": "Appel à projets transnationaux FLAG-ERA JTC",
+     "libelle": "Appel à projets transnationaux FLAG-ERA JTC",
+     "projets": 3,
+     "debut": 2016,
+     "fin": 2016,
+     "niveau": "partie"
+    },
+    {
+     "code": "EBOLA",
+     "libelle": "EBOLA",
+     "projets": 3,
+     "debut": 2014,
+     "fin": 2014,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERA NET ICRAD",
+     "libelle": "ERA NET ICRAD",
+     "projets": 3,
+     "debut": 2024,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERA-NET ERACoSysMed",
+     "libelle": "ERA-NET ERACoSysMed",
+     "projets": 3,
+     "debut": 2017,
+     "fin": 2017,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERANET cofund Forest value",
+     "libelle": "ERANET cofund Forest value",
+     "projets": 3,
+     "debut": 2019,
+     "fin": 2019,
+     "niveau": "partie"
+    },
+    {
+     "code": "EcoTechnologies & EcoServices",
+     "libelle": "EcoTechnologies & EcoServices",
+     "projets": 3,
+     "debut": 2012,
+     "fin": 2012,
+     "niveau": "partie"
+    },
+    {
+     "code": "FLDR",
+     "libelle": "FLDR",
+     "projets": 3,
+     "debut": 2015,
+     "fin": 2015,
+     "niveau": "partie"
+    },
+    {
+     "code": "G8ME",
+     "libelle": "G8ME",
+     "projets": 3,
+     "debut": 2013,
+     "fin": 2013,
+     "niveau": "partie"
+    },
+    {
+     "code": "GENDER-NET Plus",
+     "libelle": "GENDER-NET Plus",
+     "projets": 3,
+     "debut": 2018,
+     "fin": 2018,
+     "niveau": "partie"
+    },
+    {
+     "code": "Heritage plus",
+     "libelle": "Heritage plus",
+     "projets": 3,
+     "debut": 2015,
+     "fin": 2015,
+     "niveau": "partie"
+    },
+    {
+     "code": "ICT-AGRI",
+     "libelle": "ICT-AGRI",
+     "projets": 3,
+     "debut": 2012,
+     "fin": 2012,
+     "niveau": "partie"
+    },
+    {
+     "code": "JPI Climate SOLSTICE",
+     "libelle": "JPI Climate SOLSTICE",
+     "projets": 3,
+     "debut": 2020,
+     "fin": 2020,
+     "niveau": "partie"
+    },
+    {
+     "code": "JPI-Climate",
+     "libelle": "JPI-Climate",
+     "projets": 3,
+     "debut": 2014,
+     "fin": 2014,
+     "niveau": "partie"
+    },
+    {
+     "code": "MATHILDE",
+     "libelle": "MATHILDE",
+     "projets": 3,
+     "debut": 2023,
+     "fin": 2023,
+     "niveau": "partie"
+    },
+    {
+     "code": "PICS",
+     "libelle": "PICS",
+     "projets": 3,
+     "debut": 2014,
+     "fin": 2014,
+     "niveau": "partie"
+    },
+    {
+     "code": "Programme bilatéral Franco-Indien sur l'hydrogène - ANR DST",
+     "libelle": "Programme bilatéral Franco-Indien sur l'hydrogène - ANR DST",
+     "projets": 3,
+     "debut": 2025,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "REPERE",
+     "libelle": "REPERE",
+     "projets": 3,
+     "debut": 2010,
+     "fin": 2010,
+     "niveau": "partie"
+    },
+    {
+     "code": "SARGASSUM III",
+     "libelle": "SARGASSUM III",
+     "projets": 3,
+     "debut": 2025,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "SIINN",
+     "libelle": "SIINN",
+     "projets": 3,
+     "debut": 2013,
+     "fin": 2013,
+     "niveau": "partie"
+    },
+    {
+     "code": "SPPEXA",
+     "libelle": "SPPEXA",
+     "projets": 3,
+     "debut": 2015,
+     "fin": 2015,
+     "niveau": "partie"
+    },
+    {
+     "code": "SUMFOREST",
+     "libelle": "SUMFOREST",
+     "projets": 3,
+     "debut": 2016,
+     "fin": 2016,
+     "niveau": "partie"
+    },
+    {
+     "code": "AAP JPI Urban Europe-NFSC",
+     "libelle": "AAP JPI Urban Europe-NFSC",
+     "projets": 2,
+     "debut": 2018,
+     "fin": 2018,
+     "niveau": "partie"
+    },
+    {
+     "code": "ANR-JST CREST IS",
+     "libelle": "ANR-JST CREST IS",
+     "projets": 2,
+     "debut": 2018,
+     "fin": 2019,
+     "niveau": "partie"
+    },
+    {
+     "code": "ANR-JST CREST TQ",
+     "libelle": "ANR-JST CREST TQ",
+     "projets": 2,
+     "debut": 2018,
+     "fin": 2018,
+     "niveau": "partie"
+    },
+    {
+     "code": "ASEAN",
+     "libelle": "ASEAN",
+     "projets": 2,
+     "debut": 2019,
+     "fin": 2019,
+     "niveau": "partie"
+    },
+    {
+     "code": "AXIS",
+     "libelle": "AXIS",
+     "projets": 2,
+     "debut": 2019,
+     "fin": 2019,
+     "niveau": "partie"
+    },
+    {
+     "code": "EITC",
+     "libelle": "EITC",
+     "projets": 2,
+     "debut": 2011,
+     "fin": 2011,
+     "niveau": "partie"
+    },
+    {
+     "code": "EN-SUGI",
+     "libelle": "EN-SUGI",
+     "projets": 2,
+     "debut": 2017,
+     "fin": 2017,
+     "niveau": "partie"
+    },
+    {
+     "code": "Eranet-RURAGRI",
+     "libelle": "Eranet-RURAGRI",
+     "projets": 2,
+     "debut": 2013,
+     "fin": 2013,
+     "niveau": "partie"
+    },
+    {
+     "code": "FutureFoodS",
+     "libelle": "FutureFoodS",
+     "projets": 2,
+     "debut": 2025,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "HDHL-INTIMIC",
+     "libelle": "HDHL-INTIMIC",
+     "projets": 2,
+     "debut": 2019,
+     "fin": 2019,
+     "niveau": "partie"
+    },
+    {
+     "code": "HERA",
+     "libelle": "HERA",
+     "projets": 2,
+     "debut": 2024,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "ICT-AGRI-FOOD",
+     "libelle": "ICT-AGRI-FOOD",
+     "projets": 2,
+     "debut": 2021,
+     "fin": 2021,
+     "niveau": "partie"
+    },
+    {
+     "code": "JPI MYBL",
+     "libelle": "JPI MYBL",
+     "projets": 2,
+     "debut": 2021,
+     "fin": 2021,
+     "niveau": "partie"
+    },
+    {
+     "code": "JPI More Years Better lives",
+     "libelle": "JPI More Years Better lives",
+     "projets": 2,
+     "debut": 2015,
+     "fin": 2016,
+     "niveau": "partie"
+    },
+    {
+     "code": "PIRE",
+     "libelle": "PIRE",
+     "projets": 2,
+     "debut": 2015,
+     "fin": 2017,
+     "niveau": "partie"
+    },
+    {
+     "code": "T2S",
+     "libelle": "T2S",
+     "projets": 2,
+     "debut": 2018,
+     "fin": 2018,
+     "niveau": "partie"
+    },
+    {
+     "code": "ACT",
+     "libelle": "ACT",
+     "projets": 1,
+     "debut": 2021,
+     "fin": 2021,
+     "niveau": "partie"
+    },
+    {
+     "code": "CIRM",
+     "libelle": "CIRM",
+     "projets": 1,
+     "debut": 2012,
+     "fin": 2012,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERAMIN",
+     "libelle": "ERAMIN",
+     "projets": 1,
+     "debut": 2014,
+     "fin": 2014,
+     "niveau": "partie"
+    },
+    {
+     "code": "RIB",
+     "libelle": "RIB",
+     "projets": 1,
+     "debut": 2010,
+     "fin": 2010,
+     "niveau": "partie"
+    }
+   ]
+  },
+  {
+   "id": "ANR:PIA",
+   "libelle": "PIA et France 2030 opérés par l'ANR (DGPIE)",
+   "programme": "PIA / France 2030",
+   "dispositifs": [
+    {
+     "code": "CAMP",
+     "libelle": "CAMP",
+     "projets": 290,
+     "debut": 2010,
+     "fin": 2010,
+     "niveau": "partie"
+    },
+    {
+     "code": "LABX",
+     "libelle": "LABX",
+     "projets": 171,
+     "debut": 2010,
+     "fin": 2011,
+     "niveau": "partie"
+    },
+    {
+     "code": "CMAS",
+     "libelle": "CMAS",
+     "projets": 107,
+     "debut": 2022,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "EQPX",
+     "libelle": "EQPX",
+     "projets": 98,
+     "debut": 2010,
+     "fin": 2020,
+     "niveau": "partie"
+    },
+    {
+     "code": "RHUS",
+     "libelle": "RHUS",
+     "projets": 75,
+     "debut": 2015,
+     "fin": 2023,
+     "niveau": "partie"
+    },
+    {
+     "code": "GURE",
+     "libelle": "GURE",
+     "projets": 70,
+     "debut": 2019,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "CFFS",
+     "libelle": "CFFS",
+     "projets": 64,
+     "debut": 2025,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "SACL",
+     "libelle": "SACL",
+     "projets": 61,
+     "debut": 2010,
+     "fin": 2010,
+     "niveau": "partie"
+    },
+    {
+     "code": "ESRE",
+     "libelle": "ESRE",
+     "projets": 54,
+     "debut": 2021,
+     "fin": 2022,
+     "niveau": "partie"
+    },
+    {
+     "code": "EURE",
+     "libelle": "EURE",
+     "projets": 53,
+     "debut": 2017,
+     "fin": 2018,
+     "niveau": "partie"
+    },
+    {
+     "code": "NCUN",
+     "libelle": "NCUN",
+     "projets": 53,
+     "debut": 2017,
+     "fin": 2020,
+     "niveau": "partie"
+    },
+    {
+     "code": "PEXD",
+     "libelle": "PEXD",
+     "projets": 53,
+     "debut": 2022,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "EXES",
+     "libelle": "EXES",
+     "projets": 46,
+     "debut": 2021,
+     "fin": 2023,
+     "niveau": "partie"
+    },
+    {
+     "code": "ASDR",
+     "libelle": "ASDR",
+     "projets": 44,
+     "debut": 2022,
+     "fin": 2022,
+     "niveau": "partie"
+    },
+    {
+     "code": "MPGA",
+     "libelle": "MPGA",
+     "projets": 44,
+     "debut": 2017,
+     "fin": 2019,
+     "niveau": "partie"
+    },
+    {
+     "code": "INBS",
+     "libelle": "INBS",
+     "projets": 42,
+     "debut": 2010,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "CHBS",
+     "libelle": "CHBS",
+     "projets": 37,
+     "debut": 2023,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "IDFI",
+     "libelle": "IDFI",
+     "projets": 37,
+     "debut": 2011,
+     "fin": 2011,
+     "niveau": "partie"
+    },
+    {
+     "code": "MATP",
+     "libelle": "MATP",
+     "projets": 36,
+     "debut": 2021,
+     "fin": 2021,
+     "niveau": "partie"
+    },
+    {
+     "code": "PEBB",
+     "libelle": "PEBB",
+     "projets": 36,
+     "debut": 2022,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "PESN",
+     "libelle": "PESN",
+     "projets": 34,
+     "debut": 2022,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "CARN",
+     "libelle": "CARN",
+     "projets": 33,
+     "debut": 2006,
+     "fin": 2007,
+     "niveau": "partie"
+    },
+    {
+     "code": "PESP",
+     "libelle": "PESP",
+     "projets": 30,
+     "debut": 2022,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "SATT",
+     "libelle": "SATT",
+     "projets": 27,
+     "debut": 2010,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "IDEX",
+     "libelle": "IDEX",
+     "projets": 25,
+     "debut": 2010,
+     "fin": 2018,
+     "niveau": "partie"
+    },
+    {
+     "code": "PEAE",
+     "libelle": "PEAE",
+     "projets": 25,
+     "debut": 2022,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "DMRO",
+     "libelle": "DMRO",
+     "projets": 23,
+     "debut": 2023,
+     "fin": 2023,
+     "niveau": "partie"
+    },
+    {
+     "code": "EXMA",
+     "libelle": "EXMA",
+     "projets": 23,
+     "debut": 2023,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "PEBI",
+     "libelle": "PEBI",
+     "projets": 23,
+     "debut": 2022,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "PESA",
+     "libelle": "PESA",
+     "projets": 23,
+     "debut": 2023,
+     "fin": 2026,
+     "niveau": "partie"
+    },
+    {
+     "code": "CRNT",
+     "libelle": "CRNT",
+     "projets": 22,
+     "debut": 2011,
+     "fin": 2016,
+     "niveau": "partie"
+    },
+    {
+     "code": "EXIR",
+     "libelle": "EXIR",
+     "projets": 22,
+     "debut": 2022,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "EXOR",
+     "libelle": "EXOR",
+     "projets": 22,
+     "debut": 2022,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "EXSS",
+     "libelle": "EXSS",
+     "projets": 22,
+     "debut": 2022,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "RSNR",
+     "libelle": "RSNR",
+     "projets": 22,
+     "debut": 2011,
+     "fin": 2017,
+     "niveau": "partie"
+    },
+    {
+     "code": "EXLU",
+     "libelle": "EXLU",
+     "projets": 21,
+     "debut": 2022,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "EXSP",
+     "libelle": "EXSP",
+     "projets": 21,
+     "debut": 2022,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "PEHY",
+     "libelle": "PEHY",
+     "projets": 21,
+     "debut": 2022,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "PERE",
+     "libelle": "PERE",
+     "projets": 21,
+     "debut": 2022,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "PETQ",
+     "libelle": "PETQ",
+     "projets": 21,
+     "debut": 2022,
+     "fin": 2023,
+     "niveau": "partie"
+    },
+    {
+     "code": "AIRT",
+     "libelle": "AIRT",
+     "projets": 20,
+     "debut": 2010,
+     "fin": 2026,
+     "niveau": "partie"
+    },
+    {
+     "code": "EXTR",
+     "libelle": "EXTR",
+     "projets": 20,
+     "debut": 2022,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "IAHU",
+     "libelle": "IAHU",
+     "projets": 20,
+     "debut": 2010,
+     "fin": 2023,
+     "niveau": "partie"
+    },
+    {
+     "code": "PAMR",
+     "libelle": "PAMR",
+     "projets": 20,
+     "debut": 2020,
+     "fin": 2022,
+     "niveau": "partie"
+    },
+    {
+     "code": "PEBA",
+     "libelle": "PEBA",
+     "projets": 20,
+     "debut": 2022,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "PESV",
+     "libelle": "PESV",
+     "projets": 20,
+     "debut": 2022,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "PEEL",
+     "libelle": "PEEL",
+     "projets": 19,
+     "debut": 2022,
+     "fin": 2023,
+     "niveau": "partie"
+    },
+    {
+     "code": "PEIA",
+     "libelle": "PEIA",
+     "projets": 19,
+     "debut": 2023,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "SFRI",
+     "libelle": "SFRI",
+     "projets": 19,
+     "debut": 2020,
+     "fin": 2021,
+     "niveau": "partie"
+    },
+    {
+     "code": "COHO",
+     "libelle": "COHO",
+     "projets": 17,
+     "debut": 2010,
+     "fin": 2023,
+     "niveau": "partie"
+    },
+    {
+     "code": "DMES",
+     "libelle": "DMES",
+     "projets": 17,
+     "debut": 2021,
+     "fin": 2021,
+     "niveau": "partie"
+    },
+    {
+     "code": "EXSO",
+     "libelle": "EXSO",
+     "projets": 17,
+     "debut": 2022,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "IDES",
+     "libelle": "IDES",
+     "projets": 17,
+     "debut": 2020,
+     "fin": 2021,
+     "niveau": "partie"
+    },
+    {
+     "code": "PEFT",
+     "libelle": "PEFT",
+     "projets": 17,
+     "debut": 2022,
+     "fin": 2026,
+     "niveau": "partie"
+    },
+    {
+     "code": "PEXF",
+     "libelle": "PEXF",
+     "projets": 17,
+     "debut": 2022,
+     "fin": 2023,
+     "niveau": "partie"
+    },
+    {
+     "code": "EXEN",
+     "libelle": "EXEN",
+     "projets": 16,
+     "debut": 2022,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "F2II",
+     "libelle": "F2II",
+     "projets": 16,
+     "debut": 2020,
+     "fin": 2022,
+     "niveau": "partie"
+    },
+    {
+     "code": "IEED",
+     "libelle": "IEED",
+     "projets": 16,
+     "debut": 2010,
+     "fin": 2026,
+     "niveau": "partie"
+    },
+    {
+     "code": "PEFO",
+     "libelle": "PEFO",
+     "projets": 16,
+     "debut": 2024,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "PETA",
+     "libelle": "PETA",
+     "projets": 16,
+     "debut": 2022,
+     "fin": 2022,
+     "niveau": "partie"
+    },
+    {
+     "code": "NMRC",
+     "libelle": "NMRC",
+     "projets": 15,
+     "debut": 2025,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "EXME",
+     "libelle": "EXME",
+     "projets": 14,
+     "debut": 2024,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "EXPR",
+     "libelle": "EXPR",
+     "projets": 14,
+     "debut": 2022,
+     "fin": 2022,
+     "niveau": "partie"
+    },
+    {
+     "code": "PEXO",
+     "libelle": "PEXO",
+     "projets": 14,
+     "debut": 2022,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "BTBR",
+     "libelle": "BTBR",
+     "projets": 13,
+     "debut": 2010,
+     "fin": 2011,
+     "niveau": "partie"
+    },
+    {
+     "code": "PEVD",
+     "libelle": "PEVD",
+     "projets": 13,
+     "debut": 2022,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "SATE",
+     "libelle": "SATE",
+     "projets": 13,
+     "debut": 2017,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "BINF",
+     "libelle": "BINF",
+     "projets": 12,
+     "debut": 2010,
+     "fin": 2011,
+     "niveau": "partie"
+    },
+    {
+     "code": "IDFN",
+     "libelle": "IDFN",
+     "projets": 12,
+     "debut": 2015,
+     "fin": 2015,
+     "niveau": "partie"
+    },
+    {
+     "code": "PEPZ",
+     "libelle": "PEPZ",
+     "projets": 12,
+     "debut": 2023,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "PMRB",
+     "libelle": "PMRB",
+     "projets": 12,
+     "debut": 2021,
+     "fin": 2021,
+     "niveau": "partie"
+    },
+    {
+     "code": "STHP",
+     "libelle": "STHP",
+     "projets": 12,
+     "debut": 2019,
+     "fin": 2020,
+     "niveau": "partie"
+    },
+    {
+     "code": "PAVH",
+     "libelle": "PAVH",
+     "projets": 11,
+     "debut": 2022,
+     "fin": 2023,
+     "niveau": "partie"
+    },
+    {
+     "code": "PCPA",
+     "libelle": "PCPA",
+     "projets": 11,
+     "debut": 2020,
+     "fin": 2022,
+     "niveau": "partie"
+    },
+    {
+     "code": "PECY",
+     "libelle": "PECY",
+     "projets": 11,
+     "debut": 2022,
+     "fin": 2022,
+     "niveau": "partie"
+    },
+    {
+     "code": "CONV",
+     "libelle": "CONV",
+     "projets": 10,
+     "debut": 2016,
+     "fin": 2017,
+     "niveau": "partie"
+    },
+    {
+     "code": "EXCI",
+     "libelle": "EXCI",
+     "projets": 10,
+     "debut": 2024,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "EXNU",
+     "libelle": "EXNU",
+     "projets": 10,
+     "debut": 2022,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "FRAN",
+     "libelle": "FRAN",
+     "projets": 9,
+     "debut": 2022,
+     "fin": 2022,
+     "niveau": "partie"
+    },
+    {
+     "code": "IACL",
+     "libelle": "IACL",
+     "projets": 9,
+     "debut": 2023,
+     "fin": 2023,
+     "niveau": "partie"
+    },
+    {
+     "code": "IBHU",
+     "libelle": "IBHU",
+     "projets": 9,
+     "debut": 2010,
+     "fin": 2018,
+     "niveau": "partie"
+    },
+    {
+     "code": "PECL",
+     "libelle": "PECL",
+     "projets": 9,
+     "debut": 2023,
+     "fin": 2023,
+     "niveau": "partie"
+    },
+    {
+     "code": "PLEG",
+     "libelle": "PLEG",
+     "projets": 9,
+     "debut": 2022,
+     "fin": 2023,
+     "niveau": "partie"
+    },
+    {
+     "code": "POCE",
+     "libelle": "POCE",
+     "projets": 9,
+     "debut": 2021,
+     "fin": 2023,
+     "niveau": "partie"
+    },
+    {
+     "code": "AIBB",
+     "libelle": "AIBB",
+     "projets": 8,
+     "debut": 2022,
+     "fin": 2022,
+     "niveau": "partie"
+    },
+    {
+     "code": "EXBR",
+     "libelle": "EXBR",
+     "projets": 8,
+     "debut": 2022,
+     "fin": 2022,
+     "niveau": "partie"
+    },
+    {
+     "code": "EXOD",
+     "libelle": "EXOD",
+     "projets": 8,
+     "debut": 2022,
+     "fin": 2022,
+     "niveau": "partie"
+    },
+    {
+     "code": "EXSF",
+     "libelle": "EXSF",
+     "projets": 8,
+     "debut": 2024,
+     "fin": 2026,
+     "niveau": "partie"
+    },
+    {
+     "code": "GDBB",
+     "libelle": "GDBB",
+     "projets": 8,
+     "debut": 2023,
+     "fin": 2026,
+     "niveau": "partie"
+    },
+    {
+     "code": "MAFM",
+     "libelle": "MAFM",
+     "projets": 8,
+     "debut": 2022,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "NANB",
+     "libelle": "NANB",
+     "projets": 8,
+     "debut": 2010,
+     "fin": 2011,
+     "niveau": "partie"
+    },
+    {
+     "code": "PEMO",
+     "libelle": "PEMO",
+     "projets": 8,
+     "debut": 2023,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "PEXM",
+     "libelle": "PEXM",
+     "projets": 8,
+     "debut": 2022,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "PEIC",
+     "libelle": "PEIC",
+     "projets": 7,
+     "debut": 2023,
+     "fin": 2023,
+     "niveau": "partie"
+    },
+    {
+     "code": "ACVT",
+     "libelle": "ACVT",
+     "projets": 6,
+     "debut": 2010,
+     "fin": 2010,
+     "niveau": "partie"
+    },
+    {
+     "code": "DIME",
+     "libelle": "DIME",
+     "projets": 6,
+     "debut": 2024,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "DIVP",
+     "libelle": "DIVP",
+     "projets": 6,
+     "debut": 2023,
+     "fin": 2023,
+     "niveau": "partie"
+    },
+    {
+     "code": "DPBS",
+     "libelle": "DPBS",
+     "projets": 6,
+     "debut": 2010,
+     "fin": 2026,
+     "niveau": "partie"
+    },
+    {
+     "code": "EXTF",
+     "libelle": "EXTF",
+     "projets": 6,
+     "debut": 2026,
+     "fin": 2026,
+     "niveau": "partie"
+    },
+    {
+     "code": "INDF",
+     "libelle": "INDF",
+     "projets": 6,
+     "debut": 2023,
+     "fin": 2023,
+     "niveau": "partie"
+    },
+    {
+     "code": "PENE",
+     "libelle": "PENE",
+     "projets": 6,
+     "debut": 2025,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "RSHS",
+     "libelle": "RSHS",
+     "projets": 6,
+     "debut": 2024,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "SATM",
+     "libelle": "SATM",
+     "projets": 6,
+     "debut": 2021,
+     "fin": 2021,
+     "niveau": "partie"
+    },
+    {
+     "code": "DUNE",
+     "libelle": "DUNE",
+     "projets": 5,
+     "debut": 2016,
+     "fin": 2016,
+     "niveau": "partie"
+    },
+    {
+     "code": "FRVC",
+     "libelle": "FRVC",
+     "projets": 5,
+     "debut": 2025,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "PERO",
+     "libelle": "PERO",
+     "projets": 5,
+     "debut": 2025,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "RRII",
+     "libelle": "RRII",
+     "projets": 5,
+     "debut": 2024,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "BIOC",
+     "libelle": "BIOC",
+     "projets": 4,
+     "debut": 2022,
+     "fin": 2023,
+     "niveau": "partie"
+    },
+    {
+     "code": "EMCO",
+     "libelle": "EMCO",
+     "projets": 4,
+     "debut": 2024,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "EXAT",
+     "libelle": "EXAT",
+     "projets": 4,
+     "debut": 2022,
+     "fin": 2022,
+     "niveau": "partie"
+    },
+    {
+     "code": "FTAP",
+     "libelle": "FTAP",
+     "projets": 4,
+     "debut": 2020,
+     "fin": 2021,
+     "niveau": "partie"
+    },
+    {
+     "code": "MIEM",
+     "libelle": "MIEM",
+     "projets": 4,
+     "debut": 2024,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "P3IA",
+     "libelle": "P3IA",
+     "projets": 4,
+     "debut": 2019,
+     "fin": 2019,
+     "niveau": "partie"
+    },
+    {
+     "code": "PESF",
+     "libelle": "PESF",
+     "projets": 4,
+     "debut": 2024,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "CMAQ",
+     "libelle": "CMAQ",
+     "projets": 3,
+     "debut": 2021,
+     "fin": 2021,
+     "niveau": "partie"
+    },
+    {
+     "code": "GDRA",
+     "libelle": "GDRA",
+     "projets": 3,
+     "debut": 2023,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "APIA",
+     "libelle": "APIA",
+     "projets": 2,
+     "debut": 2025,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "PFAN",
+     "libelle": "PFAN",
+     "projets": 2,
+     "debut": 2023,
+     "fin": 2023,
+     "niveau": "partie"
+    },
+    {
+     "code": "PHUC",
+     "libelle": "PHUC",
+     "projets": 2,
+     "debut": 2011,
+     "fin": 2011,
+     "niveau": "partie"
+    },
+    {
+     "code": "PNCQ",
+     "libelle": "PNCQ",
+     "projets": 2,
+     "debut": 2022,
+     "fin": 2022,
+     "niveau": "partie"
+    },
+    {
+     "code": "PSPE",
+     "libelle": "PSPE",
+     "projets": 2,
+     "debut": 2024,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "PTCC",
+     "libelle": "PTCC",
+     "projets": 2,
+     "debut": 2022,
+     "fin": 2022,
+     "niveau": "partie"
+    },
+    {
+     "code": "QMET",
+     "libelle": "QMET",
+     "projets": 2,
+     "debut": 2022,
+     "fin": 2022,
+     "niveau": "partie"
+    },
+    {
+     "code": "APCC",
+     "libelle": "APCC",
+     "projets": 1,
+     "debut": 2025,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "APDY",
+     "libelle": "APDY",
+     "projets": 1,
+     "debut": 2025,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "APEC",
+     "libelle": "APEC",
+     "projets": 1,
+     "debut": 2025,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "APEV",
+     "libelle": "APEV",
+     "projets": 1,
+     "debut": 2025,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "APIP",
+     "libelle": "APIP",
+     "projets": 1,
+     "debut": 2025,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "APJN",
+     "libelle": "APJN",
+     "projets": 1,
+     "debut": 2025,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "APKO",
+     "libelle": "APKO",
+     "projets": 1,
+     "debut": 2025,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "APMN",
+     "libelle": "APMN",
+     "projets": 1,
+     "debut": 2025,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "APNU",
+     "libelle": "APNU",
+     "projets": 1,
+     "debut": 2025,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "APRE",
+     "libelle": "APRE",
+     "projets": 1,
+     "debut": 2025,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "APSE",
+     "libelle": "APSE",
+     "projets": 1,
+     "debut": 2025,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "APSV",
+     "libelle": "APSV",
+     "projets": 1,
+     "debut": 2025,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "APTI",
+     "libelle": "APTI",
+     "projets": 1,
+     "debut": 2025,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "APTR",
+     "libelle": "APTR",
+     "projets": 1,
+     "debut": 2025,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "ATOM",
+     "libelle": "ATOM",
+     "projets": 1,
+     "debut": 2023,
+     "fin": 2023,
+     "niveau": "partie"
+    },
+    {
+     "code": "AUTO",
+     "libelle": "AUTO",
+     "projets": 1,
+     "debut": 2021,
+     "fin": 2021,
+     "niveau": "partie"
+    },
+    {
+     "code": "BCOM",
+     "libelle": "BCOM",
+     "projets": 1,
+     "debut": 2023,
+     "fin": 2023,
+     "niveau": "partie"
+    },
+    {
+     "code": "CRYO",
+     "libelle": "CRYO",
+     "projets": 1,
+     "debut": 2024,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "DEGR",
+     "libelle": "DEGR",
+     "projets": 1,
+     "debut": 2023,
+     "fin": 2023,
+     "niveau": "partie"
+    },
+    {
+     "code": "DMAV",
+     "libelle": "DMAV",
+     "projets": 1,
+     "debut": 2021,
+     "fin": 2021,
+     "niveau": "partie"
+    },
+    {
+     "code": "DSLA",
+     "libelle": "DSLA",
+     "projets": 1,
+     "debut": 2023,
+     "fin": 2023,
+     "niveau": "partie"
+    },
+    {
+     "code": "FCSN",
+     "libelle": "FCSN",
+     "projets": 1,
+     "debut": 2026,
+     "fin": 2026,
+     "niveau": "partie"
+    },
+    {
+     "code": "FR6G",
+     "libelle": "FR6G",
+     "projets": 1,
+     "debut": 2025,
+     "fin": 2025,
+     "niveau": "partie"
+    },
+    {
+     "code": "FRAT",
+     "libelle": "FRAT",
+     "projets": 1,
+     "debut": 2024,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "FRBN",
+     "libelle": "FRBN",
+     "projets": 1,
+     "debut": 2024,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "FRMI",
+     "libelle": "FRMI",
+     "projets": 1,
+     "debut": 2022,
+     "fin": 2022,
+     "niveau": "partie"
+    },
+    {
+     "code": "GDFF",
+     "libelle": "GDFF",
+     "projets": 1,
+     "debut": 2022,
+     "fin": 2022,
+     "niveau": "partie"
+    },
+    {
+     "code": "IEEC",
+     "libelle": "IEEC",
+     "projets": 1,
+     "debut": 2017,
+     "fin": 2017,
+     "niveau": "partie"
+    },
+    {
+     "code": "IRMC",
+     "libelle": "IRMC",
+     "projets": 1,
+     "debut": 2024,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "JZAY",
+     "libelle": "JZAY",
+     "projets": 1,
+     "debut": 2023,
+     "fin": 2023,
+     "niveau": "partie"
+    },
+    {
+     "code": "NEXG",
+     "libelle": "NEXG",
+     "projets": 1,
+     "debut": 2022,
+     "fin": 2022,
+     "niveau": "partie"
+    },
+    {
+     "code": "NUDD",
+     "libelle": "NUDD",
+     "projets": 1,
+     "debut": 2018,
+     "fin": 2018,
+     "niveau": "partie"
+    },
+    {
+     "code": "NUWA",
+     "libelle": "NUWA",
+     "projets": 1,
+     "debut": 2021,
+     "fin": 2021,
+     "niveau": "partie"
+    },
+    {
+     "code": "PAST",
+     "libelle": "PAST",
+     "projets": 1,
+     "debut": 2022,
+     "fin": 2022,
+     "niveau": "partie"
+    },
+    {
+     "code": "PEFM",
+     "libelle": "PEFM",
+     "projets": 1,
+     "debut": 2024,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "PEMI",
+     "libelle": "PEMI",
+     "projets": 1,
+     "debut": 2024,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "POUM",
+     "libelle": "POUM",
+     "projets": 1,
+     "debut": 2024,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "PVIL",
+     "libelle": "PVIL",
+     "projets": 1,
+     "debut": 2022,
+     "fin": 2022,
+     "niveau": "partie"
+    },
+    {
+     "code": "RDIA",
+     "libelle": "RDIA",
+     "projets": 1,
+     "debut": 2023,
+     "fin": 2023,
+     "niveau": "partie"
+    },
+    {
+     "code": "RESH",
+     "libelle": "RESH",
+     "projets": 1,
+     "debut": 2022,
+     "fin": 2022,
+     "niveau": "partie"
+    },
+    {
+     "code": "RIIA",
+     "libelle": "RIIA",
+     "projets": 1,
+     "debut": 2024,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "SIRC",
+     "libelle": "SIRC",
+     "projets": 1,
+     "debut": 2024,
+     "fin": 2024,
+     "niveau": "partie"
+    },
+    {
+     "code": "ZEUS",
+     "libelle": "ZEUS",
+     "projets": 1,
+     "debut": 2023,
+     "fin": 2023,
+     "niveau": "partie"
+    }
+   ]
+  },
+  {
+   "id": "EC:H2020",
+   "libelle": "Horizon 2020",
+   "programme": "Horizon 2020",
+   "dispositifs": [
+    {
+     "code": "MSCA",
+     "libelle": "Marie-Sklodowska-Curie Actions",
+     "projets": 11845,
+     "debut": 2014,
+     "fin": 2020,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERC",
+     "libelle": "European Research Council (ERC)",
+     "projets": 7849,
+     "debut": 2014,
+     "fin": 2020,
+     "niveau": "partie"
+    },
+    {
+     "code": "SME",
+     "libelle": "Innovation in SMEs",
+     "projets": 3203,
+     "debut": 2014,
+     "fin": 2020,
+     "niveau": "partie"
+    },
+    {
+     "code": "ICT",
+     "libelle": "Information and Communication Technologies",
+     "projets": 1923,
+     "debut": 2014,
+     "fin": 2020,
+     "niveau": "partie"
+    },
+    {
+     "code": "TPT",
+     "libelle": "Smart, green and integrated transport",
+     "projets": 1765,
+     "debut": 2014,
+     "fin": 2020,
+     "niveau": "partie"
+    },
+    {
+     "code": "ENERGY",
+     "libelle": "Secure, clean and efficient energy",
+     "projets": 1476,
+     "debut": 2014,
+     "fin": 2020,
+     "niveau": "partie"
+    },
+    {
+     "code": "HEALTH",
+     "libelle": "Health, demographic change and wellbeing",
+     "projets": 1216,
+     "debut": 2014,
+     "fin": 2020,
+     "niveau": "partie"
+    },
+    {
+     "code": "NMBP",
+     "libelle": "Nanotechnologies, Advanced Materials, Advanced Manufacturing and Processing, and Biotechnology",
+     "projets": 990,
+     "debut": 2014,
+     "fin": 2020,
+     "niveau": "partie"
+    },
+    {
+     "code": "FOOD",
+     "libelle": "Food security, sustainable agriculture and forestry, marine and maritime and inland water research and the bioeconomy",
+     "projets": 926,
+     "debut": 2014,
+     "fin": 2020,
+     "niveau": "partie"
+    },
+    {
+     "code": "ENV",
+     "libelle": "Climate action, environment,  resource efficiency and raw materials",
+     "projets": 747,
+     "debut": 2014,
+     "fin": 2020,
+     "niveau": "partie"
+    },
+    {
+     "code": "FET",
+     "libelle": "Future and Emerging Technologies (FET)",
+     "projets": 643,
+     "debut": 2014,
+     "fin": 2020,
+     "niveau": "partie"
+    },
+    {
+     "code": "Widening",
+     "libelle": "Widening participation and spreading excellence",
+     "projets": 465,
+     "debut": 2014,
+     "fin": 2020,
+     "niveau": "partie"
+    },
+    {
+     "code": "SOCIETY",
+     "libelle": "Europe in a changing world - inclusive, innovative and reflective societies",
+     "projets": 458,
+     "debut": 2014,
+     "fin": 2020,
+     "niveau": "partie"
+    },
+    {
+     "code": "SPACE",
+     "libelle": "Space",
+     "projets": 454,
+     "debut": 2014,
+     "fin": 2020,
+     "niveau": "partie"
+    },
+    {
+     "code": "SECURITY",
+     "libelle": "Secure societies - protecting freedom and security of Europe and its citizens",
+     "projets": 423,
+     "debut": 2014,
+     "fin": 2020,
+     "niveau": "partie"
+    },
+    {
+     "code": "INFRA",
+     "libelle": "Research Infrastructures",
+     "projets": 351,
+     "debut": 2014,
+     "fin": 2020,
+     "niveau": "partie"
+    },
+    {
+     "code": "NFRP",
+     "libelle": "Nuclear fission and radiation protection",
+     "projets": 95,
+     "debut": 2014,
+     "fin": 2019,
+     "niveau": "partie"
+    },
+    {
+     "code": "ERA",
+     "libelle": "ERA chairs",
+     "projets": 59,
+     "debut": 2014,
+     "fin": 2019,
+     "niveau": "partie"
+    },
+    {
+     "code": "CAREER",
+     "libelle": "Make scientific and technological careers attractive to young students, and forster sustainable interaction between schools, research institutions, industry and civil society organisations",
+     "projets": 49,
+     "debut": 2014,
+     "fin": 2020,
+     "niveau": "partie"
+    },
+    {
+     "code": "INEGSOC",
+     "libelle": "Integrate society in science and innovation issues, policies and activities in order to integrate citizens' interests and values and to increase the quality, relevance, social acceptability and sustainability of research and innovation outcomes in various fields of activity from social innovation to areas such as biotechnology and nanotechnology",
+     "projets": 45,
+     "debut": 2014,
+     "fin": 2020,
+     "niveau": "partie"
+    },
+    {
+     "code": "GOV",
+     "libelle": "Develop the governance for the advancement of responsible research and innovation by all stakeholders, which is sensitive to society needs and demands and promote an ethics framework for research and innovation",
+     "projets": 39,
+     "debut": 2014,
+     "fin": 2019,
+     "niveau": "partie"
+    },
+    {
+     "code": "GENDEREQ",
+     "libelle": "Promote gender equality in particular by supporting structural change in the organisation of research institutions and in the content and design of research activities",
+     "projets": 32,
+     "debut": 2014,
+     "fin": 2020,
+     "niveau": "partie"
+    },
+    {
+     "code": "SCIENCE",
+     "libelle": "Encourage citizens to engage in science through formal and informal science education, and promote the diffusion of science-based activities, namely in science centres and through other appropriate channels",
+     "projets": 15,
+     "debut": 2016,
+     "fin": 2020,
+     "niveau": "partie"
+    },
+    {
+     "code": "RISKFINANCE",
+     "libelle": "Access to risk finance",
+     "projets": 13,
+     "debut": 2014,
+     "fin": 2020,
+     "niveau": "partie"
+    },
+    {
+     "code": "KNOWLEDGE",
+     "libelle": "Improving knowledge on science communication in order to improve the quality and effectiveness of interactions between scientists, general media and the public",
+     "projets": 8,
+     "debut": 2018,
+     "fin": 2020,
+     "niveau": "partie"
+    },
+    {
+     "code": "Euratom-other",
+     "libelle": "Euratom other actions",
+     "projets": 3,
+     "debut": 2018,
+     "fin": 2019,
+     "niveau": "partie"
+    },
+    {
+     "code": "RESACCESS",
+     "libelle": "Develop the accessibility and the use of the results of publicly-funded research",
+     "projets": 3,
+     "debut": 2016,
+     "fin": 2020,
+     "niveau": "partie"
+    },
+    {
+     "code": "Fusion",
+     "libelle": "Fusion Energy",
+     "projets": 1,
+     "debut": 2014,
+     "fin": 2014,
+     "niveau": "partie"
+    },
+    {
+     "code": "IMPACT",
+     "libelle": "Take due and proportional precautions in research and innovation activities by anticipating and assessing potential environmental, health and safety impacts",
+     "projets": 1,
+     "debut": 2018,
+     "fin": 2018,
+     "niveau": "partie"
+    }
+   ]
+  },
+  {
+   "id": "EC:HE",
+   "libelle": "Horizon Europe",
+   "programme": "Horizon Europe",
+   "dispositifs": [
+    {
+     "code": "HORIZON.1.2",
+     "libelle": "Marie Skłodowska-Curie Actions (MSCA)",
+     "projets": 8625,
+     "debut": 2021,
+     "fin": 2028,
+     "niveau": "partie"
+    },
+    {
+     "code": "HORIZON.1.1",
+     "libelle": "European Research Council (ERC)",
+     "projets": 7052,
+     "debut": 2021,
+     "fin": 2028,
+     "niveau": "partie"
+    },
+    {
+     "code": "HORIZON-TMA-MSCA-PF-EF",
+     "libelle": "HORIZON-TMA-MSCA-PF-EF",
+     "projets": 6647,
+     "debut": 2022,
+     "fin": 2028,
+     "niveau": "partie"
+    },
+    {
+     "code": "HORIZON-ERC",
+     "libelle": "HORIZON-ERC",
+     "projets": 5528,
+     "debut": 2022,
+     "fin": 2028,
+     "niveau": "type d'action"
+    },
+    {
+     "code": "HORIZON-RIA",
+     "libelle": "HORIZON-RIA",
+     "projets": 2926,
+     "debut": 2021,
+     "fin": 2027,
+     "niveau": "partie"
+    },
+    {
+     "code": "HORIZON-CSA",
+     "libelle": "HORIZON-CSA",
+     "projets": 1830,
+     "debut": 2021,
+     "fin": 2027,
+     "niveau": "partie"
+    },
+    {
+     "code": "HORIZON.2.5",
+     "libelle": "Climate, Energy and Mobility",
+     "projets": 1595,
+     "debut": 2021,
+     "fin": 2027,
+     "niveau": "partie"
+    },
+    {
+     "code": "HORIZON.3.1",
+     "libelle": "The European Innovation Council (EIC)",
+     "projets": 1561,
+     "debut": 2021,
+     "fin": 2027,
+     "niveau": "partie"
+    },
+    {
+     "code": "HORIZON.2.4",
+     "libelle": "Digital, Industry and Space",
+     "projets": 1403,
+     "debut": 2022,
+     "fin": 2027,
+     "niveau": "partie"
+    },
+    {
+     "code": "HORIZON-ERC-POC",
+     "libelle": "HORIZON-ERC-POC",
+     "projets": 1323,
+     "debut": 2022,
+     "fin": 2027,
+     "niveau": "type d'action"
+    },
+    {
+     "code": "HORIZON-IA",
+     "libelle": "HORIZON-IA",
+     "projets": 1312,
+     "debut": 2022,
+     "fin": 2027,
+     "niveau": "partie"
+    },
+    {
+     "code": "HORIZON.2.6",
+     "libelle": "Food, Bioeconomy Natural Resources, Agriculture and Environment",
+     "projets": 1042,
+     "debut": 2021,
+     "fin": 2027,
+     "niveau": "partie"
+    },
+    {
+     "code": "HORIZON.4.1",
+     "libelle": "Widening participation and spreading excellence",
+     "projets": 896,
+     "debut": 2021,
+     "fin": 2027,
+     "niveau": "partie"
+    },
+    {
+     "code": "HORIZON.2.1",
+     "libelle": "Health",
+     "projets": 775,
+     "debut": 2021,
+     "fin": 2027,
+     "niveau": "partie"
+    },
+    {
+     "code": "HORIZON-TMA-MSCA-PF-GF",
+     "libelle": "HORIZON-TMA-MSCA-PF-GF",
+     "projets": 749,
+     "debut": 2022,
+     "fin": 2027,
+     "niveau": "type d'action"
+    },
+    {
+     "code": "HORIZON-EIC",
+     "libelle": "HORIZON-EIC",
+     "projets": 743,
+     "debut": 2022,
+     "fin": 2027,
+     "niveau": "type d'action"
+    },
+    {
+     "code": "HORIZON-TMA-MSCA-DN",
+     "libelle": "HORIZON-TMA-MSCA-DN",
+     "projets": 637,
+     "debut": 2022,
+     "fin": 2027,
+     "niveau": "type d'action"
+    },
+    {
+     "code": "HORIZON-JU-RIA",
+     "libelle": "HORIZON-JU-RIA",
+     "projets": 598,
+     "debut": 2022,
+     "fin": 2026,
+     "niveau": "partie"
+    },
+    {
+     "code": "HORIZON-EIC-ACC-BF",
+     "libelle": "HORIZON-EIC-ACC-BF",
+     "projets": 514,
+     "debut": 2021,
+     "fin": 2025,
+     "niveau": "type d'action"
+    },
+    {
+     "code": "HORIZON-TMA-MSCA-SE",
+     "libelle": "HORIZON-TMA-MSCA-SE",
+     "projets": 454,
+     "debut": 2022,
+     "fin": 2027,
+     "niveau": "type d'action"
+    },
+    {
+     "code": "HORIZON.2.2",
+     "libelle": "Culture, creativity and inclusive society",
+     "projets": 429,
+     "debut": 2021,
+     "fin": 2027,
+     "niveau": "partie"
+    },
+    {
+     "code": "HORIZON.3.2",
+     "libelle": "European innovation ecosystems",
+     "projets": 296,
+     "debut": 2021,
+     "fin": 2026,
+     "niveau": "partie"
+    },
+    {
+     "code": "HORIZON-EIC-ACC",
+     "libelle": "HORIZON-EIC-ACC",
+     "projets": 267,
+     "debut": 2024,
+     "fin": 2026,
+     "niveau": "type d'action"
+    },
+    {
+     "code": "HORIZON.1.3",
+     "libelle": "Research infrastructures",
+     "projets": 253,
+     "debut": 2021,
+     "fin": 2027,
+     "niveau": "partie"
+    },
+    {
+     "code": "HORIZON.2.3",
+     "libelle": "Civil Security for Society",
+     "projets": 240,
+     "debut": 2022,
+     "fin": 2027,
+     "niveau": "partie"
+    },
+    {
+     "code": "HORIZON-JU-IA",
+     "libelle": "HORIZON-JU-IA",
+     "projets": 221,
+     "debut": 2022,
+     "fin": 2026,
+     "niveau": "partie"
+    },
+    {
+     "code": "HORIZON-ERC-SYG",
+     "libelle": "HORIZON-ERC-SYG",
+     "projets": 194,
+     "debut": 2023,
+     "fin": 2026,
+     "niveau": "type d'action"
+    },
+    {
+     "code": "HORIZON.4.2",
+     "libelle": "Reforming and enhancing the European R&I System",
+     "projets": 161,
+     "debut": 2021,
+     "fin": 2027,
+     "niveau": "partie"
+    },
+    {
+     "code": "HORIZON-TMA-MSCA-Cofund-P",
+     "libelle": "HORIZON-TMA-MSCA-Cofund-P",
+     "projets": 77,
+     "debut": 2022,
+     "fin": 2027,
+     "niveau": "type d'action"
+    },
+    {
+     "code": "HORIZON-JU-CSA",
+     "libelle": "HORIZON-JU-CSA",
+     "projets": 72,
+     "debut": 2022,
+     "fin": 2026,
+     "niveau": "partie"
+    },
+    {
+     "code": "HORIZON-TMA-MSCA-Cofund-D",
+     "libelle": "HORIZON-TMA-MSCA-Cofund-D",
+     "projets": 68,
+     "debut": 2022,
+     "fin": 2027,
+     "niveau": "type d'action"
+    },
+    {
+     "code": "EURATOM2027",
+     "libelle": "Euratom Research and Training Programme (EURATOM)",
+     "projets": 60,
+     "debut": 2021,
+     "fin": 2026,
+     "niveau": "partie"
+    },
+    {
+     "code": "HORIZON-TMA-MSCA-DN-ID",
+     "libelle": "HORIZON-TMA-MSCA-DN-ID",
+     "projets": 55,
+     "debut": 2022,
+     "fin": 2027,
+     "niveau": "type d'action"
+    },
+    {
+     "code": "HORIZON-TMA-MSCA-DN-JD",
+     "libelle": "HORIZON-TMA-MSCA-DN-JD",
+     "projets": 49,
+     "debut": 2022,
+     "fin": 2027,
+     "niveau": "type d'action"
+    },
+    {
+     "code": "HORIZON-COFUND",
+     "libelle": "HORIZON-COFUND",
+     "projets": 38,
+     "debut": 2021,
+     "fin": 2026,
+     "niveau": "partie"
+    },
+    {
+     "code": "HORIZON.3.3",
+     "libelle": "The European Institute of Innovation and Technology (EIT)",
+     "projets": 38,
+     "debut": 2022,
+     "fin": 2026,
+     "niveau": "partie"
+    },
+    {
+     "code": "HORIZON-EIT-KIC",
+     "libelle": "HORIZON-EIT-KIC",
+     "projets": 35,
+     "debut": 2023,
+     "fin": 2026,
+     "niveau": "type d'action"
+    },
+    {
+     "code": "EURATOM-RIA",
+     "libelle": "EURATOM-RIA",
+     "projets": 26,
+     "debut": 2022,
+     "fin": 2025,
+     "niveau": "type d'action"
+    },
+    {
+     "code": "EURATOM-CSA",
+     "libelle": "EURATOM-CSA",
+     "projets": 16,
+     "debut": 2021,
+     "fin": 2026,
+     "niveau": "type d'action"
+    },
+    {
+     "code": "HORIZON-TMA-MSCA-Cofund-CE",
+     "libelle": "HORIZON-TMA-MSCA-Cofund-CE",
+     "projets": 15,
+     "debut": 2026,
+     "fin": 2027,
+     "niveau": "type d'action"
+    },
+    {
+     "code": "EURATOM-IA",
+     "libelle": "EURATOM-IA",
+     "projets": 14,
+     "debut": 2022,
+     "fin": 2025,
+     "niveau": "type d'action"
+    },
+    {
+     "code": "HORIZON-PCP",
+     "libelle": "HORIZON-PCP",
+     "projets": 13,
+     "debut": 2023,
+     "fin": 2027,
+     "niveau": "partie"
+    },
+    {
+     "code": "EURATOM-COFUND",
+     "libelle": "EURATOM-COFUND",
+     "projets": 4,
+     "debut": 2021,
+     "fin": 2024,
+     "niveau": "type d'action"
+    },
+    {
+     "code": "HORIZON-AG",
+     "libelle": "HORIZON-AG",
+     "projets": 1,
+     "debut": 2022,
+     "fin": 2022,
+     "niveau": "type d'action"
+    }
+   ]
+  }
+ ],
+ "financeurs": [
+  {
+   "code": "ANR",
+   "nom": "Agence nationale de la recherche (ANR)",
+   "type": "Agence de financement"
+  },
+  {
+   "code": "BPI",
+   "nom": "Bpifrance",
+   "type": "Banque publique / opérateur"
+  },
+  {
+   "code": "SGPI",
+   "nom": "SGPI / France 2030 (tous opérateurs)",
+   "type": "Programme d'État"
+  },
+  {
+   "code": "DGOS",
+   "nom": "Ministère chargé de la santé (DGOS)",
+   "type": "Ministère"
+  },
+  {
+   "code": "INCA",
+   "nom": "Institut national du cancer (INCa)",
+   "type": "Agence"
+  },
+  {
+   "code": "ANRS-MIE",
+   "nom": "ANRS Maladies infectieuses émergentes",
+   "type": "Agence (Inserm)"
+  },
+  {
+   "code": "ADEME",
+   "nom": "ADEME",
+   "type": "Agence"
+  },
+  {
+   "code": "ANSES",
+   "nom": "Anses",
+   "type": "Agence"
+  },
+  {
+   "code": "ANRT",
+   "nom": "ANRT",
+   "type": "Association"
+  },
+  {
+   "code": "AID",
+   "nom": "Agence de l'innovation de défense (AID) / DGA",
+   "type": "Ministère des Armées"
+  },
+  {
+   "code": "CNRS",
+   "nom": "CNRS (financements internes et programmes)",
+   "type": "Organisme de recherche"
+  },
+  {
+   "code": "INSERM",
+   "nom": "Inserm",
+   "type": "Organisme de recherche"
+  },
+  {
+   "code": "CEA",
+   "nom": "CEA",
+   "type": "Organisme de recherche"
+  },
+  {
+   "code": "INRAE",
+   "nom": "INRAE",
+   "type": "Organisme de recherche"
+  },
+  {
+   "code": "INRIA",
+   "nom": "Inria",
+   "type": "Organisme de recherche"
+  },
+  {
+   "code": "CNES",
+   "nom": "CNES",
+   "type": "Agence spatiale"
+  },
+  {
+   "code": "IUF",
+   "nom": "Institut universitaire de France (IUF)",
+   "type": "Dispositif MESRE"
+  },
+  {
+   "code": "UPSACLAY",
+   "nom": "Université Paris-Saclay (financements internes, IdEx)",
+   "type": "Établissement"
+  },
+  {
+   "code": "IDF",
+   "nom": "Région Île-de-France",
+   "type": "Collectivité"
+  },
+  {
+   "code": "CANCEROPOLE-IDF",
+   "nom": "Cancéropôle Île-de-France",
+   "type": "GIP"
+  },
+  {
+   "code": "FRM",
+   "nom": "Fondation pour la Recherche Médicale (FRM)",
+   "type": "Fondation"
+  },
+  {
+   "code": "FONDATION-ARC",
+   "nom": "Fondation ARC",
+   "type": "Fondation"
+  },
+  {
+   "code": "LIGUE-CANCER",
+   "nom": "Ligue contre le cancer",
+   "type": "Association"
+  },
+  {
+   "code": "AFM-TELETHON",
+   "nom": "AFM-Téléthon",
+   "type": "Association"
+  },
+  {
+   "code": "EC",
+   "nom": "Commission européenne (programmes-cadres)",
+   "type": "UE"
+  },
+  {
+   "code": "FEDER",
+   "nom": "FEDER (Fonds européen de développement régional)",
+   "type": "UE (gestion partagée)"
+  }
+ ]
+}

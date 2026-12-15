@@ -28,6 +28,7 @@ Jalon actif : **M2**. Ordre proposé, guidé par le cas « handicap » :
 1. ✅ **M2.2 connecteurs ANR_01 et ANR_02** (15/12/2026) : staging seul ; reste à lancer une fois l'action `ingestion` (S09 puis S10) pour valider le téléchargement réel ;
 2. ✅ **M2.3 connecteurs PCRI** (15/12/2026) : Horizon Europe, H2020, ERC, MSCA, staging seul ; 29 parties Horizon 2020 au référentiel ; D-21 (organismes nationaux) et D-22 (titres et dates CORDIS) proposées ;
 3. ✅ **M2.1 scanR** (15/12/2026) : staging seul, 4 306 projets du périmètre ;
+   - **M3 en parallèle** (D-23) : itération 1 de l'application en ligne (référentiels, méthode, sources) ; itérations suivantes au fil de M2.4 à M2.7 ;
 4. M2.4 à M2.8, puis le rapport de couverture (M2.7), avec la couverture du thème handicap (D-17) et les financeurs privés sans source (D-16).
 
 Prérequis à lever avant l'ingestion (décisions du 15/12/2026, [journal 0019](journal/0019_2026-12-15_ingestion-par-github-actions-secrets-et-archives-b.md)) :
@@ -77,7 +78,7 @@ Données et secrets :
 ## 6. Environnement de travail
 
 - **Base** : projet Neon `fr-research-funding-db`, branche `production`, PostgreSQL 18 (Francfort). Dans une session cloud, `neon login` est impossible (pas de navigateur) : passer par le connecteur MCP Neon (`run_sql`, `run_sql_transaction`, `prepare_database_migration` puis `complete_database_migration`).
-- **Vercel** : projet `research-projects-funding-topicsearch`, adresse publique https://projets-recherche-finances.vercel.app (D-09) ; page d'attente statique ([`app/placeholder/`](app/placeholder/index.html)) jusqu'à M3.1 ; vérifier après chaque push que le déploiement est `READY`.
+- **Vercel** : projet `research-projects-funding-topicsearch`, adresse publique https://projets-recherche-finances.vercel.app (D-09) ; application Next.js (itération 1, dossier racine `app`, [README](app/README.md)) ; vérifier après chaque push que le déploiement est `READY`.
 - **Référentiel de périmètre** : `rpf referentiel perimetre` lit la table S56 depuis un clone local du dépôt privé OpenAlex-PartenairePrive (lecture seule, ne jamais le modifier) et le complément RNSR versionné ([`config/referentiels/`](config/referentiels/)).
 - **Réseau** : si un domaine manque ou coupe, le signaler au porteur et demander l'accès ; ne pas contourner.
 

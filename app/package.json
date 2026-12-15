@@ -1,0 +1,24 @@
+{
+  "name": "projets-recherche-finances",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tableau de bord des projets de recherche financés (M3, itération 1)",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "typescript": "7.0.2"
+  }
+}

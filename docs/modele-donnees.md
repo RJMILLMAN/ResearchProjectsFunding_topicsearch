@@ -115,7 +115,7 @@ Le connecteur [`pipeline/src/rpf/connectors/scanr.py`](../pipeline/src/rpf/conne
 
 Mesures du 15/12/2026 (268 structures) : 4 714 projets ; 244 écartés par la période D-05 (ANR avant 2010, Union européenne avant 2014) ; 164 écartés faute de financeur au référentiel (i-LAB, PIA hors ANR, Autres financements européens, i-PHD : parking lot) ; **4 306 retenus** : ANR 3 175, PIA ANR 410, Horizon Europe 387, Horizon 2020 175, DIM Île-de-France 145, INCa 11, ANSES 3. Participants : 29 854, dont 26 640 identifiés par scanR (RNSR ou Paysage). Tous les projets ANR retenus figurent dans ANR_01 (même code) : M2.5 les réunit.
 
-Apport pour D-21 : scanR rattache à un laboratoire du périmètre 204 des 2 307 projets Horizon Europe qui n'avaient qu'un organisme national, et aucun projet Horizon 2020. Les autres participations restent en revue, comptées à part.
+Apport pour D-21 (chiffre corrigé le 15/12/2026, journal 0026) : scanR rattache à un laboratoire du périmètre 64 des 2 167 projets Horizon Europe qui n'avaient qu'un organisme national, et aucun des 3 127 projets Horizon 2020 dans ce cas. Les autres participations restent en revue, comptées à part.
 
 ## Correspondance avec les besoins du tableau de bord
 
