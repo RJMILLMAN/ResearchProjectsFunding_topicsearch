@@ -42,4 +42,5 @@ Pour en créer une : `python scripts/new_journal_entry.py "titre court"` (voir [
 | [0025](journal/0025_2026-12-15_m2-1-connecteur-scanr-d-02-et-d-23-m3-en-parallele.md) | 2026-12-15 | M2.1 connecteur scanR, D-02 et D-23 M3 en parallèle |
 | [0026](journal/0026_2026-12-15_m3-1-iteration-1-de-l-application-next-js.md) | 2026-12-15 | M3.1 itération 1 de l'application Next.js |
 | [0027](journal/0027_2026-12-15_application-tableau-de-la-page-methode-lisible.md) | 2026-12-15 | Application : tableau de la page Méthode lisible |
+| [0028](journal/0028_2026-12-15_m2-4-chargement-en-base-et-archives-brutes-m2-8.md) | 2026-12-15 | M2.4 chargement en base et archives brutes (M2.8) |
 <!-- nouvelles entrées au-dessus de cette ligne -->

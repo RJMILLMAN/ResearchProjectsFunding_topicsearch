@@ -1,6 +1,6 @@
 # handoff.md : point d'entrée d'une nouvelle session
 
-Instantané du 15/12/2026, M2 en cours et M3 commencé en parallèle ([journal 0025](journal/0025_2026-12-15_m2-1-connecteur-scanr-d-02-et-d-23-m3-en-parallele.md)). Il résume et oriente ; en cas d'écart, [`todo-list.md`](todo-list.md) et le [journal](journal.md) font foi. À mettre à jour à chaque changement de jalon.
+Instantané du 15/12/2026, M2 en cours et M3 commencé en parallèle ([journal 0028](journal/0028_2026-12-15_m2-4-chargement-en-base-et-archives-brutes-m2-8.md)). Il résume et oriente ; en cas d'écart, [`todo-list.md`](todo-list.md) et le [journal](journal.md) font foi. À mettre à jour à chaque changement de jalon.
 
 ## 1. Mission
 
@@ -29,7 +29,8 @@ Jalon actif : **M2**. Ordre proposé, guidé par le cas « handicap » :
 2. ✅ **M2.3 connecteurs PCRI** (15/12/2026) : Horizon Europe, H2020, ERC, MSCA, staging seul ; 29 parties Horizon 2020 au référentiel ; D-21 (organismes nationaux) et D-22 (titres et dates CORDIS) proposées ;
 3. ✅ **M2.1 scanR** (15/12/2026) : staging seul, 4 306 projets du périmètre ;
    - **M3 en parallèle** (D-23) : itération 1 de l'application en ligne (référentiels, méthode, sources) ; itérations suivantes au fil de M2.4 à M2.7 ;
-4. M2.4 à M2.8, puis le rapport de couverture (M2.7), avec la couverture du thème handicap (D-17) et les financeurs privés sans source (D-16).
+4. **M2.4 chargement en base** (15/12/2026) : migration appliquée, `rpf load` et archives (M2.8) prêts et testés en local ; premier chargement réel par l'action `ingestion` (source `lot-1`) après D-24 ;
+5. M2.5 à M2.7, puis le rapport de couverture (M2.7), avec la couverture du thème handicap (D-17) et les financeurs privés sans source (D-16).
 
 Prérequis à lever avant l'ingestion (décisions du 15/12/2026, [journal 0019](journal/0019_2026-12-15_ingestion-par-github-actions-secrets-et-archives-b.md)) :
 
@@ -90,6 +91,7 @@ Données et secrets :
 | D-04 | Montants affichés | M3 |
 | D-11 | Nomenclatures thématiques | M3.4, M6 |
 | D-10 | Licence du code (données : ODbL, D-20) | Publication |
+| D-24 | Projets européens chargés : seulement ceux avec un participant en France ? | M2.4 |
 
 Décidées le 14/12/2026 : D-07 (Open WebUI, Ollama, Ministral 3 14B par défaut, hébergement à confirmer avec la DSI), D-08 (modèle [`app/templates/modele_paris-saclay.pptx`](app/templates/modele_paris-saclay.pptx)), D-15 (Île-de-France seule jusqu'à M9), D-16 (manque privé documenté puis chiffré), D-17 (cas handicap), D-05 (depuis 2010 pour l'ANR, 2014 pour l'UE ; réglette et calendrier), D-18 (sources des opérateurs France 2030 au lot 3) ; le 15/12/2026 : D-19 (complément AAPG de data.anr.fr), D-20 (données dérivées sous ODbL), D-21 (organismes nationaux), D-22 (complément CORDIS), D-09 (application publique), D-02 (usage non commercial, plan Hobby), D-23 (M3 en parallèle de M2). Détail et propositions par défaut : section 2 de [`todo-list.md`](todo-list.md). Ne jamais les trancher à la place du porteur.
 
@@ -104,6 +106,7 @@ rpf referentiel financeurs        # script SQL de la table funder et empreinte a
 rpf referentiel institutions      # script SQL des institutions UPSACLAY et empreinte attendue
 rpf referentiel dispositifs       # script SQL des dispositifs (--construire pour les reconstruire depuis ANR_01, ANR_02, CORDIS)
 rpf ingest --source S01 --structures <csv rnsr>   # scanR (en GitHub Actions : périmètre lu en base)
+rpf load --source S09              # chargement du staging en base (M2.4) ; rpf archive --sortie <dossier> (M2.8)
 rpf ingest --source S28           # PCRI Horizon Europe (S29 H2020, S30 ERC, S31 MSCA), staging seul
 rpf ingest --source S09           # téléchargement et staging, avec le complément AAPG S60, sans écriture en base (--depuis, --complement pour relire)
 python scripts/render_sources_doc.py

@@ -117,6 +117,12 @@ Mesures du 15/12/2026 (268 structures) : 4 714 projets ; 244 écartés par la p�
 
 Apport pour D-21 (chiffre corrigé le 15/12/2026, journal 0026) : scanR rattache à un laboratoire du périmètre 64 des 2 167 projets Horizon Europe qui n'avaient qu'un organisme national, et aucun des 3 127 projets Horizon 2020 dans ce cas. Les autres participations restent en revue, comptées à part.
 
+## Chargement en base (M2.4)
+
+Migration [`db/migrations/0001_m24_chargement_projets.sql`](../db/migrations/0001_m24_chargement_projets.sql), appliquée sur `production` le 15/12/2026 après essai sur une branche temporaire : `project.title_en`, `abstract_en`, `instrument_detail`, `primary_source`, `source_rank` ; `participation.participant_key`, `source_rank`, et contrainte d'unicité `(project_id, participant_key, role)`. Règles de priorité et de clé : [`dedoublonnage.md`](dedoublonnage.md#5-chargement-et-priorité-en-pratique).
+
+Essai sur une base PostgreSQL locale avec tout le lot 1 (15/12/2026) : 91 170 projets et 449 255 participations sans filtre (805 Mo) ; avec le filtre proposé par D-24 (projets européens avec un participant en France), 44 648 projets et 296 501 participations (337 Mo), pour une limite de 1 Go par branche sur Neon Free. Rechargement d'une source : aucun doublon, aucune participation perdue.
+
 ## Correspondance avec les besoins du tableau de bord
 
 | Besoin | Tables / vues |

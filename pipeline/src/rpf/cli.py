@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from pathlib import Path
 
 from rpf import config
 
@@ -163,6 +164,40 @@ def cmd_ingest(args: argparse.Namespace) -> None:
     print(json.dumps(report, ensure_ascii=False, indent=1))
 
 
+def _latest(path: Path) -> Path:
+    dirs = sorted(d for d in path.iterdir() if d.is_dir())
+    if not dirs:
+        raise SystemExit(f"Aucun dossier dans {path}")
+    return dirs[-1]
+
+
+def cmd_load(args: argparse.Namespace) -> None:
+    """Charge le staging d'une source en base (M2.4), en une transaction."""
+    import json
+
+    from rpf import db, load
+
+    staging = Path(args.staging) if args.staging else _latest(Path(args.sortie) / args.source)
+    report = json.loads((staging / "rapport.json").read_text(encoding="utf-8"))
+    raw = Path(args.brut) if args.brut else Path(report["brut"])
+    try:
+        with db.connect() as conn:
+            stats = load.load(conn, args.source, staging, raw, release_tag=args.version,
+                              france_only=not args.tous_les_projets_ue)
+    except RuntimeError as exc:
+        raise SystemExit(str(exc)) from None
+    print(json.dumps(stats, ensure_ascii=False, indent=1))
+
+
+def cmd_archive(args: argparse.Namespace) -> None:
+    """Prépare les archives des fichiers bruts pour une version GitHub (D-13, M2.8)."""
+    from rpf.archive import archive_dir
+
+    entries = archive_dir(Path(args.brut), Path(args.sortie))
+    removed = sum(1 for e in entries if e["colonnes_retirees"])
+    print(f"{len(entries)} fichiers archivés dans {args.sortie} ({removed} sans leurs colonnes nominatives)")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(prog="rpf", description="Projets de recherche financés, Université Paris-Saclay")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -205,6 +240,19 @@ def main() -> None:
     g.add_argument("--structures", help="S01 : CSV avec une colonne rnsr (sinon lecture du périmètre en base)")
     g.add_argument("--sans-complement", action="store_true", help="ne pas appliquer le complément (S60 ou S27)")
     g.set_defaults(func=cmd_ingest)
+    ld = sub.add_parser("load", help="(M2.4) charger le staging d'une source en base")
+    ld.add_argument("--source", required=True)
+    ld.add_argument("--staging", help="dossier de staging (défaut : le plus récent de data/staging/<source>)")
+    ld.add_argument("--sortie", default="data/staging")
+    ld.add_argument("--brut", help="dossier brut (défaut : celui du rapport de staging)")
+    ld.add_argument("--version", help="étiquette de la version GitHub des fichiers bruts (M2.8)")
+    ld.add_argument("--tous-les-projets-ue", action="store_true",
+                    help="charger aussi les projets européens sans participant en France (D-24)")
+    ld.set_defaults(func=cmd_load)
+    ar = sub.add_parser("archive", help="(M2.8) archives compressées des fichiers bruts, sans colonnes nominatives")
+    ar.add_argument("--brut", default="data/raw")
+    ar.add_argument("--sortie", required=True)
+    ar.set_defaults(func=cmd_archive)
     for name in ("dedup", "link", "coverage"):
         q = sub.add_parser(name, help="(M2) non implémenté")
         q.add_argument("--source")

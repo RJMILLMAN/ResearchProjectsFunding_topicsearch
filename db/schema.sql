@@ -129,6 +129,8 @@ create table project (
     acronym               text,
     title                 text,
     abstract              text,
+    title_en              text,                         -- titre anglais quand la source le publie à part (M2.4)
+    abstract_en           text,
     language              text,
     call_year             int,
     start_date            date,
@@ -139,6 +141,9 @@ create table project (
     grant_doi             text,                         -- ex. 10.67599/anr-21-ce30-0035, 10.3030/101004319
     keywords              text[],
     funder_classification text[],                       -- CES ANR, panel ERC, cluster Horizon...
+    instrument_detail     text,                         -- instrument fin : PRC, JCJC (AAPG, D-19), StG (ERC), PF-EF (MSCA)
+    primary_source        text,                         -- source dont les valeurs sont retenues (docs/dedoublonnage.md, section 3)
+    source_rank           int,                          -- rang de cette source (1 = source primaire du financeur)
     first_seen_at         timestamptz not null default now(),
     updated_at            timestamptz not null default now(),
     unique (funder_id, grant_id_norm)
@@ -149,12 +154,14 @@ create table participation (
     project_id            text not null references project on delete cascade,
     org_id                text references organization,      -- null tant que non résolue
     raw_name              text not null,                     -- nom tel que publié par la source
+    participant_key       text not null,                     -- rnsr:, paysage:, siren:, pic:, ror: ou nom: (calculée par le pipeline, M2.4)
     raw_identifiers       jsonb,                             -- identifiants bruts (SIRET, PIC, code unité...)
     role                  text,                              -- coordinateur, partenaire, bénéficiaire...
     funded_amount         numeric,                           -- aide reçue par ce partenaire si connue
     resolution_method     text,                              -- rnsr_exact, siret_exact, pic_exact, ror_exact, manuel
     resolution_confidence numeric check (resolution_confidence between 0 and 1),
-    unique nulls not distinct (project_id, raw_name, role)
+    source_rank           int,                               -- rang de la source retenue pour raw_name et funded_amount
+    unique nulls not distinct (project_id, participant_key, role)
 );
 
 create index participation_org_idx on participation (org_id);

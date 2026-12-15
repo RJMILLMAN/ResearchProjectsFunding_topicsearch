@@ -7,20 +7,21 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "controle-connexion : vérifie les secrets sans rien écrire ; ingestion : lance rpf ingest"
+        description: "controle-connexion : vérifie les secrets sans rien écrire ; ingestion : téléchargement, archives, chargement en base"
         type: choice
         options:
           - controle-connexion
           - ingestion
         default: controle-connexion
       source:
-        description: "Ingestion seulement : ID de source (S09, S10...)"
+        description: "Ingestion seulement : lot-1 (toutes les sources du lot 1) ou un ID de source (S01, S09, S10, S28 à S31)"
         required: false
   # schedule:
   #   - cron: "17 3 * * 1"   # lundi 03:17 UTC, à activer en M4.1
 
+# contents: write sert seulement à joindre les archives brutes à une version GitHub (D-13, M2.8).
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   ingest:
@@ -39,6 +40,28 @@ jobs:
         run: rpf db check
       - name: Contrôle de la connexion mutualisée (application)
         run: rpf db check --pooled
-      - name: Ingestion
+      - name: Ingestion (téléchargement et staging)
         if: ${{ github.event.inputs.action == 'ingestion' }}
-        run: rpf ingest --source "${{ github.event.inputs.source }}"
+        env:
+          SOURCE: ${{ github.event.inputs.source }}
+        run: |
+          # lot-1 : toutes les sources du lot 1, dans l'ordre de priorité (les sources primaires d'abord)
+          SOURCES="$SOURCE"
+          if [ "$SOURCE" = "lot-1" ]; then SOURCES="S09 S10 S28 S29 S30 S31 S01"; fi
+          echo "SOURCES=$SOURCES" >> "$GITHUB_ENV"
+          for s in $SOURCES; do rpf ingest --source "$s"; done
+      - name: Archives brutes jointes à une version GitHub (D-13, M2.8)
+        if: ${{ github.event.inputs.action == 'ingestion' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ github.event.inputs.source }}
+        run: |
+          TAG="brut-${SOURCE}-${GITHUB_RUN_ID}"
+          rpf archive --brut data/raw --sortie /tmp/archives
+          gh release create "$TAG" /tmp/archives/* --prerelease \
+            --title "Fichiers bruts ${SOURCE}, exécution ${GITHUB_RUN_ID}" \
+            --notes "Copies des fichiers sources téléchargés par l'ingestion (D-13). Colonnes nominatives retirées (archives.json). Licences des producteurs : voir docs/sources.md (Licence Ouverte, ODbL pour data.anr.fr, CC BY 4.0 pour CORDIS)."
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+      - name: Chargement en base (M2.4)
+        if: ${{ github.event.inputs.action == 'ingestion' }}
+        run: for s in $SOURCES; do rpf load --source "$s" --version "$TAG"; done

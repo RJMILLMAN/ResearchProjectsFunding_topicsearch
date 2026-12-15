@@ -34,4 +34,8 @@ Les valeurs écartées restent consultables dans le fichier brut désigné par `
 
 ## 4. Participations
 
-Une participation est dédoublonnée sur `(project_id, organisation résolue, rôle)`. Si l'organisation n'est pas résolue, sur `(project_id, nom brut normalisé, rôle)`. Le rattachement aux organisations suit [`perimetres.md`](perimetres.md).
+Une participation est dédoublonnée sur `(project_id, participant_key, rôle)` (M2.4, [`load.py`](../pipeline/src/rpf/load.py)). La clé de participant est l'identifiant le plus sûr publié par la source, dans cet ordre : RNSR, Paysage, SIREN, PIC, ROR ; à défaut, le nom et la ville normalisés (`nom:<nom>|<ville>`). Deux partenaires homonymes d'un même projet restent distincts s'ils ont des identifiants ou des villes différents ; deux lignes d'une même source avec la même clé sont réunies et leurs montants additionnés (863 cas dans ANR_01, 159 dans ANR_02, mesurés le 15/12/2026). Après rattachement (M2.6), la clé de l'organisation résolue servira à réunir les participations d'une même structure publiées sous des identifiants différents. Le rattachement aux organisations suit [`perimetres.md`](perimetres.md).
+
+## 5. Chargement et priorité, en pratique
+
+`rpf load` charge une source en une transaction. Rang des sources : ANR_01 et ANR_02 (1), PCRI (2), scanR (3). Une source de rang inférieur remplace les valeurs d'un projet ; une source de rang égal ou supérieur ne comble que les champs vides ; une source qui se recharge remplace ses propres valeurs. `participation_source` garde la provenance de chaque participation ; une participation qu'aucune source ne porte plus est retirée. Mesure sur une base locale avec tout le lot 1 : les 4 306 projets scanR rejoignent 4 147 projets déjà chargés par la clé native ; 88 696 participations ont au moins deux sources.

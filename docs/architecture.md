@@ -43,7 +43,7 @@ flowchart LR
 | Couche | Emplacement | Versionnée dans git | Contenu |
 |---|---|---|---|
 | raw (travail) | `data/raw/<source_id>/<date>/` | Non | Réponses API et fichiers tels que téléchargés |
-| raw (conservation, D-13) | Archives compressées jointes à une version (*release*) GitHub du dépôt : `repo://releases/<source_id>-<run_id>/<fichier>.gz` (décision du 15/12/2026) ; plus tard, stockage S3 des serveurs de l'Université (`s3://`) | Non : les pièces jointes d'une version ne sont pas dans l'historique git (2 Go par fichier, au lieu de 100 Mo dans le dépôt) | Contenu brut des fichiers sources, référencé en base par `source_record.payload_uri` et son empreinte SHA-256 |
+| raw (conservation, D-13) | Archives compressées jointes à une version (*release*) GitHub du dépôt : `repo://releases/brut-<source>-<exécution>/<source>-<fichier>.gz` (décision du 15/12/2026, `rpf archive`, M2.8 : colonnes nominatives des fichiers partenaires de l'ANR retirées, empreinte du fichier d'origine dans `archives.json`) ; plus tard, stockage S3 des serveurs de l'Université (`s3://`) | Non : les pièces jointes d'une version ne sont pas dans l'historique git (2 Go par fichier, au lieu de 100 Mo dans le dépôt) | Contenu brut des fichiers sources, référencé en base par `source_record.payload_uri` et son empreinte SHA-256 |
 | staging | `data/staging/<source_id>.parquet` | Non | Enregistrements au schéma commun ([`pipeline/src/rpf/models.py`](../pipeline/src/rpf/models.py)) |
 | core | PostgreSQL 18 (Neon, 1 Go en offre gratuite) | Non (schéma oui : [`db/schema.sql`](../db/schema.sql)) | Projets dédoublonnés, participations, provenance (empreintes et adresses), périmètres par établissement |
 | marts | Vues SQL | Oui (dans le schéma) | Agrégats pour le tableau de bord |
