@@ -47,3 +47,25 @@ def test_participation_sans_source_jamais_fusionnee():
 def test_coordinateur_prefere_a_rang_egal():
     f = fusions([lg(5, {"S30"}, role="partenaire"), lg(9, {"S28"}, role="coordinateur")])
     assert f == {5: 9}
+
+
+def test_montant_a_defaut_scanr_plafonne():
+    from rpf.link.fusion import complements
+
+    # PIA : l'ANR (S10) ne publie pas le montant ; scanR le publie. Plafond : l'aide totale du projet
+    lignes = [lg(1, {"S10"}, montant=False, projet="ANR:A"), lg(2, {"S01"}, projet="ANR:A"),
+              lg(3, {"S10"}, montant=False, projet="ANR:B"), lg(4, {"S01"}, projet="ANR:B")]
+    lignes[0].montant, lignes[1].montant, lignes[0].aide_totale = None, 300.0, 1000.0
+    lignes[2].montant, lignes[3].montant, lignes[2].aide_totale = None, 2000.0, 1000.0
+    f = fusions(lignes)
+    assert f == {2: 1, 4: 3}
+    c, ecartees = complements(lignes, f)
+    assert c == {1: (300.0, "S01")} and ecartees == [4]
+
+
+def test_pas_de_montant_a_defaut_si_financeur_publie():
+    from rpf.link.fusion import complements
+
+    lignes = [lg(1, {"S28"}), lg(2, {"S01"})]
+    lignes[0].montant, lignes[1].montant = 500.0, 500.0
+    assert complements(lignes, fusions(lignes)) == ({}, [])

@@ -5,13 +5,14 @@ import Link from "next/link";
 import AssistantAVenir from "@/components/AssistantAVenir";
 import Filtres from "@/components/Filtres";
 import Graphique, { type Point } from "@/components/Graphique";
+import Info from "@/components/Info";
 import ListeProjets from "@/components/ListeProjets";
 import { couleurFinanceur } from "@/lib/couleurs";
 import { fmt } from "@/lib/data";
 import { avec, versQuery } from "@/lib/filtres";
 import { contexte, meur, pct, pluriel, raisonIndisponible, type SearchParams } from "@/lib/page";
 import { liste, PAR_PAGE, vueEnsemble } from "@/lib/requetes";
-import { noteSource, series } from "@/lib/vue";
+import { NOTE_AIDE, noteSource, series } from "@/lib/vue";
 
 // Toujours rendue à la demande : les filtres sont dans l'adresse, les résultats de la base en cache une heure.
 export const dynamic = "force-dynamic";
@@ -81,7 +82,13 @@ export default async function Projets({ searchParams }: { searchParams: SearchPa
           </div>
           <div className="card">
             <div className="value">{meur(c.aide_recue)}</div>
-            <div className="label">d&apos;aide reçue, connue pour {pct(c.n_part_aide, c.n_participations)} des participations</div>
+            <div className="label">
+              d&apos;aide reçue, connue pour {pct(c.n_part_aide, c.n_participations)} des participations{" "}
+              <Info libelle="Source du montant">
+                {NOTE_AIDE}
+                {c.aide_a_defaut ? ` Dans cette sélection, ${meur(c.aide_a_defaut)} viennent de scanR.` : ""}
+              </Info>
+            </div>
           </div>
           <div className="card">
             <div className="value">{fmt(c.n_dispositifs)}</div>

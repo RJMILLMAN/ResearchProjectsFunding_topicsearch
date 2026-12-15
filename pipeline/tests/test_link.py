@@ -116,3 +116,35 @@ def test_link_fusion_d33():
         assert gardee == [("pic:999",)]
         again = participations.link(conn)
         assert again["fusions"] == 1 and again["fusions_precedentes"] == 1
+
+
+@pytest.mark.skipif(not DB, reason="TEST_DATABASE_URL absent")
+def test_link_montant_a_defaut_d33():
+    """D-33 précisée : PIA sans montant ANR, montant scanR repris s'il ne dépasse pas l'aide totale."""
+    import psycopg
+
+    with psycopg.connect(DB, autocommit=True) as conn:
+        conn.execute("drop schema public cascade")
+        conn.execute("create schema public")
+        conn.execute((REPO_ROOT / "db" / "schema.sql").read_text(encoding="utf-8"))
+        conn.execute("insert into funder (funder_id, name) values ('ANR', 'ANR')")
+        conn.execute("insert into organization (org_id, kind, name, rnsr) values "
+                     "('rnsr:201622200R', 'structure_recherche', 'C2N', '201622200R')")
+        conn.execute("insert into project (project_id, funder_id, grant_id_norm, funded_amount) values "
+                     "('ANR:A', 'ANR', 'A', 1000), ('ANR:B', 'ANR', 'B', 1000)")
+        for projet, montant_scanr in (("ANR:A", 300), ("ANR:B", 5000)):
+            for key, montant, src in ((f"nom:c2n|{projet}", None, "S10"), ("rnsr:201622200R", montant_scanr, "S01")):
+                ids = {src: {"rnsr": "201622200R"}}
+                pid = conn.execute("insert into participation (project_id, participant_key, role, raw_name, "
+                                   "raw_identifiers, funded_amount) values (%s, %s, 'partenaire', 'C2N', %s, %s) "
+                                   "returning participation_id", (projet, key, json.dumps(ids), montant)).fetchone()[0]
+                rec = f"{projet}|{src}"
+                conn.execute("insert into source_record (source_id, source_record_id, project_id, fetched_at, "
+                             "payload_hash, payload_uri) values (%s, %s, %s, now(), 'h', 'repo://x') "
+                             "on conflict do nothing", (src, rec, projet))
+                conn.execute("insert into participation_source values (%s, %s, %s)", (pid, src, rec))
+        stats = participations.link(conn)
+        assert stats["fusions"] == 2 and stats["montants_a_defaut"] == 1 and stats["montants_ecartes"] == 1
+        got = conn.execute("select project_id, coalesce(funded_amount, complement_amount)::int, complement_source "
+                           "from participation where merged_into is null order by 1").fetchall()
+        assert got == [("ANR:A", 300, "S01"), ("ANR:B", None, None)]

@@ -16,6 +16,11 @@ Règle, appliquée après le rattachement (rpf link) :
 4. La participation fusionnée garde ses lignes et ses sources ; elle pointe vers la participation gardée
    (participation.merged_into) et sort des comptes. Le rôle et le montant affichés sont ceux de la participation
    gardée. Le calcul est refait à chaque rattachement (idempotent).
+5. Montant à défaut (D-33, précision du 15/12/2026) : quand la participation gardée n'a pas de montant (l'ANR ne
+   publie pas l'aide par partenaire des projets PIA / France 2030), elle reçoit celui d'une participation fusionnée
+   (meilleur rang de source, en pratique scanR), s'il ne dépasse pas l'aide totale du projet. Il est rangé à part
+   (participation.complement_amount, complement_source) pour que l'interface dise d'où vient le montant. Un montant
+   supérieur à l'aide totale est écarté et compté dans le rapport de couverture.
 C'est une égalité d'identifiants (organisation rattachée), pas une fusion floue (docs/dedoublonnage.md).
 """
 from __future__ import annotations
@@ -24,6 +29,10 @@ from dataclasses import dataclass, field
 
 # Sources de complément : elles ne fixent ni le rôle ni le montant quand le financeur publie la participation
 COMPLEMENTS = frozenset({"S01"})
+
+
+# Rang des sources pour le montant à défaut (même ordre que rpf.load.SOURCE_RANK)
+RANG_SOURCE = {"S09": 1, "S10": 1, "S28": 2, "S29": 2, "S30": 2, "S31": 2, "S01": 3}
 
 
 @dataclass
@@ -35,6 +44,8 @@ class Ligne:
     source_rank: int | None
     role: str | None
     sources: frozenset[str]
+    montant: float | None = None
+    aide_totale: float | None = None
 
 
 @dataclass
@@ -69,22 +80,60 @@ def fusions(lignes: list[Ligne]) -> dict[int, int]:
     return out
 
 
+def complements(lignes: list[Ligne], f: dict[int, int]) -> tuple[dict[int, tuple[float, str]], list[int]]:
+    """Montants à défaut des participations gardées sans montant : ({gardée: (montant, source)}, fusionnées écartées).
+
+    Le montant vient de la participation fusionnée de meilleur rang de source ; il est écarté s'il dépasse l'aide
+    totale du projet."""
+    par_id = {lg.participation_id: lg for lg in lignes}
+    candidats: dict[int, list[Ligne]] = {}
+    for fid, kid in f.items():
+        if par_id[kid].montant is None and par_id[fid].montant is not None:
+            candidats.setdefault(kid, []).append(par_id[fid])
+    out: dict[int, tuple[float, str]] = {}
+    ecartees: list[int] = []
+    for kid, lgs in candidats.items():
+        def rang(lg: Ligne) -> tuple:
+            return (min((RANG_SOURCE.get(s, 9) for s in lg.sources), default=9), lg.participation_id)
+        for lg in sorted(lgs, key=rang):
+            total = par_id[kid].aide_totale
+            if total is not None and lg.montant > total * 1.001:
+                ecartees.append(lg.participation_id)
+                continue
+            source = min(lg.sources, key=lambda s: (RANG_SOURCE.get(s, 9), s))
+            out[kid] = (lg.montant, source)
+            break
+    return out, ecartees
+
+
 LIGNES_SQL = """
 select pa.participation_id, pa.project_id, pa.org_id, pa.funded_amount is not null, pa.source_rank, pa.role,
        coalesce(array(select distinct ps.source_id from participation_source ps
-                      where ps.participation_id = pa.participation_id), '{}')
+                      where ps.participation_id = pa.participation_id), '{}'),
+       pa.funded_amount::float8, p.funded_amount::float8
 from participation pa
+join project p on p.project_id = pa.project_id
 join (select project_id, org_id from participation where org_id is not null
-      group by 1, 2 having count(*) > 1) g using (project_id, org_id)
+      group by 1, 2 having count(*) > 1) g on g.project_id = pa.project_id and g.org_id = pa.org_id
 """
 
 
 def appliquer(conn) -> dict:
     """Recalcule participation.merged_into dans la transaction en cours ; renvoie les statistiques."""
-    lignes = [Ligne(r[0], r[1], r[2], r[3], r[4], r[5], frozenset(r[6])) for r in conn.execute(LIGNES_SQL).fetchall()]
+    lignes = [Ligne(r[0], r[1], r[2], r[3], r[4], r[5], frozenset(r[6]), r[7], r[8])
+              for r in conn.execute(LIGNES_SQL).fetchall()]
     f = fusions(lignes)
+    c, ecartees = complements(lignes, f)
     retirees = conn.execute("update participation set merged_into = null where merged_into is not null").rowcount
+    conn.execute("update participation set complement_amount = null, complement_source = null "
+                 "where complement_amount is not null or complement_source is not null")
     if f:
         conn.execute("update participation pa set merged_into = m.cible from unnest(%s::bigint[], %s::bigint[]) "
                      "as m(id, cible) where pa.participation_id = m.id", (list(f), list(f.values())))
-    return {"fusions": len(f), "fusions_precedentes": retirees}
+    if c:
+        conn.execute("update participation pa set complement_amount = m.montant, complement_source = m.source "
+                     "from unnest(%s::bigint[], %s::numeric[], %s::text[]) as m(id, montant, source) "
+                     "where pa.participation_id = m.id",
+                     (list(c), [v[0] for v in c.values()], [v[1] for v in c.values()]))
+    return {"fusions": len(f), "fusions_precedentes": retirees, "montants_a_defaut": len(c),
+            "montants_ecartes": len(ecartees), "montants_ecartes_ids": ecartees[:20]}

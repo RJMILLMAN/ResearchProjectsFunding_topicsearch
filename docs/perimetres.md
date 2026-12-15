@@ -126,7 +126,7 @@ Mise en œuvre : [`pipeline/src/rpf/link/participations.py`](../pipeline/src/rpf
 | Centre d'un organisme national sur le site (« CEA Saclay », « CNRS DR Île-de-France Sud », « INRAE Versailles-Saclay », « Inria Saclay »…), reconnu par alias (D-26) | Pas de rattachement ; revue, motif `organisme_national_centre_du_site`, compté à part | |
 | Deux organisations différentes au même niveau d'identifiant | Pas de rattachement ; revue, motif `identifiants_contradictoires` | |
 | Nom seul, présent dans la table d'alias comme établissement du site (D-26) | Rattachement automatique **à valider en V2** | `alias_auto` (0,9) |
-| Même projet, même organisation rattachée, sources disjointes (scanR et le financeur, deux fichiers PCRI : D-33) | Fusion exacte : une seule participation comptée, rôle et montant de la source du financeur ([`dedoublonnage.md`](dedoublonnage.md#4-participations)) | inchangée |
+| Même projet, même organisation rattachée, sources disjointes (scanR et le financeur, deux fichiers PCRI : D-33) | Fusion exacte : une seule participation comptée, rôle et montant de la source du financeur, à défaut montant de scanR plafonné à l'aide totale du projet ([`dedoublonnage.md`](dedoublonnage.md#4-participations)) | inchangée |
 | Autre nom seul | Rien : hors périmètre, aucune proposition | |
 | Rattachement manuel | Jamais modifié | `manuel` |
 

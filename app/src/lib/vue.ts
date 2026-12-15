@@ -10,6 +10,12 @@ export function libellePerimetre(f: TFiltres, o: OptionsAffichage) {
   return noms.length > 3 ? `${noms.slice(0, 3).join(", ")} et ${noms.length - 3} autres` : noms.join(", ");
 }
 
+// Choix de méthode et source du montant d'aide (D-33), repris partout où une aide est affichée
+export const NOTE_AIDE =
+  "Aide reçue : montant publié par le financeur pour chaque partenaire ; à défaut (projets PIA / France 2030, dont " +
+  "l'ANR ne publie pas l'aide par partenaire), montant publié par scanR, retenu s'il ne dépasse pas l'aide totale du " +
+  "projet. Une participation publiée par plusieurs sources n'est comptée qu'une fois (D-33).";
+
 export function noteSource(f: TFiltres, o: OptionsAffichage, maj: string | null) {
   return `Source : ANR, Commission européenne, scanR · Périmètre : ${libellePerimetre(f, o)}, ${f.debut ?? 2010}-${
     f.fin ?? "aujourd'hui"

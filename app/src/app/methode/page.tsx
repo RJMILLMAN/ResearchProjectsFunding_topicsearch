@@ -107,6 +107,20 @@ export default function Methode() {
         européen). Aucune fusion approximative n&apos;est faite sans vérification.
       </p>
 
+      <h3>Participations et montants (D-33)</h3>
+      <p>
+        Une même participation peut être publiée par plusieurs sources (scanR et le financeur, ou deux fichiers du
+        ministère). Après le rattachement, les participations d&apos;un même projet rattachées au même laboratoire ou
+        au même établissement sont réunies et comptées une fois&nbsp;; deux partenaires publiés comme tels par une
+        même source (deux équipes d&apos;un laboratoire) restent distincts.
+      </p>
+      <p>
+        L&apos;aide reçue est le montant publié par le financeur pour chaque partenaire. L&apos;ANR ne publie pas
+        l&apos;aide par partenaire des projets PIA / France 2030&nbsp;: le montant publié par scanR est alors repris,
+        s&apos;il ne dépasse pas l&apos;aide totale du projet, et la fiche projet le signale. Un montant supérieur à
+        l&apos;aide totale du projet est écarté.
+      </p>
+
       <h2>Période</h2>
       <p>ANR depuis 2010, Union européenne depuis 2014. Un filtre par années et par dates est prévu.</p>
 

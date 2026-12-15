@@ -27,7 +27,8 @@ const FILTRE_PROJET = `
 
 const SELECTION = `
 with part as (
-  select pp.project_id, pp.participation_id, pp.role, pp.funded_amount, pp.resolution_method, pp.node_code, pp.scale_code
+  select pp.project_id, pp.participation_id, pp.role, pp.funded_amount, pp.aide_a_defaut, pp.resolution_method,
+         pp.node_code, pp.scale_code
   from app_participation_perimetre pp
   where pp.establishment_code = $1 and (pp.scale_code = any($2::text[]) or pp.node_code = any($2::text[]))
     and ($3::text[] is null or pp.role = any($3::text[]))
@@ -37,7 +38,8 @@ proj as (
   where p.project_id in (select project_id from part) and ${FILTRE_PROJET}
 ),
 partsel as (
-  select distinct participation_id, project_id, role, funded_amount from part where project_id in (select project_id from proj)
+  select distinct participation_id, project_id, role, funded_amount, aide_a_defaut from part
+  where project_id in (select project_id from proj)
 )`;
 
 const vide = (a: string[]) => (a.length ? a : null);
@@ -121,6 +123,7 @@ export type Chiffres = {
   n_participations: number;
   aide_recue: number | null;
   n_part_aide: number;
+  aide_a_defaut: number | null; // D-33 : montant de scanR repris quand le financeur n'en publie pas (PIA)
   n_financeurs: number;
   n_dispositifs: number;
 };
@@ -149,6 +152,7 @@ async function vueEnsembleBrute(f: Filtres): Promise<VueEnsemble> {
                           (select count(*) from partsel)::int as n_participations,
                           (select sum(funded_amount)::float8 from partsel) as aide_recue,
                           (select count(funded_amount) from partsel)::int as n_part_aide,
+                          (select sum(funded_amount)::float8 from partsel where aide_a_defaut) as aide_a_defaut,
                           (select count(distinct funder_id) from proj)::int as n_financeurs,
                           (select count(distinct instrument_id) from proj)::int as n_dispositifs`),
       estGrandEtablissement(f)
@@ -218,7 +222,7 @@ async function vueEnsembleBrute(f: Filtres): Promise<VueEnsemble> {
   };
 }
 
-const vueEnsembleCache = unstable_cache((_cle: string, f: Filtres) => vueEnsembleBrute(f), ["vue-ensemble-v4"], CACHE);
+const vueEnsembleCache = unstable_cache((_cle: string, f: Filtres) => vueEnsembleBrute(f), ["vue-ensemble-v5"], CACHE);
 export const vueEnsemble = (f: Filtres) => vueEnsembleCache(cle(f), f);
 
 // ---------- Liste ----------
@@ -257,7 +261,7 @@ async function listeBrute(f: Filtres, page: number) {
   return { lignes, total: total[0].n };
 }
 
-const listeCache = unstable_cache((_cle: string, f: Filtres, page: number) => listeBrute(f, page), ["liste-v3"], CACHE);
+const listeCache = unstable_cache((_cle: string, f: Filtres, page: number) => listeBrute(f, page), ["liste-v4"], CACHE);
 export const liste = (f: Filtres) => listeCache(cle(f), f, f.page);
 
 export const EXPORT_MAX = 10000;
@@ -281,7 +285,7 @@ export type Fiche = {
   };
   participations: {
     organisation: string; role: string | null; funded_amount: number | null; perimetre: boolean; source_ids: string[] | null;
-    laboratoires: string | null;
+    laboratoires: string | null; aide_source_defaut: string | null;
   }[];
   sources: { source_id: string; source_record_id: string; fetched_at: string }[];
   centre: boolean;
@@ -300,7 +304,7 @@ async function ficheBrute(id: string): Promise<Fiche | null> {
       [id],
     ),
     requete<Fiche["participations"][number]>(
-      `select a.organisation, a.role, a.funded_amount::float8 as funded_amount, a.source_ids,
+      `select a.organisation, a.role, a.funded_amount::float8 as funded_amount, a.source_ids, a.aide_source_defaut,
               exists (select 1 from app_participation_perimetre pp where pp.participation_id = a.participation_id
                       and pp.establishment_code = $2) as perimetre,
               (select string_agg(distinct n.label, ', ') from app_participation_perimetre pp
@@ -321,4 +325,4 @@ async function ficheBrute(id: string): Promise<Fiche | null> {
   return { projet: projet[0], participations, sources, centre: centre[0].c };
 }
 
-export const fiche = unstable_cache(ficheBrute, ["fiche-v3"], CACHE);
+export const fiche = unstable_cache(ficheBrute, ["fiche-v4"], CACHE);

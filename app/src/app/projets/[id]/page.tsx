@@ -11,6 +11,7 @@ import { PRUNE } from "@/lib/couleurs";
 import { fmt } from "@/lib/data";
 import { eur, meur, pct, raisonIndisponible } from "@/lib/page";
 import { fiche, type Fiche } from "@/lib/requetes";
+import { NOTE_AIDE } from "@/lib/vue";
 
 type Params = Promise<{ id: string }>;
 const GRIS = "#9aa5b1";
@@ -68,7 +69,9 @@ export default async function FicheProjet({ params }: { params: Params }) {
   const coordinateur = parts.find((a) => a.role === "coordinateur");
   const pAide: Point[] = avecAide.map((a, i) => ({
     cle: String(i),
-    libelle: a.laboratoires && a.laboratoires !== a.organisation ? `${a.laboratoires} (${a.organisation})` : a.organisation,
+    libelle:
+      (a.laboratoires && a.laboratoires !== a.organisation ? `${a.laboratoires} (${a.organisation})` : a.organisation) +
+      (a.aide_source_defaut ? " · scanR" : ""),
     valeur: Math.round(a.funded_amount ?? 0),
     couleur: a.perimetre ? PRUNE : GRIS,
   }));
@@ -208,7 +211,9 @@ export default async function FicheProjet({ params }: { params: Params }) {
                   : "Répartition de l'aide entre partenaires"
               }
               sousTitre="Aide reçue par partenaire ; en prune, les partenaires du périmètre Paris-Saclay, en gris les autres"
-              source={`Source : ${fp.sources.map((s) => s.source_id).join(", ")} · ${code}`}
+              source={`Source : ${fp.sources.map((s) => s.source_id).join(", ")} · ${code}${
+                parts.some((a) => a.aide_source_defaut) ? " · montants marqués « scanR » : repris de scanR (D-33)" : ""
+              }`}
               types={["barres"]}
               points={pAide}
               max={15}
@@ -222,7 +227,7 @@ export default async function FicheProjet({ params }: { params: Params }) {
                   <th scope="col">Partenaire</th>
                   <th scope="col">Rôle</th>
                   <th scope="col" className="num">
-                    Aide reçue
+                    Aide reçue <Info libelle="Source du montant">{NOTE_AIDE}</Info>
                   </th>
                   <th scope="col">Sources</th>
                 </tr>
@@ -235,7 +240,10 @@ export default async function FicheProjet({ params }: { params: Params }) {
                       {a.laboratoires && a.laboratoires !== a.organisation && <div className="small muted">{a.organisation}</div>}
                     </td>
                     <td>{a.role ?? ""}</td>
-                    <td className="num">{eur(a.funded_amount)}</td>
+                    <td className="num">
+                      {eur(a.funded_amount)}
+                      {a.aide_source_defaut && <div className="small muted">scanR</div>}
+                    </td>
                     <td className="small">{(a.source_ids ?? []).join(", ")}</td>
                   </tr>
                 ))}

@@ -163,6 +163,8 @@ create table participation (
     source_rank           int,                               -- rang de la source retenue pour raw_name et funded_amount
     merged_into           bigint references participation (participation_id) on delete set null,
                                                              -- D-33 : participation gardée quand celle-ci la répète
+    complement_amount     numeric,                           -- D-33 : montant à défaut pris à une participation fusionnée
+    complement_source     text,                              -- source de ce montant (S01 en pratique)
     unique nulls not distinct (project_id, participant_key, role)
 );
 
@@ -279,12 +281,13 @@ group by pa.participation_id;
 create view app_participation_perimetre as
 select distinct op.establishment_code, op.node_code, pn.scale_code,
        pa.participation_id, pa.project_id, pa.org_id, pa.role,
-       pa.funded_amount, pa.resolution_method
+       coalesce(pa.funded_amount, pa.complement_amount) as funded_amount, pa.resolution_method,
+       (pa.funded_amount is null and pa.complement_amount is not null) as aide_a_defaut
 from participation pa
 join org_perimeter op on op.org_id = pa.org_id
 join perimeter_node pn on pn.establishment_code = op.establishment_code
                       and pn.node_code = op.node_code
-where pa.merged_into is null;  -- D-33, migration 0004
+where pa.merged_into is null;  -- D-33, migrations 0004 et 0005
 
 -- Centres d'organismes nationaux du site, sans laboratoire (D-21, D-26). Comptés à part du périmètre (D-27).
 -- Le motif vient de la table d'alias de l'Université Paris-Saclay, seul établissement chargé avant M9.
@@ -316,11 +319,13 @@ where exists (select 1 from participation pa join org_perimeter op on op.org_id 
 create view app_participation as
 select pa.project_id, pa.participation_id, pa.org_id,
        coalesce(o.name, pa.raw_name) as organisation, pa.raw_name as nom_publie,
-       pa.role, pa.funded_amount, pa.resolution_method,
+       pa.role, coalesce(pa.funded_amount, pa.complement_amount) as funded_amount, pa.resolution_method,
        array(select distinct ps.source_id from participation_source ps
              join participation m on m.participation_id = ps.participation_id
              where m.participation_id = pa.participation_id or m.merged_into = pa.participation_id
-             order by 1) as source_ids
+             order by 1) as source_ids,
+       case when pa.funded_amount is null and pa.complement_amount is not null then pa.complement_source end
+         as aide_source_defaut
 from participation pa
 left join organization o on o.org_id = pa.org_id
 where pa.project_id in (select project_id from app_projet)

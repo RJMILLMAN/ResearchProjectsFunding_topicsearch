@@ -88,6 +88,17 @@ def mesurer(conn) -> dict:
     m["methodes"] = _rows(conn, """select coalesce(resolution_method, 'non rattachée'), count(*) from participation
                                    group by 1 order by 2 desc""")
     m["fusions"] = _rows(conn, "select count(*) from participation where merged_into is not null")[0][0]
+    m["montants_defaut"] = _rows(conn, """
+        select (select count(*) from participation where complement_amount is not null),
+               (select count(distinct k.participation_id) from participation k
+                join participation f on f.merged_into = k.participation_id
+                where k.funded_amount is null and k.complement_amount is null and f.funded_amount is not null),
+               (select count(*) from (select distinct participation_id from app_participation_perimetre
+                                      where establishment_code = %s and aide_a_defaut) x),
+               (select sum(funded_amount) from (select distinct participation_id, funded_amount
+                                                from app_participation_perimetre
+                                                where establishment_code = %s and aide_a_defaut) x)""",
+                                 (ETAB, ETAB))[0]
     m["perimetre"] = _rows(conn, """
         with pp as (select distinct participation_id, project_id, resolution_method, funded_amount, node_code,
                            scale_code
@@ -189,6 +200,12 @@ def rendre(m: dict, date: str) -> str:
                  "participation du même projet et de la même organisation rattachée (scanR et le financeur, ou deux "
                  "fichiers PCRI). Elles restent en base avec leurs sources mais ne sont comptées qu'une fois, avec le "
                  "rôle et le montant de la source du financeur.")
+    if m.get("montants_defaut") is not None:
+        n, ecartes, n_per, aide_per = m["montants_defaut"]
+        L.append(f"\nMontant à défaut (D-33 précisée) : {_n(n)} participations sans montant publié par le financeur "
+                 f"(projets PIA / France 2030 de l'ANR) reprennent celui de scanR, dont {_n(n_per)} du périmètre pour "
+                 f"{_n(round((aide_per or 0) / 1e6))} M€ ; {_n(ecartes)} montants supérieurs à l'aide totale du projet "
+                 "sont écartés.")
     np_, npart, nmulti, naide = m["perimetre"]
     a, u, s = m["tient_seul"]
     L.append("\n### Périmètre UPSACLAY\n")

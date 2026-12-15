@@ -14,7 +14,7 @@ import { fmt } from "@/lib/data";
 import { avec, versQuery } from "@/lib/filtres";
 import { contexte, meur, pct, pluriel, raisonIndisponible, type SearchParams } from "@/lib/page";
 import { liste, vueEnsemble, type VueEnsemble } from "@/lib/requetes";
-import { noteSource, series } from "@/lib/vue";
+import { NOTE_AIDE, noteSource, series } from "@/lib/vue";
 
 // Toujours rendue à la demande : les filtres sont dans l'adresse, les résultats de la base en cache une heure.
 export const dynamic = "force-dynamic";
@@ -104,7 +104,9 @@ export default async function Accueil({ searchParams }: { searchParams: SearchPa
                 d&apos;aide reçue par le périmètre{" "}
                 <Info libelle="Montant">
                   Somme des aides versées aux participations du périmètre, connue pour {pct(c.n_part_aide, c.n_participations)}{" "}
-                  d&apos;entre elles (D-04). L&apos;aide totale d&apos;un projet, tous partenaires confondus, figure sur sa fiche.
+                  d&apos;entre elles (D-04). L&apos;aide totale d&apos;un projet, tous partenaires confondus, figure sur sa fiche.{" "}
+                  {NOTE_AIDE}
+                  {c.aide_a_defaut ? ` Dans cette sélection, ${meur(c.aide_a_defaut)} viennent de scanR.` : ""}
                 </Info>
               </div>
             </div>
