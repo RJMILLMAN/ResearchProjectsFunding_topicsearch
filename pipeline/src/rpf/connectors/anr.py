@@ -220,7 +220,8 @@ class AnrConnector(Connector):
             ))
         return by_project
 
-    def to_staging(self, raw_path: Path) -> Iterable[ProjectRecord]:
+    def to_staging(self, raw_path: Path, complement=None) -> Iterable[ProjectRecord]:
+        """complement : AapgComplement (S60, D-19), appliqué aux enregistrements S09 seulement."""
         lay = self.layout
         partners = self.participants(self._pick(raw_path, "partenaires"))
         seen = set()
@@ -245,7 +246,7 @@ class AnrConnector(Connector):
             doi = _text(r.get("Projet.DOI")) if _bool(r.get("Projet.DOI.Actif")) else None
             self.stats["projets"] += 1
             self.stats["projets_sans_partenaire"] += code not in partners
-            yield ProjectRecord(
+            rec = ProjectRecord(
                 source_id=lay.source_id, source_record_id=code, funder_id="ANR", grant_id_raw=code,
                 acronym=_text(r.get("Projet.Acronyme")),
                 title=_text(r.get("Projet.Titre.Francais")),
@@ -260,6 +261,7 @@ class AnrConnector(Connector):
                 grant_doi=doi.lower() if doi else None,
                 participants=partners.get(code, []),
             )
+            yield complement.apply(rec) if complement is not None else rec
 
 
 class Anr01Connector(AnrConnector):

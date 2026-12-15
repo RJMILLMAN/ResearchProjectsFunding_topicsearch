@@ -66,7 +66,8 @@
 | [S57](#s57) | Référentiel des structures CRISalid (DiBISO), table data/referentiel/structures_crisalidin.csv du projet OpenAlex-PartenairePrive | Lot 1 (MVP) | 2 | Testé le 08/12/2026 | <https://github.com/RJMILLMAN/OpenAlex-PartenairePrive/blob/main/data/referentiel/structures_crisalidin.csv> |
 | [S58](#s58) | Définition du domaine du handicap à l'Université Paris-Saclay (pages institutionnelles et schéma directeur handicap 2025-2030) | Lot 1 (MVP) | 1 | Testé le 14/12/2026 (deux pages et PDF lus) | <https://www.universite-paris-saclay.fr/vie-de-campus/handicap/propos-du-handicap-luniversite-paris-saclay> |
 | [S59](#s59) | ANR : jeux France 2030 complémentaires (projets IA, indicateurs de cofinancement) | Lot 3 | 3 | Documenté (relevé du porteur), non testé | <https://dataanr.opendatasoft.com> |
-| [S60](#s60) | ANR : appel à projets générique (AAPG), projets et partenaires sur data.anr.fr | Hors périmètre (parking lot) | 2 | Testé le 15/12/2026 (échantillons de l'API, champs relevés) | <https://data.anr.fr/pages/aapg/> |
+| [S60](#s60) | ANR : appel à projets générique (AAPG), projets, partenaires et tutelles sur data.anr.fr (complément de S09) | Lot 1 (MVP) | 1 | Testé le 15/12/2026 (exports complets, jointure avec S09 : 15 651 projets sur 15 652, 38 807 partenaires sur 38 816) | <https://data.anr.fr/pages/aapg/> |
+| [S61](#s61) | ANR : lexique des actions France 2030 (codes et libellés des actions) | Hors périmètre (parking lot) | 2 | Testé le 15/12/2026 (export complet) | <https://data.anr.fr/pages/fr-30-liste-actions/> |
 
 ## Lot 1 (MVP)
 
@@ -315,6 +316,28 @@
   - <https://www.universite-paris-saclay.fr/vie-de-campus/handicap/propos-du-handicap-luniversite-paris-saclay>
   - <https://www.universite-paris-saclay.fr/vie-de-campus/handicap/recherche-autour-du-handicap>
   - <https://www.universite-paris-saclay.fr/sites/default/files/2026-03/Sch%C3%A9ma%20directeur%20handicap_VF_charte.pdf>
+
+### S60
+
+**ANR : appel à projets générique (AAPG), projets, partenaires et tutelles sur data.anr.fr (complément de S09)** (ANR) : B. Opérateurs et financeurs nationaux (FR)
+
+- Financeurs couverts : ANR (AAPG seulement)
+- Granularité : Projet (instrument PRC, PRCE, JCJC, PRCI, PRME, comité d'évaluation) ; partenaire (tutelles hébergeante et gestionnaire, catégories, RNSR du laboratoire)
+- Clé de rattachement labo : Code projet ANR et code partenaire, identiques à ceux de S09 ; RNSR identique à S09 sur 32 262 partenaires, divergent sur 3, aucun RNSR en plus (mesuré le 15/12/2026)
+- Couverture : AAPG, éditions 2014 à 2025 (l'édition 2026 manque au 15/12/2026) ; volume constaté : 15 652 projets, 38 816 partenaires ; exports CSV de 8,7 Mo et 22,6 Mo (15/12/2026)
+- Formats : CSV, JSON (API Opendatasoft) ; licence : Open Database License (ODbL 1.0), relevée dans les métadonnées des jeux le 15/12/2026 ; voir D-20
+- Endpoint : `GET https://data.anr.fr/api/explore/v2.1/catalog/datasets/{aapg-projets|tutelles-aapg0}/exports/csv?delimiter=%3B`
+- Accès MCP : Aucun MCP
+- data.gouv.fr : n/a ; autre portail : data.anr.fr (Opendatasoft)
+- Statut : Testé le 15/12/2026 (exports complets, jointure avec S09 : 15 651 projets sur 15 652, 38 807 partenaires sur 38 816) ; priorité 1
+- Remarques : Signalé par le porteur le 15/12/2026, intégré par D-19 comme complément de S09 et non comme source de projets (connecteur pipeline/src/rpf/connectors/anr_aapg.py). Apport : instrument fin, comité, tutelles. Le jeu aapg-partenaires duplique tutelles-aapg0 avec moins de colonnes : non utilisé. Aucune colonne nominative.
+- Liens :
+  - <https://data.anr.fr/pages/aapg/>
+  - <https://data.anr.fr/explore/assets/aapg-projets/view/?orderBy=edition+ASC>
+  - <https://data.anr.fr/explore/assets/aapg-partenaires/view/?orderBy=edition+ASC>
+  - <https://data.anr.fr/explore/assets/tutelles-aapg0/view/>
+  - <https://data.anr.fr/api/explore/v2.1/catalog/datasets/aapg-projets/exports/csv?delimiter=%3B>
+  - <https://data.anr.fr/api/explore/v2.1/catalog/datasets/tutelles-aapg0/exports/csv?delimiter=%3B>
 
 
 ## Lot 2
@@ -1212,24 +1235,21 @@
   - <https://theses.fr>
   - <https://theses.fr/api/v1/theses/recherche/?q=>
 
-### S60
+### S61
 
-**ANR : appel à projets générique (AAPG), projets et partenaires sur data.anr.fr** (ANR) : B. Opérateurs et financeurs nationaux (FR)
+**ANR : lexique des actions France 2030 (codes et libellés des actions)** (ANR) : B. Opérateurs et financeurs nationaux (FR)
 
-- Financeurs couverts : ANR (AAPG seulement)
-- Granularité : Projet (instrument PRC, PRCE, JCJC, PRME..., comité, département scientifique) ; partenaire (laboratoire, tutelles gestionnaire et hébergeante, aides demandée et allouée)
-- Clé de rattachement labo : Code projet ANR et code partenaire, identiques à ceux de S09 ; nom du laboratoire et des tutelles, sans RNSR ni SIRET
-- Couverture : AAPG, depuis 2014 (à confirmer à l'ingestion) ; volume constaté : 15 652 projets, 38 816 partenaires (API, 15/12/2026)
-- Formats : JSON, CSV (API Opendatasoft) ; licence : À vérifier avant intégration
-- Endpoint : `GET https://data.anr.fr/api/explore/v2.1/catalog/datasets/aapg-projets/records ; idem aapg-partenaires`
+- Financeurs couverts : ANR pour l'État (PIA, France 2030)
+- Granularité : Action : code historique, nom, type d'action (Recherche, Formation, Équipement, Valorisation, Structuration)
+- Clé de rattachement labo : Aucune : référentiel de libellés ; le code rejoint les codes d'action de S10 (158 codes sur 166, 2 416 projets sur 2 828, mesuré le 15/12/2026)
+- Couverture : Actions PIA et France 2030 ; volume constaté : 159 actions (15/12/2026)
+- Formats : CSV, JSON (API Opendatasoft) ; licence : Open Database License (ODbL 1.0) ; voir D-20
+- Endpoint : `GET https://data.anr.fr/api/explore/v2.1/catalog/datasets/ods_france2030-actions/exports/csv?delimiter=%3B`
 - Accès MCP : Aucun MCP
 - data.gouv.fr : n/a ; autre portail : data.anr.fr (Opendatasoft)
-- Statut : Testé le 15/12/2026 (échantillons de l'API, champs relevés) ; priorité 2
-- Remarques : Signalé par le porteur le 15/12/2026. Complète S09 sur l'AAPG : instrument fin, absent de S09, et laboratoire et tutelles des partenaires, utiles au rattachement des partenaires sans RNSR. Intégration soumise à D-19. Ne pas lire les éventuelles colonnes nominatives.
+- Statut : Testé le 15/12/2026 (export complet) ; priorité 2
+- Remarques : Signalé par le porteur le 15/12/2026. Usage proposé : libellés et types des dispositifs ANR:PIA du référentiel M1.5, qui n'ont aujourd'hui que leur code. Codes absents du lexique : CAMP, SACL, CARN, F2II, ACVT, FTAP, APCC, AUTO.
 - Liens :
-  - <https://data.anr.fr/pages/aapg/>
-  - <https://data.anr.fr/explore/assets/aapg-projets/view/?orderBy=edition+ASC>
-  - <https://data.anr.fr/explore/assets/aapg-partenaires/view/?orderBy=edition+ASC>
-  - <https://data.anr.fr/api/explore/v2.1/catalog/datasets/aapg-projets/records>
-  - <https://data.anr.fr/api/explore/v2.1/catalog/datasets/aapg-partenaires/records>
+  - <https://data.anr.fr/pages/fr-30-liste-actions/>
+  - <https://data.anr.fr/api/explore/v2.1/catalog/datasets/ods_france2030-actions/exports/csv?delimiter=%3B>
 

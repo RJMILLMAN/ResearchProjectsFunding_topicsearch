@@ -106,3 +106,30 @@ def test_fetch_raw_writes_files_and_manifest(tmp_path):
     manifest = json.loads((target / "manifest.json").read_text())
     assert manifest["files"]["projets"]["bytes"] == 4 and len(manifest["files"]["partenaires"]["sha256"]) == 64
     assert (target / "anr-dgds-depuis-2010-projets-finances-20261202-projets.csv").read_bytes() == b"a;b\n"
+
+
+def test_s60_complement_enriches_s09_without_overwriting(tmp_path):
+    from rpf.connectors.anr_aapg import AapgComplement, fetch_raw
+
+    pages = {
+        "https://data.anr.fr/api/explore/v2.1/catalog/datasets/aapg-projets/exports/csv?delimiter=%3B":
+            b'code_projet_anr;sigle_instrument;intitule_complet_du_comite\n'
+            b'ANR-21-CE19-0004;PRC;CE19 - Technologies pour la sant\xc3\xa9\n',
+        "https://data.anr.fr/api/explore/v2.1/catalog/datasets/tutelles-aapg0/exports/csv?delimiter=%3B":
+            b'code_partenaire_anr;nom_tutelle_hebergeante;nom_tutelle_gestionnaire;numero_rnsr_laboratoire\n'
+            b'ANR-21-CE19-0004-01;Univ A;CNRS;200919203N\n'
+            b'ANR-21-CE19-0004-02;Univ B;Univ B;201722532X\n',
+    }
+    s60 = fetch_raw(tmp_path / "raw", http_get=pages.__getitem__)
+    assert json.loads((s60 / "manifest.json").read_text())["files"]["projets"]["bytes"] > 0
+    comp = AapgComplement.load(s60)
+    connector = Anr01Connector(tmp_path / "raw", seed=SEED)
+    recs = {r.source_record_id: r for r in connector.to_staging(_raw_s09(tmp_path), comp)}
+    r = recs["ANR-21-CE19-0004"]
+    assert r.instrument_detail == "PRC" and r.funder_classification == ["CE19 - Technologies pour la santé"]
+    assert r.instrument_code == "ANR:DGDS/LabCom"                  # le dispositif S09 n'est pas remplacé
+    coord, other = r.participants
+    assert coord.host_institution == "Univ A" and coord.managing_institution == "CNRS" and coord.rnsr == "200919203N"
+    assert other.rnsr == "201722532X"                               # RNSR invalide dans S09 : complété par S60
+    assert recs["ANR-22-XXXX-0001"].instrument_detail is None
+    assert comp.stats["projets_completes"] == 1 and comp.stats["partenaires_rnsr_ajoutes"] == 1

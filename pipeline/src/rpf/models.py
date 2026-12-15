@@ -25,6 +25,8 @@ class ParticipantRecord(BaseModel):
     category: str | None = None                  # catégorie d'organisme publiée par la source
     city: str | None = None
     country: str | None = None
+    host_institution: str | None = None          # tutelle hébergeante publiée par la source (ANR AAPG, S60)
+    managing_institution: str | None = None      # tutelle gestionnaire publiée par la source (ANR AAPG, S60)
 
 
 class ProjectRecord(BaseModel):
@@ -40,6 +42,7 @@ class ProjectRecord(BaseModel):
     language: str | None = None
     instrument_code: str | None = None           # instrument_id de funding_instrument, si le code est reconnu
     instrument_raw: str | None = None            # code de dispositif tel qu'écrit dans la source
+    instrument_detail: str | None = None         # instrument fin publié par un complément (PRC, JCJC... AAPG)
     call_year: int | None = None
     start_date: date | None = None
     end_date: date | None = None

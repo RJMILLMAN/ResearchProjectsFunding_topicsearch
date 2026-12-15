@@ -35,7 +35,8 @@ Prérequis à lever avant l'ingestion (décisions du 15/12/2026, [journal 0019](
 - **données brutes** (M2.8, D-13) : archives compressées jointes à des versions GitHub, stockage Neon écarté ;
 - **D-03** (unité de compte) : à trancher après un test sur données réelles en M2.5 ; les connecteurs M2.2 et M2.3 avancent sans elle ;
 - **chargement des projets** (M2.4) : migration préalable (titre et résumé anglais, code partenaire dans la clé de `participation`), voir [`docs/modele-donnees.md`](docs/modele-donnees.md#staging-anr-m22) ;
-- **D-19** (jeux AAPG de data.anr.fr) : proposée, en attente du porteur.
+- **D-19** décidée le 15/12/2026 : complément AAPG (S60) appliqué au staging de S09 ;
+- **D-20** (licence ODbL de S60 et S61) : proposée, à trancher avant de charger les champs issus de data.anr.fr.
 
 Ensuite : D-02 et D-09, puis M3 (vue par périmètre, recherche plein texte M3.7, filtre de période M3.8).
 
@@ -86,9 +87,9 @@ Données et secrets :
 | D-09 | Visibilité de l'application | M3 |
 | D-11 | Nomenclatures thématiques | M3.4, M6 |
 | D-10 | Licence | Publication |
-| D-19 | Jeux AAPG de data.anr.fr en complément de S09 | M2.4, M2.6 |
+| D-20 | Licence ODbL des jeux data.anr.fr (S60, S61) et données dérivées | M2.4, M3.3, D-10 |
 
-Décidées le 14/12/2026 : D-07 (Open WebUI, Ollama, Ministral 3 14B par défaut, hébergement à confirmer avec la DSI), D-08 (modèle [`app/templates/modele_paris-saclay.pptx`](app/templates/modele_paris-saclay.pptx)), D-15 (Île-de-France seule jusqu'à M9), D-16 (manque privé documenté puis chiffré), D-17 (cas handicap), D-05 (depuis 2010 pour l'ANR, 2014 pour l'UE ; réglette et calendrier), D-18 (sources des opérateurs France 2030 au lot 3). Détail et propositions par défaut : section 2 de [`todo-list.md`](todo-list.md). Ne jamais les trancher à la place du porteur.
+Décidées le 14/12/2026 : D-07 (Open WebUI, Ollama, Ministral 3 14B par défaut, hébergement à confirmer avec la DSI), D-08 (modèle [`app/templates/modele_paris-saclay.pptx`](app/templates/modele_paris-saclay.pptx)), D-15 (Île-de-France seule jusqu'à M9), D-16 (manque privé documenté puis chiffré), D-17 (cas handicap), D-05 (depuis 2010 pour l'ANR, 2014 pour l'UE ; réglette et calendrier), D-18 (sources des opérateurs France 2030 au lot 3) ; le 15/12/2026 : D-19 (complément AAPG de data.anr.fr). Détail et propositions par défaut : section 2 de [`todo-list.md`](todo-list.md). Ne jamais les trancher à la place du porteur.
 
 ## 8. Commandes
 
@@ -100,7 +101,7 @@ rpf referentiel perimetre --source <clone OpenAlex-PartenairePrive>/data/export/
 rpf referentiel financeurs        # script SQL de la table funder et empreinte attendue
 rpf referentiel institutions      # script SQL des institutions UPSACLAY et empreinte attendue
 rpf referentiel dispositifs       # script SQL des dispositifs (--construire pour les reconstruire depuis ANR_01, ANR_02, CORDIS)
-rpf ingest --source S09           # téléchargement et staging, sans écriture en base (--depuis <dossier> pour relire)
+rpf ingest --source S09           # téléchargement et staging, avec le complément AAPG S60, sans écriture en base (--depuis, --complement pour relire)
 python scripts/render_sources_doc.py
 python scripts/new_journal_entry.py "titre"
 ```

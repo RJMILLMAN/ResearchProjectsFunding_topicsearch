@@ -81,6 +81,8 @@ Mesures sur les fichiers du 02/12/2026 (ANR_01) et du 10/12/2026 (ANR_02) :
 
 Deux conséquences pour le chargement (M2.4) : le titre et le résumé anglais demandent deux colonnes de plus dans `project` (la requête handicap porte sur les deux langues) ; la clé d'unicité de `participation` doit inclure le code partenaire de la source, sinon deux partenaires homonymes d'un même projet (deux unités CNRS, par exemple) se confondent. Les deux changements passeront par une migration sur branche temporaire.
 
+**Complément AAPG** ([S60](sources.md#s60), D-19) : pour ANR_01, `rpf ingest --source S09` télécharge aussi les exports `aapg-projets` et `tutelles-aapg0` de data.anr.fr et les joint par code projet et code partenaire. Sur les fichiers du 15/12/2026 : 15 651 projets reçoivent leur instrument fin (`instrument_detail` : 8 356 PRC, 3 971 JCJC, 1 511 PRCE, 1 504 PRCI, 309 PRME) et leur comité (`funder_classification`) ; 38 805 partenaires reçoivent leurs tutelles hébergeante et gestionnaire. Aucun RNSR nouveau (identique sur 32 262 partenaires, 3 divergences, S09 gardé). L'édition AAPG 2026 n'y est pas encore. Les jeux sont sous ODbL : D-20 avant chargement en base. `--sans-complement` désactive la jointure.
+
 Sur les seuls RNSR, 3 197 projets ANR_01 comptent au moins un laboratoire du périmètre UPSACLAY, dont 1 452 sur 2022-2026 : c'est une borne basse, avant le rattachement par nom (M2.6).
 
 ## Correspondance avec les besoins du tableau de bord
