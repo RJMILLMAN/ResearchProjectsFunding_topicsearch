@@ -53,4 +53,5 @@ def test_luhn():
 def test_build_sql():
     stmts, stats = inst.build_sql(inst.load(), NODES)
     assert len(stmts) == 4 and all(";" not in s for s in stmts)
-    assert stats["institutions"] == 16 and stats["relations"] == 8 and stats["rattachements"] == 12
+    # 12 rattachements, + ComUE (2 nœuds), UVSQ et UEVE (D-25, 15/12/2026)
+    assert stats["institutions"] == 16 and stats["relations"] == 8 and stats["rattachements"] == 16

@@ -1425,3 +1425,26 @@ sources:
   urls:
   - https://data.anr.fr/pages/fr-30-liste-actions/
   - https://data.anr.fr/api/explore/v2.1/catalog/datasets/ods_france2030-actions/exports/csv?delimiter=%3B
+- id: S62
+  bloc: F. Référentiels pour le rattachement aux laboratoires
+  nom: "CRISalid : registre des organisations (crisalid-org-registry), méthode d'alias"
+  producteur: Consortium CRISalid (établissements de l'ESR)
+  financeurs_couverts: Aucun (méthode)
+  granularite: Organisation (registre ROR et UAI fusionné, champ aliases)
+  cle_rattachement_labo: Aucune ; référence de méthode pour la table d'alias (D-26)
+  couverture_temporelle: ''
+  volume_constate: ''
+  formats: Code source (Python, SQL)
+  endpoint: Dépôt de code
+  acces_mcp: Aucun MCP
+  datagouv: ''
+  autre_portail: GitHub (organisation CRISalid-esr)
+  url: https://github.com/CRISalid-esr/crisalid-org-registry
+  licence: Voir le dépôt
+  statut_verification: "Consulté le 15/12/2026 : méthode reprise (noms et alias ROR, noms courts UAI) ; aucune table d'alias publiée pour les noms des sources de financement"
+  priorite: 3
+  remarques: "Signalé par le porteur le 15/12/2026 (D-26). Seule la méthode est reprise dans pipeline/src/rpf/link/aliases.py ; aucune donnée n'est copiée."
+  lot: hors-perimetre
+  urls:
+  - https://github.com/CRISalid-esr/crisalid-org-registry
+  - https://github.com/orgs/CRISalid-esr/repositories?type=all

@@ -1,0 +1,59 @@
+# Alias de noms sans identifiant (D-26, décidée le 15/12/2026) : variantes relevées dans le premier chargement du lot 1.
+# Établies par l'agent à partir des noms les plus fréquents (participations sans identifiant, mots du site : Saclay,
+# Paris-Sud, Orsay, Versailles, Évry, Palaiseau, Gif...). Appliquées automatiquement en V1, validation humaine en V2.
+# Règle de la dernière appellation en date : un ancien nom va à l'entité qui l'a porté (même SIREN), et la table
+# donne l'appellation retenue, celle de l'entité active la plus récente.
+# nature : etablissement_du_site (rattachement, méthode alias_auto)
+#          centre_organisme_national_du_site (pas de rattachement : revue D-21, comptée à part, mention du site)
+#          organisme_national (pas de rattachement : revue D-21)
+date_releve: '2026-12-15'
+alias:
+  - {alias: "universite de paris xi paris sud orsay", code: UPSUD, nature: etablissement_du_site}
+  - {alias: "universite de paris xi paris sud", code: UPSUD, nature: etablissement_du_site}
+  - {alias: "universite de paris sud xi", code: UPSUD, nature: etablissement_du_site}
+  - {alias: "universite paris sud", code: UPSUD, nature: etablissement_du_site}
+  - {alias: "universite paris saclay", code: UPSACLAY, nature: etablissement_du_site,
+     note: "nom porté par l'EPE (depuis 2020) et par la ComUE (2015-2019) : dernière appellation en date, l'EPE"}
+  - {alias: "comue universite paris saclay", code: UPSACLAY-COMUE, nature: etablissement_du_site}
+  - {alias: "universite d evry val d essonne", code: UEVE, nature: etablissement_du_site}
+  - {alias: "agroparistech campus agro paris saclay", code: AGROPARISTECH, nature: etablissement_du_site}
+  - {alias: "ecole normale superieure de paris saclay", code: ENS-PARIS-SACLAY, nature: etablissement_du_site}
+  - {alias: "ecole normale superieure de cachan", code: ENS-PARIS-SACLAY, nature: etablissement_du_site}
+  - {alias: "ecole superieure d electricite supelec", code: CENTRALESUPELEC, nature: etablissement_du_site,
+     note: "Supélec, fusionnée en 2015 : dernière appellation en date, CentraleSupélec"}
+  - {alias: "ecole superieure d electricite", code: CENTRALESUPELEC, nature: etablissement_du_site}
+  - {alias: "supelec", code: CENTRALESUPELEC, nature: etablissement_du_site}
+  - {alias: "institut optique graduate school", code: IOGS, nature: etablissement_du_site}
+  - {alias: "institut d optique", code: IOGS, nature: etablissement_du_site}
+  - {alias: "institut d optique io", code: IOGS, nature: etablissement_du_site}
+  - {alias: "cea saclay", code: CEA, nature: centre_organisme_national_du_site}
+  - {alias: "commissariat a l energie atomique et aux energies alternatives centre d etudes nucleaires saclay", code: CEA, nature: centre_organisme_national_du_site}
+  - {alias: "cea centre d etudes nucleaires saclay", code: CEA, nature: centre_organisme_national_du_site}
+  - {alias: "cnrs idf sud gif", code: CNRS, nature: centre_organisme_national_du_site}
+  - {alias: "cnrs dr ile de france sud", code: CNRS, nature: centre_organisme_national_du_site}
+  - {alias: "centre national de la recherche scientifique delegation regionale ile de france secteur sud", code: CNRS, nature: centre_organisme_national_du_site}
+  - {alias: "cnrs delegation regionale ile de france secteur sud", code: CNRS, nature: centre_organisme_national_du_site}
+  - {alias: "centre national de la recherche scientifique cnrs delegation regionale ile de france secteur sud", code: CNRS, nature: centre_organisme_national_du_site}
+  - {alias: "inrae centre ile de france versailles saclay", code: INRAE, nature: centre_organisme_national_du_site}
+  - {alias: "inrae centre ile de france jouy en josas antony", code: INRAE, nature: centre_organisme_national_du_site}
+  - {alias: "institut national de la recherche agronomique centre de recherche de jouy en josas", code: INRAE, nature: centre_organisme_national_du_site}
+  - {alias: "institut national de la recherche agronomique centre de recherche de versailles grignon", code: INRAE, nature: centre_organisme_national_du_site}
+  - {alias: "inra centre de jouy en josas", code: INRAE, nature: centre_organisme_national_du_site}
+  - {alias: "inria centre saclay ile de france", code: INRIA, nature: centre_organisme_national_du_site}
+  - {alias: "inria saclay", code: INRIA, nature: centre_organisme_national_du_site}
+  - {alias: "inria saclay idf", code: INRIA, nature: centre_organisme_national_du_site}
+  - {alias: "institut national de recherche en informatique et en automatique inria saclay", code: INRIA, nature: centre_organisme_national_du_site}
+  - {alias: "institut national de la sante et de la recherche medicale delegation paris xi", code: INSERM, nature: centre_organisme_national_du_site}
+  - {alias: "institut national de la sante et de la recherche medicale delegation regionale paris xi", code: INSERM, nature: centre_organisme_national_du_site}
+  - {alias: "onera centre palaiseau", code: ONERA, nature: centre_organisme_national_du_site}
+  - {alias: "office national d etudes et de recheches aerospatiales", code: ONERA, nature: organisme_national}
+  - {alias: "commissariat a l energie atomique et aux energies alternatives", code: CEA, nature: organisme_national}
+  - {alias: "cea et aux energies alternatives", code: CEA, nature: organisme_national}
+  - {alias: "institut national de la recherche agronomique", code: INRAE, nature: organisme_national}
+# Noms écartés : ressemblent au site sans désigner une institution du référentiel
+exclusions:
+  - {alias: "etablissement public de paris saclay", raison: "établissement public d'aménagement Paris-Saclay (urbanisme), pas l'université"}
+  - {alias: "agroparistech innovation", raison: "filiale de valorisation d'AgroParisTech, entité distincte"}
+  - {alias: "satt paris saclay", raison: "société d'accélération du transfert de technologies, hors référentiel"}
+  - {alias: "fcs campus paris saclay", raison: "fondation de coopération scientifique, hors référentiel"}
+  - {alias: "ecole centrale paris ecp ecam", raison: "nom composite (ECP et ECAM), ambigu"}

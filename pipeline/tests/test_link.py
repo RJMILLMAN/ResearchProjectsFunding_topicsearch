@@ -10,6 +10,17 @@ from rpf.link import participations
 DB = os.environ.get("TEST_DATABASE_URL")
 
 
+def test_alias_table_rules():
+    from rpf.link import aliases
+
+    rows = {r["alias"]: r for r in aliases.load_aliases()}
+    assert rows["universite paris saclay"]["code"] == "UPSACLAY"                  # EPE, pas la ComUE
+    assert rows["universite de paris xi paris sud orsay"]["appellation_retenue"] == "Université Paris-Saclay"
+    assert rows["cea saclay"]["nature"] == "centre_organisme_national_du_site"
+    assert "etablissement public de paris saclay" not in rows and "cs" not in rows
+    assert all(len(a) >= 3 for a in rows)
+
+
 def test_national_org_ids_from_referential():
     ids = participations.national_org_ids()
     assert "siren:180089013" in ids and "siren:130026024" not in ids and len(ids) == 7
@@ -38,7 +49,8 @@ def test_link_rules():
             ("paysage:n2X5f", {"S28": {"paysage_id": "n2X5f", "siren": "180089013"}}),    # CNRS seul : D-21
             ("paysage:G2qA7", {"S01": {"paysage_id": "G2qA7"}}),                           # établissement du site
             ("siren:1", {"S28": {"paysage_id": "G2qA7"}, "S01": {"paysage_id": "dV766"}}),  # contradiction
-            ("nom:universite paris saclay|orsay", {"S09": {"city": "Orsay"}}),            # nom seul : proposé
+            ("nom:universite paris saclay|orsay", {"S09": {"city": "Orsay"}}),            # alias : rattaché (V1)
+            ("nom:cea saclay|gif sur yvette", {"S09": {}}),                                # centre national du site
             ("nom:societe x|paris", {"S09": {}}),                                           # rien
         ]
         for i, (key, ids) in enumerate(rows):
@@ -53,12 +65,14 @@ def test_link_rules():
         assert got["paysage:G2qA7"] == "siren:130026024 paysage_exact"
         assert got["paysage:n2X5f"].strip() == "" and got["siren:1"].strip() == ""
         assert got["nom:societe x|paris"] == "siren:130026024 manuel"            # manuel jamais modifié
+        assert got["nom:universite paris saclay|orsay"] == "siren:130026024 alias_auto"   # dernière appellation
+        assert got["nom:cea saclay|gif sur yvette"].strip() == ""
         assert stats["revue_par_motif"] == {"organisme_national_sans_laboratoire": 1,
                                             "identifiants_contradictoires": 1,
-                                            "nom_identique_etablissement_du_site": 1}
-        cand = conn.execute("select ref->>'org_candidat' from review_queue "
-                            "where ref->>'motif' = 'nom_identique_etablissement_du_site'").fetchone()[0]
-        assert cand == "siren:130020746 | siren:130026024"
+                                            "organisme_national_centre_du_site": 1}
+        conf = conn.execute("select resolution_confidence from participation "
+                            "where resolution_method = 'alias_auto'").fetchone()[0]
+        assert float(conf) == 0.9
         again = participations.link(conn)
         assert again["rattachees"] == 0 and again["revue_ajoutee"] == 0
         conn.execute("update participation set raw_identifiers = '{\"S01\": {\"rnsr\": \"201622200R\"}}' "

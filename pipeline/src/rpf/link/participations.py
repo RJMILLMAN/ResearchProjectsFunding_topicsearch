@@ -7,10 +7,12 @@ Règles (docs/perimetres.md, section « Rattachement des participations ») :
    rattachement (D-21) ; la participation va en revue, motif organisme_national_sans_laboratoire.
 3. Deux organisations différentes au même niveau d'identifiant : pas de rattachement ; revue,
    motif identifiants_contradictoires.
-4. Nom seul : jamais de rattachement. Un nom identique, une fois normalisé, au nom officiel d'une institution du
-   référentiel est proposé en revue (motif nom_identique_etablissement_du_site, ou D-21 pour un organisme national).
-5. Un rattachement manuel (resolution_method = 'manuel') n'est jamais modifié. Un rattachement automatique qui ne
-   tient plus est retiré.
+4. Nom seul (D-26, décidée le 15/12/2026) : table d'alias config/referentiels/alias_noms.csv (méthode CRISalid,
+   rpf.link.aliases). Alias d'un établissement du site : rattachement automatique, méthode alias_auto, confiance 0,9
+   (à valider en V2). Alias d'un organisme national : pas de rattachement, revue D-21 (motif
+   organisme_national_centre_du_site pour un centre du site). Les autres noms restent sans rattachement ni revue.
+5. Un rattachement manuel (resolution_method = 'manuel') n'est jamais modifié. Un rattachement automatique (par
+   identifiant ou par alias) qui ne tient plus est retiré.
 La file de revue est idempotente : une proposition déjà faite, quel que soit son statut, ne revient pas ; une
 proposition ouverte dont la participation est désormais rattachée, ou a disparu, est close (resolu).
 """
@@ -19,7 +21,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from rpf.config import CONFIG_DIR
-from rpf.load import norm_text
+from rpf.link.aliases import load_aliases
 
 # Ordre de docs/perimetres.md (« Chaîne de rattachement ») : RNSR > SIREN > PIC > ROR > Paysage
 METHODS = (("rnsr", "rnsr_exact", 1), ("siren", "siren_exact", 2), ("pic", "pic_exact", 3), ("ror", "ror_exact", 4),
@@ -81,36 +83,40 @@ REASONS = {
     "organisme_national_sans_laboratoire": "Organisme national sans laboratoire identifié : non compté dans le "
                                            "périmètre (D-21)",
     "identifiants_contradictoires": "Identifiants de même niveau désignant des organisations différentes",
-    "nom_identique_etablissement_du_site": "Nom identique à celui d'un établissement du site, sans identifiant : "
-                                           "à confirmer",
+    "organisme_national_centre_du_site": "Centre d'un organisme national sur le site, sans laboratoire identifié : "
+                                         "non compté dans le périmètre (D-21, D-26)",
 }
 
 
 def link(conn) -> dict:
     """Rattache les participations et alimente la file de revue ; une transaction ; renvoie les statistiques."""
     national = national_org_ids()
-    names = conn.execute("select org_id, name from organization where kind <> 'structure_recherche'").fetchall()
-    grouped: dict[str, list[str]] = {}
-    for org_id, name in names:
-        grouped.setdefault(norm_text(name), []).append(org_id)
-    # Nom partagé par plusieurs organisations (Université Paris-Saclay : EPE et ComUE) : candidats joints par « | »
-    by_name = {n: " | ".join(sorted(ids)) for n, ids in grouped.items()}
+    alias = load_aliases()
     stats: dict = {}
     with conn.transaction():
         conn.execute(_ids_sql())
         conn.execute(_candidates_sql())
         conn.execute(BEST_SQL)
         # Rattachements automatiques retenus : une seule organisation, hors organisme national
-        conn.execute("create temp table tmp_link on commit drop as select participation_id, org_id, method "
-                     "from tmp_best where n_orgs = 1 and not (org_id = any(%s))", (national,))
+        conn.execute("create temp table tmp_link on commit drop as select participation_id, org_id, method, "
+                     "1.0::numeric as confidence from tmp_best where n_orgs = 1 and not (org_id = any(%s))",
+                     (national,))
+        conn.execute("create temp table tmp_alias on commit drop as select * from "
+                     "unnest(%s::text[], %s::text[], %s::text[]) as a(alias, org_id, nature)",
+                     ([a["alias"] for a in alias], [a["org_id"] for a in alias], [a["nature"] for a in alias]))
+        conn.execute(
+            "insert into tmp_link select pa.participation_id, a.org_id, 'alias_auto', 0.9 from participation pa "
+            "join tmp_alias a on a.alias = split_part(substr(pa.participant_key, 5), '|', 1) "
+            "where pa.participant_key like 'nom:%%' and a.nature = 'etablissement_du_site'")
         stats["rattachees"] = conn.execute(
             "update participation pa set org_id = l.org_id, resolution_method = l.method, "
-            "resolution_confidence = 1 from tmp_link l where pa.participation_id = l.participation_id "
+            "resolution_confidence = l.confidence from tmp_link l where pa.participation_id = l.participation_id "
             "and coalesce(pa.resolution_method, '') <> 'manuel' and (pa.org_id is distinct from l.org_id "
             "or pa.resolution_method is distinct from l.method)").rowcount
         stats["rattachements_retires"] = conn.execute(
             "update participation pa set org_id = null, resolution_method = null, resolution_confidence = null "
-            "where pa.resolution_method like '%%_exact' and not exists (select 1 from tmp_link l "
+            "where (pa.resolution_method like '%%_exact' or pa.resolution_method = 'alias_auto') "
+            "and not exists (select 1 from tmp_link l "
             "where l.participation_id = pa.participation_id)").rowcount
         conn.execute("create temp table tmp_review (participation_id bigint, motif text, org_id text, reason text) "
                      "on commit drop")
@@ -119,17 +125,13 @@ def link(conn) -> dict:
                      (REASONS["organisme_national_sans_laboratoire"], national))
         conn.execute("insert into tmp_review select participation_id, 'identifiants_contradictoires', null, %s "
                      "from tmp_best where n_orgs > 1", (REASONS["identifiants_contradictoires"],))
-        keys = list(by_name)
         conn.execute(
-            "insert into tmp_review select pa.participation_id, "
-            "case when m.org_id = any(%s) then 'organisme_national_sans_laboratoire' "
-            "else 'nom_identique_etablissement_du_site' end, m.org_id, "
-            "case when m.org_id = any(%s) then %s else %s end "  # un candidat multiple n'est jamais national
-            "from participation pa join unnest(%s::text[], %s::text[]) as m(n, org_id) "
-            "on split_part(substr(pa.participant_key, 5), '|', 1) = m.n "
-            "where pa.participant_key like 'nom:%%' and pa.org_id is null",
-            (national, national, REASONS["organisme_national_sans_laboratoire"],
-             REASONS["nom_identique_etablissement_du_site"], keys, [by_name[k] for k in keys]))
+            "insert into tmp_review select pa.participation_id, case when a.nature = 'organisme_national' "
+            "then 'organisme_national_sans_laboratoire' else 'organisme_national_centre_du_site' end, a.org_id, "
+            "case when a.nature = 'organisme_national' then %s else %s end from participation pa "
+            "join tmp_alias a on a.alias = split_part(substr(pa.participant_key, 5), '|', 1) "
+            "where pa.participant_key like 'nom:%%' and pa.org_id is null and a.nature <> 'etablissement_du_site'",
+            (REASONS["organisme_national_sans_laboratoire"], REASONS["organisme_national_centre_du_site"]))
         stats["revue_ajoutee"] = conn.execute(REVIEW_INSERT).rowcount
         stats["revue_close"] = conn.execute(CLOSE_REVIEWS).rowcount
         rows = conn.execute("select motif, count(*) from tmp_review group by 1").fetchall()

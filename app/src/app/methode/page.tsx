@@ -8,7 +8,7 @@ export default function Methode() {
       <h1>Méthode</h1>
       <p className="lead">
         Les choix qui déterminent ce que le tableau de bord compte, et leurs effets mesurés. Les chiffres datent du
-        15/12/2026 et portent sur les fichiers collectés, avant leur chargement en base.
+        15/12/2026 (base chargée avec les sources du lot 1).
       </p>
 
       <h2>Périmètre</h2>
@@ -19,54 +19,68 @@ export default function Methode() {
         l&apos;université dès sa réception.
       </p>
 
-      <h2>Rattachement aux laboratoires</h2>
+      <h2>Rattachement aux laboratoires et aux établissements</h2>
       <p>
-        Un projet est rattaché à un laboratoire par un identifiant publié par la source (RNSR, Paysage, SIREN, ROR,
-        PIC). Aucun rattachement n&apos;est deviné à partir d&apos;un nom&nbsp;: un cas incertain est placé en revue et
-        compté à part.
+        Un projet compte dans le périmètre si l&apos;un de ses participants est rattaché à un laboratoire ou à un
+        établissement du périmètre. Le rattachement se fait d&apos;abord par un identifiant publié par la source (RNSR,
+        SIREN, PIC, ROR, Paysage).
       </p>
-
-      <h3>Organismes nationaux dans les projets européens</h3>
       <p>
-        Quand seul le CNRS, le CEA, l&apos;Inserm, INRAE, Inria, l&apos;ONERA ou l&apos;IHES apparaît, sans
-        laboratoire, rien n&apos;indique que le projet concerne Paris-Saclay&nbsp;: il n&apos;est pas compté dans le
-        périmètre, il est placé en revue et affiché à part.
+        Quand la source ne donne qu&apos;un nom, une table d&apos;alias le relie à l&apos;établissement, selon la
+        méthode du consortium CRISalid&nbsp;: noms et variantes du registre ROR, noms officiels, variantes relevées
+        dans les données. Pour un établissement qui a changé de nom, l&apos;appellation la plus récente est retenue
+        (Université Paris XI&nbsp;: Université Paris-Sud, puis{" "}
+        <span className="nowrap">Université Paris-Saclay</span>). Ces rattachements par le nom sont automatiques dans
+        cette version et seront validés à la main dans la suivante.
       </p>
       <div className="table-wrap">
         <table>
+          <caption className="sr-only">Indicateurs du rattachement, 15/12/2026</caption>
           <thead>
             <tr>
-              <th scope="col">Programme</th>
+              <th scope="col">Indicateur</th>
               <th scope="col" className="num">
-                Site ou laboratoire identifié
-              </th>
-              <th scope="col" className="num">
-                Organisme national seul
-              </th>
-              <th scope="col" className="num">
-                Dont laboratoire retrouvé par scanR
+                Valeur
               </th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td>Horizon Europe</td>
-              <td className="num">337</td>
-              <td className="num">2 167</td>
-              <td className="num">64</td>
+              <td>Projets dans le périmètre</td>
+              <td className="num">4 542</td>
             </tr>
             <tr>
-              <td>Horizon 2020</td>
-              <td className="num">175</td>
-              <td className="num">3 127</td>
-              <td className="num">0</td>
+              <td>dont ANR / Union européenne / DIM Île-de-France / INCa / ANSES</td>
+              <td className="num">3 807 / 576 / 145 / 11 / 3</td>
+            </tr>
+            <tr>
+              <td>Projets qui ne tiennent au périmètre que par un rattachement par le nom (à valider)</td>
+              <td className="num">177 (3,9 %)</td>
+            </tr>
+            <tr>
+              <td>Projets qui ne tiennent qu&apos;à l&apos;UVSQ ou à l&apos;Université d&apos;Évry, sans laboratoire</td>
+              <td className="num">110</td>
+            </tr>
+            <tr>
+              <td>Participations d&apos;organismes nationaux sans laboratoire, non comptées</td>
+              <td className="num">8 819</td>
+            </tr>
+            <tr>
+              <td>Participations de centres d&apos;organismes nationaux du site, sans laboratoire, non comptées</td>
+              <td className="num">889</td>
             </tr>
           </tbody>
         </table>
       </div>
-      <p className="muted small">
-        Nombre de projets. Un organisme national participe à des projets dans toute la France&nbsp;: les compter
-        tous gonflerait fortement le périmètre.
+
+      <h3>Organismes nationaux</h3>
+      <p>
+        Quand seul le CNRS, le CEA, l&apos;Inserm, INRAE, Inria, l&apos;ONERA ou l&apos;IHES apparaît, sans
+        laboratoire, rien n&apos;indique que le projet concerne Paris-Saclay&nbsp;: il n&apos;est pas compté dans le
+        périmètre, il est placé en revue et affiché à part. C&apos;est vrai aussi d&apos;un centre du site (CEA
+        Saclay, délégation CNRS Île-de-France Sud, INRAE Versailles-Saclay, Inria Saclay), compté à part. Les
+        universités membres associées (UVSQ, Université d&apos;Évry) sans laboratoire comptent au niveau du grand
+        établissement, dans une catégorie distincte.
       </p>
 
       <h2>Sources et compléments</h2>

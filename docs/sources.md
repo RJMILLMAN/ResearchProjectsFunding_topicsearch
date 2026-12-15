@@ -68,6 +68,7 @@
 | [S59](#s59) | ANR : jeux France 2030 complémentaires (projets IA, indicateurs de cofinancement) | Lot 3 | 3 | Documenté (relevé du porteur), non testé | <https://dataanr.opendatasoft.com> |
 | [S60](#s60) | ANR : appel à projets générique (AAPG), projets, partenaires et tutelles sur data.anr.fr (complément de S09) | Lot 1 (MVP) | 1 | Testé le 15/12/2026 (exports complets, jointure avec S09 : 15 651 projets sur 15 652, 38 807 partenaires sur 38 816) | <https://data.anr.fr/pages/aapg/> |
 | [S61](#s61) | ANR : lexique des actions France 2030 (codes et libellés des actions) | Hors périmètre (parking lot) | 2 | Testé le 15/12/2026 (export complet) | <https://data.anr.fr/pages/fr-30-liste-actions/> |
+| [S62](#s62) | CRISalid : registre des organisations (crisalid-org-registry), méthode d'alias | Hors périmètre (parking lot) | 3 | Consulté le 15/12/2026 : méthode reprise (noms et alias ROR, noms courts UAI) ; aucune table d'alias publiée pour les noms des sources de financement | <https://github.com/CRISalid-esr/crisalid-org-registry> |
 
 ## Lot 1 (MVP)
 
@@ -1252,4 +1253,22 @@
 - Liens :
   - <https://data.anr.fr/pages/fr-30-liste-actions/>
   - <https://data.anr.fr/api/explore/v2.1/catalog/datasets/ods_france2030-actions/exports/csv?delimiter=%3B>
+
+### S62
+
+**CRISalid : registre des organisations (crisalid-org-registry), méthode d'alias** (Consortium CRISalid (établissements de l'ESR)) : F. Référentiels pour le rattachement aux laboratoires
+
+- Financeurs couverts : Aucun (méthode)
+- Granularité : Organisation (registre ROR et UAI fusionné, champ aliases)
+- Clé de rattachement labo : Aucune ; référence de méthode pour la table d'alias (D-26)
+- Couverture :  ; volume constaté : 
+- Formats : Code source (Python, SQL) ; licence : Voir le dépôt
+- Endpoint : `Dépôt de code`
+- Accès MCP : Aucun MCP
+- data.gouv.fr : n/a ; autre portail : GitHub (organisation CRISalid-esr)
+- Statut : Consulté le 15/12/2026 : méthode reprise (noms et alias ROR, noms courts UAI) ; aucune table d'alias publiée pour les noms des sources de financement ; priorité 3
+- Remarques : Signalé par le porteur le 15/12/2026 (D-26). Seule la méthode est reprise dans pipeline/src/rpf/link/aliases.py ; aucune donnée n'est copiée.
+- Liens :
+  - <https://github.com/CRISalid-esr/crisalid-org-registry>
+  - <https://github.com/orgs/CRISalid-esr/repositories?type=all>
 

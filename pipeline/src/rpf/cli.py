@@ -171,6 +171,14 @@ def _latest(path: Path) -> Path:
     return dirs[-1]
 
 
+def cmd_referentiel_alias(args: argparse.Namespace) -> None:
+    """Table d'alias des noms sans identifiant (D-26) : ROR, noms officiels et variantes fréquentes."""
+    from rpf.link import aliases
+
+    stats = aliases.main_build(Path(args.ror) if args.ror else None)
+    print(f"{stats['alias']} alias écrits dans {aliases.OUT} ; ambigus écartés : {stats['ecartes_ambigus']}")
+
+
 def cmd_load(args: argparse.Namespace) -> None:
     """Charge le staging d'une source en base (M2.4), en une transaction."""
     import json
@@ -259,6 +267,9 @@ def main() -> None:
     rd.add_argument("--pcri-h2020", help="PCRI H2020 (S29, parquet) : ajoute les parties de programme Horizon 2020")
     rd.add_argument("--sortie", default="data/staging/dispositifs.sql")
     rd.set_defaults(func=cmd_referentiel_dispositifs)
+    ra = rsub.add_parser("alias", help="(D-26) table d'alias des noms sans identifiant")
+    ra.add_argument("--ror", help="fiches ROR déjà téléchargées (JSON) ; sinon lecture de l'API ROR")
+    ra.set_defaults(func=cmd_referentiel_alias)
     g = sub.add_parser("ingest", help="(M2) télécharger une source et la normaliser vers le staging")
     g.add_argument("--source", required=True)
     g.add_argument("--raw-dir", default="data/raw", help="dossier des fichiers bruts (non versionné)")

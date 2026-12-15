@@ -43,6 +43,9 @@ echelles:
       - code: GE-ETAB-COMPOSANTES
         libelle: "Établissements-composantes"
         regle: "Structures dont une tutelle est un établissement-composante (voir échelle ETAB)."
+      - code: GE-UNIVERSITES-ASSOCIEES
+        libelle: "Universités membres associées (participations sans laboratoire)"
+        regle: "Participations de l'UVSQ ou de l'Université d'Évry résolues vers l'université elle-même, sans laboratoire identifié ; visibles à part des laboratoires. Ajout du 15/12/2026 (décision du porteur, D-25)."
 
   - code: PE
     libelle: "Périmètre composante PE (établissement principal)"

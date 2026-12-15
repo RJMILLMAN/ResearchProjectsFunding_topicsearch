@@ -114,20 +114,49 @@ Le porteur considère les périmètres chargés comme validés en l'état (D-14,
 
 ## Rattachement des participations (M2.6)
 
-Mise en œuvre : [`pipeline/src/rpf/link/participations.py`](../pipeline/src/rpf/link/participations.py), `rpf link`, lancé par l'ingestion après le chargement ; idempotent.
+Mise en œuvre : [`pipeline/src/rpf/link/participations.py`](../pipeline/src/rpf/link/participations.py), `rpf link`, lancé par l'ingestion après le chargement ; idempotent. Décisions : D-21, D-25, D-26 ([journal 0034](journal/0034_2026-12-15_d-25-et-d-26-appliquees-aliasing-methode-crisalid.md)).
 
-| Cas | Traitement | `resolution_method` |
+### Règles, dans l'ordre
+
+| Cas | Traitement | `resolution_method` (confiance) |
 |---|---|---|
-| Identifiant exact d'une organisation du référentiel, lu dans les identifiants publiés par une des sources de la participation, dans l'ordre RNSR > SIREN > PIC > ROR > Paysage | Rattachement (confiance 1) | `rnsr_exact`, `siren_exact`, `pic_exact`, `ror_exact`, `paysage_exact` |
-| Organisme national (CNRS, CEA, Inserm, INRAE, Inria, ONERA, IHES) reconnu sans laboratoire (D-21, appliquée à tous les financeurs) | Pas de rattachement ; revue, motif `organisme_national_sans_laboratoire` | |
+| Identifiant exact d'une organisation du référentiel, lu dans les identifiants publiés par une des sources de la participation, dans l'ordre RNSR > SIREN > PIC > ROR > Paysage | Rattachement | `rnsr_exact`, `siren_exact`, `pic_exact`, `ror_exact`, `paysage_exact` (1) |
+| Organisme national (CNRS, CEA, Inserm, INRAE, Inria, ONERA, IHES) reconnu sans laboratoire, par identifiant ou par alias (D-21, tous financeurs) | Pas de rattachement ; revue, motif `organisme_national_sans_laboratoire` | |
+| Centre d'un organisme national sur le site (« CEA Saclay », « CNRS DR Île-de-France Sud », « INRAE Versailles-Saclay », « Inria Saclay »…), reconnu par alias (D-26) | Pas de rattachement ; revue, motif `organisme_national_centre_du_site`, compté à part | |
 | Deux organisations différentes au même niveau d'identifiant | Pas de rattachement ; revue, motif `identifiants_contradictoires` | |
-| Nom seul, identique une fois normalisé au nom officiel d'une institution du référentiel | Pas de rattachement ; revue, motif `nom_identique_etablissement_du_site` (ou D-21 pour un organisme national) ; un nom partagé (Université Paris-Saclay : EPE et ComUE) donne les deux candidats | |
-| Autre nom seul | Rien (hors périmètre, aucune proposition) | |
+| Nom seul, présent dans la table d'alias comme établissement du site (D-26) | Rattachement automatique **à valider en V2** | `alias_auto` (0,9) |
+| Autre nom seul | Rien : hors périmètre, aucune proposition | |
 | Rattachement manuel | Jamais modifié | `manuel` |
 
-Un rattachement automatique qui ne tient plus est retiré ; une proposition ouverte dont la participation est rattachée ou a disparu est close (`resolu`). Une proposition déjà faite, quel que soit son statut, n'est pas refaite.
+Un rattachement automatique (identifiant ou alias) qui ne tient plus est retiré ; une proposition ouverte dont la participation est rattachée ou a disparu est close (`resolu`) ; une proposition déjà faite n'est pas refaite.
 
-Mesures en production (15/12/2026, après le premier chargement) : 5 717 participations rattachées (4 512 par RNSR, 123 par SIREN, 1 082 par Paysage), **4 266 projets dans le périmètre** (ANR 3 577, Union européenne 534, DIM Île-de-France 145, INCa 8, ANSES 2) ; en revue : 8 539 participations d'organismes nationaux sans laboratoire, 467 noms identiques à un établissement du site. Questions ouvertes : D-25 (établissements rattachés mais hors périmètre : UVSQ, Université d'Évry, ComUE) et D-26 (noms sans identifiant).
+### Établissements sans laboratoire (D-25)
+
+Une participation résolue vers un établissement, sans laboratoire, se rattache au nœud institutionnel : PE-SIGNATURE-GENERIQUE pour l'Université Paris-Saclay et pour l'ex-ComUE (prédécesseur), PE-SIGNATURE-PARIS-SUD pour l'Université Paris-Sud, ETAB-* pour les établissements-composantes, et **GE-UNIVERSITES-ASSOCIEES** (nœud ajouté le 15/12/2026) pour l'UVSQ et l'Université d'Évry, visibles à part des laboratoires.
+
+### Table d'alias (D-26)
+
+[`config/referentiels/alias_noms.csv`](../config/referentiels/alias_noms.csv), construite par `rpf referentiel alias` ([`aliases.py`](../pipeline/src/rpf/link/aliases.py)) :
+
+- **Méthode CRISalid.** Le consortium CRISalid ne publie pas de table d'alias pour ces noms, mais sa méthode est explicite : son registre d'organisations fusionne ROR et UAI et garde les variantes dans un champ `aliases` ([S62](sources.md#s62), [crisalid-org-registry](https://github.com/CRISalid-esr/crisalid-org-registry)). La table reprend cette méthode : noms du registre ROR ([S50](sources.md#s50) : nom d'affichage, libellés, alias, acronymes, lus le 15/12/2026), noms officiels et sigles du référentiel, et variantes fréquentes relevées dans le lot 1 ([`alias_noms_frequents.yaml`](../config/referentiels/alias_noms_frequents.yaml), 40 variantes, 5 noms écartés avec leur raison, par exemple « Établissement public de Paris-Saclay », l'aménageur, qui n'est pas l'université).
+- **Normalisation** identique à la clé de participant (minuscules, sans accents ni ponctuation) ; alias de moins de 3 caractères écartés (« CS ») ; un alias qui désigne deux institutions est écarté, sauf si les variantes fréquentes tranchent.
+- **Dernière appellation en date** (consigne du porteur) : un nom partagé va à l'entité la plus récente (« Université Paris-Saclay » : l'EPE, pas la ComUE) ; un ancien nom va à l'entité qui l'a porté (« Université Paris XI » : l'Université Paris-Sud, « ENS Cachan » : l'ENS Paris-Saclay, « Supélec » : CentraleSupélec) ; la colonne `appellation_retenue` donne le nom de l'entité active la plus récente (Université Paris-Sud → Université Paris-Saclay), pour l'affichage.
+- **Statut** : `auto_v1_a_valider_v2`. Les alias sont appliqués sans validation humaine en V1 ; la validation est prévue en V2 (décision du porteur).
+
+90 alias au 15/12/2026 : 43 d'établissements du site, 47 d'organismes nationaux (dont 20 centres du site).
+
+### Chiffres à restituer (tableau de bord, page Méthode, diapositive de méthode du PPT)
+
+Production, 15/12/2026, après le second chargement du lot 1 :
+
+| Indicateur | Valeur |
+|---|---|
+| Projets dans le périmètre UPSACLAY | **4 542** (ANR 3 807, Union européenne 576, DIM Île-de-France 145, INCa 11, ANSES 3) |
+| Participations rattachées | 6 582 : RNSR 4 512, Paysage 1 082, SIREN 123, alias 865 |
+| **Projets qui ne tiennent au périmètre que par un alias (à valider en V2)** | **177 (3,9 %)** ; 597 projets (13,1 %) ont au moins une participation rattachée par alias |
+| Projets qui ne tiennent au périmètre que par l'UVSQ ou l'Université d'Évry sans laboratoire (D-25) | 110 (191 avec au moins une telle participation) ; ex-ComUE : 23 projets |
+| En revue, organisme national sans laboratoire (D-21) | 8 819 participations, non comptées |
+| En revue, centre d'un organisme national sur le site (D-21, D-26) | 889 participations, non comptées |
 
 ## Identifiants de Paris-Saclay
 

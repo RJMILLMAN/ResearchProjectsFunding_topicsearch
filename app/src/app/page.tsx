@@ -3,7 +3,7 @@ import { financeurs, fmt, nbDispositifs, programmes, sources } from "@/lib/data"
 
 const ETAPES = [
   { etat: "done", libelle: "Fait", titre: "Référentiels", texte: "Périmètre de l'Université Paris-Saclay, financeurs, dispositifs." },
-  { etat: "now", libelle: "En cours", titre: "Collecte des projets", texte: "ANR, Commission européenne et scanR : collecte prête, chargement en base à venir." },
+  { etat: "now", libelle: "En cours", titre: "Collecte des projets", texte: "ANR, Commission européenne et scanR chargés, rattachés aux laboratoires ; rapport de couverture à venir." },
   { etat: "now", libelle: "En cours", titre: "Tableau de bord", texte: "Première version : dispositifs, méthode et sources. Vues par périmètre et par financeur ensuite." },
   { etat: "next", libelle: "Ensuite", titre: "Thématiques et exports", texte: "Recherche plein texte, cas d'usage handicap, exports PNG et PowerPoint." },
 ];
@@ -21,9 +21,10 @@ export default function Accueil() {
         données ouvertes. Premier établissement&nbsp;: l&apos;<span className="nowrap">Université Paris-Saclay</span>.
       </p>
       <p className="notice">
-        <strong>Version de démonstration.</strong> La collecte des projets est prête mais pas encore chargée&nbsp;:
-        aucun projet du périmètre n&apos;est affiché pour l&apos;instant. Les chiffres ci-dessous décrivent les
-        référentiels et les sources.
+        <strong>Version de démonstration.</strong> La base contient 4&nbsp;542 projets financés du périmètre
+        (15/12/2026)&nbsp;; leur affichage arrive avec la connexion de l&apos;application à la base. Les chiffres
+        ci-dessous décrivent les référentiels et les sources, la page <Link href="/methode">Méthode</Link> détaille
+        le rattachement.
       </p>
 
       <div className="cards">

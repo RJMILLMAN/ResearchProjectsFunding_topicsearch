@@ -1,0 +1,91 @@
+alias,code,org_id,nature,origine,appellation_retenue,statut
+agroparistech,AGROPARISTECH,siren:130002850,etablissement_du_site,nom_officiel | ror,AgroParisTech,auto_v1_a_valider_v2
+agroparistech campus agro paris saclay,AGROPARISTECH,siren:130002850,etablissement_du_site,frequence_lot1,AgroParisTech,auto_v1_a_valider_v2
+atomic energy and alternative energies commission,CEA,siren:775685019,organisme_national,ror,Commissariat à l’énergie atomique et aux énergies alternatives,auto_v1_a_valider_v2
+cea,CEA,siren:775685019,organisme_national,nom_officiel | ror,Commissariat à l’énergie atomique et aux énergies alternatives,auto_v1_a_valider_v2
+cea centre d etudes nucleaires saclay,CEA,siren:775685019,centre_organisme_national_du_site,frequence_lot1,Commissariat à l’énergie atomique et aux énergies alternatives,auto_v1_a_valider_v2
+cea et aux energies alternatives,CEA,siren:775685019,organisme_national,frequence_lot1,Commissariat à l’énergie atomique et aux énergies alternatives,auto_v1_a_valider_v2
+cea saclay,CEA,siren:775685019,centre_organisme_national_du_site,frequence_lot1,Commissariat à l’énergie atomique et aux énergies alternatives,auto_v1_a_valider_v2
+centralesupelec,CENTRALESUPELEC,siren:130020761,etablissement_du_site,nom_officiel | ror,CentraleSupélec,auto_v1_a_valider_v2
+centre national de la recherche scientifique,CNRS,siren:180089013,organisme_national,nom_officiel | ror,Centre national de la recherche scientifique,auto_v1_a_valider_v2
+centre national de la recherche scientifique cnrs delegation regionale ile de france secteur sud,CNRS,siren:180089013,centre_organisme_national_du_site,frequence_lot1,Centre national de la recherche scientifique,auto_v1_a_valider_v2
+centre national de la recherche scientifique delegation regionale ile de france secteur sud,CNRS,siren:180089013,centre_organisme_national_du_site,frequence_lot1,Centre national de la recherche scientifique,auto_v1_a_valider_v2
+cnrs,CNRS,siren:180089013,organisme_national,nom_officiel | ror,Centre national de la recherche scientifique,auto_v1_a_valider_v2
+cnrs delegation regionale ile de france secteur sud,CNRS,siren:180089013,centre_organisme_national_du_site,frequence_lot1,Centre national de la recherche scientifique,auto_v1_a_valider_v2
+cnrs dr ile de france sud,CNRS,siren:180089013,centre_organisme_national_du_site,frequence_lot1,Centre national de la recherche scientifique,auto_v1_a_valider_v2
+cnrs idf sud gif,CNRS,siren:180089013,centre_organisme_national_du_site,frequence_lot1,Centre national de la recherche scientifique,auto_v1_a_valider_v2
+commissariat a l energie atomique et aux energies alternatives,CEA,siren:775685019,organisme_national,frequence_lot1 | nom_officiel | ror,Commissariat à l’énergie atomique et aux énergies alternatives,auto_v1_a_valider_v2
+commissariat a l energie atomique et aux energies alternatives centre d etudes nucleaires saclay,CEA,siren:775685019,centre_organisme_national_du_site,frequence_lot1,Commissariat à l’énergie atomique et aux énergies alternatives,auto_v1_a_valider_v2
+comue universite paris saclay,UPSACLAY-COMUE,siren:130020746,etablissement_du_site,frequence_lot1,Université Paris-Saclay,auto_v1_a_valider_v2
+ecole normale superieure de cachan,ENS-PARIS-SACLAY,siren:199406075,etablissement_du_site,frequence_lot1,École normale supérieure Paris-Saclay,auto_v1_a_valider_v2
+ecole normale superieure de paris saclay,ENS-PARIS-SACLAY,siren:199406075,etablissement_du_site,frequence_lot1,École normale supérieure Paris-Saclay,auto_v1_a_valider_v2
+ecole normale superieure paris saclay,ENS-PARIS-SACLAY,siren:199406075,etablissement_du_site,nom_officiel | ror,École normale supérieure Paris-Saclay,auto_v1_a_valider_v2
+ecole superieure d electricite,CENTRALESUPELEC,siren:130020761,etablissement_du_site,frequence_lot1,CentraleSupélec,auto_v1_a_valider_v2
+ecole superieure d electricite supelec,CENTRALESUPELEC,siren:130020761,etablissement_du_site,frequence_lot1,CentraleSupélec,auto_v1_a_valider_v2
+ecole superieure d optique supoptique,IOGS,siren:784616989,etablissement_du_site,ror,Institut d'optique Graduate School,auto_v1_a_valider_v2
+ens cachan,ENS-PARIS-SACLAY,siren:199406075,etablissement_du_site,ror,École normale supérieure Paris-Saclay,auto_v1_a_valider_v2
+ens paris saclay,ENS-PARIS-SACLAY,siren:199406075,etablissement_du_site,nom_officiel,École normale supérieure Paris-Saclay,auto_v1_a_valider_v2
+french institute for research in computer science and automation,INRIA,siren:180089047,organisme_national,ror,Institut national de recherche en sciences et technologies du numérique,auto_v1_a_valider_v2
+french institute of health and medical research,INSERM,siren:180036048,organisme_national,ror,Institut national de la santé et de la recherche médicale,auto_v1_a_valider_v2
+french national centre for scientific research,CNRS,siren:180089013,organisme_national,ror,Centre national de la recherche scientifique,auto_v1_a_valider_v2
+higher school of optics,IOGS,siren:784616989,etablissement_du_site,ror,Institut d'optique Graduate School,auto_v1_a_valider_v2
+ihes,IHES,siren:775688252,organisme_national,nom_officiel | ror,Institut des hautes études scientifiques,auto_v1_a_valider_v2
+inra centre de jouy en josas,INRAE,siren:180070039,centre_organisme_national_du_site,frequence_lot1,"Institut national de recherche pour l'agriculture, l'alimentation et l'environnement",auto_v1_a_valider_v2
+inrae,INRAE,siren:180070039,organisme_national,nom_officiel | ror,"Institut national de recherche pour l'agriculture, l'alimentation et l'environnement",auto_v1_a_valider_v2
+inrae centre ile de france jouy en josas antony,INRAE,siren:180070039,centre_organisme_national_du_site,frequence_lot1,"Institut national de recherche pour l'agriculture, l'alimentation et l'environnement",auto_v1_a_valider_v2
+inrae centre ile de france versailles saclay,INRAE,siren:180070039,centre_organisme_national_du_site,frequence_lot1,"Institut national de recherche pour l'agriculture, l'alimentation et l'environnement",auto_v1_a_valider_v2
+inria,INRIA,siren:180089047,organisme_national,nom_officiel | ror,Institut national de recherche en sciences et technologies du numérique,auto_v1_a_valider_v2
+inria centre saclay ile de france,INRIA,siren:180089047,centre_organisme_national_du_site,frequence_lot1,Institut national de recherche en sciences et technologies du numérique,auto_v1_a_valider_v2
+inria saclay,INRIA,siren:180089047,centre_organisme_national_du_site,frequence_lot1,Institut national de recherche en sciences et technologies du numérique,auto_v1_a_valider_v2
+inria saclay idf,INRIA,siren:180089047,centre_organisme_national_du_site,frequence_lot1,Institut national de recherche en sciences et technologies du numérique,auto_v1_a_valider_v2
+inserm,INSERM,siren:180036048,organisme_national,nom_officiel | ror,Institut national de la santé et de la recherche médicale,auto_v1_a_valider_v2
+institut d optique,IOGS,siren:784616989,etablissement_du_site,frequence_lot1,Institut d'optique Graduate School,auto_v1_a_valider_v2
+institut d optique graduate school,IOGS,siren:784616989,etablissement_du_site,nom_officiel | ror,Institut d'optique Graduate School,auto_v1_a_valider_v2
+institut d optique io,IOGS,siren:784616989,etablissement_du_site,frequence_lot1,Institut d'optique Graduate School,auto_v1_a_valider_v2
+institut d optique theorique et appliquee,IOGS,siren:784616989,etablissement_du_site,ror,Institut d'optique Graduate School,auto_v1_a_valider_v2
+institut de recherche en informatique et en automatique,INRIA,siren:180089047,organisme_national,ror,Institut national de recherche en sciences et technologies du numérique,auto_v1_a_valider_v2
+institut des hautes etudes scientifiques,IHES,siren:775688252,organisme_national,nom_officiel | ror,Institut des hautes études scientifiques,auto_v1_a_valider_v2
+institut des sciences et industries du vivant et de l environnement,AGROPARISTECH,siren:130002850,etablissement_du_site,ror,AgroParisTech,auto_v1_a_valider_v2
+institut national de la recherche agronomique,INRAE,siren:180070039,organisme_national,frequence_lot1,"Institut national de recherche pour l'agriculture, l'alimentation et l'environnement",auto_v1_a_valider_v2
+institut national de la recherche agronomique centre de recherche de jouy en josas,INRAE,siren:180070039,centre_organisme_national_du_site,frequence_lot1,"Institut national de recherche pour l'agriculture, l'alimentation et l'environnement",auto_v1_a_valider_v2
+institut national de la recherche agronomique centre de recherche de versailles grignon,INRAE,siren:180070039,centre_organisme_national_du_site,frequence_lot1,"Institut national de recherche pour l'agriculture, l'alimentation et l'environnement",auto_v1_a_valider_v2
+institut national de la sante et de la recherche medicale,INSERM,siren:180036048,organisme_national,nom_officiel | ror,Institut national de la santé et de la recherche médicale,auto_v1_a_valider_v2
+institut national de la sante et de la recherche medicale delegation paris xi,INSERM,siren:180036048,centre_organisme_national_du_site,frequence_lot1,Institut national de la santé et de la recherche médicale,auto_v1_a_valider_v2
+institut national de la sante et de la recherche medicale delegation regionale paris xi,INSERM,siren:180036048,centre_organisme_national_du_site,frequence_lot1,Institut national de la santé et de la recherche médicale,auto_v1_a_valider_v2
+institut national de recherche en informatique et en automatique,INRIA,siren:180089047,organisme_national,ror,Institut national de recherche en sciences et technologies du numérique,auto_v1_a_valider_v2
+institut national de recherche en informatique et en automatique inria saclay,INRIA,siren:180089047,centre_organisme_national_du_site,frequence_lot1,Institut national de recherche en sciences et technologies du numérique,auto_v1_a_valider_v2
+institut national de recherche en sciences et technologies du numerique,INRIA,siren:180089047,organisme_national,nom_officiel | ror,Institut national de recherche en sciences et technologies du numérique,auto_v1_a_valider_v2
+institut national de recherche pour l agriculture l alimentation et l environnement,INRAE,siren:180070039,organisme_national,nom_officiel | ror,"Institut national de recherche pour l'agriculture, l'alimentation et l'environnement",auto_v1_a_valider_v2
+institut optique graduate school,IOGS,siren:784616989,etablissement_du_site,frequence_lot1,Institut d'optique Graduate School,auto_v1_a_valider_v2
+institute of advanced scientific studies,IHES,siren:775688252,organisme_national,ror,Institut des hautes études scientifiques,auto_v1_a_valider_v2
+iogs,IOGS,siren:784616989,etablissement_du_site,nom_officiel | ror,Institut d'optique Graduate School,auto_v1_a_valider_v2
+national institute for research in digital science and technology,INRIA,siren:180089047,organisme_national,ror,Institut national de recherche en sciences et technologies du numérique,auto_v1_a_valider_v2
+national research institute for agriculture food and environment,INRAE,siren:180070039,organisme_national,ror,"Institut national de recherche pour l'agriculture, l'alimentation et l'environnement",auto_v1_a_valider_v2
+normale sup cachan,ENS-PARIS-SACLAY,siren:199406075,etablissement_du_site,ror,École normale supérieure Paris-Saclay,auto_v1_a_valider_v2
+office national d etudes et de recheches aerospatiales,ONERA,siren:775722879,organisme_national,frequence_lot1,Office national d’études et de recherches aérospatiales,auto_v1_a_valider_v2
+office national d etudes et de recherches aeronautiques,ONERA,siren:775722879,organisme_national,ror,Office national d’études et de recherches aérospatiales,auto_v1_a_valider_v2
+office national d etudes et de recherches aerospatiales,ONERA,siren:775722879,organisme_national,nom_officiel | ror,Office national d’études et de recherches aérospatiales,auto_v1_a_valider_v2
+onera,ONERA,siren:775722879,organisme_national,nom_officiel | ror,Office national d’études et de recherches aérospatiales,auto_v1_a_valider_v2
+onera centre palaiseau,ONERA,siren:775722879,centre_organisme_national_du_site,frequence_lot1,Office national d’études et de recherches aérospatiales,auto_v1_a_valider_v2
+paris 11,UPSUD,siren:199111014,etablissement_du_site,nom_officiel,Université Paris-Saclay,auto_v1_a_valider_v2
+paris institute of technology for life food and environmental sciences,AGROPARISTECH,siren:130002850,etablissement_du_site,ror,AgroParisTech,auto_v1_a_valider_v2
+paris saclayko unibertsitatea,UPSACLAY,siren:130026024,etablissement_du_site,ror,Université Paris-Saclay,auto_v1_a_valider_v2
+supelec,CENTRALESUPELEC,siren:130020761,etablissement_du_site,frequence_lot1,CentraleSupélec,auto_v1_a_valider_v2
+ueps,UEVE,siren:199119751,etablissement_du_site,nom_officiel,Université Évry Paris-Saclay,auto_v1_a_valider_v2
+ueve,UEVE,siren:199119751,etablissement_du_site,ror,Université Évry Paris-Saclay,auto_v1_a_valider_v2
+universitat de paris sud,UPSUD,siren:199111014,etablissement_du_site,ror,Université Paris-Saclay,auto_v1_a_valider_v2
+universitat paris saclay,UPSACLAY,siren:130026024,etablissement_du_site,ror,Université Paris-Saclay,auto_v1_a_valider_v2
+universite d evry val d essonne,UEVE,siren:199119751,etablissement_du_site,frequence_lot1 | ror,Université Évry Paris-Saclay,auto_v1_a_valider_v2
+universite de paris sud xi,UPSUD,siren:199111014,etablissement_du_site,frequence_lot1,Université Paris-Saclay,auto_v1_a_valider_v2
+universite de paris xi paris sud,UPSUD,siren:199111014,etablissement_du_site,frequence_lot1,Université Paris-Saclay,auto_v1_a_valider_v2
+universite de paris xi paris sud orsay,UPSUD,siren:199111014,etablissement_du_site,frequence_lot1,Université Paris-Saclay,auto_v1_a_valider_v2
+universite de versailles saint quentin en yvelines,UVSQ,siren:197819444,etablissement_du_site,nom_officiel | ror,Université de Versailles Saint-Quentin-en-Yvelines,auto_v1_a_valider_v2
+universite evry paris saclay,UEVE,siren:199119751,etablissement_du_site,nom_officiel | ror,Université Évry Paris-Saclay,auto_v1_a_valider_v2
+universite paris saclay,UPSACLAY,siren:130026024,etablissement_du_site,frequence_lot1 | nom_officiel | ror,Université Paris-Saclay,auto_v1_a_valider_v2
+universite paris sud,UPSUD,siren:199111014,etablissement_du_site,frequence_lot1 | nom_officiel | ror,Université Paris-Saclay,auto_v1_a_valider_v2
+university of evry val d essonne,UEVE,siren:199119751,etablissement_du_site,ror,Université Évry Paris-Saclay,auto_v1_a_valider_v2
+university of paris saclay,UPSACLAY,siren:130026024,etablissement_du_site,ror,Université Paris-Saclay,auto_v1_a_valider_v2
+university of paris sud,UPSUD,siren:199111014,etablissement_du_site,ror,Université Paris-Saclay,auto_v1_a_valider_v2
+university of paris xi,UPSUD,siren:199111014,etablissement_du_site,ror,Université Paris-Saclay,auto_v1_a_valider_v2
+uvsq,UVSQ,siren:197819444,etablissement_du_site,nom_officiel | ror,Université de Versailles Saint-Quentin-en-Yvelines,auto_v1_a_valider_v2
+versailles saint quentin en yvelines university,UVSQ,siren:197819444,etablissement_du_site,ror,Université de Versailles Saint-Quentin-en-Yvelines,auto_v1_a_valider_v2

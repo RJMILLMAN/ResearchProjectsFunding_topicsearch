@@ -48,4 +48,5 @@ Pour en créer une : `python scripts/new_journal_entry.py "titre court"` (voir [
 | [0031](journal/0031_2026-12-15_m2-6-rattachement-des-participations-et-file-de-re.md) | 2026-12-15 | M2.6 rattachement des participations et file de revue |
 | [0032](journal/0032_2026-12-15_m2-6-en-production-et-normalisation-des-apostrophe.md) | 2026-12-15 | M2.6 en production et normalisation des apostrophes |
 | [0033](journal/0033_2026-12-15_ingestion-delais-maximaux-contre-les-telechargemen.md) | 2026-12-15 | Ingestion : délais maximaux contre les téléchargements bloqués |
+| [0034](journal/0034_2026-12-15_d-25-et-d-26-appliquees-aliasing-methode-crisalid.md) | 2026-12-15 | D-25 et D-26 appliquées : aliasing méthode CRISalid |
 <!-- nouvelles entrées au-dessus de cette ligne -->

@@ -5,11 +5,10 @@ date_lecture: '2026-12-14'
 regles:
   org_id: siren:<SIREN>
   noeuds: 'Règle 2 de config/perimetres.yaml : une participation résolue vers une institution sans laboratoire se rattache au nœud institutionnel (PE-SIGNATURE-*,
-    ETAB-*) et au nœud GE correspondant ; universités membres associées, organismes et ex-ComUE n''ont pas de nœud institutionnel (une participation sans
-    laboratoire part en revue)'
+    ETAB-*) et au nœud GE correspondant ; ex-ComUE au nœud PE-SIGNATURE-GENERIQUE comme son successeur, universités membres associées au nœud GE-UNIVERSITES-ASSOCIEES
+    (D-25, 15/12/2026) ; un organisme national sans laboratoire part en revue (D-21)'
   relations: 'child -> parent : predecesseur (le child a précédé le parent), membre (université membre associée), composante (établissement-composante)'
-  pic: retenu si deux lectures concordent (OpenAIRE lié au ROR, CORDIS lié au SIREN par la TVA) ; une lecture CORDIS par la TVA est admise et signalée ;
-    sinon vide
+  pic: retenu si deux lectures concordent (OpenAIRE lié au ROR, CORDIS lié au SIREN par la TVA) ; une lecture CORDIS par la TVA est admise et signalée ; sinon vide
 institutions:
 - code: UPSACLAY
   org_id: siren:130026024
@@ -45,7 +44,9 @@ institutions:
   paysage: dV766
   uai: 0912330N
   actif: false
-  noeuds: []
+  noeuds:
+  - PE-SIGNATURE-GENERIQUE
+  - GE-COMPOSANTES-PE
   relations:
   - parent: UPSACLAY
     relation: predecesseur
@@ -89,7 +90,8 @@ institutions:
   paysage: V13Pk
   uai: 0781944P
   actif: true
-  noeuds: []
+  noeuds:
+  - GE-UNIVERSITES-ASSOCIEES
   relations:
   - parent: UPSACLAY
     relation: membre
@@ -110,7 +112,8 @@ institutions:
   paysage: RN4E6
   uai: 0911975C
   actif: true
-  noeuds: []
+  noeuds:
+  - GE-UNIVERSITES-ASSOCIEES
   relations:
   - parent: UPSACLAY
     relation: membre
@@ -247,8 +250,8 @@ institutions:
   provenance:
     siren_paysage: Paysage via scanR (S49), lu le 14/12/2026 ; SIRET non retenu (plusieurs SIRET dans Paysage, siège non désigné)
     ror: Paysage (S49) et registre ROR (S50), statut ROR « active »
-    pic: 'une lecture : CORDIS, PIC enregistré sous la TVA de l''institution (SIREN), 3388 participations ; OpenAIRE ne relie pas ce PIC au ROR ; 7 autres
-      PIC déclarés sous la TVA du CNRS (laboratoires), non retenus pour l''institution'
+    pic: 'une lecture : CORDIS, PIC enregistré sous la TVA de l''institution (SIREN), 3388 participations ; OpenAIRE ne relie pas ce PIC au ROR ; 7 autres PIC déclarés
+      sous la TVA du CNRS (laboratoires), non retenus pour l''institution'
 - code: INRAE
   org_id: siren:180070039
   kind: institution_publique
