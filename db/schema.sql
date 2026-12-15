@@ -281,13 +281,21 @@ group by pa.participation_id;
 create view app_participation_perimetre as
 select distinct op.establishment_code, op.node_code, pn.scale_code,
        pa.participation_id, pa.project_id, pa.org_id, pa.role,
-       coalesce(pa.funded_amount, pa.complement_amount) as funded_amount, pa.resolution_method,
+       coalesce(pa.funded_amount, pa.complement_amount) as funded_amount,
+       -- D-33 : méthode la plus forte du groupe fusionné (migration 0006)
+       coalesce((select m.resolution_method from participation m
+                 where (m.participation_id = pa.participation_id or m.merged_into = pa.participation_id)
+                   and m.resolution_method is not null
+                 order by array_position(array['manuel', 'rnsr_exact', 'rnsr_successeur', 'siren_exact', 'pic_exact',
+                                               'ror_exact', 'paysage_exact', 'alias_auto'], m.resolution_method) nulls last,
+                          m.participation_id
+                 limit 1), pa.resolution_method) as resolution_method,
        (pa.funded_amount is null and pa.complement_amount is not null) as aide_a_defaut
 from participation pa
 join org_perimeter op on op.org_id = pa.org_id
 join perimeter_node pn on pn.establishment_code = op.establishment_code
                       and pn.node_code = op.node_code
-where pa.merged_into is null;  -- D-33, migrations 0004 et 0005
+where pa.merged_into is null;  -- D-33, migrations 0004 à 0006
 
 -- Centres d'organismes nationaux du site, sans laboratoire (D-21, D-26). Comptés à part du périmètre (D-27).
 -- Le motif vient de la table d'alias de l'Université Paris-Saclay, seul établissement chargé avant M9.

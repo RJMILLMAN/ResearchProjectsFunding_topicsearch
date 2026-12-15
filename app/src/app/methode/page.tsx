@@ -54,6 +54,14 @@ export default function Methode() {
               <td className="num">4 115 / 582 / 145 / 11 / 3</td>
             </tr>
             <tr>
+              <td>Participations du périmètre, comptées une fois (815 répétées d&apos;une source à l&apos;autre, fusionnées)</td>
+              <td className="num">6 201</td>
+            </tr>
+            <tr>
+              <td>Aide reçue connue (part des participations) / dont reprise de scanR (projets PIA)</td>
+              <td className="num">92,5 % / 154 M€</td>
+            </tr>
+            <tr>
               <td>Projets qui ne tiennent au périmètre que par un rattachement par le nom (à valider)</td>
               <td className="num">171 (3,5 %)</td>
             </tr>

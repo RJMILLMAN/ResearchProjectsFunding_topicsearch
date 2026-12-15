@@ -149,12 +149,13 @@ Une participation résolue vers un établissement, sans laboratoire, se rattache
 
 ### Chiffres à restituer (tableau de bord, page Méthode, diapositive de méthode du PPT)
 
-Production, 15/12/2026, après le rattachement par succession (D-31). Détail et reproduction : [rapport de couverture du lot 1](rapport-couverture-lot1.md).
+Production, 15/12/2026, après le rattachement par succession (D-31) et la fusion exacte des participations répétées (D-33, migrations 0004 à 0006). Détail et reproduction : [rapport de couverture du lot 1](rapport-couverture-lot1.md).
 
 | Indicateur | Valeur |
 |---|---|
 | Projets dans le périmètre UPSACLAY | **4 856** (ANR 4 115, Union européenne 582, DIM Île-de-France 145, INCa 11, ANSES 3) |
-| Participations rattachées du périmètre | 7 016 : RNSR 4 512, Paysage 1 082, alias 865, succession RNSR 435, SIREN 122 |
+| Participations du périmètre, comptées une fois (D-33) | 6 201 (méthode la plus forte de chaque participation : RNSR 4 450, Paysage 891, succession RNSR 435, alias 303, SIREN 122) ; 815 participations répétées d'une source à l'autre, fusionnées |
+| Aide reçue par le périmètre (D-04, D-33) | connue pour 5 736 participations sur 6 201 (92,5 %) ; 1 290 M€, dont 154 M€ repris de scanR pour 531 participations PIA / France 2030 sans montant publié par l'ANR ; 1 montant supérieur à l'aide totale du projet écarté |
 | **Projets qui ne tiennent au périmètre que par un alias (à valider en V2)** | **171 (3,5 %)** |
 | Projets qui ne tiennent au périmètre que par la succession d'un laboratoire fermé (D-31) | 314 (6,5 %) |
 | Projets qui ne tiennent au périmètre que par l'UVSQ ou l'Université d'Évry sans laboratoire (D-25) | 109 |
@@ -162,7 +163,7 @@ Production, 15/12/2026, après le rattachement par succession (D-31). Détail et
 | En revue, organisme national sans laboratoire (D-21) | 8 816 participations, non comptées |
 | En revue, centre d'un organisme national sur le site (D-21, D-26) | 889 participations, non comptées |
 
-Mesures antérieures (avant D-31, 15/12/2026) : 4 542 projets, 177 par alias seul, 110 par l'UVSQ ou l'Université d'Évry seules ([journal 0034](../journal/0034_2026-12-15_d-25-et-d-26-appliquees-aliasing-methode-crisalid.md)).
+Mesures antérieures : avant D-33, 7 016 participations et 1 631 M€ d'aide reçue, doubles comptes compris ([journal 0046](../journal/0046_2026-12-15_d-33-fusion-exacte-des-participations-repetees-d-3.md)) ; avant D-31, 4 542 projets, 177 par alias seul, 110 par l'UVSQ ou l'Université d'Évry seules ([journal 0034](../journal/0034_2026-12-15_d-25-et-d-26-appliquees-aliasing-methode-crisalid.md)).
 
 ## Identifiants de Paris-Saclay
 

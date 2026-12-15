@@ -29,27 +29,31 @@ Un projet porté par plusieurs sources n'est compté qu'une fois en base (dédou
 | `rnsr_successeur` | 435 |
 | `siren_exact` | 122 |
 
+Fusion exacte (D-33) : 815 participations répètent, d'une source à l'autre, une participation du même projet et de la même organisation rattachée (scanR et le financeur, ou deux fichiers PCRI). Elles restent en base avec leurs sources mais ne sont comptées qu'une fois, avec le rôle et le montant de la source du financeur.
+
+Montant à défaut (D-33 précisée) : 531 participations sans montant publié par le financeur (projets PIA / France 2030 de l'ANR) reprennent celui de scanR, dont 531 du périmètre pour 154 M€ ; 1 montants supérieurs à l'aide totale du projet sont écartés.
+
 ### Périmètre UPSACLAY
 
-- **4 856 projets** distincts, **7 016 participations** du périmètre (D-03 : projets en tête, participations à côté ; 1 413 projets, soit 29,1 %, comptent plusieurs participations du périmètre).
-- Aide reçue publiée pour 5 929 participations du périmètre sur 7 016 (84,5 %, D-04).
+- **4 856 projets** distincts, **6 201 participations** du périmètre (D-03 : projets en tête, participations à côté ; 992 projets, soit 20,4 %, comptent plusieurs participations du périmètre).
+- Aide reçue publiée pour 5 736 participations du périmètre sur 6 201 (92,5 %, D-04).
 - Projets qui ne tiennent au périmètre que par un alias (D-26, à valider en V2) : 171 (3,5 %) ; que par l'UVSQ ou l'Université d'Évry sans laboratoire (D-25) : 109 (2,2 %) ; que par la succession d'un laboratoire fermé (D-31) : 314 (6,5 %).
 - Centres d'organismes nationaux du site, comptés à part (D-27) : 540 projets de plus.
 
 | Financeur | Projets | Participations |
 |---|---:|---:|
-| ANR | 4 115 | 5 757 |
-| EC | 582 | 1 041 |
+| ANR | 4 115 | 5 195 |
+| EC | 582 | 788 |
 | IDF | 145 | 204 |
 | INCA | 11 | 11 |
 | ANSES | 3 | 3 |
 
 | Méthode (périmètre) | Participations | Projets |
 |---|---:|---:|
-| `rnsr_exact` | 4 512 | 3 659 |
-| `paysage_exact` | 1 082 | 769 |
-| `alias_auto` | 865 | 597 |
+| `rnsr_exact` | 4 450 | 3 659 |
+| `paysage_exact` | 891 | 704 |
 | `rnsr_successeur` | 435 | 413 |
+| `alias_auto` | 303 | 260 |
 | `siren_exact` | 122 | 116 |
 
 | En revue (non comptées) | Participations | Projets |
