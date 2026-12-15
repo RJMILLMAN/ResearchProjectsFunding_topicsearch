@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "controle-connexion : vérifie les secrets sans rien écrire ; ingestion : téléchargement, archives, chargement en base ; libelles-s61 : lexique France 2030 (D-29), table affichée dans le journal, sans écriture en base ; successions-rnsr : successions de structures du RNSR (D-31), table affichée dans le journal, sans écriture en base ; rattachement : rejoue rpf link et rpf db refresh sur la base, sans téléchargement"
+        description: "controle-connexion : vérifie les secrets sans rien écrire ; ingestion : téléchargement, archives, chargement en base ; libelles-s61 : lexique France 2030 (D-29), table affichée dans le journal, sans écriture en base ; successions-rnsr : successions de structures du RNSR (D-31), table affichée dans le journal, sans écriture en base ; rattachement : rejoue rpf link et rpf db refresh sur la base, sans téléchargement ; rapport-couverture : rapport M2.7 affiché dans le journal, sans écriture en base"
         type: choice
         options:
           - controle-connexion
@@ -15,6 +15,7 @@ on:
           - libelles-s61
           - successions-rnsr
           - rattachement
+          - rapport-couverture
         default: controle-connexion
       projets_ue:
         description: "Projets européens : france (D-24, défaut) ; tous (base complète, offre Neon payante : docs/chargement-complet.md)"
@@ -63,6 +64,9 @@ jobs:
         run: |
           rpf link
           rpf db refresh
+      - name: Rapport de couverture (M2.7), affiché dans le journal
+        if: ${{ github.event.inputs.action == 'rapport-couverture' }}
+        run: rpf rapport couverture
       - name: Ingestion (téléchargement et staging)
         if: ${{ github.event.inputs.action == 'ingestion' }}
         timeout-minutes: 30

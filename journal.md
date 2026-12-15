@@ -57,4 +57,5 @@ Pour en créer une : `python scripts/new_journal_entry.py "titre court"` (voir [
 | [0040](journal/0040_2026-12-15_libelles-s61-appliques.md) | 2026-12-15 | Libellés S61 appliqués |
 | [0041](journal/0041_2026-12-15_d-31-successions-rnsr-des-structures-fermees.md) | 2026-12-15 | D-31 successions RNSR des structures fermées |
 | [0042](journal/0042_2026-12-15_d-31-table-des-successions-rnsr-versionnee.md) | 2026-12-15 | D-31 table des successions RNSR versionnée |
+| [0043](journal/0043_2026-12-15_m2-7-commande-du-rapport-de-couverture.md) | 2026-12-15 | M2.7 commande du rapport de couverture |
 <!-- nouvelles entrées au-dessus de cette ligne -->

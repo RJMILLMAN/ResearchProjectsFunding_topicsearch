@@ -301,6 +301,23 @@ def cmd_db_refresh(args: argparse.Namespace) -> None:
         raise SystemExit(str(exc)) from None
 
 
+def cmd_rapport_couverture(args: argparse.Namespace) -> None:
+    """(M2.7) Rapport de couverture du lot 1, en Markdown."""
+    from datetime import UTC, datetime
+    from pathlib import Path
+
+    from rpf import db, rapport
+
+    try:
+        with db.connect() as conn:
+            texte = rapport.rendre(rapport.mesurer(conn), datetime.now(UTC).strftime("%d/%m/%Y"))
+    except RuntimeError as exc:
+        raise SystemExit(str(exc)) from None
+    if args.sortie:
+        Path(args.sortie).write_text(texte, encoding="utf-8")
+    print(texte)
+
+
 def cmd_link(args: argparse.Namespace) -> None:
     """Rattachement des participations par identifiant exact et file de revue (M2.6, D-21)."""
     import json
@@ -387,6 +404,11 @@ def main() -> None:
     ar.set_defaults(func=cmd_archive)
     dd = sub.add_parser("dedup", help="(M2.5) doublons probables proposés en file de revue, sans fusion")
     dd.set_defaults(func=cmd_dedup)
+    rp_ = sub.add_parser("rapport", help="(M2.7) rapports")
+    rpsub = rp_.add_subparsers(dest="rapport_cmd", required=True)
+    rc = rpsub.add_parser("couverture", help="rapport de couverture du lot 1 (Markdown)")
+    rc.add_argument("--sortie", help="fichier Markdown à écrire (sinon : sortie standard seulement)")
+    rc.set_defaults(func=cmd_rapport_couverture)
     lk = sub.add_parser("link", help="(M2.6) rattacher les participations par identifiant exact, file de revue")
     lk.set_defaults(func=cmd_link)
     for name in ("coverage",):
