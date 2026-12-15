@@ -38,7 +38,7 @@ export default function Methode() {
             <tr>
               <th scope="col">Programme</th>
               <th scope="col" className="num">
-                Établissement du site ou laboratoire identifié
+                Site ou laboratoire identifié
               </th>
               <th scope="col" className="num">
                 Organisme national seul
