@@ -212,6 +212,20 @@ def cmd_dedup(args: argparse.Namespace) -> None:
         raise SystemExit(str(exc)) from None
 
 
+def cmd_link(args: argparse.Namespace) -> None:
+    """Rattachement des participations par identifiant exact et file de revue (M2.6, D-21)."""
+    import json
+
+    from rpf import db
+    from rpf.link import participations
+
+    try:
+        with db.connect() as conn:
+            print(json.dumps(participations.link(conn), ensure_ascii=False, indent=1, default=str))
+    except RuntimeError as exc:
+        raise SystemExit(str(exc)) from None
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(prog="rpf", description="Projets de recherche financés, Université Paris-Saclay")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -269,7 +283,9 @@ def main() -> None:
     ar.set_defaults(func=cmd_archive)
     dd = sub.add_parser("dedup", help="(M2.5) doublons probables proposés en file de revue, sans fusion")
     dd.set_defaults(func=cmd_dedup)
-    for name in ("link", "coverage"):
+    lk = sub.add_parser("link", help="(M2.6) rattacher les participations par identifiant exact, file de revue")
+    lk.set_defaults(func=cmd_link)
+    for name in ("coverage",):
         q = sub.add_parser(name, help="(M2) non implémenté")
         q.add_argument("--source")
         q.set_defaults(func=cmd_not_ready)

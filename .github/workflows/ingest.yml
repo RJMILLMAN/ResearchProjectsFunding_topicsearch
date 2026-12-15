@@ -80,3 +80,6 @@ jobs:
       - name: Doublons probables proposés en revue (M2.5)
         if: ${{ github.event.inputs.action == 'ingestion' }}
         run: rpf dedup
+      - name: Rattachement des participations et file de revue (M2.6)
+        if: ${{ github.event.inputs.action == 'ingestion' }}
+        run: rpf link

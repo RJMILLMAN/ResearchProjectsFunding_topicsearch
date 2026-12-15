@@ -31,7 +31,8 @@ Jalon actif : **M2**. Ordre proposé, guidé par le cas « handicap » :
    - **M3 en parallèle** (D-23) : itération 1 de l'application en ligne (référentiels, méthode, sources) ; itérations suivantes au fil de M2.4 à M2.7 ;
 4. ✅ **M2.4 chargement en base** et **M2.8 archives** : premier chargement réel le 15/12/2026 (44 648 projets, 296 500 participations, 373 Mo sur 1 Go) ;
 5. ✅ **M2.5 dédoublonnage** (15/12/2026) : clé native, 10 doublons probables en revue, jeu de test figé ; **relancer `lot-1`** pour corriger les DOI CORDIS décalés ;
-6. **M2.6 rattachement** (prochaine tâche), puis M2.7, puis le rapport de couverture (M2.7), avec la couverture du thème handicap (D-17) et les financeurs privés sans source (D-16).
+6. **M2.6 rattachement** (15/12/2026) : `rpf link` en production ; D-25 (UVSQ, Évry, ComUE) et D-26 (noms sans identifiant) proposées ;
+7. M2.7, puis le rapport de couverture (M2.7), avec la couverture du thème handicap (D-17) et les financeurs privés sans source (D-16).
 
 Prérequis à lever avant l'ingestion (décisions du 15/12/2026, [journal 0019](journal/0019_2026-12-15_ingestion-par-github-actions-secrets-et-archives-b.md)) :
 
@@ -106,6 +107,7 @@ rpf referentiel financeurs        # script SQL de la table funder et empreinte a
 rpf referentiel institutions      # script SQL des institutions UPSACLAY et empreinte attendue
 rpf referentiel dispositifs       # script SQL des dispositifs (--construire pour les reconstruire depuis ANR_01, ANR_02, CORDIS)
 rpf ingest --source S01 --structures <csv rnsr>   # scanR (en GitHub Actions : périmètre lu en base)
+rpf link                          # rattachement des participations et file de revue (M2.6)
 rpf dedup                         # doublons probables proposés en revue (M2.5)
 rpf load --source S09              # chargement du staging en base (M2.4) ; rpf archive --sortie <dossier> (M2.8)
 rpf ingest --source S28           # PCRI Horizon Europe (S29 H2020, S30 ERC, S31 MSCA), staging seul

@@ -112,6 +112,23 @@ Le niveau de confiance de chaque identifiant est consigné dans le fichier (cham
 
 Le porteur considère les périmètres chargés comme validés en l'état (D-14, [journal 0012](../journal/0012_2026-12-14_handoff-et-validation-provisoire-des-perimetres.md)). Ils seront réalignés sur le référentiel des structures de l'équipe AppliLabo / CRISalid dès sa réception (tâche M1.6 de [`todo-list.md`](../todo-list.md)), pour que les chiffres de ce projet soient comparables à ceux des autres analyses de l'Université. Écarts déjà relevés avec le recensement bibliométrique « handicap » du 10/12/2026 : référentiel de 484 unités contre 258 ici, unités propres UVSQ / UEVE exclues là-bas et rattachées au GE ici. Ils ne sont pas corrigés avant le réalignement.
 
+## Rattachement des participations (M2.6)
+
+Mise en œuvre : [`pipeline/src/rpf/link/participations.py`](../pipeline/src/rpf/link/participations.py), `rpf link`, lancé par l'ingestion après le chargement ; idempotent.
+
+| Cas | Traitement | `resolution_method` |
+|---|---|---|
+| Identifiant exact d'une organisation du référentiel, lu dans les identifiants publiés par une des sources de la participation, dans l'ordre RNSR > SIREN > PIC > ROR > Paysage | Rattachement (confiance 1) | `rnsr_exact`, `siren_exact`, `pic_exact`, `ror_exact`, `paysage_exact` |
+| Organisme national (CNRS, CEA, Inserm, INRAE, Inria, ONERA, IHES) reconnu sans laboratoire (D-21, appliquée à tous les financeurs) | Pas de rattachement ; revue, motif `organisme_national_sans_laboratoire` | |
+| Deux organisations différentes au même niveau d'identifiant | Pas de rattachement ; revue, motif `identifiants_contradictoires` | |
+| Nom seul, identique une fois normalisé au nom officiel d'une institution du référentiel | Pas de rattachement ; revue, motif `nom_identique_etablissement_du_site` (ou D-21 pour un organisme national) ; un nom partagé (Université Paris-Saclay : EPE et ComUE) donne les deux candidats | |
+| Autre nom seul | Rien (hors périmètre, aucune proposition) | |
+| Rattachement manuel | Jamais modifié | `manuel` |
+
+Un rattachement automatique qui ne tient plus est retiré ; une proposition ouverte dont la participation est rattachée ou a disparu est close (`resolu`). Une proposition déjà faite, quel que soit son statut, n'est pas refaite.
+
+Mesures sur une copie locale du premier chargement (15/12/2026) : 5 717 participations rattachées (4 512 par RNSR, 124 par SIREN, 1 081 par Paysage), **4 266 projets dans le périmètre** (ANR 3 577, Union européenne 534, DIM Île-de-France 145, INCa 8, ANSES 2) ; en revue : 8 352 participations d'organismes nationaux sans laboratoire, 467 noms identiques à un établissement du site. Questions ouvertes : D-25 (établissements rattachés mais hors périmètre : UVSQ, Université d'Évry, ComUE) et D-26 (noms sans identifiant).
+
 ## Identifiants de Paris-Saclay
 
 Voir [`config/identifiants_paris_saclay.yaml`](../config/identifiants_paris_saclay.yaml). Attention : scanR / Paysage connaît deux entités (G2qA7 pour l'établissement actuel, dV766 pour l'ancienne ComUE) ; les deux doivent être interrogées.
