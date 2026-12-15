@@ -64,4 +64,5 @@ Pour en créer une : `python scripts/new_journal_entry.py "titre court"` (voir [
 | [0047](journal/0047_2026-12-15_d-33-precisee-montant-de-scanr-a-defaut-plafonne-e.md) | 2026-12-15 | D-33 précisée : montant de scanR à défaut, plafonné, et source affichée |
 | [0048](journal/0048_2026-12-15_correction-du-rapport-de-couverture-montant-decima.md) | 2026-12-15 | Correction du rapport de couverture (montant Decimal) |
 | [0049](journal/0049_2026-12-15_d-33-methode-la-plus-forte-du-groupe-fusionne-rapp.md) | 2026-12-15 | D-33 : méthode la plus forte du groupe fusionné, rapport de couverture refait |
+| [0050](journal/0050_2026-12-15_incident-du-tableau-de-bord-apres-d-33-statistique.md) | 2026-12-15 | Incident du tableau de bord après D-33 : statistiques du planificateur |
 <!-- nouvelles entrées au-dessus de cette ligne -->

@@ -135,5 +135,8 @@ def appliquer(conn) -> dict:
                      "from unnest(%s::bigint[], %s::numeric[], %s::text[]) as m(id, montant, source) "
                      "where pa.participation_id = m.id",
                      (list(c), [v[0] for v in c.values()], [v[1] for v in c.values()]))
+    # Statistiques du planificateur à jour : sans elles, le filtre merged_into is null est estimé à une ligne et les
+    # requêtes du tableau de bord dépassent le délai du rôle de lecture (incident du 15/12/2026, journal 0050)
+    conn.execute("analyze participation")
     return {"fusions": len(f), "fusions_precedentes": retirees, "montants_a_defaut": len(c),
             "montants_ecartes": len(ecartees), "montants_ecartes_ids": ecartees[:20]}
