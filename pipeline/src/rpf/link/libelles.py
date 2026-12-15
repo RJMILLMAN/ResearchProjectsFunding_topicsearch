@@ -53,9 +53,9 @@ def table_sourcee(seed: list[dict], path: Path = SOURCES) -> list[dict]:
     return out
 
 
-def _colonne(header: list[str], *motifs: str) -> str | None:
+def _colonne(header: list[str], motif: str, sauf: str | None = None) -> str | None:
     for h in header:
-        if all(re.search(m, h, re.I) for m in motifs):
+        if re.search(motif, h, re.I) and not (sauf and re.search(sauf, h, re.I)):
             return h
     return None
 
@@ -66,8 +66,9 @@ def from_s61(text: str, seed: list[dict]) -> tuple[list[dict], dict]:
     Rapprochement exact, à la casse près, avec les codes d'action PIA du référentiel (S10)."""
     rows = list(csv.DictReader(io.StringIO(text.lstrip("﻿")), delimiter=";"))
     header = list(rows[0].keys()) if rows else []
-    col_code = _colonne(header, "code")
-    col_nom = _colonne(header, r"nom|libell|intitul|titre")
+    # Colonnes relevées le 15/12/2026 : cd_action_historique, action_nom, type_d_action, action_nom_long
+    col_code = _colonne(header, r"^cd_|code")
+    col_nom = _colonne(header, r"nom|libell|intitul|titre", sauf=r"long")
     if not col_code or not col_nom:
         raise ValueError(f"S61 : colonnes code et nom introuvables parmi {header}")
     noms = {}
@@ -78,8 +79,10 @@ def from_s61(text: str, seed: list[dict]) -> tuple[list[dict], dict]:
     pia = [r for r in seed if r["parent_id"] == "ANR:PIA"]
     out = [_ligne(r, f"{noms[r['label'].upper()]} ({r['label']})", "s61", "S61")
            for r in pia if r["label"].upper() in noms]
+    col_long = _colonne(header, r"nom.*long|long.*nom")
+    exemples = [(row.get(col_code), row.get(col_nom), row.get(col_long) if col_long else None) for row in rows[:8]]
     stats = {"actions_s61": len(noms), "codes_pia": len(pia), "codes_rapproches": len(out),
-             "colonnes": [col_code, col_nom]}
+             "colonnes": [col_code, col_nom], "exemples (code, nom, nom long)": exemples}
     return out, stats
 
 

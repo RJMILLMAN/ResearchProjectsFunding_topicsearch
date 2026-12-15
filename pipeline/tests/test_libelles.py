@@ -24,8 +24,9 @@ def test_table_sourcee_toutes_sourcees(seed):
 
 def test_s61_colonnes_reconnues_par_leur_nom(seed):
     pia = [r for r in seed if r["parent_id"] == "ANR:PIA"][:2]
-    texte = "﻿Type d'action;Nom de l'action;Code historique\n" + "".join(
-        f"Recherche;Action {r['label']};{r['label'].lower()}\n" for r in pia) + "Recherche;Inconnue;ZZZZ\n"
+    texte = "\ufefftype_d_action;action_nom_long;action_nom;cd_action_historique\n" + "".join(
+        f"Recherche;Long {r['label']};Action {r['label']};{r['label'].lower()}\n" for r in pia
+    ) + "Recherche;X;Inconnue;ZZZZ\n"
     rows, stats = libelles.from_s61(texte, seed)
     assert stats["codes_rapproches"] == 2 and stats["actions_s61"] == 3
     assert rows[0]["libelle"] == f"Action {pia[0]['label']} ({pia[0]['label']})"

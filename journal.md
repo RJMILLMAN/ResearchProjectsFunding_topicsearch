@@ -53,4 +53,5 @@ Pour en créer une : `python scripts/new_journal_entry.py "titre court"` (voir [
 | [0036](journal/0036_2026-12-15_tableau-de-bord-pages-toujours-dynamiques-region-f.md) | 2026-12-15 | Tableau de bord : pages toujours dynamiques, région Francfort |
 | [0037](journal/0037_2026-12-15_tableau-de-bord-connecte-chiffres-verifies.md) | 2026-12-15 | Tableau de bord connecté, chiffres vérifiés |
 | [0038](journal/0038_2026-12-15_d-29-libelles-des-dispositifs-d-30-recherche-index.md) | 2026-12-15 | D-29 libellés des dispositifs, D-30 recherche indexée |
+| [0039](journal/0039_2026-12-15_s61-colonnes-reelles-du-lexique.md) | 2026-12-15 | S61 : colonnes réelles du lexique |
 <!-- nouvelles entrées au-dessus de cette ligne -->
