@@ -111,6 +111,14 @@
    "licence": "Open Database License (ODbL 1.0) ; voir D-20",
    "url": "https://data.anr.fr/pages/fr-30-liste-actions/",
    "role": "Libellés des dispositifs PIA, complément de S10 (D-29)"
+  },
+  {
+   "id": "S63",
+   "nom": "OpenAlex : taxonomie des thèmes (domains, fields, subfields, topics)",
+   "producteur": "OurResearch",
+   "licence": "CC0",
+   "url": "https://docs.openalex.org/api-entities/topics",
+   "role": "Source du lot 1"
   }
  ],
  "dispositifs": [

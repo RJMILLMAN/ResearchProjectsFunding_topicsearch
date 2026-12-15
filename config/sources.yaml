@@ -1450,3 +1450,72 @@ sources:
   urls:
   - https://github.com/CRISalid-esr/crisalid-org-registry
   - https://github.com/orgs/CRISalid-esr/repositories?type=all
+- id: S63
+  bloc: F. Référentiels pour le rattachement aux laboratoires
+  nom: "OpenAlex : taxonomie des thèmes (domains, fields, subfields, topics)"
+  producteur: OurResearch
+  financeurs_couverts: Aucun (référentiel thématique)
+  granularite: "Thème (topic) : identifiant, nom, description, mots-clés, sous-champ, champ, domaine (environ 4 500 thèmes, 252 sous-champs, 26 champs, 4 domaines)"
+  cle_rattachement_labo: "Aucune : référentiel de classement des projets (D-32)"
+  couverture_temporelle: Version courante de la taxonomie
+  volume_constate: Environ 4 500 thèmes
+  formats: JSON (API)
+  endpoint: "GET https://api.openalex.org/topics?per-page=200&cursor=*&select=id,display_name,description,keywords,subfield,field,domain"
+  acces_mcp: "MCP OpenAlex : search_entities (topics), get_entity"
+  datagouv: ''
+  autre_portail: OpenAlex (api.openalex.org)
+  url: https://docs.openalex.org/api-entities/topics
+  licence: CC0
+  statut_verification: "Testé le 16/12/2026 : 4 516 thèmes, JSON avec description, mots-clés et hiérarchie ; la réponse affiche un coût de 0,0001 $ par requête (23 requêtes pour la taxonomie complète, sans clé, dans l'accès gratuit d'OpenAlex : budget nul respecté)"
+  priorite: 2
+  remarques: "Promue au lot 1 par D-32 (15/12/2026) pour la seule taxonomie ; les données de publications et de financements d'OpenAlex (S04) restent au lot 3. Libellés en anglais, tels que publiés."
+  lot: lot-1
+  urls:
+  - https://docs.openalex.org/api-entities/topics
+  - https://api.openalex.org/topics
+- id: S64
+  bloc: F. Référentiels pour le rattachement aux laboratoires
+  nom: "CRISalid : crisalid-taxi, classement par plongements dans la taxonomie OpenAlex (méthode)"
+  producteur: Consortium CRISalid (établissements de l'ESR)
+  financeurs_couverts: Aucun (méthode)
+  granularite: "Méthode : texte de chaque concept (nom, description, mots-clés pour les thèmes, hiérarchie des parents), plongements normalisés, similarité cosinus, seuil (0,53 par défaut avec bge-m3)"
+  cle_rattachement_labo: Aucune ; référence de méthode pour les thèmes des projets (D-32)
+  couverture_temporelle: ''
+  volume_constate: ''
+  formats: Code source (Python)
+  endpoint: Dépôt de code
+  acces_mcp: Aucun MCP
+  datagouv: ''
+  autre_portail: GitHub (organisation CRISalid-esr)
+  url: https://github.com/CRISalid-esr/crisalid-taxi
+  licence: Aucune licence indiquée sur la page du dépôt (vérifié le 16/12/2026)
+  statut_verification: "Documentation consultée le 16/12/2026 (docs/configuration.md, docs/pipeline.md) ; seule la méthode est reprise, aucun code n'est copié"
+  priorite: 3
+  remarques: "Signalé par le porteur le 15/12/2026 (D-32). Adaptation : modèle local multilingual-e5-small (S65) au lieu de bge-m3 servi par une API, seuil recalibré pour ce modèle."
+  lot: hors-perimetre
+  urls:
+  - https://github.com/CRISalid-esr/crisalid-taxi
+  - https://github.com/CRISalid-esr/crisalid-taxi/blob/main/docs/configuration.md
+  - https://github.com/CRISalid-esr/crisalid-taxi/blob/main/docs/pipeline.md
+- id: S65
+  bloc: F. Référentiels pour le rattachement aux laboratoires
+  nom: "Modèle de plongements intfloat/multilingual-e5-small (Hugging Face)"
+  producteur: Microsoft (Wang et al., E5)
+  financeurs_couverts: Aucun (outil)
+  granularite: "Modèle de plongements multilingue (français et anglais), 384 dimensions, exécuté localement dans GitHub Actions"
+  cle_rattachement_labo: Aucune ; outil des thèmes des projets (D-32)
+  couverture_temporelle: ''
+  volume_constate: ''
+  formats: Poids du modèle (safetensors)
+  endpoint: "Téléchargé par sentence-transformers depuis https://huggingface.co/intfloat/multilingual-e5-small"
+  acces_mcp: Aucun MCP
+  datagouv: ''
+  autre_portail: Hugging Face
+  url: https://huggingface.co/intfloat/multilingual-e5-small
+  licence: MIT
+  statut_verification: "Choisi par le porteur le 16/12/2026 (D-32) ; Hugging Face inaccessible depuis la session de l'agent, accessible depuis GitHub Actions"
+  priorite: 2
+  remarques: "Préfixes du modèle : « query: » pour le texte des projets, « passage: » pour le texte des thèmes. Le modèle bge-m3 de CRISalid viendra dans un second temps (D-32)."
+  lot: hors-perimetre
+  urls:
+  - https://huggingface.co/intfloat/multilingual-e5-small

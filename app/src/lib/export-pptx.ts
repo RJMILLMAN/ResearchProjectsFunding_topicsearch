@@ -187,7 +187,7 @@ export async function presentation(r: Rapport): Promise<Buffer> {
         legendFontFace: POLICE,
         legendFontSize: 11,
         legendColor: ENCRE,
-        showPercent: true,
+        showPercent: false, // les parts sont dans le tableau voisin : pas d'étiquettes superposées pour les petits financeurs
         showValue: false,
         dataLabelColor: "FFFFFF",
         dataLabelFontSize: 10,
@@ -223,9 +223,9 @@ export async function presentation(r: Rapport): Promise<Buffer> {
     const anr = agreger(g.themes, "ANR").slice(0, 10);
     const ue = agreger(g.themes, "Commission européenne").slice(0, 10);
     const s = cadre(
-      anr[0] ? `${couper(anr[0].libelle, 60)} en tête des comités de l'ANR` : "Thématiques des financeurs",
-      "Thématiques publiées par les financeurs (D-11), dix premières par financeur",
-      `${r.source}. ${Object.entries(g.notesThemes).map(([k, v]) => `${k} : ${v}`).join(" ")}`,
+      anr[0] ? `Comités de l'ANR : ${anr[0].libelle.split(" · ")[0]} en tête (${projets(anr[0].valeur)})` : "Thématiques des financeurs",
+      anr[0] ? `${couper(anr[0].libelle, 110)} ; dix premières thématiques publiées par financeur (D-11)` : "Thématiques publiées par les financeurs (D-11)",
+      `${r.source}. ${["ANR", "Commission européenne"].filter((k) => g.notesThemes[k]).map((k) => `${k} : ${g.notesThemes[k]}`).join(" ")}`,
     );
     if (ue.length) {
       barres(s, anr, { x: 0.6, y: 1.75, w: 6.0, h: 4.95 }, "ANR : comités d'évaluation", [COULEUR_FINANCEUR.ANR.slice(1)]);

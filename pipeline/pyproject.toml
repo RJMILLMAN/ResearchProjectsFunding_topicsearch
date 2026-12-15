@@ -19,6 +19,8 @@ dependencies = [
 [project.optional-dependencies]
 db = ["psycopg[binary]>=3.1"]
 topics = ["sentence-transformers>=3", "keybert>=0.8", "scikit-learn>=1.4"]
+# D-32 : thèmes des projets dans la taxonomie OpenAlex (modèle local multilingual-e5-small)
+themes = ["sentence-transformers>=3", "httpx>=0.27"]
 dev = ["pytest>=8", "ruff>=0.5"]
 
 [project.scripts]

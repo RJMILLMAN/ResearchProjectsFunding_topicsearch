@@ -1,0 +1,13 @@
+# Thèmes des projets (D-32, décidée le 15/12/2026) : paramètres du classement dans la taxonomie OpenAlex (S63),
+# méthode de crisalid-taxi (S64), modèle local multilingual-e5-small (S65). Lu par pipeline/src/rpf/topics.py.
+#
+# Le seuil de crisalid-taxi (0,53) vaut pour bge-m3. Celui de multilingual-e5-small est calibré sur la distribution
+# des scores (action themes-calibration du workflow d'ingestion) et sur un échantillon relu par le porteur.
+modele: intfloat/multilingual-e5-small
+# Similarité cosinus minimale pour retenir un thème ; null tant que la calibration n'est pas faite
+seuil: null
+# Au plus trois thèmes par projet
+max_themes: 3
+# Thèmes affichés dans l'échantillon de calibration, par projet
+candidats: 5
+echantillon: 40

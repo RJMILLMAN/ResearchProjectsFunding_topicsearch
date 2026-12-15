@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "controle-connexion : vérifie les secrets sans rien écrire ; ingestion : téléchargement, archives, chargement en base ; libelles-s61 : lexique France 2030 (D-29), table affichée dans le journal, sans écriture en base ; successions-rnsr : successions de structures du RNSR (D-31), table affichée dans le journal, sans écriture en base ; rattachement : rejoue rpf link et rpf db refresh sur la base, sans téléchargement ; rapport-couverture : rapport M2.7 affiché dans le journal, sans écriture en base"
+        description: "controle-connexion : vérifie les secrets sans rien écrire ; ingestion : téléchargement, archives, chargement en base ; libelles-s61 : lexique France 2030 (D-29), table affichée dans le journal, sans écriture en base ; successions-rnsr : successions de structures du RNSR (D-31), table affichée dans le journal, sans écriture en base ; rattachement : rejoue rpf link et rpf db refresh sur la base, sans téléchargement ; rapport-couverture : rapport M2.7 affiché dans le journal, sans écriture en base ; themes-calibration : thèmes des projets (D-32) calculés et échantillon affiché, sans écriture en base ; themes : thèmes écrits en base avec le seuil de config/themes.yaml ou du champ seuil"
         type: choice
         options:
           - controle-connexion
@@ -16,6 +16,8 @@ on:
           - successions-rnsr
           - rattachement
           - rapport-couverture
+          - themes-calibration
+          - themes
         default: controle-connexion
       projets_ue:
         description: "Projets européens : france (D-24, défaut) ; tous (base complète, offre Neon payante : docs/chargement-complet.md)"
@@ -24,6 +26,9 @@ on:
           - france
           - tous
         default: france
+      seuil:
+        description: "Thèmes seulement (D-32) : similarité minimale, sinon celle de config/themes.yaml"
+        required: false
       source:
         description: "Ingestion seulement : lot-1 (toutes les sources du lot 1) ou un ID de source (S01, S09, S10, S28 à S31)"
         required: false
@@ -64,6 +69,20 @@ jobs:
         run: |
           rpf link
           rpf db refresh
+      - name: Thèmes des projets (D-32) dans la taxonomie OpenAlex, modèle local multilingual-e5-small
+        if: ${{ github.event.inputs.action == 'themes-calibration' || github.event.inputs.action == 'themes' }}
+        timeout-minutes: 40
+        env:
+          ACTION: ${{ github.event.inputs.action }}
+          SEUIL: ${{ github.event.inputs.seuil }}
+        run: |
+          # Torch en version processeur seul (pas de carte graphique dans GitHub Actions, téléchargement plus léger)
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -e "pipeline[db,themes]"
+          OPTIONS=""
+          if [ -n "$SEUIL" ]; then OPTIONS="--seuil $SEUIL"; fi
+          if [ "$ACTION" = "themes" ]; then OPTIONS="$OPTIONS --ecrire"; fi
+          rpf themes openalex $OPTIONS
       - name: Rapport de couverture (M2.7), affiché dans le journal
         if: ${{ github.event.inputs.action == 'rapport-couverture' }}
         run: rpf rapport couverture

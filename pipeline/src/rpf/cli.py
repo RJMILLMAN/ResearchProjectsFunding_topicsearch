@@ -332,6 +332,47 @@ def cmd_link(args: argparse.Namespace) -> None:
         raise SystemExit(str(exc)) from None
 
 
+def cmd_themes_openalex(args: argparse.Namespace) -> None:
+    """(D-32) Thèmes des projets dans la taxonomie OpenAlex (S63), méthode crisalid-taxi (S64), modèle local (S65)."""
+    import json
+    import os
+
+    from rpf import db, topics
+
+    cfg = topics.parametres()
+    seuil = args.seuil if args.seuil is not None else cfg.get("seuil")
+    if args.ecrire and seuil is None:
+        raise SystemExit("--ecrire demande un seuil calibré (config/themes.yaml ou --seuil)")
+    themes = topics.telecharger_taxonomie(os.environ.get("CONTACT_EMAIL"))
+    print(f"Taxonomie OpenAlex : {len(themes)} thèmes")
+    try:
+        with db.connect() as conn:
+            projets = topics.lire_projets(conn)
+            print(f"Projets à classer : {len(projets)}")
+            res = topics.classer(projets, themes, cfg["modele"], k=cfg.get("candidats", 5))
+            dist = json.dumps(topics.distribution(res), ensure_ascii=False)
+            print("Distribution du meilleur score par projet :", dist)
+            if seuil is not None:
+                for s in sorted({round(seuil - 0.02, 3), seuil, round(seuil + 0.02, 3)}):
+                    n = sum(1 for r in res.values() if r and r[0][1] >= s)
+                    print(f"Seuil {s} : {n} projets classés sur {len(res)}")
+            par_p = {p.project_id: p for p in projets}
+            par_t = {t.topic_id: t for t in themes}
+            ech = topics.echantillon(res, par_p, par_t, cfg.get("echantillon", 40))
+            print("Échantillon à relire (CSV) :")
+            print(ech)
+            if os.environ.get("GITHUB_STEP_SUMMARY"):
+                with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+                    f.write("## Thèmes des projets (D-32)\n\n```\n" + ech + "```\n")
+            if args.ecrire:
+                retenus = {pid: topics.choisir(r, seuil, cfg.get("max_themes", 3)) for pid, r in res.items()}
+                retenus = {k: v for k, v in retenus.items() if v}
+                version = topics.version_modele(cfg["modele"], seuil, cfg.get("max_themes", 3))
+                print(json.dumps(topics.ecrire(conn, themes, retenus, version), ensure_ascii=False))
+    except RuntimeError as exc:
+        raise SystemExit(str(exc)) from None
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(prog="rpf", description="Projets de recherche financés, Université Paris-Saclay")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -409,6 +450,12 @@ def main() -> None:
     rc = rpsub.add_parser("couverture", help="rapport de couverture du lot 1 (Markdown)")
     rc.add_argument("--sortie", help="fichier Markdown à écrire (sinon : sortie standard seulement)")
     rc.set_defaults(func=cmd_rapport_couverture)
+    th = sub.add_parser("themes", help="(D-32) thèmes des projets")
+    thsub = th.add_subparsers(dest="themes_cmd", required=True)
+    tho = thsub.add_parser("openalex", help="classer les projets dans la taxonomie OpenAlex (calibration ou écriture)")
+    tho.add_argument("--seuil", type=float, help="similarité minimale (sinon config/themes.yaml)")
+    tho.add_argument("--ecrire", action="store_true", help="écrire la taxonomie et les thèmes retenus en base")
+    tho.set_defaults(func=cmd_themes_openalex)
     lk = sub.add_parser("link", help="(M2.6) rattacher les participations par identifiant exact, file de revue")
     lk.set_defaults(func=cmd_link)
     for name in ("coverage",):

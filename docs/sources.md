@@ -69,6 +69,9 @@
 | [S60](#s60) | ANR : appel à projets générique (AAPG), projets, partenaires et tutelles sur data.anr.fr (complément de S09) | Lot 1 (MVP) | 1 | Testé le 15/12/2026 (exports complets, jointure avec S09 : 15 651 projets sur 15 652, 38 807 partenaires sur 38 816) | <https://data.anr.fr/pages/aapg/> |
 | [S61](#s61) | ANR : lexique des actions France 2030 (codes et libellés des actions) | Lot 1 (MVP) | 2 | Testé le 15/12/2026 (export complet) | <https://data.anr.fr/pages/fr-30-liste-actions/> |
 | [S62](#s62) | CRISalid : registre des organisations (crisalid-org-registry), méthode d'alias | Hors périmètre (parking lot) | 3 | Consulté le 15/12/2026 : méthode reprise (noms et alias ROR, noms courts UAI) ; aucune table d'alias publiée pour les noms des sources de financement | <https://github.com/CRISalid-esr/crisalid-org-registry> |
+| [S63](#s63) | OpenAlex : taxonomie des thèmes (domains, fields, subfields, topics) | Lot 1 (MVP) | 2 | Testé le 16/12/2026 : 4 516 thèmes, JSON avec description, mots-clés et hiérarchie ; la réponse affiche un coût de 0,0001 $ par requête (23 requêtes pour la taxonomie complète, sans clé, dans l'accès gratuit d'OpenAlex : budget nul respecté) | <https://docs.openalex.org/api-entities/topics> |
+| [S64](#s64) | CRISalid : crisalid-taxi, classement par plongements dans la taxonomie OpenAlex (méthode) | Hors périmètre (parking lot) | 3 | Documentation consultée le 16/12/2026 (docs/configuration.md, docs/pipeline.md) ; seule la méthode est reprise, aucun code n'est copié | <https://github.com/CRISalid-esr/crisalid-taxi> |
+| [S65](#s65) | Modèle de plongements intfloat/multilingual-e5-small (Hugging Face) | Hors périmètre (parking lot) | 2 | Choisi par le porteur le 16/12/2026 (D-32) ; Hugging Face inaccessible depuis la session de l'agent, accessible depuis GitHub Actions | <https://huggingface.co/intfloat/multilingual-e5-small> |
 
 ## Lot 1 (MVP)
 
@@ -357,6 +360,24 @@
 - Liens :
   - <https://data.anr.fr/pages/fr-30-liste-actions/>
   - <https://data.anr.fr/api/explore/v2.1/catalog/datasets/ods_france2030-actions/exports/csv?delimiter=%3B>
+
+### S63
+
+**OpenAlex : taxonomie des thèmes (domains, fields, subfields, topics)** (OurResearch) : F. Référentiels pour le rattachement aux laboratoires
+
+- Financeurs couverts : Aucun (référentiel thématique)
+- Granularité : Thème (topic) : identifiant, nom, description, mots-clés, sous-champ, champ, domaine (environ 4 500 thèmes, 252 sous-champs, 26 champs, 4 domaines)
+- Clé de rattachement labo : Aucune : référentiel de classement des projets (D-32)
+- Couverture : Version courante de la taxonomie ; volume constaté : Environ 4 500 thèmes
+- Formats : JSON (API) ; licence : CC0
+- Endpoint : `GET https://api.openalex.org/topics?per-page=200&cursor=*&select=id,display_name,description,keywords,subfield,field,domain`
+- Accès MCP : MCP OpenAlex : search_entities (topics), get_entity
+- data.gouv.fr : n/a ; autre portail : OpenAlex (api.openalex.org)
+- Statut : Testé le 16/12/2026 : 4 516 thèmes, JSON avec description, mots-clés et hiérarchie ; la réponse affiche un coût de 0,0001 $ par requête (23 requêtes pour la taxonomie complète, sans clé, dans l'accès gratuit d'OpenAlex : budget nul respecté) ; priorité 2
+- Remarques : Promue au lot 1 par D-32 (15/12/2026) pour la seule taxonomie ; les données de publications et de financements d'OpenAlex (S04) restent au lot 3. Libellés en anglais, tels que publiés.
+- Liens :
+  - <https://docs.openalex.org/api-entities/topics>
+  - <https://api.openalex.org/topics>
 
 
 ## Lot 2
@@ -1273,4 +1294,40 @@
 - Liens :
   - <https://github.com/CRISalid-esr/crisalid-org-registry>
   - <https://github.com/orgs/CRISalid-esr/repositories?type=all>
+
+### S64
+
+**CRISalid : crisalid-taxi, classement par plongements dans la taxonomie OpenAlex (méthode)** (Consortium CRISalid (établissements de l'ESR)) : F. Référentiels pour le rattachement aux laboratoires
+
+- Financeurs couverts : Aucun (méthode)
+- Granularité : Méthode : texte de chaque concept (nom, description, mots-clés pour les thèmes, hiérarchie des parents), plongements normalisés, similarité cosinus, seuil (0,53 par défaut avec bge-m3)
+- Clé de rattachement labo : Aucune ; référence de méthode pour les thèmes des projets (D-32)
+- Couverture :  ; volume constaté : 
+- Formats : Code source (Python) ; licence : Aucune licence indiquée sur la page du dépôt (vérifié le 16/12/2026)
+- Endpoint : `Dépôt de code`
+- Accès MCP : Aucun MCP
+- data.gouv.fr : n/a ; autre portail : GitHub (organisation CRISalid-esr)
+- Statut : Documentation consultée le 16/12/2026 (docs/configuration.md, docs/pipeline.md) ; seule la méthode est reprise, aucun code n'est copié ; priorité 3
+- Remarques : Signalé par le porteur le 15/12/2026 (D-32). Adaptation : modèle local multilingual-e5-small (S65) au lieu de bge-m3 servi par une API, seuil recalibré pour ce modèle.
+- Liens :
+  - <https://github.com/CRISalid-esr/crisalid-taxi>
+  - <https://github.com/CRISalid-esr/crisalid-taxi/blob/main/docs/configuration.md>
+  - <https://github.com/CRISalid-esr/crisalid-taxi/blob/main/docs/pipeline.md>
+
+### S65
+
+**Modèle de plongements intfloat/multilingual-e5-small (Hugging Face)** (Microsoft (Wang et al., E5)) : F. Référentiels pour le rattachement aux laboratoires
+
+- Financeurs couverts : Aucun (outil)
+- Granularité : Modèle de plongements multilingue (français et anglais), 384 dimensions, exécuté localement dans GitHub Actions
+- Clé de rattachement labo : Aucune ; outil des thèmes des projets (D-32)
+- Couverture :  ; volume constaté : 
+- Formats : Poids du modèle (safetensors) ; licence : MIT
+- Endpoint : `Téléchargé par sentence-transformers depuis https://huggingface.co/intfloat/multilingual-e5-small`
+- Accès MCP : Aucun MCP
+- data.gouv.fr : n/a ; autre portail : Hugging Face
+- Statut : Choisi par le porteur le 16/12/2026 (D-32) ; Hugging Face inaccessible depuis la session de l'agent, accessible depuis GitHub Actions ; priorité 2
+- Remarques : Préfixes du modèle : « query: » pour le texte des projets, « passage: » pour le texte des thèmes. Le modèle bge-m3 de CRISalid viendra dans un second temps (D-32).
+- Liens :
+  - <https://huggingface.co/intfloat/multilingual-e5-small>
 

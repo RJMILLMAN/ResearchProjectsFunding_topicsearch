@@ -217,19 +217,28 @@ create index participation_source_record_idx on participation_source (source_id,
 -- 5. Enrichissements
 -- ============================================================
 
+-- D-32 : taxonomie des thèmes d'OpenAlex (S63) et thèmes retenus par projet (migration 0007)
 create table topic (
-    topic_id              text primary key,
-    model_version         text not null,
+    topic_id              text primary key,                  -- identifiant court OpenAlex (T12618)
+    model_version         text not null,                     -- version de la taxonomie (openalex-topics-AAAAMMJJ)
     label                 text not null,
-    keywords              text[]
+    keywords              text[],
+    description           text,
+    subfield              text,
+    field                 text,
+    domain                text
 );
 
 create table project_topic (
     project_id            text not null references project on delete cascade,
     topic_id              text not null references topic,
-    score                 real,
+    score                 real,                              -- similarité cosinus (multilingual-e5-small, S65)
+    rang                  smallint,                          -- 1 à 3 par projet
+    model_version         text,                              -- modèle, seuil et nombre maximal de thèmes
     primary key (project_id, topic_id)
 );
+
+create index project_topic_topic_idx on project_topic (topic_id);
 
 -- ============================================================
 -- 6. Exploitation
@@ -398,3 +407,10 @@ create index app_recherche_acronyme_idx on app_recherche using gin (acronyme gin
 -- Droits : grant select on app_recherche to rpf_lecture_vues (migration 0003, le rôle est créé par la migration 0002).
 
 commit;
+
+-- D-32 : thèmes des projets du périmètre (migration 0007 ; droit de lecture pour rpf_lecture_vues dans la migration)
+create view app_theme_projet as
+select pt.project_id, t.topic_id, t.label, t.subfield, t.field, t.domain, pt.score, pt.rang, pt.model_version
+from project_topic pt
+join topic t on t.topic_id = pt.topic_id
+where pt.project_id in (select project_id from app_projet);
