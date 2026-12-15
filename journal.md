@@ -39,4 +39,5 @@ Pour en créer une : `python scripts/new_journal_entry.py "titre court"` (voir [
 | [0022](journal/0022_2026-12-15_d-20-odbl-et-page-d-attente-mise-a-jour.md) | 2026-12-15 | D-20 ODbL et page d'attente mise à jour |
 | [0023](journal/0023_2026-12-15_m2-3-connecteurs-pcri-et-parties-horizon-2020.md) | 2026-12-15 | M2.3 connecteurs PCRI et parties Horizon 2020 |
 | [0024](journal/0024_2026-12-15_d-09-d-21-d-22-complement-cordis-et-adresse-publiq.md) | 2026-12-15 | D-09 D-21 D-22 complément CORDIS et adresse publique |
+| [0025](journal/0025_2026-12-15_m2-1-connecteur-scanr-d-02-et-d-23-m3-en-parallele.md) | 2026-12-15 | M2.1 connecteur scanR, D-02 et D-23 M3 en parallèle |
 <!-- nouvelles entrées au-dessus de cette ligne -->

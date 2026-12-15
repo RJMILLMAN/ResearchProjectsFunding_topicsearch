@@ -7,7 +7,7 @@
 
 | ID | Source | Lot | Priorité | Statut | Lien principal |
 |---|---|---|---|---|---|
-| [S01](#s01) | scanR : index des financements (scanr-projects) | Lot 1 (MVP) | 1 | Testé le 07/12/2026 | <https://scanr.enseignementsup-recherche.gouv.fr> |
+| [S01](#s01) | scanR : index des financements (scanr-projects) | Lot 1 (MVP) | 1 | Testé le 15/12/2026 (connecteur M2.1 : 4 714 projets pour 268 structures du périmètre UPSACLAY, 4 306 retenus après D-05 et correspondance des financeurs) | <https://scanr.enseignementsup-recherche.gouv.fr> |
 | [S02](#s02) | Export des financements exposés dans scanR | Hors périmètre (parking lot) | 2 | Testé le 07/12/2026 | <https://www.data.gouv.fr/datasets/export-des-financements-exposes-dans-scanr> |
 | [S03](#s03) | OpenAIRE Graph : projets | Lot 2 | 1 | Testé le 07/12/2026 | <https://graph.openaire.eu/docs/apis/graph-api/> |
 | [S04](#s04) | OpenAlex : Awards (financements) et Works financés | Lot 3 | 1 | Testé le 07/12/2026 | <https://docs.openalex.org> |
@@ -83,7 +83,7 @@
 - Endpoint : `POST https://scanr.enseignementsup-recherche.gouv.fr/api/scanr-projects/_search (requête Elasticsearch JSON). Autres index : scanr-organizations, scanr-persons, scanr-publications, scanr-patents`
 - Accès MCP : Aucun MCP dédié ; dataservice référencé sur data.gouv (MCP data.gouv : get_dataservice_info)
 - data.gouv.fr : dataservice 672cfc39db38d1541be152f8 ; autre portail : Index ES : scanr-projects (alias, version du 02/11/2026)
-- Statut : Testé le 07/12/2026 ; priorité 1
+- Statut : Testé le 15/12/2026 (connecteur M2.1 : 4 714 projets pour 268 structures du périmètre UPSACLAY, 4 306 retenus après D-05 et correspondance des financeurs) ; priorité 1
 - Remarques : Source pivot pour Paris-Saclay : agrège la plupart des financeurs nationaux et européens et résout déjà les participants vers les structures (RNSR/Paysage). Agrégation par type.keyword testée.
 - Liens :
   - <https://scanr.enseignementsup-recherche.gouv.fr>

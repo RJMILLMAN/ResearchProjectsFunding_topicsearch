@@ -109,6 +109,14 @@ Constats pour la suite :
 - **titres et dates** (D-22, décidée) : la PCRI ne donne ni titre pour Horizon 2020, l'ERC et les MSCA, ni dates ; le complément CORDIS ([S27](sources.md#s27), `project.csv`) les ajoute sans remplacer une valeur de la PCRI : titres pour 35 387 projets Horizon 2020, 14 034 ERC et 20 648 MSCA ; dates pour 23 211 projets Horizon Europe (2 169 projets, surtout 2023-2026, absents de CORDIS au 27/11/2026) ; `rpf ingest --source S28` télécharge l'archive CORDIS nécessaire (`--complement`, `--sans-complement`) ;
 - dans S29, l'Université Paris-Sud n'apparaît pas sous son nom : la PCRI semble la publier sous « Université Paris-Saclay » (86 projets). À contrôler en M2.7 contre CORDIS.
 
+## Staging scanR (M2.1)
+
+Le connecteur [`pipeline/src/rpf/connectors/scanr.py`](../pipeline/src/rpf/connectors/scanr.py) interroge l'index `scanr-projects` sur les structures du périmètre : RNSR des laboratoires, lus en base (la liste source est privée), et identifiants Paysage des établissements du site, sans les organismes nationaux (D-21). Pagination par `search_after`. Le champ `persons` (noms des porteurs) n'est jamais demandé à l'API. `rpf ingest --source S01` (option `--structures <csv>` hors de GitHub Actions).
+
+Mesures du 15/12/2026 (268 structures) : 4 714 projets ; 244 écartés par la période D-05 (ANR avant 2010, Union européenne avant 2014) ; 164 écartés faute de financeur au référentiel (i-LAB, PIA hors ANR, Autres financements européens, i-PHD : parking lot) ; **4 306 retenus** : ANR 3 175, PIA ANR 410, Horizon Europe 387, Horizon 2020 175, DIM Île-de-France 145, INCa 11, ANSES 3. Participants : 29 854, dont 26 640 identifiés par scanR (RNSR ou Paysage). Tous les projets ANR retenus figurent dans ANR_01 (même code) : M2.5 les réunit.
+
+Apport pour D-21 : scanR rattache à un laboratoire du périmètre 204 des 2 307 projets Horizon Europe qui n'avaient qu'un organisme national, et aucun projet Horizon 2020. Les autres participations restent en revue, comptées à part.
+
 ## Correspondance avec les besoins du tableau de bord
 
 | Besoin | Tables / vues |

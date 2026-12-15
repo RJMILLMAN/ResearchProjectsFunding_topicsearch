@@ -20,7 +20,7 @@ sources:
   autre_portail: 'Index ES : scanr-projects (alias, version du 02/11/2026)'
   url: https://scanr.enseignementsup-recherche.gouv.fr
   licence: Licence Ouverte Etalab
-  statut_verification: Testé le 07/12/2026
+  statut_verification: "Testé le 15/12/2026 (connecteur M2.1 : 4 714 projets pour 268 structures du périmètre UPSACLAY, 4 306 retenus après D-05 et correspondance des financeurs)"
   priorite: 1
   remarques: 'Source pivot pour Paris-Saclay : agrège la plupart des financeurs nationaux et européens et résout déjà les participants vers les structures (RNSR/Paysage). Agrégation par type.keyword testée.'
   lot: lot-1

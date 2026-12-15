@@ -103,7 +103,23 @@ CONNECTORS = {
     "S09": "rpf.connectors.anr:Anr01Connector", "S10": "rpf.connectors.anr:Anr02Connector",
     "S28": "rpf.connectors.pcri:HorizonEuropeConnector", "S29": "rpf.connectors.pcri:H2020Connector",
     "S30": "rpf.connectors.pcri:ErcConnector", "S31": "rpf.connectors.pcri:MscaConnector",
+    "S01": "rpf.connectors.scanr:ScanrConnector",
 }
+
+
+def _scanr_structures(args: argparse.Namespace) -> list[str]:
+    """Structures du périmètre pour scanR : établissements du site + RNSR des laboratoires (fichier ou base)."""
+    import csv
+    from pathlib import Path
+
+    from rpf.connectors import scanr
+
+    if args.structures:
+        with Path(args.structures).open(encoding="utf-8") as f:
+            labs = [r["rnsr"] for r in csv.DictReader(f) if r.get("rnsr")]
+    else:
+        labs = scanr.perimeter_lab_ids()
+    return scanr.local_establishment_ids() + labs
 
 
 def cmd_ingest(args: argparse.Namespace) -> None:
@@ -116,7 +132,11 @@ def cmd_ingest(args: argparse.Namespace) -> None:
     if args.source not in CONNECTORS:
         raise SystemExit(f"Pas de connecteur pour {args.source} (disponibles : {', '.join(sorted(CONNECTORS))}).")
     module, name = CONNECTORS[args.source].split(":")
-    connector = getattr(importlib.import_module(module), name)(Path(args.raw_dir))
+    cls = getattr(importlib.import_module(module), name)
+    if args.source == "S01":
+        connector = cls(Path(args.raw_dir), structure_ids=None if args.depuis else _scanr_structures(args))
+    else:
+        connector = cls(Path(args.raw_dir))
     raw_path = Path(args.depuis) if args.depuis else connector.fetch_raw()
     complement = None
     if args.source == "S09" and not args.sans_complement:
@@ -182,6 +202,7 @@ def main() -> None:
     g.add_argument("--depuis", help="dossier brut déjà téléchargé : pas de téléchargement")
     g.add_argument("--sortie", default="data/staging")
     g.add_argument("--complement", help="dossier du complément déjà téléchargé (S60 pour S09, S27 pour S28 à S31)")
+    g.add_argument("--structures", help="S01 : CSV avec une colonne rnsr (sinon lecture du périmètre en base)")
     g.add_argument("--sans-complement", action="store_true", help="ne pas appliquer le complément (S60 ou S27)")
     g.set_defaults(func=cmd_ingest)
     for name in ("dedup", "link", "coverage"):

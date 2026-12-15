@@ -49,7 +49,7 @@ Chaque commit qui modifie le dépôt ajoute **une entrée** dans [`journal/`](jo
 cd pipeline && pip install -e ".[dev]"
 pytest                                   # tests
 rpf sources --lot lot-1                  # liste les sources d'un lot
-rpf ingest --source S09                  # téléchargement et staging d'une source (S09, S10, S28 à S31), sans écriture en base
+rpf ingest --source S09                  # téléchargement et staging d'une source (S01, S09, S10, S28 à S31), sans écriture en base
 rpf db check                             # teste la connexion directe à Neon (sans afficher la chaîne)
 rpf referentiel perimetre --source <clone OpenAlex-PartenairePrive>/data/export/cdp/laboratoires.csv   # SQL du périmètre UPSACLAY (S56)
 rpf referentiel financeurs               # SQL de la table funder (config/financeurs.yaml) et empreinte attendue
