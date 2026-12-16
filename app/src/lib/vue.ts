@@ -2,6 +2,7 @@
 import type { Cellule, Courbe, Point } from "@/components/Graphique";
 import { AUTRE, couleurFinanceur, nomCourt } from "./couleurs";
 import { avec, estGrandEtablissement, type Filtres as TFiltres } from "./filtres";
+import { champFr, domaineFr } from "./openalex";
 import type { OptionsAffichage, VueEnsemble } from "./requetes";
 
 export function libellePerimetre(f: TFiltres, o: OptionsAffichage) {
@@ -52,6 +53,8 @@ export type Graphiques = {
   notesThemes: Record<string, string>;
   noeuds: Point[];
   labos: Point[];
+  sujets: Point[]; // D-32 : thèmes OpenAlex des projets
+  champs: Point[];
 };
 
 const nonClasse = (l: string) => /^non (class|renseign)/i.test(l);
@@ -128,5 +131,25 @@ export function graphiques(v: VueEnsemble, f: TFiltres, base = "/"): Graphiques 
     groupe: nomCourt(l.groupe ?? ""),
     href: lien({ perimetre: [l.cle] }),
   }));
-  return { annees, pic: top ? { annee: top.libelle, n: top.n_projets } : null, financeurs, familles, cellules, themes, notesThemes, noeuds, labos };
+  // D-32 : thèmes OpenAlex (libellé anglais, champ en français), filtrables par domaine
+  const themesOA: Point[] = v.themes.map((t) => ({
+    cle: t.cle,
+    libelle: `${t.libelle} (${champFr(t.champ)})`,
+    valeur: t.n_projets,
+    groupe: domaineFr(t.groupe),
+  }));
+  const champs: Point[] = v.champs.map((c) => ({ cle: c.cle, libelle: champFr(c.libelle), valeur: c.n_projets, groupe: domaineFr(c.groupe) }));
+  return {
+    annees,
+    pic: top ? { annee: top.libelle, n: top.n_projets } : null,
+    financeurs,
+    familles,
+    cellules,
+    themes,
+    notesThemes,
+    noeuds,
+    labos,
+    sujets: themesOA,
+    champs,
+  };
 }

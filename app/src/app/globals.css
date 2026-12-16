@@ -245,3 +245,5 @@ aside.boite-export p { margin: .5rem 0; }
 a.bouton-export { display: inline-block; padding: .45rem .8rem; border-radius: 6px; background: var(--accent); color: #fff; text-decoration: none; font-weight: 600; font-size: .92rem; }
 a.bouton-export:hover { background: #4d002f; }
 @media (max-width: 62rem) { .formulaire-et-export { grid-template-columns: 1fr; } }
+ol.themes-projet { padding-left: 1.2rem; }
+ol.themes-projet li { margin: .25rem 0; }

@@ -11,6 +11,7 @@ import { PRUNE } from "@/lib/couleurs";
 import { fmt } from "@/lib/data";
 import { eur, meur, pct, raisonIndisponible } from "@/lib/page";
 import { fiche, type Fiche } from "@/lib/requetes";
+import { champFr } from "@/lib/openalex";
 import { NOTE_AIDE } from "@/lib/vue";
 
 type Params = Promise<{ id: string }>;
@@ -125,6 +126,30 @@ export default async function FicheProjet({ params }: { params: Params }) {
             <div className="label">{d ? "de durée" : "année d'appel (durée non publiée)"}</div>
           </div>
         </div>
+
+        {fp.themes.length > 0 && (
+          <section aria-labelledby="themes">
+            <h2 id="themes">
+              Thèmes (taxonomie OpenAlex){" "}
+              <Info libelle="Thèmes OpenAlex">
+                Thèmes calculés d&apos;après le titre, les mots-clés et le résumé : similarité avec les 4 516 thèmes
+                d&apos;OpenAlex (méthode crisalid-taxi, modèle multilingual-e5-small), au plus trois au-dessus du seuil
+                (D-32). Libellés en anglais, tels que publiés par OpenAlex.
+              </Info>
+            </h2>
+            <ol className="themes-projet">
+              {fp.themes.map((t) => (
+                <li key={t.label}>
+                  <strong>{t.label}</strong>
+                  <span className="small muted">
+                    {" "}
+                    · {champFr(t.field)} · {t.subfield} · similarité {t.score.toFixed(2).replace(".", ",")}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
 
         {p.abstract && (
           <section aria-labelledby="resume">

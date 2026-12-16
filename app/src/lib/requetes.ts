@@ -142,6 +142,10 @@ export type VueEnsemble = {
   noeuds: Ligne[];
   laboratoires: Ligne[];
   familles: Famille[];
+  // D-32 : thèmes des projets (taxonomie OpenAlex), au plus trois par projet
+  themes: { cle: string; libelle: string; groupe: string; champ: string; n_projets: number }[];
+  champs: { cle: string; libelle: string; groupe: string; n_projets: number }[];
+  classes: number;
   methode: { alias_seul: number; ua_seule: number; revue: { motif: string; n_participations: number; n_projets: number }[] };
   miseAJour: string | null;
 };
@@ -149,7 +153,7 @@ export type VueEnsemble = {
 async function vueEnsembleBrute(f: Filtres): Promise<VueEnsemble> {
   const p = parametres(f);
   const q = <T>(sql: string) => requete<T>(`${SELECTION} ${sql}`, p);
-  const [chiffres, centres, annees, financeurs, dispositifs, thematiques, noeuds, laboratoires, methode, revue, maj, series, familles] =
+  const [chiffres, centres, annees, financeurs, dispositifs, thematiques, noeuds, laboratoires, methode, revue, maj, series, familles, themes, champs, classes] =
     await Promise.all([
       q<Chiffres>(`select (select count(*) from proj)::int as n_projets,
                           (select count(*) from partsel)::int as n_participations,
@@ -217,6 +221,15 @@ async function vueEnsembleBrute(f: Filtres): Promise<VueEnsemble> {
                   array_agg(distinct p.instrument_id) filter (where p.instrument_id is not null) as ids
                 from proj p left join app_dispositif d on d.instrument_id = p.instrument_id
                 group by 1, 2, 3 order by 1, 3`),
+      q<VueEnsemble["themes"][number]>(`select t.topic_id as cle, t.label as libelle, t.domain as groupe, t.field as champ,
+                  count(distinct p.project_id)::int as n_projets
+                from proj p join app_theme_projet t on t.project_id = p.project_id
+                group by 1, 2, 3, 4 order by 5 desc, 2 limit 400`),
+      q<VueEnsemble["champs"][number]>(`select t.field as cle, t.field as libelle, t.domain as groupe,
+                  count(distinct p.project_id)::int as n_projets
+                from proj p join app_theme_projet t on t.project_id = p.project_id
+                group by 1, 2, 3 order by 4 desc, 2`),
+      q<{ n: number }>(`select count(distinct t.project_id)::int as n from proj p join app_theme_projet t on t.project_id = p.project_id`),
     ]);
   return {
     chiffres: chiffres[0],
@@ -229,12 +242,15 @@ async function vueEnsembleBrute(f: Filtres): Promise<VueEnsemble> {
     noeuds,
     laboratoires,
     familles: familles.map((x) => ({ ...x, ids: x.ids ?? [] })),
+    themes,
+    champs,
+    classes: classes[0]?.n ?? 0,
     methode: { ...methode[0], revue },
     miseAJour: maj[0]?.d ?? null,
   };
 }
 
-const vueEnsembleCache = unstable_cache((_cle: string, f: Filtres) => vueEnsembleBrute(f), ["vue-ensemble-v7"], CACHE);
+const vueEnsembleCache = unstable_cache((_cle: string, f: Filtres) => vueEnsembleBrute(f), ["vue-ensemble-v8"], CACHE);
 export const vueEnsemble = (f: Filtres) => vueEnsembleCache(cle(f), f);
 
 // ---------- Dispositifs de la sélection ----------
@@ -333,6 +349,7 @@ export type Fiche = {
     call_year: number | null; start_date: string | null; end_date: string | null; aide_totale: number | null; cout_total: number | null;
     grant_doi: string | null; funder_classification: string[] | null; keywords: string[] | null; abstract_en: string | null;
   };
+  themes: { label: string; subfield: string | null; field: string | null; score: number; rang: number }[];
   participations: {
     organisation: string; role: string | null; funded_amount: number | null; perimetre: boolean; source_ids: string[] | null;
     laboratoires: string | null; aide_source_defaut: string | null;
@@ -342,7 +359,7 @@ export type Fiche = {
 };
 
 async function ficheBrute(id: string): Promise<Fiche | null> {
-  const [projet, participations, sources, centre] = await Promise.all([
+  const [projet, participations, sources, centre, themes] = await Promise.all([
     requete<Fiche["projet"]>(
       `select p.project_id, p.funder_id, fi.name as financeur, p.acronym, p.title, p.title_en, p.abstract,
               d.label as dispositif, ${CODE_BRUT} as dispositif_code, d.programme, p.instrument_detail, p.call_year,
@@ -370,9 +387,13 @@ async function ficheBrute(id: string): Promise<Fiche | null> {
       [id],
     ),
     requete<{ c: boolean }>(`select exists (select 1 from app_centre_site where project_id = $1 and establishment_code = $2) as c`, [id, ETAB]),
+    requete<Fiche["themes"][number]>(
+      `select label, subfield, field, score::float8 as score, rang from app_theme_projet where project_id = $1 order by rang`,
+      [id],
+    ),
   ]);
   if (!projet[0]) return null;
-  return { projet: projet[0], participations, sources, centre: centre[0].c };
+  return { projet: projet[0], participations, sources, centre: centre[0].c, themes };
 }
 
-export const fiche = unstable_cache(ficheBrute, ["fiche-v5"], CACHE);
+export const fiche = unstable_cache(ficheBrute, ["fiche-v6"], CACHE);

@@ -233,6 +233,19 @@ export async function presentation(r: Rapport): Promise<Buffer> {
     } else barres(s, anr, { x: 0.6, y: 1.75, w: 12.1, h: 4.95 }, "ANR : comités d'évaluation", [COULEUR_FINANCEUR.ANR.slice(1)]);
   }
 
+  // 5 bis. Thèmes des projets (D-32), si calculés
+  if (g.sujets.length) {
+    const sujets = agreger(g.sujets).slice(0, 10);
+    const champs = agreger(g.champs).slice(0, 10);
+    const s = cadre(
+      `${champs[0]?.libelle ?? "Thèmes"} : le premier champ des projets (${projets(champs[0]?.valeur ?? 0)})`,
+      `Thèmes OpenAlex calculés pour ${projets(r.v.classes)} sur ${fmt(c.n_projets)} (${pct(r.v.classes, c.n_projets)}), au plus trois par projet`,
+      `${r.source}. D-32 : similarité entre le texte des projets et les thèmes d'OpenAlex (méthode crisalid-taxi, modèle multilingual-e5-small). Libellés des thèmes en anglais.`,
+    );
+    barres(s, champs, { x: 0.6, y: 1.75, w: 5.6, h: 4.95 }, "Champs disciplinaires");
+    barres(s, sujets, { x: 6.4, y: 1.75, w: 6.3, h: 4.95 }, "Thèmes les plus fréquents");
+  }
+
   // 6. Où se situent les projets
   {
     const labos = agreger(g.labos).slice(0, 10);

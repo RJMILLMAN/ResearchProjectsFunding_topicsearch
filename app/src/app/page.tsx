@@ -138,6 +138,30 @@ export default async function Accueil({ searchParams }: { searchParams: SearchPa
             fichier="thematiques"
           />
           <Graphique
+            titre="Thèmes des projets (taxonomie OpenAlex)"
+            sousTitre={
+              g.sujets[0]
+                ? `${g.sujets[0].libelle} en tête : ${pluriel(g.sujets[0].valeur, "projet")}`
+                : "Thèmes en cours de calcul"
+            }
+            source={`${source} · Thèmes calculés pour ${pluriel(v.classes, "projet")} sur ${fmt(c.n_projets)} (${pct(v.classes, c.n_projets)}), au plus trois par projet, d'après le titre, les mots-clés et le résumé (D-32 : méthode crisalid-taxi, modèle multilingual-e5-small) · Libellés des thèmes en anglais, tels que publiés par OpenAlex`}
+            types={["barres"]}
+            points={g.sujets}
+            filtreGroupe={{ libelle: "Domaine" }}
+            max={15}
+            fichier="themes-des-projets"
+          />
+          <Graphique
+            titre="Champs disciplinaires des projets (taxonomie OpenAlex)"
+            sousTitre={g.champs[0] ? `${g.champs[0].libelle} en tête : ${pluriel(g.champs[0].valeur, "projet")}` : undefined}
+            source={`${source} · Un projet compte dans chaque champ de ses thèmes (D-32)`}
+            types={["barres"]}
+            points={g.champs}
+            filtreGroupe={{ libelle: "Domaine" }}
+            max={15}
+            fichier="champs-des-projets"
+          />
+          <Graphique
             titre="Projets par ensemble du périmètre"
             sousTitre="Un projet compte dans chaque ensemble où il a une participation"
             source={source}

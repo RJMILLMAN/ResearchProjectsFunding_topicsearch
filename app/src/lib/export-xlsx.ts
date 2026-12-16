@@ -2,6 +2,7 @@
 // En-têtes à la charte (prune, texte blanc), première ligne figée, filtres automatiques, formats français.
 import ExcelJS from "exceljs";
 import { nomCourt } from "./couleurs";
+import { champFr, domaineFr } from "./openalex";
 import { METHODE, SOURCES_RAPPORT, type Rapport } from "./rapport";
 
 const PRUNE = "FF63003C";
@@ -60,7 +61,7 @@ export async function classeur(r: Rapport, origine: string): Promise<Buffer> {
   }
   if (r.v.centres) ws.addRow(["Centres des organismes du site (à part, D-27)", `${r.v.centres} projets de plus`]);
   ws.addRow([]);
-  ws.addRow(["Onglets : Projets, Années, Financeurs, Dispositifs, Familles par année, Thématiques, Ensembles, Laboratoires, Méthodologie, Sources."]).font = {
+  ws.addRow(["Onglets : Projets, Années, Financeurs, Dispositifs, Familles par année, Thématiques, Thèmes OpenAlex, Ensembles, Laboratoires, Méthodologie, Sources."]).font = {
     italic: true,
     color: { argb: "FF656E76" },
   };
@@ -168,6 +169,19 @@ export async function classeur(r: Rapport, origine: string): Promise<Buffer> {
       { titre: "Projets", largeur: 10, format: ENTIER },
     ],
     r.v.thematiques.map((t) => [nomCourt(t.groupe ?? ""), t.libelle, t.n_projets]),
+  );
+
+  // Thèmes OpenAlex des projets (D-32)
+  feuille(
+    wb,
+    "Thèmes OpenAlex",
+    [
+      { titre: "Thème (OpenAlex, en anglais)", largeur: 60 },
+      { titre: "Champ", largeur: 40 },
+      { titre: "Domaine", largeur: 30 },
+      { titre: "Projets", largeur: 10, format: ENTIER },
+    ],
+    r.v.themes.map((t) => [t.libelle, champFr(t.champ), domaineFr(t.groupe), t.n_projets]),
   );
 
   // Ensembles du périmètre
