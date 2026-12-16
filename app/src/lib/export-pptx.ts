@@ -3,16 +3,17 @@
 // et sous-titre prune, graphiques natifs (modifiables dans PowerPoint), note de source, petit logo prune en bas à droite.
 import JSZip from "jszip";
 import PptxGenJS from "pptxgenjs";
+import { CHARTE, hex } from "@/charte";
 import { COULEUR_FINANCEUR, nomCourt } from "./couleurs";
 import { LOGO_BLANC, LOGO_PRUNE, RATIO_BLANC, RATIO_PRUNE } from "./logos";
 import { METHODE, type Rapport } from "./rapport";
 import type { Point } from "@/components/Graphique";
 
-const PRUNE = "63003C";
-const ENCRE = "313E48";
-const GRIS = "656E76";
-const FOND = "F2F4F6";
-const POLICE = "Open Sans";
+const PRUNE = hex(CHARTE.couleurs.primaire);
+const ENCRE = hex(CHARTE.couleurs.texte);
+const GRIS = hex(CHARTE.couleurs.texteSecondaire);
+const FOND = hex(CHARTE.couleurs.fondDoux);
+const POLICE = CHARTE.police;
 const W = 13.333;
 const H = 7.5;
 
@@ -39,8 +40,8 @@ function agreger(points: Point[], groupe?: string): Point[] {
 export async function presentation(r: Rapport): Promise<Buffer> {
   const pres = new PptxGenJS();
   pres.layout = "LAYOUT_WIDE";
-  pres.author = "Université Paris-Saclay · Direction de la Recherche et de la Valorisation";
-  pres.company = "Université Paris-Saclay";
+  pres.author = `${CHARTE.nom} · ${CHARTE.service}`;
+  pres.company = CHARTE.nom;
   pres.title = `Projets de recherche financés : ${r.titreSelection}`;
   pres.theme = { headFontFace: POLICE, bodyFontFace: POLICE };
   const c = r.v.chiffres;
@@ -54,7 +55,7 @@ export async function presentation(r: Rapport): Promise<Buffer> {
       s.addText(sousTitre, { x: 0.6, y: 1.12, w: W - 1.2, h: 0.45, fontFace: POLICE, fontSize: 15, color: PRUNE, margin: 0, isTextBox: true });
     s.addText(note, { x: 0.6, y: H - 0.62, w: W - 3.4, h: 0.42, fontFace: POLICE, fontSize: 10, color: GRIS, margin: 0, valign: "top", isTextBox: true });
     const lw = 1.45;
-    s.addImage({ data: LOGO_PRUNE, x: W - 0.6 - lw, y: H - 0.38 - lw / RATIO_PRUNE, w: lw, h: lw / RATIO_PRUNE, altText: "Logo Université Paris-Saclay" });
+    s.addImage({ data: LOGO_PRUNE, x: W - 0.6 - lw, y: H - 0.38 - lw / RATIO_PRUNE, w: lw, h: lw / RATIO_PRUNE, altText: `Logo ${CHARTE.nom}` });
     return s;
   };
 
@@ -101,8 +102,8 @@ export async function presentation(r: Rapport): Promise<Buffer> {
     const s = pres.addSlide();
     s.background = { color: PRUNE };
     const lw = 2.6;
-    s.addImage({ data: LOGO_BLANC, x: 0.7, y: 0.6, w: lw, h: lw / RATIO_BLANC, altText: "Logo Université Paris-Saclay" });
-    s.addText("Projets de recherche financés à l'Université Paris-Saclay", { x: 0.7, y: 2.55, w: 11.6, h: 1.7, fontFace: POLICE, fontSize: 40, bold: true, color: "FFFFFF", margin: 0, valign: "bottom", isTextBox: true });
+    s.addImage({ data: LOGO_BLANC, x: 0.7, y: 0.6, w: lw, h: lw / RATIO_BLANC, altText: `Logo ${CHARTE.nom}` });
+    s.addText(`Projets de recherche financés à l'${CHARTE.nom}`, { x: 0.7, y: 2.55, w: 11.6, h: 1.7, fontFace: POLICE, fontSize: 40, bold: true, color: "FFFFFF", margin: 0, valign: "bottom", isTextBox: true });
     s.addText(`Sélection : ${r.titreSelection}`, { x: 0.7, y: 4.4, w: 11.6, h: 0.9, fontFace: POLICE, fontSize: 20, color: "FFFFFF", margin: 0, valign: "top", isTextBox: true });
     s.addText(r.dateEdition, { x: 0.7, y: 6.2, w: 8, h: 0.45, fontFace: POLICE, fontSize: 16, bold: true, color: "FFFFFF", margin: 0, isTextBox: true });
     s.addNotes(`Rapport édité depuis le tableau de bord « Projets de recherche financés ». Sélection : ${r.selection.map((x) => `${x.libelle} : ${x.valeur}`).join(" ; ")}. ${r.source}.`);
@@ -148,14 +149,14 @@ export async function presentation(r: Rapport): Promise<Buffer> {
         barDir: "col",
         barGrouping: "stacked",
         barGapWidthPct: 40,
-        chartColors: [...fids.map((f) => COULEUR_FINANCEUR[f].slice(1)), ...(autres ? ["8A939B"] : [])],
+        chartColors: [...fids.map((f) => hex(COULEUR_FINANCEUR[f])), ...(autres ? [hex(CHARTE.series.autre)] : [])],
         catAxisLabelColor: ENCRE,
         catAxisLabelFontSize: 10,
         catAxisLabelFontFace: POLICE,
         valAxisLabelColor: GRIS,
         valAxisLabelFontSize: 9,
         valAxisLabelFontFace: POLICE,
-        valGridLine: { color: "E4E7EB", size: 0.5 },
+        valGridLine: { color: hex(CHARTE.couleurs.grille), size: 0.5 },
         catGridLine: { style: "none" },
         showLegend: true,
         legendPos: "b",
@@ -181,7 +182,7 @@ export async function presentation(r: Rapport): Promise<Buffer> {
         w: 5.4,
         h: 4.9,
         holeSize: 58,
-        chartColors: r.v.financeurs.map((x) => (COULEUR_FINANCEUR[x.cle] ?? "#8A939B").slice(1)),
+        chartColors: r.v.financeurs.map((x) => hex(COULEUR_FINANCEUR[x.cle] ?? CHARTE.series.autre)),
         showLegend: true,
         legendPos: "b",
         legendFontFace: POLICE,
@@ -203,7 +204,7 @@ export async function presentation(r: Rapport): Promise<Buffer> {
           })),
         ),
       ];
-      s.addTable(lignes, { x: 6.5, y: 2.0, w: 6.2, colW: [2.6, 1.1, 1.0, 1.5], border: { type: "solid", pt: 0.5, color: "EAECED" }, rowH: 0.42 });
+      s.addTable(lignes, { x: 6.5, y: 2.0, w: 6.2, colW: [2.6, 1.1, 1.0, 1.5], border: { type: "solid", pt: 0.5, color: hex(CHARTE.couleurs.trait) }, rowH: 0.42 });
     }
   }
 
@@ -276,7 +277,7 @@ export async function presentation(r: Rapport): Promise<Buffer> {
         })),
       ),
     ];
-    if (top.length) s.addTable(lignes, { x: 0.6, y: 1.75, w: 12.1, colW: [1.7, 6.6, 1.9, 0.8, 1.1], border: { type: "solid", pt: 0.5, color: "EAECED" }, rowH: 0.42 });
+    if (top.length) s.addTable(lignes, { x: 0.6, y: 1.75, w: 12.1, colW: [1.7, 6.6, 1.9, 0.8, 1.1], border: { type: "solid", pt: 0.5, color: hex(CHARTE.couleurs.trait) }, rowH: 0.42 });
     else s.addText("Aucune aide publiée pour cette sélection.", { x: 0.6, y: 1.9, w: 8, h: 0.4, fontFace: POLICE, fontSize: 12, color: GRIS, isTextBox: true });
   }
 

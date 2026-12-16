@@ -2,11 +2,10 @@
 // familles de dispositifs (barres ou bulles famille × année), table filtrable dont le code mène à la page Projets
 // filtrée sur ce dispositif ; assistant à venir en colonne de droite.
 import type { Metadata } from "next";
-import AssistantAVenir from "@/components/AssistantAVenir";
-import BoiteExport from "@/components/BoiteExport";
+import { Avis, Chiffres, EnTete, FormulaireEtExport, GrilleGraphiques, PageOutils, TitreSection } from "@/components/Blocs";
 import Filtres from "@/components/Filtres";
 import Graphique from "@/components/Graphique";
-import Info from "@/components/Info";
+import Info from "@/components/Info/Info";
 import { nomCourt } from "@/lib/couleurs";
 import { fmt } from "@/lib/data";
 import { avec, versQuery } from "@/lib/filtres";
@@ -24,8 +23,8 @@ export default async function Dispositifs({ searchParams }: { searchParams: Sear
   if (!ctx.ok)
     return (
       <>
-        <h1>Dispositifs de financement</h1>
-        <p className="notice">{ctx.raison}</p>
+        <EnTete titre="Dispositifs de financement" />
+        <Avis>{ctx.raison}</Avis>
       </>
     );
   const { filtres: f, options, ignores } = ctx;
@@ -36,8 +35,8 @@ export default async function Dispositifs({ searchParams }: { searchParams: Sear
   } catch (e) {
     return (
       <>
-        <h1>Dispositifs de financement</h1>
-        <p className="notice">{raisonIndisponible(e)}</p>
+        <EnTete titre="Dispositifs de financement" />
+        <Avis>{raisonIndisponible(e)}</Avis>
       </>
     );
   }
@@ -53,67 +52,57 @@ export default async function Dispositifs({ searchParams }: { searchParams: Sear
   }));
 
   return (
-    <div className="page-outils">
-      <div className="principal">
-        <h1>Dispositifs de financement</h1>
-        <p className="lead">
-          Appels, programmes et actions qui financent les projets de la sélection. Les filtres et la recherche s&apos;appliquent
-          aux projets ; le code d&apos;un dispositif ouvre la liste de ses projets.
-        </p>
-        <div className="formulaire-et-export">
-          <Filtres action="/dispositifs" filtres={f} options={options} ignores={ignores} />
-          <BoiteExport query={versQuery(f)} />
-        </div>
+    <PageOutils assistant="Dispositifs">
+      <EnTete titre="Dispositifs de financement">
+        Appels, programmes et actions qui financent les projets de la sélection. Les filtres et la recherche s&apos;appliquent
+        aux projets ; le code d&apos;un dispositif ouvre la liste de ses projets.
+      </EnTete>
+      <FormulaireEtExport query={versQuery(f)}>
+        <Filtres action="/dispositifs" filtres={f} options={options} ignores={ignores} />
+      </FormulaireEtExport>
 
-        <div className="cards">
-          <div className="card">
-            <div className="value">{fmt(publies.length)}</div>
-            <div className="label">
-              {publies.length > 1 ? "dispositifs" : "dispositif"} publiés{" "}
-              <Info libelle="Dispositifs">
-                Un dispositif est un code d&apos;appel ou d&apos;action tel que publié par le financeur (AAPG2022, ERC,
-                LABX…), avec son libellé lisible (D-29). L&apos;Appel à projets générique de 2014, publié sans année par
-                l&apos;ANR, est rangé sous le code AAPG2014.
-              </Info>
-            </div>
-          </div>
-          <div className="card">
-            <div className="value">{fmt(familles.size)}</div>
-            <div className="label">familles (libellé sans l&apos;année d&apos;appel)</div>
-          </div>
-          <div className="card">
-            <div className="value">{fmt(v.chiffres.n_projets)}</div>
-            <div className="label">
-              projets
-              {sansDispositif ? `, dont ${pluriel(sansDispositif.n_projets, "projet")} sans dispositif publié` : ""}
-            </div>
-          </div>
-          <div className="card">
-            <div className="value">{meur(v.chiffres.aide_recue)}</div>
-            <div className="label">d&apos;aide reçue par le périmètre</div>
-          </div>
-        </div>
+      <Chiffres
+        items={[
+          {
+            valeur: fmt(publies.length),
+            libelle: (
+              <>
+                {publies.length > 1 ? "dispositifs" : "dispositif"} publiés{" "}
+                <Info libelle="Dispositifs">
+                  Un dispositif est un code d&apos;appel ou d&apos;action tel que publié par le financeur (AAPG2022, ERC,
+                  LABX…), avec son libellé lisible (D-29). L&apos;Appel à projets générique de 2014, publié sans année par
+                  l&apos;ANR, est rangé sous le code AAPG2014.
+                </Info>
+              </>
+            ),
+          },
+          { valeur: fmt(familles.size), libelle: "familles (libellé sans l'année d'appel)" },
+          {
+            valeur: fmt(v.chiffres.n_projets),
+            libelle: `projets${sansDispositif ? `, dont ${pluriel(sansDispositif.n_projets, "projet")} sans dispositif publié` : ""}`,
+          },
+          { valeur: meur(v.chiffres.aide_recue), libelle: "d'aide reçue par le périmètre" },
+        ]}
+      />
 
-        {g.familles.length > 0 && (
-          <div className="grille grille-une">
-            <Graphique
-              titre="Familles de dispositifs, toutes années d'appel"
-              sousTitre={premiere ? `En tête : ${premiere.libelle} (${pluriel(premiere.valeur, "projet")})` : undefined}
-              source={`${noteSource(f, options, v.miseAJour)} · AAPG 2014 à 2026 réunis sous « Appel à projets générique »`}
-              types={["bulles", "barres"]}
-              points={g.familles}
-              cellules={g.cellules}
-              filtreGroupe={{ libelle: "Financeur" }}
-              max={15}
-              fichier="familles-de-dispositifs"
-            />
-          </div>
-        )}
+      {g.familles.length > 0 && (
+        <GrilleGraphiques une>
+          <Graphique
+            titre="Familles de dispositifs, toutes années d'appel"
+            sousTitre={premiere ? `En tête : ${premiere.libelle} (${pluriel(premiere.valeur, "projet")})` : undefined}
+            source={`${noteSource(f, options, v.miseAJour)} · AAPG 2014 à 2026 réunis sous « Appel à projets générique »`}
+            types={["bulles", "barres"]}
+            points={g.familles}
+            cellules={g.cellules}
+            filtreGroupe={{ libelle: "Financeur" }}
+            max={15}
+            fichier="familles-de-dispositifs"
+          />
+        </GrilleGraphiques>
+      )}
 
-        <h2>Dispositifs ({fmt(lignes.length)})</h2>
-        <TableDispositifs lignes={rangs} />
-      </div>
-      <AssistantAVenir page="Dispositifs" />
-    </div>
+      <TitreSection titre={`Dispositifs (${fmt(lignes.length)})`} />
+      <TableDispositifs lignes={rangs} />
+    </PageOutils>
   );
 }

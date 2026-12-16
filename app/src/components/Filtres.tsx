@@ -3,6 +3,25 @@
 // Formulaire de recherche simplifié (docs/tableau-de-bord.md, section 2) : recherche, périmètre en deux temps
 // (niveau puis sous-périmètre), laboratoires en recherche déroulante à choix multiple, période, financeur ;
 // dispositif, type et rôle repliés sous « Plus de filtres ». Les filtres restent dans l'adresse de la page.
+import {
+  Alert,
+  Anchor,
+  Button,
+  Collapse,
+  Group,
+  MultiSelect,
+  NumberInput,
+  Paper,
+  Select,
+  SimpleGrid,
+  Stack,
+  TextInput,
+  UnstyledButton,
+  type ComboboxItem,
+  type OptionsFilter,
+} from "@mantine/core";
+import { useDisclosure } from "@mantine/hooks";
+import { IconChevronDown, IconChevronRight, IconSearch } from "@tabler/icons-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { ANNEE_MIN, ANNEE_MAX, ROLES, type Filtres } from "@/lib/filtres";
@@ -10,15 +29,24 @@ import type { OptionsAffichage } from "@/lib/requetes";
 import CopierLien from "./CopierLien";
 
 type Niveau = "GE" | "GE-NOEUD" | "PE" | "ETAB" | "LABO";
-const NIVEAUX: { code: Niveau; libelle: string }[] = [
-  { code: "GE", libelle: "Tout le grand établissement" },
-  { code: "PE", libelle: "Université (établissement principal)" },
-  { code: "ETAB", libelle: "Établissements-composantes" },
-  { code: "GE-NOEUD", libelle: "Regroupements du grand établissement" },
-  { code: "LABO", libelle: "Laboratoires" },
+const NIVEAUX: { value: Niveau; label: string }[] = [
+  { value: "GE", label: "Tout le grand établissement" },
+  { value: "PE", label: "Université (établissement principal)" },
+  { value: "ETAB", label: "Établissements-composantes" },
+  { value: "GE-NOEUD", label: "Regroupements du grand établissement" },
+  { value: "LABO", label: "Laboratoires" },
 ];
 
 const sansAccent = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+// Recherche sans accents ni casse dans les listes déroulantes (laboratoires, dispositifs)
+const filtreSansAccent: OptionsFilter = ({ options, search }) => {
+  const q = sansAccent(search.trim());
+  const garde = (o: ComboboxItem) => sansAccent(o.label).includes(q);
+  return options
+    .map((o) => ("items" in o ? { ...o, items: o.items.filter((i) => garde(i as ComboboxItem)) } : o))
+    .filter((o) => ("items" in o ? o.items.length > 0 : garde(o as ComboboxItem)));
+};
 
 function niveauInitial(perimetre: string[], echelle: (c: string) => string | undefined): Niveau {
   if (perimetre.length === 1 && perimetre[0] === "GE") return "GE";
@@ -42,21 +70,32 @@ export default function Filtres({
 }) {
   const router = useRouter();
   const echelleDe = useMemo(() => new Map(options.noeuds.map((n) => [n.node_code, n.scale_code])), [options.noeuds]);
-  const libelleDe = useMemo(() => new Map(options.noeuds.map((n) => [n.node_code, n.label])), [options.noeuds]);
   const [niveau, setNiveau] = useState<Niveau>(niveauInitial(filtres.perimetre, (c) => echelleDe.get(c)));
-  const [sousPerimetre, setSousPerimetre] = useState<string>(
-    filtres.perimetre.length === 1 && !filtres.perimetre[0].startsWith("LABO-") ? filtres.perimetre[0] : "",
+  const [sousPerimetre, setSousPerimetre] = useState<string | null>(
+    filtres.perimetre.length === 1 && !filtres.perimetre[0].startsWith("LABO-") && echelleDe.has(filtres.perimetre[0])
+      ? filtres.perimetre[0]
+      : null,
   );
   const [labos, setLabos] = useState<string[]>(filtres.perimetre.filter((c) => c.startsWith("LABO-")));
-  const [saisie, setSaisie] = useState("");
-  const noeudsDe = (e: string) => options.noeuds.filter((n) => n.scale_code === e);
-  const suggestions = useMemo(() => {
-    const q = sansAccent(saisie.trim());
-    if (q.length < 2) return [];
-    return noeudsDe("LABO")
-      .filter((n) => !labos.includes(n.node_code) && sansAccent(n.label).includes(q))
-      .slice(0, 8);
-  }, [saisie, labos, options.noeuds]);
+  const plusActifs = filtres.dispositif.length + filtres.type.length + filtres.role.length > 0;
+  const [plus, { toggle: basculerPlus }] = useDisclosure(plusActifs);
+
+  const noeudsDe = (e: string) => options.noeuds.filter((n) => n.scale_code === e).map((n) => ({ value: n.node_code, label: n.label }));
+  const laboratoires = useMemo(() => noeudsDe("LABO"), [options.noeuds]);
+  const dispositifs = useMemo(
+    () =>
+      [...new Set(options.dispositifs.map((d) => d.programme ?? "Autres"))].map((prog) => ({
+        group: prog,
+        items: options.dispositifs
+          .filter((d) => (d.programme ?? "Autres") === prog)
+          .map((d) => ({
+            value: d.id,
+            label:
+              d.niveau === "programme" ? `${d.label} (tout le programme)` : d.label.includes(d.code) ? d.label : `${d.label} · ${d.code}`,
+          })),
+      })),
+    [options.dispositifs],
+  );
 
   function perimetre(): string {
     if (niveau === "GE") return "GE";
@@ -78,169 +117,157 @@ export default function Filtres({
     router.push(q ? `${action}?${q}` : action);
   }
 
-  const un = (v: string[]) => (v.length === 1 ? v[0] : v.length > 1 ? v.join(",") : "");
-  const plus = filtres.dispositif.length + filtres.type.length + filtres.role.length > 0;
+  const un = (v: string[]) => (v.length === 1 ? v[0] : v.length > 1 ? v.join(",") : null);
 
   return (
-    <section className="filtres" aria-label="Recherche et filtres">
+    <Paper component="section" withBorder p="md" aria-label="Recherche et filtres">
       <form method="get" action={action} onSubmit={envoyer}>
-        <div className="recherche">
-          <label htmlFor="q" className="sr-only">
-            Rechercher
-          </label>
-          <input id="q" type="search" name="q" defaultValue={filtres.q} placeholder="Rechercher dans les titres, résumés et mots-clés (ex. climat, « imagerie médicale »)" />
-          <button type="submit">Rechercher</button>
-        </div>
+        <Stack gap="md">
+          <Group gap="xs" wrap="nowrap" align="flex-start">
+            <TextInput
+              id="q"
+              type="search"
+              name="q"
+              defaultValue={filtres.q}
+              aria-label="Rechercher"
+              placeholder="Rechercher dans les titres, résumés et mots-clés (ex. climat, « imagerie médicale »)"
+              leftSection={<IconSearch size={16} />}
+              flex={1}
+            />
+            <Button type="submit">Rechercher</Button>
+          </Group>
 
-        <div className="toolbar">
-          <label>
-            Périmètre
-            <select value={niveau} onChange={(e) => { setNiveau(e.target.value as Niveau); setSousPerimetre(""); }}>
-              {NIVEAUX.map((n) => (
-                <option key={n.code} value={n.code}>
-                  {n.libelle}
-                </option>
-              ))}
-            </select>
-          </label>
+          <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
+            <Select
+              label="Périmètre"
+              data={NIVEAUX}
+              value={niveau}
+              allowDeselect={false}
+              onChange={(v) => {
+                setNiveau((v as Niveau) ?? "GE");
+                setSousPerimetre(null);
+              }}
+            />
+            {(niveau === "PE" || niveau === "ETAB" || niveau === "GE-NOEUD") && (
+              <Select
+                label="Sous-périmètre"
+                data={noeudsDe(niveau === "GE-NOEUD" ? "GE" : niveau)}
+                value={sousPerimetre}
+                onChange={setSousPerimetre}
+                placeholder={niveau === "GE-NOEUD" ? "Choisir un regroupement" : "Tous"}
+                clearable
+                searchable
+                filter={filtreSansAccent}
+                nothingFoundMessage="Aucun ensemble"
+              />
+            )}
+            {niveau === "LABO" && (
+              <MultiSelect
+                id="labo-saisie"
+                label="Laboratoires (choix multiple)"
+                data={laboratoires}
+                value={labos}
+                onChange={setLabos}
+                placeholder={labos.length ? "Ajouter un laboratoire" : "Sigle ou nom (tous si vide)"}
+                searchable
+                clearable
+                filter={filtreSansAccent}
+                limit={8}
+                nothingFoundMessage="Aucun laboratoire"
+              />
+            )}
+            <Group gap="xs" grow wrap="nowrap" align="flex-start">
+              <NumberInput
+                label="Année d'appel, de"
+                name="debut"
+                min={ANNEE_MIN}
+                max={ANNEE_MAX}
+                defaultValue={filtres.debut ?? ""}
+                placeholder={String(ANNEE_MIN)}
+                allowDecimal={false}
+                allowNegative={false}
+                hideControls
+              />
+              <NumberInput
+                label="à"
+                name="fin"
+                min={ANNEE_MIN}
+                max={ANNEE_MAX}
+                defaultValue={filtres.fin ?? ""}
+                placeholder="en cours"
+                allowDecimal={false}
+                allowNegative={false}
+                hideControls
+              />
+            </Group>
+            <Select
+              label="Financeur"
+              name="financeur"
+              data={options.financeurs.map((f) => ({ value: f.funder_id, label: f.name }))}
+              defaultValue={un(filtres.financeur)}
+              placeholder="Tous"
+              clearable
+            />
+          </SimpleGrid>
 
-          {(niveau === "PE" || niveau === "ETAB" || niveau === "GE-NOEUD") && (
-            <label>
-              Sous-périmètre
-              <select value={sousPerimetre} onChange={(e) => setSousPerimetre(e.target.value)}>
-                <option value="">{niveau === "GE-NOEUD" ? "Choisir un regroupement" : "Tous"}</option>
-                {noeudsDe(niveau === "GE-NOEUD" ? "GE" : niveau).map((n) => (
-                  <option key={n.node_code} value={n.node_code}>
-                    {n.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-
-          {niveau === "LABO" && (
-            <div className="combo">
-              <label htmlFor="labo-saisie">Laboratoires (choix multiple)</label>
-              <div className="combo-champ">
-                {labos.map((c) => (
-                  <span key={c} className="puce">
-                    {libelleDe.get(c) ?? c}
-                    <button type="button" aria-label={`Retirer ${libelleDe.get(c) ?? c}`} onClick={() => setLabos(labos.filter((x) => x !== c))}>
-                      ×
-                    </button>
-                  </span>
-                ))}
-                <input
-                  id="labo-saisie"
-                  type="text"
-                  value={saisie}
-                  autoComplete="off"
-                  role="combobox"
-                  aria-expanded={suggestions.length > 0}
-                  aria-controls="labo-liste"
-                  placeholder={labos.length ? "Ajouter un laboratoire" : "Sigle ou nom (tous si vide)"}
-                  onChange={(e) => setSaisie(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && suggestions[0]) {
-                      e.preventDefault();
-                      setLabos([...labos, suggestions[0].node_code]);
-                      setSaisie("");
-                    }
-                  }}
+          <div>
+            <UnstyledButton onClick={basculerPlus} aria-expanded={plus} aria-controls="plus-de-filtres">
+              <Group gap={4} c="charte" fz="sm">
+                {plus ? <IconChevronDown size={16} /> : <IconChevronRight size={16} />}
+                Plus de filtres : dispositif, type de projet, rôle
+              </Group>
+            </UnstyledButton>
+            <Collapse expanded={plus} id="plus-de-filtres">
+              <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="sm" mt="sm">
+                <MultiSelect
+                  label="Dispositifs"
+                  name="dispositif"
+                  data={dispositifs}
+                  defaultValue={filtres.dispositif}
+                  placeholder={filtres.dispositif.length ? undefined : "Tous"}
+                  clearable
+                  searchable
+                  filter={filtreSansAccent}
+                  nothingFoundMessage="Aucun dispositif"
+                  comboboxProps={{ width: 420, position: "bottom-start" }}
                 />
-              </div>
-              {suggestions.length > 0 && (
-                <ul id="labo-liste" role="listbox" className="combo-liste">
-                  {suggestions.map((n) => (
-                    <li key={n.node_code} role="option" aria-selected={false}>
-                      <button type="button" onClick={() => { setLabos([...labos, n.node_code]); setSaisie(""); }}>
-                        {n.label}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
-
-          <label>
-            Année d&apos;appel, de
-            <input type="number" name="debut" min={ANNEE_MIN} max={ANNEE_MAX} defaultValue={filtres.debut ?? ""} />
-          </label>
-          <label>
-            à
-            <input type="number" name="fin" min={ANNEE_MIN} max={ANNEE_MAX} defaultValue={filtres.fin ?? ""} placeholder="en cours" />
-          </label>
-          <label>
-            Financeur
-            <select name="financeur" defaultValue={un(filtres.financeur)}>
-              <option value="">Tous</option>
-              {options.financeurs.map((f) => (
-                <option key={f.funder_id} value={f.funder_id}>
-                  {f.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-
-        <details className="plus" open={plus}>
-          <summary>Plus de filtres : dispositif, type de projet, rôle</summary>
-          <div className="toolbar">
-            <label>
-              Dispositif
-              <select name="dispositif" defaultValue={un(filtres.dispositif)}>
-                <option value="">Tous</option>
-                {[...new Set(options.dispositifs.map((d) => d.programme ?? "Autres"))].map((prog) => (
-                  <optgroup key={prog} label={prog}>
-                    {options.dispositifs
-                      .filter((d) => (d.programme ?? "Autres") === prog)
-                      .map((d) => (
-                        <option key={d.id} value={d.id}>
-                          {d.niveau === "programme" ? `${d.label} (tout le programme)` : d.label.includes(d.code) ? d.label : `${d.label} · ${d.code}`}
-                        </option>
-                      ))}
-                  </optgroup>
-                ))}
-              </select>
-            </label>
-            <label>
-              Type de projet
-              <select name="type" defaultValue={un(filtres.type)}>
-                <option value="">Tous</option>
-                {options.types.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Rôle du périmètre
-              <select name="role" defaultValue={un(filtres.role)}>
-                <option value="">Tous</option>
-                {Object.entries(ROLES).map(([k, v]) => (
-                  <option key={k} value={k}>
-                    {v}
-                  </option>
-                ))}
-              </select>
-            </label>
+                <Select
+                  label="Type de projet"
+                  name="type"
+                  data={options.types}
+                  defaultValue={un(filtres.type)}
+                  placeholder="Tous"
+                  clearable
+                />
+                <Select
+                  label="Rôle du périmètre"
+                  name="role"
+                  data={Object.entries(ROLES).map(([value, label]) => ({ value, label }))}
+                  defaultValue={un(filtres.role)}
+                  placeholder="Tous"
+                  clearable
+                />
+              </SimpleGrid>
+            </Collapse>
           </div>
-        </details>
 
-        <div className="actions">
-          <button type="submit">Appliquer</button>
-          <a href={action}>Réinitialiser</a>
-          <CopierLien />
-        </div>
+          <Group gap="sm">
+            <Button type="submit" variant="default">
+              Appliquer
+            </Button>
+            <Anchor href={action} size="sm">
+              Réinitialiser
+            </Anchor>
+            <CopierLien />
+          </Group>
+        </Stack>
         <input type="hidden" name="perimetre" value={perimetre()} />
       </form>
       {ignores.length > 0 && (
-        <p className="notice small" role="status">
+        <Alert color="yellow" mt="md" role="status">
           Filtres ignorés, valeurs inconnues : {ignores.join(" ; ")}.
-        </p>
+        </Alert>
       )}
-    </section>
+    </Paper>
   );
 }

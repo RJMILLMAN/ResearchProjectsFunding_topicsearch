@@ -1,19 +1,21 @@
+import { ScrollArea, Typography, VisuallyHidden } from "@mantine/core";
 import type { Metadata } from "next";
+import t from "@/components/Texte/Texte.module.css";
 
 export const metadata: Metadata = { title: "Méthode" };
 
 export default function Methode() {
   return (
-    <div className="prose">
-      <h1>Méthode</h1>
-      <p className="lead">
+    <Typography maw="46rem">
+      <h1 className={t.titre}>Méthode</h1>
+      <p className={t.chapo}>
         Les choix qui déterminent ce que le tableau de bord compte, et leurs effets mesurés. Les chiffres datent du
         15/12/2026 (base chargée avec les sources du lot 1).
       </p>
 
       <h2>Périmètre</h2>
       <p>
-        Le périmètre de l&apos;<span className="nowrap">Université Paris-Saclay</span> réunit 258 laboratoires,
+        Le périmètre de l&apos;<span className={t.insecable}>Université Paris-Saclay</span> réunit 258 laboratoires,
         identifiés par leur numéro RNSR, et 16 établissements (universités, établissements-composantes, organismes
         nationaux). Il est validé à titre provisoire et sera aligné sur le référentiel des structures de
         l&apos;université dès sa réception.
@@ -30,16 +32,18 @@ export default function Methode() {
         méthode du consortium CRISalid&nbsp;: noms et variantes du registre ROR, noms officiels, variantes relevées
         dans les données. Pour un établissement qui a changé de nom, l&apos;appellation la plus récente est retenue
         (Université Paris XI&nbsp;: Université Paris-Sud, puis{" "}
-        <span className="nowrap">Université Paris-Saclay</span>). Ces rattachements par le nom sont automatiques dans
+        <span className={t.insecable}>Université Paris-Saclay</span>). Ces rattachements par le nom sont automatiques dans
         cette version et seront validés à la main dans la suivante.
       </p>
-      <div className="table-wrap">
+      <ScrollArea type="auto" offsetScrollbars="x">
         <table>
-          <caption className="sr-only">Indicateurs du rattachement, 15/12/2026</caption>
+          <caption>
+            <VisuallyHidden>Indicateurs du rattachement, 15/12/2026</VisuallyHidden>
+          </caption>
           <thead>
             <tr>
               <th scope="col">Indicateur</th>
-              <th scope="col" className="num">
+              <th scope="col" className={t.nombre}>
                 Valeur
               </th>
             </tr>
@@ -47,43 +51,43 @@ export default function Methode() {
           <tbody>
             <tr>
               <td>Projets dans le périmètre</td>
-              <td className="num">4 856</td>
+              <td className={t.nombre}>4 856</td>
             </tr>
             <tr>
               <td>dont ANR / Union européenne / DIM Île-de-France / INCa / ANSES</td>
-              <td className="num">4 115 / 582 / 145 / 11 / 3</td>
+              <td className={t.nombre}>4 115 / 582 / 145 / 11 / 3</td>
             </tr>
             <tr>
               <td>Participations du périmètre, comptées une fois (815 répétées d&apos;une source à l&apos;autre, fusionnées)</td>
-              <td className="num">6 201</td>
+              <td className={t.nombre}>6 201</td>
             </tr>
             <tr>
               <td>Aide reçue connue (part des participations) / dont reprise de scanR (projets PIA)</td>
-              <td className="num">92,5 % / 154 M€</td>
+              <td className={t.nombre}>92,5 % / 154 M€</td>
             </tr>
             <tr>
               <td>Projets qui ne tiennent au périmètre que par un rattachement par le nom (à valider)</td>
-              <td className="num">171 (3,5 %)</td>
+              <td className={t.nombre}>171 (3,5 %)</td>
             </tr>
             <tr>
               <td>Projets qui ne tiennent qu&apos;à la succession d&apos;un laboratoire fermé (historique du RNSR)</td>
-              <td className="num">314 (6,5 %)</td>
+              <td className={t.nombre}>314 (6,5 %)</td>
             </tr>
             <tr>
               <td>Projets qui ne tiennent qu&apos;à l&apos;UVSQ ou à l&apos;Université d&apos;Évry, sans laboratoire</td>
-              <td className="num">109</td>
+              <td className={t.nombre}>109</td>
             </tr>
             <tr>
               <td>Participations d&apos;organismes nationaux sans laboratoire, non comptées</td>
-              <td className="num">8 816</td>
+              <td className={t.nombre}>8 816</td>
             </tr>
             <tr>
               <td>Participations de centres d&apos;organismes nationaux du site, sans laboratoire, non comptées</td>
-              <td className="num">889</td>
+              <td className={t.nombre}>889</td>
             </tr>
           </tbody>
         </table>
-      </div>
+      </ScrollArea>
 
       <h3>Organismes nationaux</h3>
       <p>
@@ -138,6 +142,6 @@ export default function Methode() {
         <li>L&apos;édition 2026 de l&apos;appel générique de l&apos;ANR n&apos;a pas encore son type de projet.</li>
         <li>Une partie des projets Horizon Europe les plus récents n&apos;a pas encore de dates dans CORDIS.</li>
       </ul>
-    </div>
+    </Typography>
   );
 }

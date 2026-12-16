@@ -1,49 +1,58 @@
 // Liste des projets (bas de page du tableau de bord, page Projets) : acronyme, titre, financeur et dispositif, année,
 // rôle et aide reçue par le périmètre.
-import Link from "next/link";
+import { Anchor, Table, TableScrollContainer, TableTbody, TableTd, TableTh, TableThead, TableTr, Text } from "@mantine/core";
+import LienInterne from "@/components/LienInterne";
+import t from "@/components/Texte/Texte.module.css";
 import { eur } from "@/lib/page";
 import type { LigneProjet } from "@/lib/requetes";
 
 export default function ListeProjets({ lignes }: { lignes: LigneProjet[] }) {
-  if (lignes.length === 0) return <p className="muted">Aucun projet pour ces filtres.</p>;
+  if (lignes.length === 0) return <Text size="sm">Aucun projet pour ces filtres.</Text>;
   return (
-    <div className="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Projet</th>
-            <th scope="col">Financeur et dispositif</th>
-            <th scope="col" className="num">
+    <TableScrollContainer minWidth={720}>
+      <Table withTableBorder verticalSpacing="xs" fz="sm">
+        <TableThead>
+          <TableTr>
+            <TableTh scope="col">Projet</TableTh>
+            <TableTh scope="col">Financeur et dispositif</TableTh>
+            <TableTh scope="col" ta="right">
               Année
-            </th>
-            <th scope="col">Rôle du périmètre</th>
-            <th scope="col" className="num">
+            </TableTh>
+            <TableTh scope="col">Rôle du périmètre</TableTh>
+            <TableTh scope="col" ta="right">
               Aide reçue par le périmètre
-            </th>
-          </tr>
-        </thead>
-        <tbody>
+            </TableTh>
+          </TableTr>
+        </TableThead>
+        <TableTbody>
           {lignes.map((p) => (
-            <tr key={p.project_id}>
-              <td>
-                <Link href={`/projets/${encodeURIComponent(p.project_id)}`}>{p.acronym || p.project_id}</Link>
-                {p.title && <div className="small muted">{p.title}</div>}
-              </td>
-              <td>
+            <TableTr key={p.project_id}>
+              <TableTd>
+                <LienInterne href={`/projets/${encodeURIComponent(p.project_id)}`} size="sm" fw={600}>
+                  {p.acronym || p.project_id}
+                </LienInterne>
+                {p.title && <Text size="xs">{p.title}</Text>}
+              </TableTd>
+              <TableTd>
                 {p.funder_id}
                 {p.dispositif ? ` · ${p.dispositif}` : ""}
                 {p.dispositif_code && p.dispositif && !p.dispositif.includes(p.dispositif_code) && (
-                  <span className="muted small"> ({p.dispositif_code})</span>
+                  <Text component="span" size="xs">
+                    {" "}
+                    ({p.dispositif_code})
+                  </Text>
                 )}
                 {p.instrument_detail ? ` · ${p.instrument_detail}` : ""}
-              </td>
-              <td className="num">{p.call_year ?? ""}</td>
-              <td>{p.roles}</td>
-              <td className="num">{eur(p.aide_recue)}</td>
-            </tr>
+              </TableTd>
+              <TableTd ta="right">{p.call_year ?? ""}</TableTd>
+              <TableTd>{p.roles}</TableTd>
+              <TableTd ta="right" className={t.insecable}>
+                {eur(p.aide_recue)}
+              </TableTd>
+            </TableTr>
           ))}
-        </tbody>
-      </table>
-    </div>
+        </TableTbody>
+      </Table>
+    </TableScrollContainer>
   );
 }

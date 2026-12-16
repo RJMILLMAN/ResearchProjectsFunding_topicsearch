@@ -1,0 +1,59 @@
+.evitement {
+  position: absolute;
+  left: -999px;
+  z-index: 300;
+
+  &:focus {
+    left: 1rem;
+    top: 1rem;
+    background: var(--mantine-color-white);
+    padding: 0.5rem;
+  }
+}
+
+.marque {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-md);
+  color: var(--mantine-color-white);
+  min-width: 0;
+}
+
+.nomOutil {
+  padding-left: var(--mantine-spacing-md);
+  border-left: 1px solid rgb(255 255 255 / 0.45);
+  font-weight: 700;
+  font-size: var(--mantine-font-size-md);
+  white-space: nowrap;
+}
+
+.lien {
+  color: rgb(255 255 255 / 0.85);
+  font-weight: 600;
+  padding-block: 0.25rem;
+  border-bottom: 2px solid transparent;
+
+  @mixin hover {
+    color: var(--mantine-color-white);
+  }
+
+  &[data-actif] {
+    color: var(--mantine-color-white);
+    border-bottom-color: var(--mantine-color-white);
+  }
+}
+
+.pied {
+  border-top: 1px solid var(--mantine-color-default-border);
+  color: var(--mantine-color-dimmed);
+}
+
+.logoPied {
+  height: 44px;
+  width: auto;
+  margin-bottom: var(--mantine-spacing-xs);
+}
+
+.insecable {
+  white-space: nowrap;
+}

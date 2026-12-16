@@ -6,8 +6,25 @@
 // ligne, jamais tronqués ; années espacées sans chevauchement. Filtres propres au graphique (groupe, nombre de lignes,
 // séries affichées), survol avec infobulle, tableau des données, export PNG et CSV.
 // Couleurs : une teinte (prune de la charte) pour une série ; une couleur fixe par financeur pour plusieurs entités.
+import {
+  Anchor,
+  Button,
+  Collapse,
+  Group,
+  Paper,
+  ScrollArea,
+  SegmentedControl,
+  Select,
+  Table,
+  Text,
+  UnstyledButton,
+} from "@mantine/core";
+import { useDisclosure } from "@mantine/hooks";
+import { IconChevronDown, IconChevronRight, IconDownload } from "@tabler/icons-react";
 import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { CHARTE } from "@/charte";
+import classes from "./Graphique.module.css";
 
 export type Point = {
   cle: string;
@@ -21,11 +38,12 @@ export type Courbe = { nom: string; couleur: string; points: { x: number; y: num
 export type Cellule = { ligne: string; libelle: string; x: number; valeur: number; groupe?: string | null; href?: string | null };
 export type TypeGraphique = "barres" | "courbe" | "anneau" | "bulles";
 
-export const PRUNE = "#63003C";
-const ENCRE = "#313E48";
-const GRIS = "#656E76";
-const GRILLE = "#E4E7EB";
-const POLICE = '"Open Sans", system-ui, sans-serif';
+export const PRUNE = CHARTE.couleurs.primaire;
+const ENCRE = CHARTE.couleurs.texte;
+const GRIS = CHARTE.couleurs.texteSecondaire;
+const GRILLE = CHARTE.couleurs.grille;
+const POLICE = `"${CHARTE.police}", system-ui, sans-serif`;
+const TOUS = "*"; // valeur du choix « Tous » du filtre local
 const NOMS: Record<TypeGraphique, string> = { barres: "Barres", courbe: "Évolution", anneau: "Anneau", bulles: "Bulles" };
 const fmt = (n: number) => new Intl.NumberFormat("fr-FR").format(n);
 
@@ -246,62 +264,67 @@ export default function Graphique(props: Props) {
   const choixNb = !temporel && type !== "anneau" && type !== "courbe" && lignesBarres > 10;
 
   return (
-    <figure className="graphique" aria-labelledby={`${id}-t`}>
-      <div className="graphique-entete">
-        <figcaption id={`${id}-t`} className="graphique-titre">
-          {titre}
-        </figcaption>
-        {sousTitre && <p className="graphique-message">{sousTitre}</p>}
-      </div>
-      <div className="graphique-outils" role="toolbar" aria-label={`Réglages du graphique « ${titre} »`}>
+    <Paper component="figure" withBorder p="md" m={0} className={classes.graphique} aria-labelledby={`${id}-t`}>
+      <Text component="figcaption" id={`${id}-t`} fw={700} size="md">
+        {titre}
+      </Text>
+      {sousTitre && (
+        <Text c="charte" fw={600} size="sm" mt={2}>
+          {sousTitre}
+        </Text>
+      )}
+      <Group gap="xs" mt="xs" mb="sm" role="toolbar" aria-label={`Réglages du graphique « ${titre} »`}>
         {types.length > 1 && (
-          <div className="bascule" role="group" aria-label="Type de graphique">
-            {types.map((t) => (
-              <button key={t} type="button" aria-pressed={t === type} onClick={() => setType(t)}>
-                {NOMS[t]}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl
+            size="xs"
+            aria-label="Type de graphique"
+            value={type}
+            onChange={(v) => setType(v as TypeGraphique)}
+            data={types.map((t) => ({ value: t, label: NOMS[t] }))}
+            color="charte"
+          />
         )}
         {filtreGroupe && groupes.length > 1 && type !== "courbe" && (
-          <label className="filtre-local">
-            {filtreGroupe.libelle}
-            <select value={groupe} onChange={(e) => setGroupe(e.target.value)}>
-              {filtreGroupe.tous !== false && <option value="">Tous</option>}
-              {groupes.map((g) => (
-                <option key={g} value={g}>
-                  {g}
-                </option>
-              ))}
-            </select>
-          </label>
+          <Select
+            size="xs"
+            aria-label={filtreGroupe.libelle}
+            leftSection={<Text size="xs" px={4}>{filtreGroupe.libelle}</Text>}
+            leftSectionWidth={filtreGroupe.libelle.length * 6.5 + 14}
+            value={groupe || TOUS}
+            onChange={(v) => setGroupe(!v || v === TOUS ? "" : v)}
+            allowDeselect={false}
+            data={[...(filtreGroupe.tous !== false ? [{ value: TOUS, label: "Tous" }] : []), ...groupes.map((g) => ({ value: g, label: g }))]}
+            w={filtreGroupe.libelle.length * 6.5 + 150}
+            comboboxProps={{ width: 280, position: "bottom-start" }}
+          />
         )}
         {choixNb && (
-          <label className="filtre-local">
-            Afficher
-            <select value={nb} onChange={(e) => setNb(Number(e.target.value))}>
-              {[10, 15, 25, 50].filter((v) => v < lignesBarres).map((v) => (
-                <option key={v} value={v}>
-                  {v} premiers
-                </option>
-              ))}
-              <option value={9999}>tout ({lignesBarres})</option>
-            </select>
-          </label>
+          <Select
+            size="xs"
+            aria-label="Nombre de lignes affichées"
+            value={String(nb)}
+            onChange={(v) => v && setNb(Number(v))}
+            allowDeselect={false}
+            data={[
+              ...[10, 15, 25, 50].filter((v) => v < lignesBarres).map((v) => ({ value: String(v), label: `${v} premiers` })),
+              { value: "9999", label: `tout (${lignesBarres})` },
+            ]}
+            w={130}
+          />
         )}
-        <span className="exports">
-          <button type="button" className="lien" onClick={exporterPng} title="Télécharger le graphique (PNG)">
+        <Group gap={6} ml="auto">
+          <Button size="xs" variant="default" leftSection={<IconDownload size={14} />} onClick={exporterPng} title="Télécharger le graphique (PNG)">
             PNG
-          </button>
-          <button type="button" className="lien" onClick={exporterCsv} title="Télécharger les données (CSV)">
+          </Button>
+          <Button size="xs" variant="default" leftSection={<IconDownload size={14} />} onClick={exporterCsv} title="Télécharger les données (CSV)">
             CSV
-          </button>
-        </span>
-      </div>
+          </Button>
+        </Group>
+      </Group>
 
-      <div ref={boite} className="graphique-zone">
+      <div ref={boite} className={classes.zone}>
         {points.length === 0 && !(courbes?.length || cellules?.length) ? (
-          <p className="muted small">Aucun projet pour ces filtres.</p>
+          <Text size="sm">Aucun projet pour ces filtres.</Text>
         ) : type === "anneau" ? (
           <Anneau points={visibles} svgRef={svgRef} survol={survol} setSurvol={setSurvol} largeur={largeur} />
         ) : type === "courbe" && courbes ? (
@@ -315,32 +338,61 @@ export default function Graphique(props: Props) {
         )}
       </div>
 
-      {note && <p className="graphique-note">{note}</p>}
-      <p className="graphique-source">{source}</p>
-      <details className="graphique-donnees">
-        <summary>Voir les données</summary>
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Libellé</th>
-                <th scope="col" className="num">
-                  {euros ? "Aide" : "Projets"}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtres.map((p) => (
-                <tr key={p.cle || p.libelle}>
-                  <td>{p.href ? <Link href={p.href}>{p.libelle}</Link> : p.libelle}</td>
-                  <td className="num">{valeurCourte(p.valeur, euros)}</td>
-                </tr>
+      {note && (
+        <Text size="xs" fs="italic" mt={6}>
+          {note}
+        </Text>
+      )}
+      <Text size="xs" mt="xs">
+        {source}
+      </Text>
+      <Donnees points={filtres} euros={euros} />
+    </Paper>
+  );
+}
+
+// Tableau des données du graphique, replié par défaut
+function Donnees({ points, euros }: { points: Point[]; euros: boolean }) {
+  const [ouvert, { toggle }] = useDisclosure(false);
+  return (
+    <>
+      <UnstyledButton onClick={toggle} aria-expanded={ouvert} mt={6}>
+        <Group gap={4} c="charte" fz="xs">
+          {ouvert ? <IconChevronDown size={14} /> : <IconChevronRight size={14} />}
+          Voir les données
+        </Group>
+      </UnstyledButton>
+      <Collapse expanded={ouvert}>
+        <ScrollArea.Autosize mah={288} mt="xs" type="auto">
+          <Table striped={false} withTableBorder fz="sm" stickyHeader>
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th>Libellé</Table.Th>
+                <Table.Th ta="right">{euros ? "Aide" : "Projets"}</Table.Th>
+              </Table.Tr>
+            </Table.Thead>
+            <Table.Tbody>
+              {points.map((p) => (
+                <Table.Tr key={p.cle || p.libelle}>
+                  <Table.Td>
+                    {p.href ? (
+                      <Anchor component={Link} href={p.href} size="sm">
+                        {p.libelle}
+                      </Anchor>
+                    ) : (
+                      p.libelle
+                    )}
+                  </Table.Td>
+                  <Table.Td ta="right" className={classes.nombre}>
+                    {valeurCourte(p.valeur, euros)}
+                  </Table.Td>
+                </Table.Tr>
               ))}
-            </tbody>
-          </table>
-        </div>
-      </details>
-    </figure>
+            </Table.Tbody>
+          </Table>
+        </ScrollArea.Autosize>
+      </Collapse>
+    </>
   );
 }
 
@@ -375,7 +427,7 @@ function Barres({ points, svgRef, survol, setSurvol, euros, largeur }: SousProps
   const max = Math.max(1, ...points.map((p) => p.valeur));
   const largeurBarre = L - gauche - (euros ? 100 : 52);
   return (
-    <svg ref={svgRef} width={L} height={H} viewBox={`0 0 ${L} ${H}`} role="img" aria-label="Diagramme en barres" className="graphique-svg">
+    <svg ref={svgRef} width={L} height={H} viewBox={`0 0 ${L} ${H}`} role="img" aria-label="Diagramme en barres" className={classes.svg}>
       {points.map((p, i) => {
         const y = ys[i];
         const h = hauteurs[i];
@@ -424,7 +476,7 @@ function Colonnes({ points, svgRef, survol, setSurvol, largeur }: SousProps) {
   const imax = points.findIndex((p) => p.valeur === max);
   const annees = etiquettesX(n, L - 2 * g);
   return (
-    <svg ref={svgRef} width={L} height={H} viewBox={`0 0 ${L} ${H}`} role="img" aria-label="Diagramme en colonnes" className="graphique-svg">
+    <svg ref={svgRef} width={L} height={H} viewBox={`0 0 ${L} ${H}`} role="img" aria-label="Diagramme en colonnes" className={classes.svg}>
       <line x1={g} x2={L - g} y1={bas} y2={bas} stroke={GRILLE} />
       {points.map((p, i) => {
         const w = Math.max(4, Math.min(pas - 2, 40));
@@ -493,8 +545,8 @@ function Lignes(props: {
   const graduations = Array.from({ length: Math.floor(ymax / pas) + 1 }, (_, i) => i * pas);
   const annees = etiquettesX(xs.length, L - g - d);
   return (
-    <div className="lignes">
-      <svg ref={svgRef} width={L} height={H} viewBox={`0 0 ${L} ${H}`} role="img" aria-label="Évolution par année" className="graphique-svg" onMouseLeave={() => setXSurvol(null)}>
+    <div className={classes.lignes}>
+      <svg ref={svgRef} width={L} height={H} viewBox={`0 0 ${L} ${H}`} role="img" aria-label="Évolution par année" className={classes.svg} onMouseLeave={() => setXSurvol(null)}>
         {graduations.map((t) => (
           <g key={t}>
             <line x1={g} x2={L - d} y1={Y(t)} y2={Y(t)} stroke={GRILLE} />
@@ -527,16 +579,16 @@ function Lignes(props: {
         ))}
       </svg>
       {xSurvol !== null && (
-        <div className="infobulle-graphique" role="status">
+        <div className={classes.infobulle} role="status">
           <strong>{xSurvol}</strong>
           {courbes.map((c) => (
-            <span key={c.nom} className="bloc-ligne">
-              <i style={{ background: c.couleur }} /> {c.nom} : {fmt(valeur(c, xSurvol))}
+            <span key={c.nom} className={classes.blocLigne}>
+              <i className={classes.pastille} style={{ "--pastille": c.couleur } as React.CSSProperties} /> {c.nom} : {fmt(valeur(c, xSurvol))}
             </span>
           ))}
         </div>
       )}
-      <ul className="legende" aria-label="Séries affichées (cliquer pour masquer ou afficher)">
+      <ul className={classes.legende} aria-label="Séries affichées (cliquer pour masquer ou afficher)">
         {toutes.map((c) => {
           const cachee = masquees.includes(c.nom);
           return (
@@ -544,10 +596,11 @@ function Lignes(props: {
               <button
                 type="button"
                 aria-pressed={!cachee}
-                className={cachee ? "serie cachee" : "serie"}
+                className={classes.serie}
+                data-cachee={cachee || undefined}
                 onClick={() => setMasquees(cachee ? masquees.filter((m) => m !== c.nom) : [...masquees, c.nom])}
               >
-                <i style={{ background: c.couleur }} /> {c.nom}
+                <i className={classes.pastille} style={{ "--pastille": c.couleur } as React.CSSProperties} /> {c.nom}
               </button>
             </li>
           );
@@ -576,7 +629,7 @@ function Bulles({ lignes, cases, svgRef, largeur }: { lignes: string[]; cases: C
   const vmax = Math.max(1, ...cases.map((c) => c.valeur));
   const marques = etiquettesX(annees.length, L - gauche - 10);
   return (
-    <svg ref={svgRef} width={L} height={H} viewBox={`0 0 ${L} ${H}`} role="img" aria-label="Répartition par année, en bulles" className="graphique-svg">
+    <svg ref={svgRef} width={L} height={H} viewBox={`0 0 ${L} ${H}`} role="img" aria-label="Répartition par année, en bulles" className={classes.svg}>
       {lignes.map((l, i) => {
         const y = 10 + i * hLigne + hLigne / 2;
         const t = (
@@ -647,7 +700,7 @@ function Anneau({ points, svgRef, survol, setSurvol, largeur }: SousProps) {
   };
   let yLeg = cy - hLeg / 2;
   return (
-    <svg ref={svgRef} width={L} height={H} viewBox={`0 0 ${L} ${H}`} role="img" aria-label="Diagramme en anneau" className="graphique-svg">
+    <svg ref={svgRef} width={L} height={H} viewBox={`0 0 ${L} ${H}`} role="img" aria-label="Diagramme en anneau" className={classes.svg}>
       {points.map((p) => {
         const a1 = a0 + (p.valeur / total) * 2 * Math.PI;
         // Un segment unique (100 %) s'arrête juste avant le tour complet : un arc fermé ne se dessine pas

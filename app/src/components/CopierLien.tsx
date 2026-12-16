@@ -1,24 +1,27 @@
 "use client";
 
-import { useState } from "react";
+// Copie l'adresse de la page, qui contient tous les filtres
+import { Button, CopyButton } from "@mantine/core";
+import { IconCheck, IconLink } from "@tabler/icons-react";
+import { useEffect, useState } from "react";
 
 export default function CopierLien() {
-  const [fait, setFait] = useState(false);
+  const [adresse, setAdresse] = useState("");
+  useEffect(() => setAdresse(window.location.href), []);
   return (
-    <button
-      type="button"
-      className="secondaire"
-      onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(window.location.href);
-          setFait(true);
-          setTimeout(() => setFait(false), 2000);
-        } catch {
-          setFait(false);
-        }
-      }}
-    >
-      {fait ? "Lien copié" : "Copier le lien"}
-    </button>
+    <CopyButton value={adresse} timeout={2000}>
+      {({ copied, copy }) => (
+        <Button
+          variant="default"
+          leftSection={copied ? <IconCheck size={16} /> : <IconLink size={16} />}
+          onClick={() => {
+            setAdresse(window.location.href);
+            copy();
+          }}
+        >
+          {copied ? "Lien copié" : "Copier le lien"}
+        </Button>
+      )}
+    </CopyButton>
   );
 }

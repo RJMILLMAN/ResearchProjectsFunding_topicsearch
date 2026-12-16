@@ -1,15 +1,16 @@
 // Tableau de bord (docs/tableau-de-bord.md) : présentation, recherche et filtres, chiffres clés, graphiques au choix
 // (modèle des diapositives institutionnelles), méthode, liste des projets ; assistant à venir en colonne de droite.
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Anchor, Group, Paper, Text, Title } from "@mantine/core";
+import LienInterne from "@/components/LienInterne";
 import AccueilReferentiels from "@/components/AccueilReferentiels";
-import AssistantAVenir from "@/components/AssistantAVenir";
-import BoiteExport from "@/components/BoiteExport";
+import { Avis, Chiffres, FormulaireEtExport, GrilleGraphiques, PageOutils, TitreSection } from "@/components/Blocs";
 import Filtres from "@/components/Filtres";
 import Graphique, { type Point } from "@/components/Graphique";
-import Info from "@/components/Info";
+import Info from "@/components/Info/Info";
 import ListeProjets from "@/components/ListeProjets";
 import Presentation from "@/components/Presentation";
+import t from "@/components/Texte/Texte.module.css";
 import { nomCourt } from "@/lib/couleurs";
 import { fmt } from "@/lib/data";
 import { avec, versQuery } from "@/lib/filtres";
@@ -42,35 +43,33 @@ export default async function Accueil({ searchParams }: { searchParams: SearchPa
   const labo1 = [...premierLabo.values()].sort((a, b) => b.valeur - a.valeur)[0];
 
   return (
-    <div className="page-outils">
-      <div className="principal">
-        <Presentation miseAJour={v.miseAJour} />
-        <div className="formulaire-et-export">
-          <Filtres action="/" filtres={f} options={options} ignores={ignores} />
-          <BoiteExport query={versQuery(f)} />
-        </div>
+    <PageOutils assistant="Tableau de bord">
+      <Presentation miseAJour={v.miseAJour} />
+      <FormulaireEtExport query={versQuery(f)}>
+        <Filtres action="/" filtres={f} options={options} ignores={ignores} />
+      </FormulaireEtExport>
 
-        <section aria-labelledby="chiffres">
-          <h2 id="chiffres" className="sr-only">
-            Chiffres clés
-          </h2>
-          <div className="cards">
-            <div className="card">
-              <div className="value">{fmt(c.n_projets)}</div>
-              <div className="label">
-                <Link href={`/projets${versQuery(f)}`}>{c.n_projets > 1 ? "projets financés" : "projet financé"}</Link>, compté{c.n_projets > 1 ? "s" : ""} une fois{" "}
+      <Chiffres
+        items={[
+          {
+            valeur: fmt(c.n_projets),
+            libelle: (
+              <>
+                <LienInterne href={`/projets${versQuery(f)}`} inherit>
+                  {c.n_projets > 1 ? "projets financés" : "projet financé"}
+                </LienInterne>
+                , compté{c.n_projets > 1 ? "s" : ""} une fois{" "}
                 <Info libelle="Unité de compte">
                   Un projet est compté une fois, même s&apos;il réunit plusieurs laboratoires du périmètre (D-03).
                 </Info>
-              </div>
-            </div>
-            <div className="card">
-              <div className="value">{fmt(c.n_participations)}</div>
-              <div className="label">participations de laboratoires ou d&apos;établissements du périmètre</div>
-            </div>
-            <div className="card">
-              <div className="value">{meur(c.aide_recue)}</div>
-              <div className="label">
+              </>
+            ),
+          },
+          { valeur: fmt(c.n_participations), libelle: "participations de laboratoires ou d'établissements du périmètre" },
+          {
+            valeur: meur(c.aide_recue),
+            libelle: (
+              <>
                 d&apos;aide reçue par le périmètre{" "}
                 <Info libelle="Montant">
                   Somme des aides versées aux participations du périmètre, connue pour {pct(c.n_part_aide, c.n_participations)}{" "}
@@ -78,26 +77,24 @@ export default async function Accueil({ searchParams }: { searchParams: SearchPa
                   {NOTE_AIDE}
                   {c.aide_a_defaut ? ` Dans cette sélection, ${meur(c.aide_a_defaut)} viennent de scanR.` : ""}
                 </Info>
-              </div>
-            </div>
-            <div className="card">
-              <div className="value">{fmt(c.n_dispositifs)}</div>
-              <div className="label">
-                {c.n_dispositifs > 1 ? "dispositifs" : "dispositif"}, {pluriel(c.n_financeurs, "financeur")}
-              </div>
-            </div>
-          </div>
-          {v.centres !== null && v.centres > 0 && (
-            <p className="notice small">
-              <strong>Périmètre à 14 : {pluriel(v.centres, "projet")} de plus</strong> si l&apos;on compte aussi les centres
-              des organismes nationaux du site (CEA Saclay, Inria Saclay…) sans laboratoire identifié, montrés à part
-              (D-27).
-            </p>
-          )}
-        </section>
+              </>
+            ),
+          },
+          {
+            valeur: fmt(c.n_dispositifs),
+            libelle: `${c.n_dispositifs > 1 ? "dispositifs" : "dispositif"}, ${pluriel(c.n_financeurs, "financeur")}`,
+          },
+        ]}
+      />
+      {v.centres !== null && v.centres > 0 && (
+        <Avis>
+          <strong>Périmètre à 14 : {pluriel(v.centres, "projet")} de plus</strong> si l&apos;on compte aussi les centres
+          des organismes nationaux du site (CEA Saclay, Inria Saclay…) sans laboratoire identifié, montrés à part (D-27).
+        </Avis>
+      )}
 
-        <section className="grille" aria-label="Graphiques">
-          <Graphique
+      <GrilleGraphiques>
+        <Graphique
             titre="Projets par année d'appel"
             sousTitre={g.pic ? `Pic en ${g.pic.annee} : ${pluriel(g.pic.n, "projet")}` : undefined}
             source={source}
@@ -107,7 +104,7 @@ export default async function Accueil({ searchParams }: { searchParams: SearchPa
             temporel
             fichier="projets-par-annee"
           />
-          <Graphique
+        <Graphique
             titre="Répartition des projets par financeur"
             sousTitre={premier ? `${nomCourt(premier.cle)} : ${pct(premier.n_projets, c.n_projets)} des projets` : undefined}
             source={source}
@@ -115,7 +112,7 @@ export default async function Accueil({ searchParams }: { searchParams: SearchPa
             points={g.financeurs}
             fichier="projets-par-financeur"
           />
-          <Graphique
+        <Graphique
             titre="Dispositifs de financement"
             sousTitre={premiereFamille ? `En tête : ${premiereFamille.libelle} (${pluriel(premiereFamille.valeur, "projet")})` : undefined}
             source={`${source} · Dispositifs regroupés par libellé, toutes années d'appel (AAPG 2014 à 2026 réunis) · DIM Île-de-France, INCa et Anses : dispositif non publié`}
@@ -126,7 +123,7 @@ export default async function Accueil({ searchParams }: { searchParams: SearchPa
             max={10}
             fichier="dispositifs"
           />
-          <Graphique
+        <Graphique
             titre="Thématiques des financeurs"
             sousTitre="Comités de l'ANR, actions et piliers européens, tels que publiés (D-11)"
             source={source}
@@ -137,7 +134,7 @@ export default async function Accueil({ searchParams }: { searchParams: SearchPa
             max={10}
             fichier="thematiques"
           />
-          <Graphique
+        <Graphique
             titre="Thèmes des projets (taxonomie OpenAlex)"
             sousTitre={
               g.sujets[0]
@@ -151,7 +148,7 @@ export default async function Accueil({ searchParams }: { searchParams: SearchPa
             max={15}
             fichier="themes-des-projets"
           />
-          <Graphique
+        <Graphique
             titre="Champs disciplinaires des projets (taxonomie OpenAlex)"
             sousTitre={g.champs[0] ? `${g.champs[0].libelle} en tête : ${pluriel(g.champs[0].valeur, "projet")}` : undefined}
             source={`${source} · Un projet compte dans chaque champ de ses thèmes (D-32)`}
@@ -161,7 +158,7 @@ export default async function Accueil({ searchParams }: { searchParams: SearchPa
             max={15}
             fichier="champs-des-projets"
           />
-          <Graphique
+        <Graphique
             titre="Projets par ensemble du périmètre"
             sousTitre="Un projet compte dans chaque ensemble où il a une participation"
             source={source}
@@ -171,7 +168,7 @@ export default async function Accueil({ searchParams }: { searchParams: SearchPa
             max={15}
             fichier="ensembles-du-perimetre"
           />
-          <Graphique
+        <Graphique
             titre="Laboratoires présents dans le plus de projets"
             sousTitre={labo1 ? `${labo1.libelle} en tête (${pluriel(labo1.valeur, "projet")})` : undefined}
             source={source}
@@ -181,42 +178,50 @@ export default async function Accueil({ searchParams }: { searchParams: SearchPa
             max={10}
             fichier="laboratoires"
           />
-        </section>
+      </GrilleGraphiques>
 
-        <section className="methode-courte" aria-labelledby="methode-titre">
-          <h2 id="methode-titre">
-            Choix de méthode{" "}
-            <Info libelle="Détail des proportions">
-              {v.methode.revue.map((r) => (
-                <span key={r.motif} className="bloc-ligne">
-                  {pluriel(r.n_participations, "participation")} en revue ({r.motif.replaceAll("_", " ")}) : non comptées,
-                  sur l&apos;ensemble de la base.
-                </span>
-              ))}
-            </Info>
-          </h2>
-          <p className="small">
-            Parmi les {fmt(c.n_projets)} projets : {pluriel(v.methode.alias_seul, "projet")} ({pct(v.methode.alias_seul, c.n_projets)}) ne
-            tiennent au périmètre que par un nom d&apos;établissement reconnu, à valider (D-26) ;{" "}
-            {pluriel(v.methode.ua_seule, "projet")} que par l&apos;UVSQ ou l&apos;Université d&apos;Évry sans laboratoire (D-25).{" "}
-            <Link href="/methode">Méthode complète</Link>
-          </p>
-        </section>
+      <Paper component="section" withBorder p="md" maw="46rem" aria-labelledby="methode-titre">
+        <Group gap={4} wrap="nowrap">
+          <Title order={2} size="h5" id="methode-titre">
+            Choix de méthode
+          </Title>
+          <Info libelle="Détail des proportions">
+            {v.methode.revue.map((r) => (
+              <span key={r.motif} className={t.bloc}>
+                {pluriel(r.n_participations, "participation")} en revue ({r.motif.replaceAll("_", " ")}) : non comptées,
+                sur l&apos;ensemble de la base.
+              </span>
+            ))}
+          </Info>
+        </Group>
+        <Text size="sm" mt={4}>
+          Parmi les {fmt(c.n_projets)} projets : {pluriel(v.methode.alias_seul, "projet")} ({pct(v.methode.alias_seul, c.n_projets)}) ne
+          tiennent au périmètre que par un nom d&apos;établissement reconnu, à valider (D-26) ;{" "}
+          {pluriel(v.methode.ua_seule, "projet")} que par l&apos;UVSQ ou l&apos;Université d&apos;Évry sans laboratoire (D-25).{" "}
+          <LienInterne href="/methode" size="sm">
+            Méthode complète
+          </LienInterne>
+        </Text>
+      </Paper>
 
-        <section aria-labelledby="liste-titre">
-          <h2 id="liste-titre">
-            Projets ({fmt(projets.total)}){" "}
-            <span className="small">
-              <Link href={`/projets${versQuery(f)}`}>voir toute la liste</Link> ·{" "}
-              <a href={`/projets/export${versQuery(f)}`} download>
+      <section aria-labelledby="liste-titre">
+        <TitreSection
+          id="liste-titre"
+          titre={`Projets (${fmt(projets.total)})`}
+          liens={
+            <>
+              <LienInterne href={`/projets${versQuery(f)}`} size="sm">
+                voir toute la liste
+              </LienInterne>{" "}
+              ·{" "}
+              <Anchor href={`/projets/export${versQuery(f)}`} download size="sm">
                 exporter (CSV)
-              </a>
-            </span>
-          </h2>
-          <ListeProjets lignes={projets.lignes.slice(0, 20)} />
-        </section>
-      </div>
-      <AssistantAVenir page="Tableau de bord" />
-    </div>
+              </Anchor>
+            </>
+          }
+        />
+        <ListeProjets lignes={projets.lignes.slice(0, 20)} />
+      </section>
+    </PageOutils>
   );
 }

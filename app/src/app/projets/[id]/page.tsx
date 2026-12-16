@@ -2,11 +2,31 @@
 // mots-clés, résumé, informations générales, consortium (organisations, jamais de personnes), liens utiles et
 // provenance. Chiffres clés et répartition de l'aide quand la source la publie par partenaire.
 import type { Metadata } from "next";
-import Link from "next/link";
+import {
+  Anchor,
+  Badge,
+  Box,
+  Group,
+  List,
+  ListItem,
+  Spoiler,
+  Table,
+  TableScrollContainer,
+  TableTbody,
+  TableTd,
+  TableTh,
+  TableThead,
+  TableTr,
+  Text,
+  Title,
+} from "@mantine/core";
+import LienInterne from "@/components/LienInterne";
 import { notFound } from "next/navigation";
-import AssistantAVenir from "@/components/AssistantAVenir";
+import { CHARTE } from "@/charte";
+import t from "@/components/Texte/Texte.module.css";
+import { Avis, Chiffres, PageOutils } from "@/components/Blocs";
 import Graphique, { type Point } from "@/components/Graphique";
-import Info from "@/components/Info";
+import Info from "@/components/Info/Info";
 import { PRUNE } from "@/lib/couleurs";
 import { fmt } from "@/lib/data";
 import { eur, meur, pct, raisonIndisponible } from "@/lib/page";
@@ -15,7 +35,7 @@ import { champFr } from "@/lib/openalex";
 import { NOTE_AIDE } from "@/lib/vue";
 
 type Params = Promise<{ id: string }>;
-const GRIS = "#9aa5b1";
+const GRIS = CHARTE.series.autre;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   return { title: decodeURIComponent((await params).id) };
@@ -58,7 +78,7 @@ export default async function FicheProjet({ params }: { params: Params }) {
   try {
     fp = await fiche(id);
   } catch (e) {
-    return <p className="notice">{raisonIndisponible(e)}</p>;
+    return <Avis>{raisonIndisponible(e)}</Avis>;
   }
   if (!fp) notFound();
   const p = fp.projet;
@@ -83,226 +103,276 @@ export default async function FicheProjet({ params }: { params: Params }) {
   const motsCles = [...(p.keywords ?? []), ...(p.funder_classification ?? []).map((c) => c.replace(/\*$/, ""))];
   const ls = liens(p);
 
+  const titreSection = (id: string, titre: string, info?: React.ReactNode) => (
+    <Group gap={4} mt="xl" mb="sm" wrap="nowrap">
+      <Title order={2} size="h3" id={id}>
+        {titre}
+      </Title>
+      {info}
+    </Group>
+  );
+  const ns = CHARTE.nomCourt;
+
   return (
-    <div className="page-outils">
-      <article className="principal fiche">
-        <p className="small">
-          <Link href="/projets">← Liste des projets</Link>
-        </p>
-        <p className="surtitre">
+    <PageOutils assistant="Projets">
+      <Box component="article">
+        <LienInterne href="/projets" size="sm">
+          ← Liste des projets
+        </LienInterne>
+        <Text c="charte" fw={600} size="sm" tt="uppercase" mt="md">
           {p.financeur ?? p.funder_id}
           {p.programme ? ` · ${p.programme}` : ""}
           {p.call_year ? ` · appel ${p.call_year}` : ""}
-        </p>
-        <h1>{p.title || p.acronym || p.project_id}</h1>
-        {p.acronym && <p className="lead">{p.acronym}</p>}
-        {p.title_en && p.title_en !== p.title && <p className="muted">{p.title_en}</p>}
+        </Text>
+        <Title order={1} mb={4}>
+          {p.title || p.acronym || p.project_id}
+        </Title>
+        {p.acronym && (
+          <Text size="lg" fw={600}>
+            {p.acronym}
+          </Text>
+        )}
+        {p.title_en && p.title_en !== p.title && <Text size="sm">{p.title_en}</Text>}
         {motsCles.length > 0 && (
-          <ul className="mots-cles" aria-label="Mots-clés et classement du financeur">
+          <Group component="ul" gap={6} my="sm" p={0} aria-label="Mots-clés et classement du financeur" className={t.liste}>
             {motsCles.map((m) => (
-              <li key={m}>{m}</li>
+              <Badge component="li" key={m} variant="outline">
+                {m}
+              </Badge>
             ))}
-          </ul>
+          </Group>
         )}
 
-        <div className="cards">
-          <div className="card">
-            <div className="value">{meur(p.aide_totale)}</div>
-            <div className="label">aide totale du projet, tous partenaires</div>
-          </div>
-          <div className="card">
-            <div className="value">{fmt(parts.length)}</div>
-            <div className="label">partenaires, dont {fmt(duPerimetre.length)} du périmètre Paris-Saclay</div>
-          </div>
-          <div className="card">
-            <div className="value">{duPerimetre.some((a) => a.funded_amount !== null) ? meur(aidePerimetre) : "non publiée"}</div>
-            <div className="label">
-              aide reçue par le périmètre
-              {partCoherente && p.aide_totale ? `, ${pct(aidePerimetre, p.aide_totale)} du projet` : ""}
-            </div>
-          </div>
-          <div className="card">
-            <div className="value">{d ?? p.call_year ?? "?"}</div>
-            <div className="label">{d ? "de durée" : "année d'appel (durée non publiée)"}</div>
-          </div>
-        </div>
+        <Chiffres
+          items={[
+            { valeur: meur(p.aide_totale), libelle: "aide totale du projet, tous partenaires" },
+            { valeur: fmt(parts.length), libelle: `partenaires, dont ${fmt(duPerimetre.length)} du périmètre ${ns}` },
+            {
+              valeur: duPerimetre.some((a) => a.funded_amount !== null) ? meur(aidePerimetre) : "non publiée",
+              libelle: `aide reçue par le périmètre${partCoherente && p.aide_totale ? `, ${pct(aidePerimetre, p.aide_totale)} du projet` : ""}`,
+            },
+            { valeur: String(d ?? p.call_year ?? "?"), libelle: d ? "de durée" : "année d'appel (durée non publiée)" },
+          ]}
+        />
 
         {fp.themes.length > 0 && (
           <section aria-labelledby="themes">
-            <h2 id="themes">
-              Thèmes (taxonomie OpenAlex){" "}
+            {titreSection(
+              "themes",
+              "Thèmes (taxonomie OpenAlex)",
               <Info libelle="Thèmes OpenAlex">
                 Thèmes calculés d&apos;après le titre, les mots-clés et le résumé : similarité avec les 4 516 thèmes
                 d&apos;OpenAlex (méthode crisalid-taxi, modèle multilingual-e5-small), au plus trois au-dessus du seuil
                 (D-32). Libellés en anglais, tels que publiés par OpenAlex.
-              </Info>
-            </h2>
-            <ol className="themes-projet">
+              </Info>,
+            )}
+            <List type="ordered" spacing={4}>
               {fp.themes.map((t) => (
-                <li key={t.label}>
+                <ListItem key={t.label}>
                   <strong>{t.label}</strong>
-                  <span className="small muted">
+                  <Text span size="sm">
                     {" "}
                     · {champFr(t.field)} · {t.subfield} · similarité {t.score.toFixed(2).replace(".", ",")}
-                  </span>
-                </li>
+                  </Text>
+                </ListItem>
               ))}
-            </ol>
+            </List>
           </section>
         )}
 
         {p.abstract && (
           <section aria-labelledby="resume">
-            <h2 id="resume">Résumé</h2>
-            <p className="prose">{p.abstract}</p>
+            {titreSection("resume", "Résumé")}
+            <Text maw="46rem">{p.abstract}</Text>
             {p.abstract_en && (
-              <details>
-                <summary className="small">Résumé en anglais</summary>
-                <p className="prose" lang="en">
-                  {p.abstract_en}
-                </p>
-              </details>
+              <Box mt="sm" maw="46rem">
+                <Text size="sm" fw={600}>
+                  Résumé en anglais
+                </Text>
+                <Spoiler maxHeight={0} showLabel="Afficher" hideLabel="Masquer">
+                  <Text lang="en">{p.abstract_en}</Text>
+                </Spoiler>
+              </Box>
             )}
           </section>
         )}
 
         <section aria-labelledby="infos">
-          <h2 id="infos">Informations générales</h2>
-          <dl className="facts">
-            <dt>Référence</dt>
-            <dd>{code}</dd>
-            <dt>Financeur</dt>
-            <dd>{p.financeur ?? p.funder_id}</dd>
-            <dt>Dispositif</dt>
-            <dd>
-              {p.dispositif ?? "non publié par la source"}
-              {p.dispositif_code && p.dispositif && !p.dispositif.includes(p.dispositif_code) && (
-                <span className="muted small"> · code {p.dispositif_code}</span>
-              )}
-              {p.instrument_detail ? ` · ${p.instrument_detail}` : ""}
-            </dd>
-            <dt>Année d&apos;appel</dt>
-            <dd>{p.call_year ?? "non publiée"}</dd>
-            <dt>Dates</dt>
-            <dd>
-              {p.start_date ? `début ${p.start_date}` : "début non publié"}, {p.end_date ? `fin ${p.end_date}` : "fin non publiée par la source"}
-              {p.funder_id === "ANR" && !p.end_date && (
-                <>
-                  {" "}
-                  <Info libelle="Date de fin ANR">
-                    Les jeux de données ouverts de l&apos;ANR ne publient pas la date de fin des projets : la durée se lit sur
-                    la fiche du site de l&apos;ANR.
-                  </Info>
-                </>
-              )}
-            </dd>
-            <dt>Aide totale</dt>
-            <dd>
-              {eur(p.aide_totale)}
-              {p.cout_total ? <span className="muted small"> · coût total {eur(p.cout_total)}</span> : null}
-            </dd>
-            <dt>Organisation coordinatrice</dt>
-            <dd>{coordinateur ? coordinateur.laboratoires ?? coordinateur.organisation : "non publiée"}</dd>
-          </dl>
+          {titreSection("infos", "Informations générales")}
+          <Table variant="vertical" layout="fixed" withTableBorder maw="46rem" fz="sm">
+            <TableTbody>
+              <TableTr>
+                <TableTh w={220}>Référence</TableTh>
+                <TableTd>{code}</TableTd>
+              </TableTr>
+              <TableTr>
+                <TableTh>Financeur</TableTh>
+                <TableTd>{p.financeur ?? p.funder_id}</TableTd>
+              </TableTr>
+              <TableTr>
+                <TableTh>Dispositif</TableTh>
+                <TableTd>
+                  {p.dispositif ?? "non publié par la source"}
+                  {p.dispositif_code && p.dispositif && !p.dispositif.includes(p.dispositif_code) && (
+                    <Text span size="xs">
+                      {" "}
+                      · code {p.dispositif_code}
+                    </Text>
+                  )}
+                  {p.instrument_detail ? ` · ${p.instrument_detail}` : ""}
+                </TableTd>
+              </TableTr>
+              <TableTr>
+                <TableTh>Année d&apos;appel</TableTh>
+                <TableTd>{p.call_year ?? "non publiée"}</TableTd>
+              </TableTr>
+              <TableTr>
+                <TableTh>Dates</TableTh>
+                <TableTd>
+                  {p.start_date ? `début ${p.start_date}` : "début non publié"},{" "}
+                  {p.end_date ? `fin ${p.end_date}` : "fin non publiée par la source"}
+                  {p.funder_id === "ANR" && !p.end_date && (
+                    <>
+                      {" "}
+                      <Info libelle="Date de fin ANR">
+                        Les jeux de données ouverts de l&apos;ANR ne publient pas la date de fin des projets : la durée se lit
+                        sur la fiche du site de l&apos;ANR.
+                      </Info>
+                    </>
+                  )}
+                </TableTd>
+              </TableTr>
+              <TableTr>
+                <TableTh>Aide totale</TableTh>
+                <TableTd>
+                  {eur(p.aide_totale)}
+                  {p.cout_total ? (
+                    <Text span size="xs">
+                      {" "}
+                      · coût total {eur(p.cout_total)}
+                    </Text>
+                  ) : null}
+                </TableTd>
+              </TableTr>
+              <TableTr>
+                <TableTh>Organisation coordinatrice</TableTh>
+                <TableTd>{coordinateur ? coordinateur.laboratoires ?? coordinateur.organisation : "non publiée"}</TableTd>
+              </TableTr>
+            </TableTbody>
+          </Table>
         </section>
 
         {fp.centre && (
-          <p className="notice small">
+          <Avis>
             Un centre d&apos;organisme national implanté sur le site participe à ce projet sans laboratoire identifié : il est
             compté à part du périmètre (D-21, D-27).
-          </p>
+          </Avis>
         )}
 
         <section aria-labelledby="consortium">
-          <h2 id="consortium">
-            Consortium{" "}
+          {titreSection(
+            "consortium",
+            "Consortium",
             <Info libelle="Partenaires">
               Organisations partenaires telles que publiées par le financeur, sans nom de personne. Le laboratoire est indiqué
               quand le rattachement au périmètre est établi par un identifiant ; sinon la participation reste en revue.
-            </Info>
-          </h2>
+            </Info>,
+          )}
           {incoherente && (
-            <p className="notice small">
+            <Avis>
               La somme des aides publiées pour les partenaires du périmètre dépasse l&apos;aide totale du projet : une
               même aide peut être publiée pour une tutelle et pour son laboratoire. La part du périmètre n&apos;est pas
               calculée.
-            </p>
+            </Avis>
           )}
           {pAide.length > 1 && (
-            <Graphique
-              titre="Aide reçue par partenaire (en prune : partenaires du périmètre Paris-Saclay ; en gris : les autres)"
-              sousTitre={
-                partCoherente && p.aide_totale ? `Le périmètre reçoit ${pct(aidePerimetre, p.aide_totale)} de l'aide` : undefined
-              }
-              fichier={`aide-par-partenaire-${code.toLowerCase()}`}
-              source={`Source : ${fp.sources.map((s) => s.source_id).join(", ")} · ${code}${
-                parts.some((a) => a.aide_source_defaut) ? " · montants marqués « scanR » : repris de scanR (D-33)" : ""
-              }`}
-              types={["barres"]}
-              points={pAide}
-              max={15}
-              euros
-            />
+            <Box mb="md">
+              <Graphique
+                titre={`Aide reçue par partenaire (en prune : partenaires du périmètre ${ns} ; en gris : les autres)`}
+                sousTitre={
+                  partCoherente && p.aide_totale ? `Le périmètre reçoit ${pct(aidePerimetre, p.aide_totale)} de l'aide` : undefined
+                }
+                fichier={`aide-par-partenaire-${code.toLowerCase()}`}
+                source={`Source : ${fp.sources.map((s) => s.source_id).join(", ")} · ${code}${
+                  parts.some((a) => a.aide_source_defaut) ? " · montants marqués « scanR » : repris de scanR (D-33)" : ""
+                }`}
+                types={["barres"]}
+                points={pAide}
+                max={15}
+                euros
+              />
+            </Box>
           )}
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Partenaire</th>
-                  <th scope="col">Rôle</th>
-                  <th scope="col" className="num">
-                    Aide reçue <Info libelle="Source du montant">{NOTE_AIDE}</Info>
-                  </th>
-                  <th scope="col">Sources</th>
-                </tr>
-              </thead>
-              <tbody>
+          <TableScrollContainer minWidth={640}>
+            <Table withTableBorder verticalSpacing="xs" fz="sm">
+              <TableThead>
+                <TableTr>
+                  <TableTh scope="col">Partenaire</TableTh>
+                  <TableTh scope="col">Rôle</TableTh>
+                  <TableTh scope="col" ta="right">
+                    <Group gap={2} justify="flex-end" wrap="nowrap">
+                      Aide reçue <Info libelle="Source du montant">{NOTE_AIDE}</Info>
+                    </Group>
+                  </TableTh>
+                  <TableTh scope="col">Sources</TableTh>
+                </TableTr>
+              </TableThead>
+              <TableTbody>
                 {parts.map((a, i) => (
-                  <tr key={i}>
-                    <td>
-                      {a.perimetre && <span className="badge now">Paris-Saclay</span>} {a.laboratoires ?? a.organisation}
-                      {a.laboratoires && a.laboratoires !== a.organisation && <div className="small muted">{a.organisation}</div>}
-                    </td>
-                    <td>{a.role ?? ""}</td>
-                    <td className="num">
+                  <TableTr key={i}>
+                    <TableTd>
+                      {a.perimetre && (
+                        <Badge size="sm" mr={6}>
+                          {ns}
+                        </Badge>
+                      )}
+                      {a.laboratoires ?? a.organisation}
+                      {a.laboratoires && a.laboratoires !== a.organisation && <Text size="xs">{a.organisation}</Text>}
+                    </TableTd>
+                    <TableTd>{a.role ?? ""}</TableTd>
+                    <TableTd ta="right" className={t.insecable}>
                       {eur(a.funded_amount)}
-                      {a.aide_source_defaut && <div className="small muted">scanR</div>}
-                    </td>
-                    <td className="small">{(a.source_ids ?? []).join(", ")}</td>
-                  </tr>
+                      {a.aide_source_defaut && <Text size="xs">scanR</Text>}
+                    </TableTd>
+                    <TableTd>
+                      <Text size="xs">{(a.source_ids ?? []).join(", ")}</Text>
+                    </TableTd>
+                  </TableTr>
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </TableTbody>
+            </Table>
+          </TableScrollContainer>
         </section>
 
         {ls.length > 0 && (
           <section aria-labelledby="liens">
-            <h2 id="liens">Liens utiles</h2>
-            <ul>
+            {titreSection("liens", "Liens utiles")}
+            <List spacing={4}>
               {ls.map((l) => (
-                <li key={l.href}>
-                  <a href={l.href} rel="noopener" target="_blank">
+                <ListItem key={l.href}>
+                  <Anchor href={l.href} rel="noopener" target="_blank">
                     {l.libelle}
-                  </a>
-                </li>
+                  </Anchor>
+                </ListItem>
               ))}
-            </ul>
+            </List>
           </section>
         )}
 
         <section aria-labelledby="provenance">
-          <h2 id="provenance">Provenance</h2>
-          <ul className="small">
+          {titreSection("provenance", "Provenance")}
+          <List size="sm" spacing={4}>
             {fp.sources.map((s) => (
-              <li key={`${s.source_id}|${s.source_record_id}`}>
-                <Link href={`/sources#${s.source_id}`}>{s.source_id}</Link>, enregistrement {s.source_record_id}, lu le {s.fetched_at}
-              </li>
+              <ListItem key={`${s.source_id}|${s.source_record_id}`}>
+                <LienInterne href={`/sources#${s.source_id}`} size="sm">
+                  {s.source_id}
+                </LienInterne>
+                , enregistrement {s.source_record_id}, lu le {s.fetched_at}
+              </ListItem>
             ))}
-          </ul>
+          </List>
         </section>
-      </article>
-      <AssistantAVenir page="Projets" />
-    </div>
+      </Box>
+    </PageOutils>
   );
 }

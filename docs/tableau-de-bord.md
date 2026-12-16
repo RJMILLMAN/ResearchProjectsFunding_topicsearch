@@ -76,7 +76,7 @@ Si la base ne répond pas, la page d'accueil affiche l'accueil sur les référen
 
 ### Graphiques (itération du 15/12/2026)
 
-Composant commun [`Graphique.tsx`](../app/src/components/Graphique.tsx), sur la charte des diapositives de l'Université ([`app/templates/README.md`](../app/templates/README.md)) : titre-message, sous-titre, note de source.
+Composant commun [`Graphique.tsx`](../app/src/components/Graphique/Graphique.tsx), sur la charte des diapositives de l'Université ([`app/templates/README.md`](../app/templates/README.md)) : titre-message, sous-titre, note de source.
 
 - **Choix du type** quand il a un sens : évolution (courbes) ou colonnes pour les années, anneau ou barres pour les financeurs ; barres horizontales triées, valeur en bout de barre, pour les dispositifs, thématiques, nœuds et laboratoires. L'anneau est réservé aux financeurs (peu de parts, couleur fixe).
 - **Couleurs** : prune de la charte (`#63003C`) pour une série ; une couleur fixe par financeur (ANR, Commission européenne, Île-de-France, INCa, ANSES) tirée de la palette catégorielle validée, qui ne change pas quand un filtre retire un financeur ([`couleurs.ts`](../app/src/lib/couleurs.ts)).
@@ -98,6 +98,15 @@ Demande du porteur du 16/12/2026, sur le modèle [handicap_GEUPSaclay_2022-2026]
 - **Calcul** : chaque projet (titre, mots-clés, résumé) est comparé aux 4 516 thèmes de la [taxonomie OpenAlex](sources.md#s63) selon la méthode de [crisalid-taxi](sources.md#s64), avec le modèle local [multilingual-e5-small](sources.md#s65). Le calcul tourne dans GitHub Actions (action `themes`, [`topics.py`](../pipeline/src/rpf/topics.py)) et retient au plus trois thèmes dont la similarité atteint 0,845, seuil choisi par le porteur ([`themes.yaml`](../config/themes.yaml)). Premier calcul : 3 833 projets classés sur 5 345 classables (72 %), 9 597 liens, 1 749 thèmes distincts.
 - **Affichage** : deux graphiques de la vue d'ensemble, « Thèmes des projets » et « Champs disciplinaires des projets ». Ils sont classés par nombre de projets de la sélection et filtrables par domaine. Les noms de champs et de domaines sont traduits, les thèmes gardent leur libellé anglais d'OpenAlex. La fiche projet a une section « Thèmes (taxonomie OpenAlex) » avec le score, le classeur Excel un onglet « Thèmes OpenAlex », le rapport PowerPoint une diapositive des thèmes. Vue `app_theme_projet` (migration [`0007`](../db/migrations/0007_d32_themes_des_projets.sql)).
 - **Limites** : les projets sans résumé ou au texte court sont moins souvent classés ; les thèmes de rang 2 et 3 sont moins sûrs que le premier. Le modèle de CRISalid (`bge-m3`) viendra dans un second temps.
+
+### Interface en Mantine (16/12/2026)
+
+Demande du porteur du 16/12/2026 : [Mantine](https://mantine.dev/) 9 remplace le CSS et les composants faits main (composants, thème, hooks), pour alléger la maintenance et préparer l'adaptation à d'autres établissements et à d'autres chartes (M9). La migration ne retire rien : mêmes pages, mêmes textes et bulles « i », mêmes filtres dans l'adresse, mêmes graphiques, mêmes exports (PNG, CSV, PowerPoint, Excel). Le contrôle a comparé, page par page, les textes et les liens avant et après, ouvert chaque bulle, puis testé les filtres, les graphiques, les tableaux, les exports et le menu sur téléphone.
+
+- **Charte par établissement** : [`app/src/charte/`](../app/src/charte/) (identité, logos, couleur primaire en dix teintes générées par le générateur de couleurs de Mantine, prune de la charte à la teinte 6, couleurs des financeurs, police). Thème Mantine, graphiques et exports lisent cette charte.
+- **Ce qui change à l'écran** : listes déroulantes avec recherche sans accents (périmètre, laboratoires, dispositifs), dispositifs à choix multiple (une famille de dispositifs choisie dans un graphique reste filtrée après « Appliquer »), menu repliable sur téléphone, chiffres clés en composant `Stat` (libellé au-dessus de la valeur), réglages des graphiques en contrôles segmentés et listes compactes, tableaux à défilement horizontal sur téléphone.
+- **Ce qui ne change pas** : le dessin des graphiques (SVG maison : libellés repliés, années sans chevauchement, bulles famille × année, export PNG avec titre, message, légende et source). Mantine Charts (Recharts) n'offre ni ce repli des libellés ni cet export ; le passer en revue reste possible plus tard.
+- **Mode clair seul**, celui des supports institutionnels.
 
 ## 5. Limites des données affichées dans l'interface
 

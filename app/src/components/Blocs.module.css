@@ -1,0 +1,6 @@
+/* Libellé des chiffres clés : sur plusieurs lignes, jamais tronqué (il porte des liens et des bulles d'information) */
+.libelle {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}

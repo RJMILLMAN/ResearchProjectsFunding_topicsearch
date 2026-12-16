@@ -1,0 +1,32 @@
+/* Utilitaires de texte (pages Méthode et Sources, cellules de tableaux) : le reste vient du thème Mantine */
+.chapo {
+  font-size: var(--mantine-font-size-lg);
+  color: var(--mantine-color-dimmed);
+}
+
+.insecable {
+  white-space: nowrap;
+}
+
+.nombre {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.discret {
+  font-size: var(--mantine-font-size-sm);
+  color: var(--mantine-color-dimmed);
+}
+
+.titre {
+  color: var(--mantine-primary-color-filled);
+}
+
+.bloc {
+  display: block;
+}
+
+.liste {
+  list-style: none;
+}

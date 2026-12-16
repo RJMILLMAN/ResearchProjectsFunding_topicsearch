@@ -1,11 +1,12 @@
 // Export Excel de la sélection : un onglet par facette des données, plus Rapport, Méthodologie et Sources.
 // En-têtes à la charte (prune, texte blanc), première ligne figée, filtres automatiques, formats français.
 import ExcelJS from "exceljs";
+import { CHARTE, hex } from "@/charte";
 import { nomCourt } from "./couleurs";
 import { champFr, domaineFr } from "./openalex";
 import { METHODE, SOURCES_RAPPORT, type Rapport } from "./rapport";
 
-const PRUNE = "FF63003C";
+const PRUNE = `FF${hex(CHARTE.couleurs.primaire)}`;
 const ENCRE = "FF313E48";
 const ENTIER = "#,##0";
 const EUROS = '#,##0" €"';
@@ -30,14 +31,14 @@ function feuille(wb: ExcelJS.Workbook, nom: string, cols: Col[], lignes: (string
 
 export async function classeur(r: Rapport, origine: string): Promise<Buffer> {
   const wb = new ExcelJS.Workbook();
-  wb.creator = "Projets de recherche financés · Université Paris-Saclay";
+  wb.creator = `Projets de recherche financés · ${CHARTE.nom}`;
   wb.created = new Date();
   const c = r.v.chiffres;
 
   // Rapport : sélection et chiffres clés
   const ws = wb.addWorksheet("Rapport", { views: [{ showGridLines: false }] });
   ws.columns = [{ width: 34 }, { width: 70 }];
-  ws.addRow(["Projets de recherche financés · Université Paris-Saclay"]).font = { bold: true, size: 16, color: { argb: PRUNE }, name: "Open Sans" };
+  ws.addRow([`Projets de recherche financés · ${CHARTE.nom}`]).font = { bold: true, size: 16, color: { argb: PRUNE }, name: "Open Sans" };
   ws.addRow([`Rapport de la sélection : ${r.titreSelection}`]).font = { size: 12, color: { argb: ENCRE }, name: "Open Sans" };
   ws.addRow([`Édité le ${r.dateEdition} ; données mises à jour le ${r.v.miseAJour ?? "?"}`]).font = { italic: true, color: { argb: "FF656E76" } };
   ws.addRow([]);

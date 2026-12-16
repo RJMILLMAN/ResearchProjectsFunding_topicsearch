@@ -2,8 +2,11 @@
 
 // Table des dispositifs de la sélection : recherche dans les libellés, codes, familles et programmes (sans tenir compte
 // des accents), filtre par financeur, tri par colonne, export CSV. Le code mène à la page Projets filtrée.
+import { Anchor, Button, Group, Select, Table, Text, TextInput, UnstyledButton } from "@mantine/core";
+import { IconArrowDown, IconArrowUp, IconDownload, IconSearch } from "@tabler/icons-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import t from "@/components/Texte/Texte.module.css";
 
 export type Rang = {
   id: string;
@@ -28,7 +31,7 @@ const sansAccent = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toL
 
 export default function TableDispositifs({ lignes }: { lignes: Rang[] }) {
   const [texte, setTexte] = useState("");
-  const [financeur, setFinanceur] = useState("");
+  const [financeur, setFinanceur] = useState<string | null>(null);
   const [tri, setTri] = useState<{ col: Colonne; desc: boolean }>({ col: "n_projets", desc: true });
   const financeurs = useMemo(() => [...new Set(lignes.map((l) => l.financeur))], [lignes]);
 
@@ -68,75 +71,97 @@ export default function TableDispositifs({ lignes }: { lignes: Rang[] }) {
   }
 
   const entete = (col: Colonne, libelle: string, num = false) => (
-    <th scope="col" className={num ? "num" : undefined} aria-sort={tri.col === col ? (tri.desc ? "descending" : "ascending") : "none"}>
-      <button type="button" className="tri" onClick={() => setTri({ col, desc: tri.col === col ? !tri.desc : num })}>
-        {libelle}
-        {tri.col === col ? (tri.desc ? " ↓" : " ↑") : ""}
-      </button>
-    </th>
+    <Table.Th scope="col" ta={num ? "right" : undefined} aria-sort={tri.col === col ? (tri.desc ? "descending" : "ascending") : "none"}>
+      <UnstyledButton fw={600} fz="sm" onClick={() => setTri({ col, desc: tri.col === col ? !tri.desc : num })}>
+        <Group gap={4} wrap="nowrap" justify={num ? "flex-end" : undefined}>
+          {libelle}
+          {tri.col === col && (tri.desc ? <IconArrowDown size={14} /> : <IconArrowUp size={14} />)}
+        </Group>
+      </UnstyledButton>
+    </Table.Th>
   );
 
   return (
     <>
-      <div className="toolbar table-outils">
-        <label>
-          Rechercher un dispositif
-          <input type="search" value={texte} onChange={(e) => setTexte(e.target.value)} placeholder="Libellé, code, programme (ex. ERC, JCJC, générique)" />
-        </label>
+      <Group gap="sm" align="flex-end" mb="sm">
+        <TextInput
+          type="search"
+          label="Rechercher un dispositif"
+          value={texte}
+          onChange={(e) => setTexte(e.currentTarget.value)}
+          placeholder="Libellé, code, programme (ex. ERC, JCJC, générique)"
+          leftSection={<IconSearch size={16} />}
+          miw={320}
+        />
         {financeurs.length > 1 && (
-          <label>
-            Financeur
-            <select value={financeur} onChange={(e) => setFinanceur(e.target.value)}>
-              <option value="">Tous</option>
-              {financeurs.map((x) => (
-                <option key={x} value={x}>
-                  {x}
-                </option>
-              ))}
-            </select>
-          </label>
+          <Select
+            label="Financeur"
+            value={financeur}
+            onChange={setFinanceur}
+            data={financeurs}
+            placeholder="Tous"
+            clearable
+          />
         )}
-        <button type="button" className="lien" onClick={exporter}>
+        <Button variant="default" leftSection={<IconDownload size={16} />} onClick={exporter}>
           Exporter la table (CSV)
-        </button>
-        <span className="muted small" role="status">
+        </Button>
+        <Text size="sm" role="status">
           {fmt(visibles.length)} dispositif{visibles.length > 1 ? "s" : ""} affiché{visibles.length > 1 ? "s" : ""}
-        </span>
-      </div>
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr>
+        </Text>
+      </Group>
+      <Table.ScrollContainer minWidth={760}>
+        <Table withTableBorder verticalSpacing="xs" fz="sm" stickyHeader>
+          <Table.Thead>
+            <Table.Tr>
               {entete("libelle", "Dispositif")}
-              <th scope="col">Code</th>
+              <Table.Th scope="col">Code</Table.Th>
               {entete("financeur", "Financeur et programme")}
               {entete("annees", "Années d'appel")}
               {entete("n_projets", "Projets", true)}
               {entete("n_participations", "Participations", true)}
               {entete("aide", "Aide reçue", true)}
-            </tr>
-          </thead>
-          <tbody>
+            </Table.Tr>
+          </Table.Thead>
+          <Table.Tbody>
             {visibles.map((l) => (
-              <tr key={l.id || "aucun"}>
-                <td>
+              <Table.Tr key={l.id || "aucun"}>
+                <Table.Td>
                   {l.libelle}
-                  {l.famille !== l.libelle && <div className="small muted">Famille : {l.famille}</div>}
-                </td>
-                <td>{l.href ? <Link href={l.href} title="Voir les projets de ce dispositif">{l.code ?? l.id}</Link> : <span className="muted">—</span>}</td>
-                <td>
+                  {l.famille !== l.libelle && <Text size="xs">Famille : {l.famille}</Text>}
+                </Table.Td>
+                <Table.Td>
+                  {l.href ? (
+                    <Anchor component={Link} href={l.href} title="Voir les projets de ce dispositif" size="sm" fw={600}>
+                      {l.code ?? l.id}
+                    </Anchor>
+                  ) : (
+                    <Text span size="sm">—</Text>
+                  )}
+                </Table.Td>
+                <Table.Td>
                   {l.financeur}
-                  <div className="small muted">{l.programme}</div>
-                </td>
-                <td>{l.debut === null ? "" : l.debut === l.fin ? l.debut : `${l.debut}-${l.fin}`}</td>
-                <td className="num">{l.href ? <Link href={l.href}>{fmt(l.n_projets)}</Link> : fmt(l.n_projets)}</td>
-                <td className="num">{fmt(l.n_participations)}</td>
-                <td className="num">{meur(l.aide)}</td>
-              </tr>
+                  <Text size="xs">{l.programme}</Text>
+                </Table.Td>
+                <Table.Td>{l.debut === null ? "" : l.debut === l.fin ? l.debut : `${l.debut}-${l.fin}`}</Table.Td>
+                <Table.Td ta="right">
+                  {l.href ? (
+                    <Anchor component={Link} href={l.href} size="sm">
+                      {fmt(l.n_projets)}
+                    </Anchor>
+                  ) : (
+                    fmt(l.n_projets)
+                  )}
+                </Table.Td>
+                <Table.Td ta="right">{fmt(l.n_participations)}</Table.Td>
+                <Table.Td ta="right" className={t.insecable}>
+                  {meur(l.aide)}
+                </Table.Td>
+              </Table.Tr>
             ))}
-          </tbody>
-        </table>
-      </div>
+          </Table.Tbody>
+        </Table>
+      </Table.ScrollContainer>
     </>
   );
 }

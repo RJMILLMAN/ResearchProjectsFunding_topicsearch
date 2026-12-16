@@ -1,0 +1,92 @@
+.graphique {
+  min-width: 0;
+}
+
+.zone {
+  width: 100%;
+  min-width: 0;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+
+  & text {
+    font-family: var(--mantine-font-family);
+  }
+
+  & a:hover rect,
+  & a:focus rect {
+    opacity: 0.8;
+  }
+}
+
+.lignes {
+  position: relative;
+}
+
+.infobulle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 0.4rem 0.6rem;
+  border-radius: var(--mantine-radius-sm);
+  background: var(--mantine-color-text);
+  color: var(--mantine-color-white);
+  font-size: var(--mantine-font-size-xs);
+  pointer-events: none;
+}
+
+.blocLigne {
+  display: block;
+}
+
+.pastille {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 2px;
+  margin-right: 0.2rem;
+  vertical-align: -0.05em;
+  background: var(--pastille);
+}
+
+.legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  list-style: none;
+  padding: 0;
+  margin: 0.4rem 0 0;
+  font-size: var(--mantine-font-size-xs);
+}
+
+.serie {
+  border: 0;
+  background: transparent;
+  padding: 0.1rem 0.2rem;
+  font: inherit;
+  color: var(--mantine-color-text);
+  cursor: pointer;
+  border-radius: 4px;
+
+  @mixin hover {
+    background: var(--mantine-color-gray-1);
+  }
+
+  &[data-cachee] {
+    color: var(--mantine-color-gray-5);
+    text-decoration: line-through;
+
+    & .pastille {
+      opacity: 0.3;
+    }
+  }
+}
+
+.nombre {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

@@ -73,7 +73,7 @@ python scripts/new_journal_entry.py "titre"
 | [`docs/`](docs/) | Architecture, modèle de données, dédoublonnage, périmètres, catalogue rendu, inventaire xlsx |
 | [`db/schema.sql`](db/schema.sql) | Schéma PostgreSQL 18 appliqué sur Neon (branche `production`) |
 | [`pipeline/`](pipeline/) | Package Python `rpf` : connecteurs, normalisation, dédoublonnage, rattachement |
-| [`app/`](app/README.md) | Application Next.js (Vercel) : tableau de bord, exports PNG / PPT |
+| [`app/`](app/README.md) | Application Next.js (Vercel) en Mantine : tableau de bord, exports PNG / PPT / XLSX ; charte de l'établissement dans `app/src/charte/` |
 | [`scripts/`](scripts/) | Outils de maintenance du dépôt |
 | [`journal/`](journal/) | Entrées de journal, une par commit |
 | [`.github/workflows/`](.github/workflows/) | CI et ingestion planifiée |
