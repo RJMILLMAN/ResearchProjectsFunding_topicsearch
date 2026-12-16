@@ -71,4 +71,5 @@ Pour en créer une : `python scripts/new_journal_entry.py "titre court"` (voir [
 | [0054](journal/0054_2026-12-15_d-32-themes-des-projets-code-et-calibration.md) | 2026-12-15 | D-32 : thèmes des projets, code et calibration |
 | [0055](journal/0055_2026-12-15_d-32-taxonomie-openalex-par-pages-numerotees.md) | 2026-12-15 | D-32 : taxonomie OpenAlex par pages numérotées |
 | [0056](journal/0056_2026-12-16_d-32-connexion-fermee-pendant-le-calcul-des-themes.md) | 2026-12-16 | D-32 : connexion fermée pendant le calcul des thèmes |
+| [0057](journal/0057_2026-12-16_d-32-seuil-0-845-et-migration-0007-en-production.md) | 2026-12-16 | D-32 : seuil 0,845 et migration 0007 en production |
 <!-- nouvelles entrées au-dessus de cette ligne -->

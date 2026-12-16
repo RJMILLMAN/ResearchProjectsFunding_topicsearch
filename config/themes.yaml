@@ -4,8 +4,9 @@
 # Le seuil de crisalid-taxi (0,53) vaut pour bge-m3. Celui de multilingual-e5-small est calibré sur la distribution
 # des scores (action themes-calibration du workflow d'ingestion) et sur un échantillon relu par le porteur.
 modele: intfloat/multilingual-e5-small
-# Similarité cosinus minimale pour retenir un thème ; null tant que la calibration n'est pas faite
-seuil: null
+# Similarité cosinus minimale pour retenir un thème. 0,845 choisi par le porteur le 16/12/2026 (journal 0057),
+# après la calibration du run 49676978861 (p25 0,844, médiane 0,853)
+seuil: 0.845
 # Au plus trois thèmes par projet
 max_themes: 3
 # Thèmes affichés dans l'échantillon de calibration, par projet
