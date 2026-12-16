@@ -103,14 +103,6 @@ def cmd_not_ready(args: argparse.Namespace) -> None:
     raise SystemExit(f"« {args.cmd} » n'est pas encore implémenté (voir todo-list.md, jalon M2).")
 
 
-CONNECTORS = {
-    "S09": "rpf.connectors.anr:Anr01Connector", "S10": "rpf.connectors.anr:Anr02Connector",
-    "S28": "rpf.connectors.pcri:HorizonEuropeConnector", "S29": "rpf.connectors.pcri:H2020Connector",
-    "S30": "rpf.connectors.pcri:ErcConnector", "S31": "rpf.connectors.pcri:MscaConnector",
-    "S01": "rpf.connectors.scanr:ScanrConnector",
-}
-
-
 def _scanr_structures(args: argparse.Namespace) -> list[str]:
     """Structures du périmètre pour scanR : établissements du site + RNSR des laboratoires (fichier ou base)."""
     import csv
@@ -128,42 +120,18 @@ def _scanr_structures(args: argparse.Namespace) -> list[str]:
 
 def cmd_ingest(args: argparse.Namespace) -> None:
     """Téléchargement (ou relecture d'un dossier brut) puis normalisation vers le staging, sans écriture en base."""
-    import gzip
-    import importlib
     import json
     from pathlib import Path
 
+    from rpf.ingest import CONNECTORS, preparer
+
     if args.source not in CONNECTORS:
         raise SystemExit(f"Pas de connecteur pour {args.source} (disponibles : {', '.join(sorted(CONNECTORS))}).")
-    module, name = CONNECTORS[args.source].split(":")
-    cls = getattr(importlib.import_module(module), name)
-    if args.source == "S01":
-        connector = cls(Path(args.raw_dir), structure_ids=None if args.depuis else _scanr_structures(args))
-    else:
-        connector = cls(Path(args.raw_dir))
-    raw_path = Path(args.depuis) if args.depuis else connector.fetch_raw()
-    complement = None
-    if args.source == "S09" and not args.sans_complement:
-        from rpf.connectors import anr_aapg
-
-        s60 = Path(args.complement) if args.complement else anr_aapg.fetch_raw(Path(args.raw_dir))
-        complement = anr_aapg.AapgComplement.load(s60)
-    elif args.source in ("S28", "S29", "S30", "S31") and not args.sans_complement:
-        from rpf.connectors import cordis
-
-        s27 = Path(args.complement) if args.complement else cordis.fetch_raw(
-            Path(args.raw_dir), cordis.NEEDED[args.source])
-        complement = cordis.CordisComplement.load(s27)
-    out = Path(args.sortie) / args.source / raw_path.name
-    out.mkdir(parents=True, exist_ok=True)
-    with gzip.open(out / "projects.jsonl.gz", "wt", encoding="utf-8") as f:
-        records = connector.to_staging(raw_path, complement) if complement else connector.to_staging(raw_path)
-        for rec in records:
-            f.write(rec.model_dump_json() + "\n")
-    report = {"source_id": args.source, "brut": str(raw_path), "staging": str(out), **connector.stats,
-              "codes_dispositif_inconnus": dict(connector.unknown_instruments.most_common(20)),
-              **({f"complement_{k}": v for k, v in complement.stats.items()} if complement else {})}
-    (out / "rapport.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
+    structures = _scanr_structures(args) if args.source == "S01" and not args.depuis else None
+    _, report = preparer(args.source, Path(args.raw_dir), Path(args.sortie),
+                         depuis=Path(args.depuis) if args.depuis else None,
+                         complement=Path(args.complement) if args.complement else None,
+                         structure_ids=structures, sans_complement=args.sans_complement)
     print(json.dumps(report, ensure_ascii=False, indent=1))
 
 
@@ -427,6 +395,24 @@ def cmd_llm_modeles(args: argparse.Namespace) -> None:
         raise SystemExit(str(exc)) from None
 
 
+def cmd_reconstruire(args: argparse.Namespace) -> None:
+    """(DoD de M2, D-35) Reconstruction de la base depuis zéro, sur une base vide seulement."""
+    import json
+
+    from rpf.reconstruction import ReconstructionError, reconstruire
+
+    try:
+        res = reconstruire(Path(args.perimetre_source), Path(args.travail), depuis_version=args.depuis_version,
+                           tous_les_projets_ue=args.tous_les_projets_ue,
+                           rapport=Path(args.rapport) if args.rapport else None)
+    except (ReconstructionError, RuntimeError, ValueError) as exc:
+        from rpf.db import redact
+
+        raise SystemExit(f"Reconstruction arrêtée : {redact(str(exc))}") from None
+    print("Bilan de la base reconstruite :")
+    print(json.dumps(res["bilan"], ensure_ascii=False, indent=1))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(prog="rpf", description="Projets de recherche financés, Université Paris-Saclay")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -520,6 +506,16 @@ def main() -> None:
     lmsub = lm.add_subparsers(dest="llm_cmd", required=True)
     lmm = lmsub.add_parser("modeles", help="lister les modèles ouverts par la clé ILAAS_API_KEY")
     lmm.set_defaults(func=cmd_llm_modeles)
+    rb = sub.add_parser("reconstruire", help="(DoD de M2, D-35) reconstruire la base depuis zéro, sur une base vide")
+    rb.add_argument("--perimetre-source", required=True,
+                    help="chemin local de data/export/cdp/laboratoires.csv (S56, dépôt privé, contrôlé par empreinte)")
+    rb.add_argument("--depuis-version", help="version GitHub des fichiers bruts (brut-lot-1-<exécution>), "
+                    "sinon téléchargement chez les producteurs")
+    rb.add_argument("--travail", default="data/reconstruction", help="dossier des fichiers bruts et du staging")
+    rb.add_argument("--rapport", help="fichier Markdown du rapport de couverture (M2.7)")
+    rb.add_argument("--tous-les-projets-ue", action="store_true",
+                    help="charger aussi les projets européens sans participant en France (D-24)")
+    rb.set_defaults(func=cmd_reconstruire)
     lk = sub.add_parser("link", help="(M2.6) rattacher les participations par identifiant exact, file de revue")
     lk.set_defaults(func=cmd_link)
     for name in ("coverage",):

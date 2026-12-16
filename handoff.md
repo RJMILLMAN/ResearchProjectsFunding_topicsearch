@@ -1,6 +1,6 @@
 # handoff.md : point d'entrée d'une nouvelle session
 
-Instantané du 16/12/2026 (journal 0063). M2 est le jalon actif, avec M3 en parallèle (D-23). M7.2 et M8.2 ont été avancés à la demande du porteur, sans ouvrir leur jalon. Ce fichier résume et oriente ; en cas d'écart, [`todo-list.md`](todo-list.md) et le [journal](journal.md) font foi. À mettre à jour à chaque changement de jalon ou de fin de session.
+Instantané du 16/12/2026 (journal 0064). M2 est le jalon actif, avec M3 en parallèle (D-23). M7.2 et M8.2 ont été avancés à la demande du porteur, sans ouvrir leur jalon. Ce fichier résume et oriente ; en cas d'écart, [`todo-list.md`](todo-list.md) et le [journal](journal.md) font foi. À mettre à jour à chaque changement de jalon ou de fin de session.
 
 ## 1. Mission
 
@@ -16,7 +16,7 @@ Vocation nationale (D-12) : chaque établissement définit son périmètre. L'Un
 |---|---|
 | M0 Cadrage | ✅ |
 | M1 Référentiels et modèle de données | ✅ clos le 14/12/2026. 275 nœuds, 258 laboratoires, 26 financeurs, 16 institutions, 588 dispositifs. M1.6 (réalignement sur le référentiel AppliLabo / CRISalid) reste ouverte, hors DoD |
-| **M2 Ingestion du lot 1 (actif)** | M2.1 à M2.8 faits ; [rapport de couverture](docs/rapport-couverture-lot1.md) (laboratoires pilotes C2N, LSCE, I2BC, MICALIS entre 96,8 % et 99,0 %). **Reste à la DoD : la commande unique qui reconstruit la base depuis zéro.** Base au 16/12/2026 : 44 648 projets, 296 500 participations, 10 256 entrées en revue, dernière ingestion le 15/12/2026, 707 Mo sur 1 Go |
+| **M2 Ingestion du lot 1 (actif)** | M2.1 à M2.9 faits ; [rapport de couverture](docs/rapport-couverture-lot1.md) (laboratoires pilotes C2N, LSCE, I2BC, MICALIS entre 96,8 % et 99,0 %). **DoD vérifiée le 16/12/2026** : `rpf reconstruire` (D-35, journal 0064, [procédure](docs/reconstruction.md)) reconstruit la base depuis zéro, à l'identique de la production. **Clôture du jalon à confirmer par le porteur.** Base au 16/12/2026 : 44 648 projets, 296 500 participations, 10 256 entrées en revue, dernière ingestion le 15/12/2026, 707 Mo sur 1 Go |
 | **M3 Tableau de bord (en parallèle, D-23)** | En ligne sur https://projets-recherche-finances.vercel.app (D-09, public). **4 856 projets au grand établissement**, 5 396 avec les centres du site (D-27). Fait : vue d'ensemble, liste, fiche projet, page Dispositifs, recherche indexée (D-30), graphiques réglables avec export PNG et CSV (M3.5), thèmes OpenAlex (D-32, 3 833 projets classés), interface en Mantine et charte (M3.9, journal 0059). **Restent : M3.7** (requête « handicap » versionnée et exemple DGSA) **et M3.8** (réglette et calendrier) ; M3.2, M3.3, M3.4 et M3.6 sont en première version |
 | M7 Export PowerPoint | M7.1 ✅ ; M7.2 en première version (journal 0053) : PowerPoint et Excel de la sélection, à faire valider par le porteur |
 | M8 Interface conversationnelle | Avancé par D-34. M8.2 en première version : assistant ILaaS en ligne (journaux 0060 à 0062). Restent M8.1 (banc d'essai), M8.1 bis (serveur MCP) et M8.3 |
@@ -26,7 +26,7 @@ Vocation nationale (D-12) : chaque établissement définit son périmètre. L'Un
 
 **Période couverte** (D-05) : depuis 2010 pour l'ANR, depuis 2014 pour l'Union européenne.
 
-## 3. Ce qui a changé le 16/12/2026 (journaux 0051 à 0062)
+## 3. Ce qui a changé le 16/12/2026 (journaux 0051 à 0064)
 
 - **Graphiques** (0051) : lisibles, avec titres descriptifs et message en sous-titre ; filtres propres à chaque graphique ; export PNG et CSV ; charte de l'Université.
 - **Dispositifs** (0052) : page refaite, codes cliquables vers la page Projets. L'Appel à projets générique de 2014 est normalisé en `ANR:DGDS/AAPG2014` (819 projets).
@@ -41,6 +41,9 @@ Vocation nationale (D-12) : chaque établissement définit son périmètre. L'Un
   - migration 0008 (compteur `assistant_quota` et fonction `app_assistant_compter`, colonne `topic.label_fr`) ;
   - commandes `rpf llm modeles` et `rpf themes traduire` ;
   - laboratoires résolus par leur sigle après une erreur du modèle sur des codes RNSR (journal 0062).
+- **Reconstruction** (0064, D-35) : `rpf reconstruire` refuse toute base non vide, crée le schéma et les droits ([`db/droits.sql`](db/droits.sql)), charge et contrôle les quatre référentiels, relit le lot 1 depuis une version GitHub (`--depuis-version`), puis doublons, rattachement, vues et rapport.
+  - vérifiée sur une base locale depuis `brut-lot-1-49564767665` : identique à la production (empreintes des référentiels, des participations, de la provenance et de la revue ouverte ; 4 856 projets au grand établissement) ; aide européenne identique au centime ;
+  - S56 lu en lecture seule dans le dépôt privé (fichier seul, par l'API), jamais copié dans ce dépôt.
 
 ## 4. Prochaines tâches
 
@@ -52,7 +55,7 @@ En attente du porteur :
 
 Chemin critique du jalon actif :
 
-4. **DoD de M2** : la commande unique qui reconstruit la base depuis zéro.
+4. **Clôture de M2** : DoD vérifiée (journal 0064), à confirmer par le porteur. M4 n'est pas ouvert.
 5. **M3.7** : requête « handicap » versionnée ([`config/requetes/handicap.yaml`](config/requetes/handicap.yaml)) dans l'application, avec la question d'exemple DGSA (« périmètre à 14, 2022-2026 ») et l'export de la liste.
 6. **M3.8** : réglette des années et calendrier des dates.
 
@@ -86,6 +89,7 @@ Règles du porteur, toujours en vigueur :
 Garde-fous **en place** :
 - `pytest` et `ruff` (pipeline), `npm test`, `tsc` et `next build` (application) passent avant tout commit ; la CI ([`ci.yml`](.github/workflows/ci.yml)) est verte ;
 - une entrée de journal par commit (`python scripts/new_journal_entry.py "titre"`, pied `Journal: NNNN`), travail sur `main` ;
+- reconstruction depuis zéro ([`docs/reconstruction.md`](docs/reconstruction.md), D-35) : `rpf reconstruire` refuse toute base non vide ; toute modification du schéma ou d'un référentiel doit garder la reconstruction identique à la production (bilan et empreintes de la procédure) ; une migration qui ajoute un droit le reporte aussi dans [`db/droits.sql`](db/droits.sql) ;
 - toute modification de [`db/schema.sql`](db/schema.sql) passe par une migration (`db/migrations/`, dernière : 0008) sur une branche Neon temporaire, vérifiée, puis reportée sur `production` ; pas de point-virgule dans les commentaires SQL ;
 - empreinte MD5 de chaque chargement de référentiel ; clés de dédoublonnage couvertes par [`test_keys.py`](pipeline/tests/test_keys.py) ; jeu de dédoublonnage figé ([`test_dedup_cases.py`](pipeline/tests/test_dedup_cases.py)) ;
 - interface : vérificateur du skill mantine-ui (0 erreur, 0 avertissement), inventaire avant et après de toute refonte (textes, liens, bulles), captures à 1400 px et à 390 px ;
@@ -97,7 +101,6 @@ Garde-fous **en place** :
   - le rôle de l'application n'écrit que par `app_assistant_compter`.
 
 Garde-fous **à construire** (ne pas les supposer actifs) :
-- la commande unique de reconstruction (DoD de M2) ;
 - la comparaison des volumes d'une exécution à l'autre, avec alerte (M4.2, M4.3) ;
 - le banc d'essai de l'assistant (M8.1).
 
@@ -133,13 +136,14 @@ Données publiques : **le dépôt est public**. Ne jamais y recopier les tables 
 
 Ouverte : **D-10** (licence du code ; données sous ODbL, D-20).
 
-Décidées, détail et dates en section 2 de [`todo-list.md`](todo-list.md) : D-01 à D-09, D-11 à D-34. Les plus récentes :
+Décidées, détail et dates en section 2 de [`todo-list.md`](todo-list.md) : D-01 à D-09, D-11 à D-35. Les plus récentes :
 - **D-29** : libellés des dispositifs ;
 - **D-30** : recherche plein texte native ;
 - **D-31** : successions RNSR ;
 - **D-32** : thèmes OpenAlex, seuil 0,845 ;
 - **D-33** : fusion exacte des participations répétées, montant scanR à défaut plafonné ;
-- **D-34** : ILaaS pour l'assistant, Open WebUI et le pipeline, usage limité à un utilisateur ; elle révise D-07 et D-28.
+- **D-34** : ILaaS pour l'assistant, Open WebUI et le pipeline, usage limité à un utilisateur ; elle révise D-07 et D-28 ;
+- **D-35** : commande de reconstruction sur base vide seulement, thèmes et traductions hors de la commande, S56 lu en lecture seule, action GitHub `reconstruction` renvoyée à plus tard.
 
 ## 9. Commandes
 
@@ -151,6 +155,7 @@ rpf load --source S09                 # chargement du staging (M2.4) ; rpf archi
 rpf link && rpf db refresh            # rattachement (M2.6) puis vue de recherche
 rpf dedup                             # doublons probables en revue (M2.5)
 rpf rapport couverture                # rapport M2.7
+rpf reconstruire --perimetre-source <S56> --depuis-version <brut-lot-1-...>   # D-35, base VIDE seulement
 rpf referentiel perimetre|financeurs|institutions|dispositifs|libelles|successions|alias
 rpf themes openalex [--seuil X] [--ecrire]     # D-32 (dans GitHub Actions)
 rpf llm modeles                       # D-34, modèles de la clé ILaaS
