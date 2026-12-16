@@ -25,6 +25,9 @@ COMPLEMENTS = {"S60": "Complément des projets de l'ANR : instrument, laboratoir
                "S27": "Complément des projets européens : descriptions et thématiques",
                "S61": "Libellés des actions de France 2030 opérées par l'ANR"}
 ROLE_DEFAUT = "Projets et participations"
+# Nom court affiché à la place de l'identifiant de source (fiche projet) ; à défaut, le nom avant « : »
+COURTS = {"S09": "ANR", "S10": "ANR (France 2030)", "S60": "ANR (data.anr.fr)", "S28": "PCRI Horizon Europe",
+          "S29": "PCRI Horizon 2020", "S30": "PCRI ERC", "S31": "PCRI Marie Skłodowska-Curie", "S61": "ANR (actions France 2030)"}
 CODE = re.compile(r"\b(?:S\d{2}|D-\d{2})\b")
 
 
@@ -46,7 +49,8 @@ def sources() -> list[dict]:
     keep = [s for s in rows if (s["lot"] == "lot-1" or s["id"] in COMPLEMENTS) and s["id"] not in PRIVATE]
     return [{"id": s["id"], "nom": sans_codes(s["nom"]), "producteur": sans_codes(s["producteur"]),
              "licence": sans_codes(s["licence"]),
-             "url": s["url"], "role": COMPLEMENTS.get(s["id"], ROLE_DEFAUT)} for s in keep]
+             "url": s["url"], "role": COMPLEMENTS.get(s["id"], ROLE_DEFAUT),
+             "court": COURTS.get(s["id"]) or sans_codes(s["nom"].split(" : ")[0])} for s in keep]
 
 
 def dispositifs() -> list[dict]:

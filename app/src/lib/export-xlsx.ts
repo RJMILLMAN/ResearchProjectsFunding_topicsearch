@@ -50,7 +50,7 @@ export async function classeur(r: Rapport, origine: string): Promise<Buffer> {
     ["Projets (comptés une fois)", c.n_projets, ENTIER],
     ["Participations du périmètre", c.n_participations, ENTIER],
     ["Aide reçue par le périmètre (euros)", c.aide_recue === null ? null : Math.round(c.aide_recue), EUROS],
-    ["dont reprise de scanR (projets PIA, D-33)", c.aide_a_defaut === null ? 0 : Math.round(c.aide_a_defaut), EUROS],
+    ["dont reprise de scanR (projets PIA)", c.aide_a_defaut === null ? 0 : Math.round(c.aide_a_defaut), EUROS],
     ["Participations dont l'aide est connue", c.n_part_aide, ENTIER],
     ["Dispositifs", c.n_dispositifs, ENTIER],
     ["Financeurs", c.n_financeurs, ENTIER],
@@ -60,7 +60,7 @@ export async function classeur(r: Rapport, origine: string): Promise<Buffer> {
     row.getCell(2).numFmt = fmt;
     row.getCell(2).alignment = { horizontal: "left" };
   }
-  if (r.v.centres) ws.addRow(["Centres des organismes du site (à part, D-27)", `${r.v.centres} projets de plus`]);
+  if (r.v.centres) ws.addRow(["Centres des organismes du site (à part)", `${r.v.centres} projets de plus`]);
   ws.addRow([]);
   ws.addRow(["Onglets : Projets, Années, Financeurs, Dispositifs, Familles par année, Thématiques, Thèmes OpenAlex, Ensembles, Laboratoires, Méthodologie, Sources."]).font = {
     italic: true,
@@ -223,8 +223,8 @@ export async function classeur(r: Rapport, origine: string): Promise<Buffer> {
     ],
     [
       ...METHODE.map((x) => [x.titre, x.texte]),
-      ["Projets tenus par un nom d'établissement seul (D-26)", `${r.v.methode.alias_seul} projets de la sélection, à valider`],
-      ["Projets tenus par l'UVSQ ou l'Université d'Évry seules (D-25)", `${r.v.methode.ua_seule} projets de la sélection`],
+      ["Projets tenus par un nom d'établissement seul", `${r.v.methode.alias_seul} projets de la sélection, à valider`],
+      ["Projets tenus par l'UVSQ ou l'Université d'Évry seules", `${r.v.methode.ua_seule} projets de la sélection`],
       ...r.v.methode.revue.map((x) => [`En revue : ${x.motif.replaceAll("_", " ")}`, `${x.n_participations} participations (${x.n_projets} projets), non comptées`]),
     ],
   );
@@ -235,14 +235,12 @@ export async function classeur(r: Rapport, origine: string): Promise<Buffer> {
     wb,
     "Sources",
     [
-      { titre: "Identifiant", largeur: 10 },
       { titre: "Source", largeur: 50 },
       { titre: "Producteur", largeur: 34 },
       { titre: "Licence", largeur: 20 },
       { titre: "Adresse", largeur: 60 },
-      { titre: "Rôle dans l'outil", largeur: 50 },
     ],
-    SOURCES_RAPPORT.map((s) => [s.id, s.nom, s.producteur, s.licence, s.url ? { text: s.url, hyperlink: s.url } : null, s.role]),
+    SOURCES_RAPPORT.map((s) => [s.nom, s.producteur, s.licence, s.url ? { text: s.url, hyperlink: s.url } : null]),
   );
 
   return Buffer.from(await wb.xlsx.writeBuffer());

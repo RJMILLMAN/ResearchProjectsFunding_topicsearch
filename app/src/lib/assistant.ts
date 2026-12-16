@@ -6,6 +6,7 @@
 import { createHash } from "node:crypto";
 import { ANNEE_MAX, ANNEE_MIN, ROLES, lireFiltres, versQuery, type Filtres } from "./filtres";
 import type { OptionsAffichage } from "./requetes";
+import { libelleRequete } from "./thematiques";
 import { versOptions } from "./requetes";
 
 export const URL_ILAAS = process.env.ILAAS_URL ?? "https://llm.aristote.education/v1";
@@ -102,6 +103,8 @@ export function resumer(f: Filtres, o: OptionsAffichage): string {
   const nom = (c: string) => o.noeuds.find((n) => n.node_code === c)?.label ?? c;
   const parts: string[] = [];
   if (f.q) parts.push(`recherche « ${f.q} »`);
+  const rq = libelleRequete(f.requete, f.confiance);
+  if (rq) parts.push(`thème : ${rq}`);
   if (!(f.perimetre.length === 1 && f.perimetre[0] === "GE")) parts.push(`périmètre : ${f.perimetre.map(nom).join(", ")}`);
   if (f.debut || f.fin) parts.push(`années d'appel : ${f.debut ?? ANNEE_MIN} à ${f.fin ?? "aujourd'hui"}`);
   if (f.financeur.length)

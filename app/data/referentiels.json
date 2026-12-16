@@ -6,7 +6,8 @@
    "producteur": "MESRE (SIES / DOAD)",
    "licence": "Licence Ouverte Etalab",
    "url": "https://scanr.enseignementsup-recherche.gouv.fr",
-   "role": "Projets et participations"
+   "role": "Projets et participations",
+   "court": "scanR"
   },
   {
    "id": "S09",
@@ -14,7 +15,8 @@
    "producteur": "Agence nationale de la recherche",
    "licence": "Licence Ouverte Etalab",
    "url": "https://www.data.gouv.fr/datasets/anr-01-projets-anr-dos-et-dgds-detail-des-projets-et-des-partenaires",
-   "role": "Projets et participations"
+   "role": "Projets et participations",
+   "court": "ANR"
   },
   {
    "id": "S10",
@@ -22,7 +24,8 @@
    "producteur": "Agence nationale de la recherche",
    "licence": "Licence Ouverte Etalab",
    "url": "https://www.data.gouv.fr/datasets/anr-02-projets-anr-dgpie-detail-des-projets-et-des-partenaires",
-   "role": "Projets et participations"
+   "role": "Projets et participations",
+   "court": "ANR (France 2030)"
   },
   {
    "id": "S27",
@@ -30,7 +33,8 @@
    "producteur": "Office des publications de l'UE / Commission",
    "licence": "CC-BY 4.0",
    "url": "https://cordis.europa.eu/datalab",
-   "role": "Complément des projets européens : descriptions et thématiques"
+   "role": "Complément des projets européens : descriptions et thématiques",
+   "court": "CORDIS"
   },
   {
    "id": "S28",
@@ -38,7 +42,8 @@
    "producteur": "MESRE (DOAD) d'après données Commission",
    "licence": "Licence Ouverte Etalab",
    "url": "https://www.data.gouv.fr/datasets/horizon-europe-projets-laureats-et-participations",
-   "role": "Projets et participations"
+   "role": "Projets et participations",
+   "court": "PCRI Horizon Europe"
   },
   {
    "id": "S29",
@@ -46,7 +51,8 @@
    "producteur": "MESRE (DOAD)",
    "licence": "Licence Ouverte Etalab",
    "url": "https://www.data.gouv.fr/datasets/horizon-2020-projets-laureats-et-participations",
-   "role": "Projets et participations"
+   "role": "Projets et participations",
+   "court": "PCRI Horizon 2020"
   },
   {
    "id": "S30",
@@ -54,7 +60,8 @@
    "producteur": "MESRE (DOAD)",
    "licence": "Licence Ouverte Etalab",
    "url": "https://www.data.gouv.fr/datasets/pcri-erc-participations-et-projets-laureats",
-   "role": "Projets et participations"
+   "role": "Projets et participations",
+   "court": "PCRI ERC"
   },
   {
    "id": "S31",
@@ -62,7 +69,8 @@
    "producteur": "MESRE (DOAD)",
    "licence": "Licence Ouverte Etalab",
    "url": "https://www.data.gouv.fr/datasets/pcri-actions-marie-curie-participations-et-projets-laureats",
-   "role": "Projets et participations"
+   "role": "Projets et participations",
+   "court": "PCRI Marie Skłodowska-Curie"
   },
   {
    "id": "S48",
@@ -70,7 +78,8 @@
    "producteur": "MESRE",
    "licence": "Licence Ouverte Etalab",
    "url": "https://data.enseignementsup-recherche.gouv.fr",
-   "role": "Projets et participations"
+   "role": "Projets et participations",
+   "court": "RNSR"
   },
   {
    "id": "S49",
@@ -78,7 +87,8 @@
    "producteur": "MESRE",
    "licence": "Licence Ouverte Etalab",
    "url": "https://scanr.enseignementsup-recherche.gouv.fr",
-   "role": "Projets et participations"
+   "role": "Projets et participations",
+   "court": "scanR / Paysage"
   },
   {
    "id": "S50",
@@ -86,7 +96,8 @@
    "producteur": "Research Organization Registry",
    "licence": "CC0",
    "url": "https://ror.readme.io",
-   "role": "Projets et participations"
+   "role": "Projets et participations",
+   "court": "ROR"
   },
   {
    "id": "S58",
@@ -94,7 +105,8 @@
    "producteur": "Université Paris-Saclay",
    "licence": "Pages publiques de l'Université Paris-Saclay ; seuls les termes de recherche sont repris",
    "url": "https://www.universite-paris-saclay.fr/vie-de-campus/handicap/propos-du-handicap-luniversite-paris-saclay",
-   "role": "Projets et participations"
+   "role": "Projets et participations",
+   "court": "Définition du domaine du handicap à l'Université Paris-Saclay (pages institutionnelles et schéma directeur handicap 2025-2030)"
   },
   {
    "id": "S60",
@@ -102,7 +114,8 @@
    "producteur": "ANR",
    "licence": "Open Database License (ODbL 1.0), relevée dans les métadonnées des jeux le 15/12/2026",
    "url": "https://data.anr.fr/pages/aapg/",
-   "role": "Complément des projets de l'ANR : instrument, laboratoires et tutelles des partenaires"
+   "role": "Complément des projets de l'ANR : instrument, laboratoires et tutelles des partenaires",
+   "court": "ANR (data.anr.fr)"
   },
   {
    "id": "S61",
@@ -110,7 +123,8 @@
    "producteur": "ANR",
    "licence": "Open Database License (ODbL 1.0)",
    "url": "https://data.anr.fr/pages/fr-30-liste-actions/",
-   "role": "Libellés des actions de France 2030 opérées par l'ANR"
+   "role": "Libellés des actions de France 2030 opérées par l'ANR",
+   "court": "ANR (actions France 2030)"
   },
   {
    "id": "S63",
@@ -118,7 +132,8 @@
    "producteur": "OurResearch",
    "licence": "CC0",
    "url": "https://docs.openalex.org/api-entities/topics",
-   "role": "Projets et participations"
+   "role": "Projets et participations",
+   "court": "OpenAlex"
   }
  ],
  "dispositifs": [

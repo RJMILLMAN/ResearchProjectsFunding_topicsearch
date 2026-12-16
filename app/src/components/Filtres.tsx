@@ -15,6 +15,7 @@ import {
   Select,
   SimpleGrid,
   Stack,
+  Text,
   TextInput,
   UnstyledButton,
   type ComboboxItem,
@@ -26,6 +27,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { ANNEE_MIN, ANNEE_MAX, ROLES, type Filtres } from "@/lib/filtres";
 import type { OptionsAffichage } from "@/lib/requetes";
+import { REQUETES } from "@/lib/thematiques";
 import CopierLien from "./CopierLien";
 
 type Niveau = "GE" | "GE-NOEUD" | "PE" | "ETAB" | "LABO";
@@ -77,6 +79,7 @@ export default function Filtres({
       : null,
   );
   const [labos, setLabos] = useState<string[]>(filtres.perimetre.filter((c) => c.startsWith("LABO-")));
+  const [theme, setTheme] = useState<string | null>(filtres.requete || null);
   const plusActifs = filtres.dispositif.length + filtres.type.length + filtres.role.length > 0;
   const [plus, { toggle: basculerPlus }] = useDisclosure(plusActifs);
 
@@ -136,6 +139,14 @@ export default function Filtres({
             />
             <Button type="submit">Rechercher</Button>
           </Group>
+          {options.requetesActives && (
+            <Text size="xs" mt={-8}>
+              Exemple :{" "}
+              <Anchor href={`${action}?requete=handicap&debut=2022&fin=2026`} size="xs">
+                projets de recherche liés au handicap, 2022-2026
+              </Anchor>
+            </Text>
+          )}
 
           <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
             <Select
@@ -208,6 +219,28 @@ export default function Filtres({
               placeholder="Tous"
               clearable
             />
+            {options.requetesActives && (
+              <>
+                <Select
+                  label="Thème (requête versionnée)"
+                  name="requete"
+                  data={REQUETES.map((r) => ({ value: r.code, label: r.libelle }))}
+                  value={theme}
+                  onChange={setTheme}
+                  placeholder="Aucun"
+                  clearable
+                />
+                <Select
+                  label="Confiance du thème"
+                  name="confiance"
+                  data={[{ value: "haute", label: "Haute : terme dans le titre ou les mots-clés" }]}
+                  defaultValue={filtres.confiance || null}
+                  placeholder="Toutes"
+                  clearable
+                  disabled={!theme}
+                />
+              </>
+            )}
           </SimpleGrid>
 
           <div>

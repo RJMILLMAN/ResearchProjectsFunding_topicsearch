@@ -13,6 +13,7 @@ import { versQuery } from "@/lib/filtres";
 import { contexte, meur, pct, pluriel, raisonIndisponible, type SearchParams } from "@/lib/page";
 import { liste, PAR_PAGE, vueEnsemble } from "@/lib/requetes";
 import { graphiques, NOTE_AIDE, noteSource, series } from "@/lib/vue";
+import { libelleRequete } from "@/lib/thematiques";
 
 // Toujours rendue à la demande : les filtres sont dans l'adresse, les résultats de la base en cache une heure.
 export const dynamic = "force-dynamic";
@@ -57,6 +58,7 @@ export default async function Projets({ searchParams }: { searchParams: SearchPa
         ) : (
           <>Tous les projets de la sélection, du plus récent au plus ancien.</>
         )}
+        {f.requete && <> Thème : {libelleRequete(f.requete, f.confiance)}.</>}
       </EnTete>
       <FormulaireEtExport query={versQuery(f)}>
         <Filtres key={versQuery(f)} action="/projets" filtres={f} options={options} ignores={ignores} />

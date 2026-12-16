@@ -104,7 +104,7 @@ export async function presentation(r: Rapport): Promise<Buffer> {
     const lw = 2.6;
     s.addImage({ data: LOGO_BLANC, x: 0.7, y: 0.6, w: lw, h: lw / RATIO_BLANC, altText: `Logo ${CHARTE.nom}` });
     s.addText(`Projets de recherche financés à l'${CHARTE.nom}`, { x: 0.7, y: 2.55, w: 11.6, h: 1.7, fontFace: POLICE, fontSize: 40, bold: true, color: "FFFFFF", margin: 0, valign: "bottom", isTextBox: true });
-    s.addText(`Sélection : ${r.titreSelection}`, { x: 0.7, y: 4.4, w: 11.6, h: 0.9, fontFace: POLICE, fontSize: 20, color: "FFFFFF", margin: 0, valign: "top", isTextBox: true });
+    s.addText(`${r.parRecherche ? "Périmètre" : "Sélection"} : ${r.titreSelection}`, { x: 0.7, y: 4.4, w: 11.6, h: 0.9, fontFace: POLICE, fontSize: 20, color: "FFFFFF", margin: 0, valign: "top", isTextBox: true });
     s.addText(r.dateEdition, { x: 0.7, y: 6.2, w: 8, h: 0.45, fontFace: POLICE, fontSize: 16, bold: true, color: "FFFFFF", margin: 0, isTextBox: true });
     s.addNotes(`Rapport édité depuis le tableau de bord « Projets de recherche financés ». Sélection : ${r.selection.map((x) => `${x.libelle} : ${x.valeur}`).join(" ; ")}. ${r.source}.`);
   }
@@ -115,7 +115,7 @@ export async function presentation(r: Rapport): Promise<Buffer> {
     const s = cadre(
       `${projets(c.n_projets)} financé${c.n_projets > 1 ? "s" : ""}${pic ? `, un pic en ${pic.annee}` : ""}`,
       `${r.titreSelection}`,
-      `${r.source}. Un projet est compté une fois (D-03). Année en cours provisoire.`,
+      `${r.source}. Un projet est compté une fois. Année en cours provisoire.`,
     );
     const stats: [string, string, string][] = [
       [fmt(c.n_projets), "projets", "comptés une fois"],
@@ -173,7 +173,7 @@ export async function presentation(r: Rapport): Promise<Buffer> {
     const s = cadre(
       premier ? `${premier.libelle} finance ${pct(premier.valeur, c.n_projets)} des projets` : "Répartition par financeur",
       "Répartition des projets et de l'aide reçue par financeur",
-      `${r.source}. Aide reçue : montant du financeur, à défaut celui de scanR pour les projets PIA (D-33).`,
+      `${r.source}. Aide reçue : montant du financeur, à défaut celui de scanR pour les projets PIA.`,
     );
     if (fin.length) {
       s.addChart(pres.ChartType.doughnut, [{ name: "Projets", labels: fin.map((p) => p.libelle), values: fin.map((p) => p.valeur) }], {
@@ -225,7 +225,7 @@ export async function presentation(r: Rapport): Promise<Buffer> {
     const ue = agreger(g.themes, "Commission européenne").slice(0, 10);
     const s = cadre(
       anr[0] ? `Comités de l'ANR : ${anr[0].libelle.split(" · ")[0]} en tête (${projets(anr[0].valeur)})` : "Thématiques des financeurs",
-      anr[0] ? `${couper(anr[0].libelle, 110)} ; dix premières thématiques publiées par financeur (D-11)` : "Thématiques publiées par les financeurs (D-11)",
+      anr[0] ? `${couper(anr[0].libelle, 110)} ; dix premières thématiques publiées par financeur` : "Thématiques publiées par les financeurs",
       `${r.source}. ${["ANR", "Commission européenne"].filter((k) => g.notesThemes[k]).map((k) => `${k} : ${g.notesThemes[k]}`).join(" ")}`,
     );
     if (ue.length) {
@@ -241,7 +241,7 @@ export async function presentation(r: Rapport): Promise<Buffer> {
     const s = cadre(
       `${champs[0]?.libelle ?? "Thèmes"} : le premier champ des projets (${projets(champs[0]?.valeur ?? 0)})`,
       `Thèmes OpenAlex calculés pour ${projets(r.v.classes)} sur ${fmt(c.n_projets)} (${pct(r.v.classes, c.n_projets)}), au plus trois par projet`,
-      `${r.source}. D-32 : similarité entre le texte des projets et les thèmes d'OpenAlex (méthode crisalid-taxi, modèle multilingual-e5-small). Libellés traduits en français par un modèle servi par ILaaS (D-34), en anglais quand la traduction manque.`,
+      `${r.source}. Similarité entre le texte des projets et les thèmes d'OpenAlex (méthode crisalid-taxi, modèle multilingual-e5-small). Libellés traduits en français par un modèle servi par ILaaS, en anglais quand la traduction manque.`,
     );
     barres(s, champs, { x: 0.6, y: 1.75, w: 5.6, h: 4.95 }, "Champs disciplinaires");
     barres(s, sujets, { x: 6.4, y: 1.75, w: 6.3, h: 4.95 }, "Thèmes les plus fréquents");
@@ -290,7 +290,7 @@ export async function presentation(r: Rapport): Promise<Buffer> {
       { titre: "Sources", texte: `${METHODE[0].texte} ${METHODE[4].texte}` },
       {
         titre: "Périmètre et rattachement",
-        texte: `${METHODE[1].texte} ${METHODE[2].texte} Dans la sélection : ${projets(m.alias_seul)} (${pct(m.alias_seul, c.n_projets)}) ne ${m.alias_seul > 1 ? "tiennent" : "tient"} au périmètre que par un nom d'établissement, à valider (D-26) ; ${projets(m.ua_seule)} que par l'UVSQ ou l'Université d'Évry sans laboratoire (D-25). Sur toute la base, ${fmt(revue)} participation${revue > 1 ? "s" : ""} d'organismes nationaux sans laboratoire ${revue > 1 ? "restent" : "reste"} en revue, non comptées (D-21).`,
+        texte: `${METHODE[1].texte} ${METHODE[2].texte} Dans la sélection : ${projets(m.alias_seul)} (${pct(m.alias_seul, c.n_projets)}) ne ${m.alias_seul > 1 ? "tiennent" : "tient"} au périmètre que par un nom d'établissement, à valider ; ${projets(m.ua_seule)} que par l'UVSQ ou l'Université d'Évry sans laboratoire. Sur toute la base, ${fmt(revue)} participation${revue > 1 ? "s" : ""} d'organismes nationaux sans laboratoire ${revue > 1 ? "restent" : "reste"} en revue, non comptées.`,
       },
       {
         titre: "Aide reçue et limites",

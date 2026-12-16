@@ -74,3 +74,20 @@ test("plusieurs laboratoires dans le périmètre", () => {
   assert.equal(ignores.length, 1);
   assert.equal(versQuery(filtres), "?perimetre=LABO-201622200R%2CLABO-200611689J");
 });
+
+test("requête thématique versionnée (M3.7) : code connu gardé, confiance seulement avec une requête", () => {
+  const o: Options = { ...options, requetes: new Set(["handicap"]) };
+  let r = lireFiltres({ requete: "handicap", confiance: "haute", debut: "2022", fin: "2026" }, o);
+  assert.deepEqual(r.ignores, []);
+  assert.equal(r.filtres.requete, "handicap");
+  assert.equal(r.filtres.confiance, "haute");
+  assert.equal(versQuery(r.filtres), "?debut=2022&fin=2026&requete=handicap&confiance=haute");
+  r = lireFiltres({ requete: "climat", confiance: "haute" }, o);
+  assert.equal(r.filtres.requete, "");
+  assert.equal(r.filtres.confiance, "");
+  assert.deepEqual(r.ignores, ["requête « climat »", "confiance « haute »"]);
+  r = lireFiltres({ requete: "handicap", confiance: "moyenne" }, o);
+  assert.deepEqual(r.ignores, ["confiance « moyenne »"]);
+  // Sans liste de requêtes admises, aucune n'est retenue
+  assert.equal(lireFiltres({ requete: "handicap" }, options).filtres.requete, "");
+});

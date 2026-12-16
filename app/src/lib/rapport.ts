@@ -1,5 +1,6 @@
 // Rapport de la sélection, commun aux exports PowerPoint et Excel : données, description de la sélection, méthode.
 // Les chiffres sont ceux du tableau de bord pour les mêmes filtres (mêmes requêtes, même cache).
+import { libelleRequete, requete } from "./thematiques";
 import { nomCourt } from "./couleurs";
 import { sources } from "./data";
 import { ANNEE_MIN, ROLES, type Filtres } from "./filtres";
@@ -22,6 +23,8 @@ export type Rapport = {
   projets: LigneProjet[];
   selection: { libelle: string; valeur: string }[];
   titreSelection: string;
+  // Vrai après une recherche par mots-clés (ou un thème) : la couverture parle alors de périmètre
+  parRecherche: boolean;
   dateEdition: string;
   source: string;
 };
@@ -44,6 +47,8 @@ export function decrireSelection(f: Filtres, o: OptionsAffichage): { libelle: st
     { libelle: "Rôle du périmètre", valeur: f.role.length ? f.role.map((r) => ROLES[r] ?? r).join(", ") : "tous" },
   ];
   if (f.q) out.push({ libelle: "Recherche", valeur: `« ${f.q} » (titres, résumés, mots-clés)` });
+  const rq = libelleRequete(f.requete, f.confiance);
+  if (rq) out.push({ libelle: "Thème", valeur: rq });
   return out;
 }
 
@@ -56,18 +61,18 @@ export const METHODE: { titre: string; texte: string }[] = [
   {
     titre: "Unité de compte",
     texte:
-      "Un projet est compté une fois, même s'il réunit plusieurs laboratoires du périmètre (D-03). Une participation publiée par plusieurs sources n'est comptée qu'une fois (D-33).",
+      "Un projet est compté une fois, même s'il réunit plusieurs laboratoires du périmètre. Une participation publiée par plusieurs sources n'est comptée qu'une fois.",
   },
   {
     titre: "Rattachement au périmètre",
     texte:
-      "Par identifiant exact (RNSR, SIREN, PIC, ROR, Paysage), par la succession d'un laboratoire fermé publiée par le RNSR (D-31) ou par un nom reconnu d'établissement du site, à valider (D-26). Jamais « au plus probable ». Un organisme national sans laboratoire identifié n'est pas compté (D-21) ; les centres des organismes du site sont montrés à part (D-27).",
+      "Par identifiant exact (RNSR, SIREN, PIC, ROR, Paysage), par la succession d'un laboratoire fermé publiée par le RNSR ou par un nom reconnu d'établissement du site, à valider. Jamais « au plus probable ». Un organisme national sans laboratoire identifié n'est pas compté ; les centres des organismes du site sont montrés à part.",
   },
   { titre: "Aide reçue", texte: NOTE_AIDE },
   {
     titre: "Thématiques et dispositifs",
     texte:
-      "Thématiques telles que publiées par les financeurs (comités de l'ANR, actions européennes, D-11). Dispositifs avec leurs libellés lisibles (D-29) ; l'Appel à projets générique réunit les appels 2014 à 2026.",
+      "Thématiques telles que publiées par les financeurs (comités de l'ANR, actions européennes). Dispositifs avec leurs libellés lisibles ; l'Appel à projets générique réunit les appels 2014 à 2026.",
   },
   {
     titre: "Limites",
@@ -86,10 +91,16 @@ export async function construireRapport(f: Filtres, o: OptionsAffichage): Promis
     dispositifs,
     projets,
     selection: decrireSelection(f, o),
-    titreSelection: `${libellePerimetre(f, o)}, ${f.debut ?? ANNEE_MIN}-${f.fin ?? "aujourd'hui"}${f.q ? `, recherche « ${f.q} »` : ""}`,
+    parRecherche: Boolean(f.q || f.requete),
+    titreSelection: `${titrePerimetre(libellePerimetre(f, o))}, ${f.debut ?? ANNEE_MIN}-${f.fin ?? "aujourd'hui"}${f.q ? `, sur la thématique « ${f.q} »` : ""}${f.requete ? `, ${requete(f.requete)?.libelle.toLowerCase()}` : ""}`,
     dateEdition: date,
     source: `Source : ANR, Commission européenne, scanR ; mise à jour des données : ${v.miseAJour ?? "?"} ; édité le ${date}`,
   };
 }
 
 export const SOURCES_RAPPORT = sources;
+
+// « grand établissement » prend des majuscules dans les titres des exports
+export function titrePerimetre(libelle: string) {
+  return libelle === "grand établissement" ? "Grand Établissement" : libelle;
+}

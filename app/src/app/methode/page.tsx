@@ -119,7 +119,7 @@ export default function Methode() {
         européen). Aucune fusion approximative n&apos;est faite sans vérification.
       </p>
 
-      <h3>Participations et montants (D-33)</h3>
+      <h3>Participations et montants</h3>
       <p>
         Une même participation peut être publiée par plusieurs sources (scanR et le financeur, ou deux fichiers du
         ministère). Après le rattachement, les participations d&apos;un même projet rattachées au même laboratoire ou

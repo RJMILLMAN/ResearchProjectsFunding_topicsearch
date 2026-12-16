@@ -70,7 +70,7 @@ export default async function Dispositifs({ searchParams }: { searchParams: Sear
                 {publies.length > 1 ? "dispositifs" : "dispositif"} publiés{" "}
                 <Info libelle="Dispositifs">
                   Un dispositif est un code d&apos;appel ou d&apos;action tel que publié par le financeur (AAPG2022, ERC,
-                  LABX…), avec son libellé lisible (D-29). L&apos;Appel à projets générique de 2014, publié sans année par
+                  LABX…), avec son libellé lisible. L&apos;Appel à projets générique de 2014, publié sans année par
                   l&apos;ANR, est rangé sous le code AAPG2014.
                 </Info>
               </>

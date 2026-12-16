@@ -5,6 +5,7 @@
 import { unstable_cache } from "next/cache";
 import { requete } from "./db";
 import { estGrandEtablissement, ROLES, type Filtres, type Options } from "./filtres";
+import { REQUETES } from "./thematiques";
 
 export const ETAB = "UPSACLAY"; // seul établissement chargé avant M9 (D-12)
 const CACHE = { revalidate: 3600 }; // données modifiées seulement à l'ingestion
@@ -17,13 +18,21 @@ const CORRESPONDANCE = `(r.document @@ ${REQUETE_TEXTE}
 const PERTINENCE = `case when $9::text is null then 0
   else ts_rank_cd(r.document, ${REQUETE_TEXTE}) + similarity(r.acronyme, lower(rpf_unaccent($9::text))) end`;
 
-// $1 établissement, $2 périmètre (échelles ou nœuds, tableau), $3 rôles, $4 début, $5 fin, $6 financeurs, $7 dispositifs, $8 types, $9 texte
+// $1 établissement, $2 périmètre (échelles ou nœuds, tableau), $3 rôles, $4 début, $5 fin, $6 financeurs, $7 dispositifs, $8 types, $9 texte,
+// $10 requête thématique versionnée (D-17, M3.7), projets calculés par le pipeline (rpf requetes appliquer, vue
+// app_requete_projet, migration 0009) avec les règles du rapport de couverture, $11 confiance haute seule
+const CLAUSE_REQUETE = `and ($10::text is null or p.project_id in (select q.project_id from app_requete_projet q
+       where q.query_code = $10 and (not $11::boolean or q.confiance = 'haute')))`;
+// Sans thème, la clause ne nomme pas la vue : les pages restent servies tant que la migration 0009 n'est pas appliquée
+const CLAUSE_NEUTRE = "and ($10::text is null and $11::boolean is not null)";
+
 const FILTRE_PROJET = `
   ($4::int is null or p.call_year >= $4) and ($5::int is null or p.call_year <= $5)
   and ($6::text[] is null or p.funder_id = any($6::text[]))
   and ($7::text[] is null or p.instrument_id = any($7::text[]) or p.instrument_parent_id = any($7::text[]))
   and ($8::text[] is null or p.instrument_detail = any($8::text[]))
-  and ($9::text is null or p.project_id in (select r.project_id from app_recherche r where ${CORRESPONDANCE}))`;
+  and ($9::text is null or p.project_id in (select r.project_id from app_recherche r where ${CORRESPONDANCE}))
+  ${CLAUSE_REQUETE}`;
 
 const SELECTION = `
 with part as (
@@ -42,6 +51,11 @@ partsel as (
   where project_id in (select project_id from proj)
 )`;
 
+// Toutes les requêtes filtrées passent par ici (paramètres de parametres(f), $10 : thème)
+function filtree<T>(sql: string, p: unknown[]): Promise<T[]> {
+  return requete<T>(p[9] == null ? sql.replaceAll(CLAUSE_REQUETE, CLAUSE_NEUTRE) : sql, p);
+}
+
 const vide = (a: string[]) => (a.length ? a : null);
 
 // Code brut du dispositif tel que publié par la source (affiché à côté du libellé, D-29)
@@ -58,6 +72,8 @@ function parametres(f: Filtres): unknown[] {
     vide(f.dispositif),
     vide(f.type),
     f.q || null,
+    f.requete || null,
+    f.confiance === "haute",
   ];
 }
 
@@ -73,11 +89,12 @@ export type OptionsAffichage = {
   financeurs: { funder_id: string; name: string }[];
   dispositifs: OptionDispositif[];
   types: string[];
+  requetesActives: boolean;
 };
 
 export const optionsAffichage = unstable_cache(
   async (): Promise<OptionsAffichage> => {
-    const [noeuds, financeurs, dispositifs, types] = await Promise.all([
+    const [noeuds, financeurs, dispositifs, types, vueRequetes] = await Promise.all([
       requete<Noeud>(
         `select node_code, scale_code, scale_label, sort_order, label from app_noeud
          where establishment_code = $1 order by sort_order, scale_code, label`,
@@ -99,10 +116,12 @@ export const optionsAffichage = unstable_cache(
       requete<{ t: string }>(
         `select distinct instrument_detail as t from app_projet where instrument_detail is not null order by 1`,
       ),
+      // Thèmes versionnés servis seulement si la vue existe (migration 0009) ; sinon le filtre est ignoré
+      requete<{ ok: boolean }>(`select to_regclass('public.app_requete_projet') is not null as ok`),
     ]);
-    return { noeuds, financeurs, dispositifs, types: types.map((r) => r.t) };
+    return { noeuds, financeurs, dispositifs, types: types.map((r) => r.t), requetesActives: vueRequetes[0]?.ok === true };
   },
-  ["options-v4"],
+  ["options-v5"],
   CACHE,
 );
 
@@ -113,6 +132,7 @@ export function versOptions(o: OptionsAffichage): Options {
     financeurs: new Set(o.financeurs.map((x) => x.funder_id)),
     dispositifs: new Set(o.dispositifs.map((x) => x.id)),
     types: new Set(o.types),
+    requetes: new Set(o.requetesActives ? REQUETES.map((r) => r.code) : []),
   };
 }
 
@@ -152,7 +172,7 @@ export type VueEnsemble = {
 
 async function vueEnsembleBrute(f: Filtres): Promise<VueEnsemble> {
   const p = parametres(f);
-  const q = <T>(sql: string) => requete<T>(`${SELECTION} ${sql}`, p);
+  const q = <T>(sql: string) => filtree<T>(`${SELECTION} ${sql}`, p);
   const [chiffres, centres, annees, financeurs, dispositifs, thematiques, noeuds, laboratoires, methode, revue, maj, series, familles, themes, champs, classes] =
     await Promise.all([
       q<Chiffres>(`select (select count(*) from proj)::int as n_projets,
@@ -270,7 +290,7 @@ export type LigneDispositif = {
 };
 
 async function dispositifsBrute(f: Filtres): Promise<LigneDispositif[]> {
-  return requete<LigneDispositif>(
+  return filtree<LigneDispositif>(
     `${SELECTION}, pa as (select s.project_id, count(*) as n, sum(s.funded_amount) as aide from partsel s group by 1)
      select coalesce(p.instrument_id, '') as id, coalesce(d.label, 'Dispositif non publié') as libelle,
             ${CODE_BRUT} as code,
@@ -316,13 +336,13 @@ const COLONNES_LISTE = `p.project_id, p.acronym, p.title, p.funder_id, d.label a
 async function listeBrute(f: Filtres, page: number) {
   const p = parametres(f);
   const [lignes, total] = await Promise.all([
-    requete<LigneProjet>(
+    filtree<LigneProjet>(
       `${SELECTION} select ${COLONNES_LISTE} from proj p left join app_dispositif d on d.instrument_id = p.instrument_id
        left join app_recherche r on r.project_id = p.project_id
-       order by ${PERTINENCE} desc, p.call_year desc nulls last, p.project_id limit ${PAR_PAGE} offset $10`,
+       order by ${PERTINENCE} desc, p.call_year desc nulls last, p.project_id limit ${PAR_PAGE} offset $12`,
       [...p, (page - 1) * PAR_PAGE],
     ),
-    requete<{ n: number }>(`${SELECTION} select count(*)::int as n from proj`, p),
+    filtree<{ n: number }>(`${SELECTION} select count(*)::int as n from proj`, p),
   ]);
   return { lignes, total: total[0].n };
 }
@@ -332,7 +352,7 @@ export const liste = (f: Filtres) => listeCache(cle(f), f, f.page);
 
 export const EXPORT_MAX = 10000;
 export async function listeExport(f: Filtres): Promise<LigneProjet[]> {
-  return requete<LigneProjet>(
+  return filtree<LigneProjet>(
     `${SELECTION} select ${COLONNES_LISTE} from proj p left join app_dispositif d on d.instrument_id = p.instrument_id
      left join app_recherche r on r.project_id = p.project_id
      order by ${PERTINENCE} desc, p.call_year desc nulls last, p.project_id limit ${EXPORT_MAX}`,

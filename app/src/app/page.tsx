@@ -17,6 +17,7 @@ import { avec, versQuery } from "@/lib/filtres";
 import { contexte, meur, pct, pluriel, raisonIndisponible, type SearchParams } from "@/lib/page";
 import { liste, vueEnsemble, type VueEnsemble } from "@/lib/requetes";
 import { graphiques, NOTE_AIDE, noteSource, series } from "@/lib/vue";
+import { libelleRequete } from "@/lib/thematiques";
 
 // Toujours rendue à la demande : les filtres sont dans l'adresse, les résultats de la base en cache une heure.
 export const dynamic = "force-dynamic";
@@ -60,7 +61,7 @@ export default async function Accueil({ searchParams }: { searchParams: SearchPa
                 </LienInterne>
                 , compté{c.n_projets > 1 ? "s" : ""} une fois{" "}
                 <Info libelle="Unité de compte">
-                  Un projet est compté une fois, même s&apos;il réunit plusieurs laboratoires du périmètre (D-03).
+                  Un projet est compté une fois, même s&apos;il réunit plusieurs laboratoires du périmètre.
                 </Info>
               </>
             ),
@@ -73,7 +74,7 @@ export default async function Accueil({ searchParams }: { searchParams: SearchPa
                 d&apos;aide reçue par le périmètre{" "}
                 <Info libelle="Montant">
                   Somme des aides versées aux participations du périmètre, connue pour {pct(c.n_part_aide, c.n_participations)}{" "}
-                  d&apos;entre elles (D-04). L&apos;aide totale d&apos;un projet, tous partenaires confondus, figure sur sa fiche.{" "}
+                  d&apos;entre elles. L&apos;aide totale d&apos;un projet, tous partenaires confondus, figure sur sa fiche.{" "}
                   {NOTE_AIDE}
                   {c.aide_a_defaut ? ` Dans cette sélection, ${meur(c.aide_a_defaut)} viennent de scanR.` : ""}
                 </Info>
@@ -89,7 +90,18 @@ export default async function Accueil({ searchParams }: { searchParams: SearchPa
       {v.centres !== null && v.centres > 0 && (
         <Avis>
           <strong>Périmètre à 14 : {pluriel(v.centres, "projet")} de plus</strong> si l&apos;on compte aussi les centres
-          des organismes nationaux du site (CEA Saclay, Inria Saclay…) sans laboratoire identifié, montrés à part (D-27).
+          des organismes nationaux du site (CEA Saclay, Inria Saclay…) sans laboratoire identifié, montrés à part.
+        </Avis>
+      )}
+
+      {f.requete && (
+        <Avis>
+          <strong>Thème : {libelleRequete(f.requete, f.confiance)}.</strong> Mêmes termes et mêmes règles que le rapport de
+          couverture : confiance haute quand un terme figure dans le titre ou les mots-clés, faible quand seules les
+          expressions du résumé correspondent.{" "}
+          <Anchor href={`https://github.com/RJMILLMAN/ResearchProjectsFunding_topicsearch/blob/main/config/requetes/${f.requete}.yaml`} size="sm">
+            Termes de la requête
+          </Anchor>
         </Avis>
       )}
 
@@ -125,7 +137,7 @@ export default async function Accueil({ searchParams }: { searchParams: SearchPa
           />
         <Graphique
             titre="Thématiques des financeurs"
-            sousTitre="Comités de l'ANR, actions et piliers européens, tels que publiés (D-11)"
+            sousTitre="Comités de l'ANR, actions et piliers européens, tels que publiés"
             source={source}
             types={["barres"]}
             points={g.themes}
@@ -141,7 +153,7 @@ export default async function Accueil({ searchParams }: { searchParams: SearchPa
                 ? `${g.sujets[0].libelle} en tête : ${pluriel(g.sujets[0].valeur, "projet")}`
                 : "Thèmes en cours de calcul"
             }
-            source={`${source} · Thèmes calculés pour ${pluriel(v.classes, "projet")} sur ${fmt(c.n_projets)} (${pct(v.classes, c.n_projets)}), au plus trois par projet, d'après le titre, les mots-clés et le résumé (D-32 : méthode crisalid-taxi, modèle multilingual-e5-small) · Libellés traduits en français par un modèle servi par ILaaS (D-34), en anglais quand la traduction manque`}
+            source={`${source} · Thèmes calculés pour ${pluriel(v.classes, "projet")} sur ${fmt(c.n_projets)} (${pct(v.classes, c.n_projets)}), au plus trois par projet, d'après le titre, les mots-clés et le résumé (méthode crisalid-taxi, modèle multilingual-e5-small) · Libellés traduits en français par un modèle servi par ILaaS, en anglais quand la traduction manque`}
             types={["barres"]}
             points={g.sujets}
             filtreGroupe={{ libelle: "Domaine" }}
@@ -151,7 +163,7 @@ export default async function Accueil({ searchParams }: { searchParams: SearchPa
         <Graphique
             titre="Champs disciplinaires des projets (taxonomie OpenAlex)"
             sousTitre={g.champs[0] ? `${g.champs[0].libelle} en tête : ${pluriel(g.champs[0].valeur, "projet")}` : undefined}
-            source={`${source} · Un projet compte dans chaque champ de ses thèmes (D-32)`}
+            source={`${source} · Un projet compte dans chaque champ de ses thèmes`}
             types={["barres"]}
             points={g.champs}
             filtreGroupe={{ libelle: "Domaine" }}
@@ -196,8 +208,8 @@ export default async function Accueil({ searchParams }: { searchParams: SearchPa
         </Group>
         <Text size="sm" mt={4}>
           Parmi les {fmt(c.n_projets)} projets : {pluriel(v.methode.alias_seul, "projet")} ({pct(v.methode.alias_seul, c.n_projets)}) ne
-          tiennent au périmètre que par un nom d&apos;établissement reconnu, à valider (D-26) ;{" "}
-          {pluriel(v.methode.ua_seule, "projet")} que par l&apos;UVSQ ou l&apos;Université d&apos;Évry sans laboratoire (D-25).{" "}
+          tiennent au périmètre que par un nom d&apos;établissement reconnu, à valider ;{" "}
+          {pluriel(v.methode.ua_seule, "projet")} que par l&apos;UVSQ ou l&apos;Université d&apos;Évry sans laboratoire.{" "}
           <LienInterne href="/methode" size="sm">
             Méthode complète
           </LienInterne>

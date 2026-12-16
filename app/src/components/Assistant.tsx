@@ -88,7 +88,7 @@ export default function Assistant({ page, disponible, quota }: { page: string; d
               ) : (
                 <>
                   L&apos;assistant reposera sur un modèle de langage ouvert servi par ILaaS, l&apos;infrastructure
-                  mutualisée de l&apos;enseignement supérieur et de la recherche (D-34). Aucune question ni donnée ne sera
+                  mutualisée de l&apos;enseignement supérieur et de la recherche. Aucune question ni donnée ne sera
                   envoyée à un service extérieur payant. Il traduira les questions en filtres, sans lire la base.
                 </>
               )}

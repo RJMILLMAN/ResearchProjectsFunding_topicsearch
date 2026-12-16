@@ -28,7 +28,7 @@ import { Avis, Chiffres, PageOutils } from "@/components/Blocs";
 import Graphique, { type Point } from "@/components/Graphique";
 import Info from "@/components/Info/Info";
 import { PRUNE } from "@/lib/couleurs";
-import { fmt } from "@/lib/data";
+import { fmt, nomSource } from "@/lib/data";
 import { eur, meur, pct, raisonIndisponible } from "@/lib/page";
 import { fiche, type Fiche } from "@/lib/requetes";
 import { champFr } from "@/lib/openalex";
@@ -162,8 +162,8 @@ export default async function FicheProjet({ params }: { params: Params }) {
               "Thèmes (taxonomie OpenAlex)",
               <Info libelle="Thèmes OpenAlex">
                 Thèmes calculés d&apos;après le titre, les mots-clés et le résumé : similarité avec les 4 516 thèmes
-                d&apos;OpenAlex (méthode crisalid-taxi, modèle multilingual-e5-small), au plus trois au-dessus du seuil
-                (D-32). Libellés traduits en français par un modèle de langage servi par ILaaS (D-34), libellé anglais d'OpenAlex entre parenthèses ; libellé anglais seul quand la traduction n'a pas été retenue.
+                d&apos;OpenAlex (méthode crisalid-taxi, modèle multilingual-e5-small), au plus trois au-dessus du seuil.
+                Libellés traduits en français par un modèle de langage servi par ILaaS, libellé anglais d'OpenAlex entre parenthèses ; libellé anglais seul quand la traduction n'a pas été retenue.
               </Info>,
             )}
             <List type="ordered" spacing={4}>
@@ -271,7 +271,7 @@ export default async function FicheProjet({ params }: { params: Params }) {
         {fp.centre && (
           <Avis>
             Un centre d&apos;organisme national implanté sur le site participe à ce projet sans laboratoire identifié : il est
-            compté à part du périmètre (D-21, D-27).
+            compté à part du périmètre.
           </Avis>
         )}
 
@@ -299,8 +299,8 @@ export default async function FicheProjet({ params }: { params: Params }) {
                   partCoherente && p.aide_totale ? `Le périmètre reçoit ${pct(aidePerimetre, p.aide_totale)} de l'aide` : undefined
                 }
                 fichier={`aide-par-partenaire-${code.toLowerCase()}`}
-                source={`Source : ${fp.sources.map((s) => s.source_id).join(", ")} · ${code}${
-                  parts.some((a) => a.aide_source_defaut) ? " · montants marqués « scanR » : repris de scanR (D-33)" : ""
+                source={`Source : ${[...new Set(fp.sources.map((s) => nomSource(s.source_id)))].join(", ")} · ${code}${
+                  parts.some((a) => a.aide_source_defaut) ? " · montants marqués « scanR » : repris de scanR" : ""
                 }`}
                 types={["barres"]}
                 points={pAide}
@@ -341,7 +341,7 @@ export default async function FicheProjet({ params }: { params: Params }) {
                       {a.aide_source_defaut && <Text size="xs">scanR</Text>}
                     </TableTd>
                     <TableTd>
-                      <Text size="xs">{(a.source_ids ?? []).join(", ")}</Text>
+                      <Text size="xs">{[...new Set((a.source_ids ?? []).map(nomSource))].join(", ")}</Text>
                     </TableTd>
                   </TableTr>
                 ))}
@@ -371,7 +371,7 @@ export default async function FicheProjet({ params }: { params: Params }) {
             {fp.sources.map((s) => (
               <ListItem key={`${s.source_id}|${s.source_record_id}`}>
                 <LienInterne href={`/sources#${s.source_id}`} size="sm">
-                  {s.source_id}
+                  {nomSource(s.source_id)}
                 </LienInterne>
                 , enregistrement {s.source_record_id}, lu le {s.fetched_at}
               </ListItem>
