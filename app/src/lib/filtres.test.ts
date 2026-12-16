@@ -91,3 +91,15 @@ test("requête thématique versionnée (M3.7) : code connu gardé, confiance seu
   // Sans liste de requêtes admises, aucune n'est retenue
   assert.equal(lireFiltres({ requete: "handicap" }, options).filtres.requete, "");
 });
+
+test("filtres posés par un clic sur un graphique : thématique, thème et champ OpenAlex", () => {
+  let r = lireFiltres({ thematique: "CE30 : 2015 - 2026 - Physique de la matière condensée*", theme: "T10451", champ: "Physics and Astronomy" }, options);
+  assert.deepEqual(r.ignores, []);
+  assert.equal(r.filtres.theme, "T10451");
+  const q = versQuery(r.filtres);
+  assert.equal(lireFiltres(Object.fromEntries(new URLSearchParams(q)), options).filtres.thematique, r.filtres.thematique);
+  r = lireFiltres({ theme: "10451", champ: "<script>" }, options);
+  assert.equal(r.filtres.theme, "");
+  assert.equal(r.filtres.champ, "");
+  assert.deepEqual(r.ignores, ["thème « 10451 »", "champ « <script> »"]);
+});

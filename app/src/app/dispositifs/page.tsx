@@ -52,7 +52,7 @@ export default async function Dispositifs({ searchParams }: { searchParams: Sear
   }));
 
   return (
-    <PageOutils assistant="Dispositifs">
+    <PageOutils assistant="Dispositifs" exporter={versQuery(f)}>
       <EnTete titre="Dispositifs de financement">
         Appels, programmes et actions qui financent les projets de la sélection. Les filtres et la recherche s&apos;appliquent
         aux projets ; le code d&apos;un dispositif ouvre la liste de ses projets.

@@ -20,7 +20,7 @@ import {
   UnstyledButton,
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { IconChevronDown, IconChevronRight, IconDownload } from "@tabler/icons-react";
+import { IconChevronDown, IconChevronRight, IconDownload, IconRestore } from "@tabler/icons-react";
 import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { CHARTE } from "@/charte";
@@ -59,6 +59,8 @@ type Props = {
   max?: number; // lignes affichées par défaut
   euros?: boolean;
   filtreGroupe?: { libelle: string; defaut?: string; tous?: boolean };
+  // Lien ajouté à la fin de la ligne de source (page de méthode, par exemple)
+  renvoi?: { libelle: string; href: string };
   notes?: Record<string, string>; // note propre à un groupe (ex. projets « Non classé » de l'ANR)
   fichier?: string; // nom des fichiers exportés
 };
@@ -130,7 +132,7 @@ const nomFichier = (t: string) =>
   t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
 
 export default function Graphique(props: Props) {
-  const { titre, sousTitre, source, types, points, courbes, cellules, temporel, max = 12, euros = false, filtreGroupe, notes } = props;
+  const { titre, sousTitre, source, types, points, courbes, cellules, temporel, max = 12, euros = false, filtreGroupe, notes, renvoi } = props;
   const [type, setType] = useState<TypeGraphique>(types[0]);
   const [survol, setSurvol] = useState<string | null>(null);
   const groupes = useMemo(
@@ -219,7 +221,7 @@ export default function Graphique(props: Props) {
     const pN = `11px ${POLICE}`;
     const lT = replier(titre + (groupe ? ` (${groupe})` : ""), pT);
     const lS = sousTitre ? replier(sousTitre, pS) : [];
-    const lN = replier(source, pN);
+    const lN = replier(renvoi ? `${source} · ${renvoi.libelle}` : source, pN);
     const legende = type === "courbe" ? courbesVisibles : [];
     const entete = 12 + lT.length * 20 + lS.length * 17 + 8;
     const hLeg = legende.length ? 20 * legende.length + 6 : 0;
@@ -258,6 +260,16 @@ export default function Graphique(props: Props) {
       telecharger(`${fichier}.png`, c.toDataURL("image/png"));
     };
     img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(clone));
+  }
+
+  // Réglages propres au graphique, remis à leur valeur de départ par « Réinitialiser »
+  const groupeDefaut = filtreGroupe?.defaut && groupes.includes(filtreGroupe.defaut) ? filtreGroupe.defaut : "";
+  const modifie = type !== types[0] || groupe !== groupeDefaut || nb !== max || masquees.length > 0;
+  function reinitialiser() {
+    setType(types[0]);
+    setGroupe(groupeDefaut);
+    setNb(max);
+    setMasquees([]);
   }
 
   const lignesBarres = type === "bulles" ? (cellules ? new Set(cellules.map((c) => c.ligne)).size : 0) : filtres.length;
@@ -313,6 +325,11 @@ export default function Graphique(props: Props) {
           />
         )}
         <Group gap={6} ml="auto">
+          {modifie && (
+            <Button size="xs" variant="default" leftSection={<IconRestore size={14} />} onClick={reinitialiser}>
+              Réinitialiser
+            </Button>
+          )}
           <Button size="xs" variant="default" leftSection={<IconDownload size={14} />} onClick={exporterPng} title="Télécharger le graphique (PNG)">
             PNG
           </Button>
@@ -345,8 +362,16 @@ export default function Graphique(props: Props) {
       )}
       <Text size="xs" mt="xs">
         {source}
+        {renvoi && (
+          <>
+            {" · "}
+            <Anchor component={Link} href={renvoi.href} size="xs">
+              {renvoi.libelle}
+            </Anchor>
+          </>
+        )}
       </Text>
-      <Donnees points={filtres} euros={euros} />
+      <Donnees points={type === "anneau" || temporel ? filtres : visibles} euros={euros} />
     </Paper>
   );
 }

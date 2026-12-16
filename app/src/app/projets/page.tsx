@@ -49,7 +49,7 @@ export default async function Projets({ searchParams }: { searchParams: SearchPa
   const lienPage = (n: number) => `/projets${versQuery({ ...f, page: n }, false)}`;
   const g = graphiques(v, f, "/projets");
   return (
-    <PageOutils assistant="Projets">
+    <PageOutils assistant="Projets" exporter={versQuery(f)}>
       <EnTete titre="Projets">
         {f.q ? (
           <>

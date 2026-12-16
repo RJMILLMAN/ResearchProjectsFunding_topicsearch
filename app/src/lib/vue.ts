@@ -4,6 +4,7 @@ import { AUTRE, couleurFinanceur, nomCourt } from "./couleurs";
 import { avec, estGrandEtablissement, type Filtres as TFiltres } from "./filtres";
 import { champFr, domaineFr } from "./openalex";
 import { libelleRequete } from "./thematiques";
+import { clics } from "./clics";
 import type { OptionsAffichage, VueEnsemble } from "./requetes";
 
 export function libellePerimetre(f: TFiltres, o: OptionsAffichage) {
@@ -22,7 +23,7 @@ export function noteSource(f: TFiltres, o: OptionsAffichage, maj: string | null)
   const rq = libelleRequete(f.requete, f.confiance);
   return `Source : ANR, Commission européenne, scanR · Périmètre : ${libellePerimetre(f, o)}, ${f.debut ?? 2010}-${
     f.fin ?? "aujourd'hui"
-  }${rq ? ` · Thème : ${rq}` : ""} · Mise à jour : ${maj ?? "?"}`;
+  }${rq ? ` · Thème : ${rq}` : ""}${clics(f).map((c) => ` · ${c.libelle} : ${c.valeur}`).join("")} · Mise à jour : ${maj ?? "?"}`;
 }
 
 // Courbes par financeur : ANR, Commission européenne et Île-de-France ; INCa et Anses réunis en « Autres » (gris)
@@ -110,7 +111,10 @@ export function graphiques(v: VueEnsemble, f: TFiltres, base = "/"): Graphiques 
     }));
   const themes: Point[] = v.thematiques
     .filter((l) => !nonClasse(l.libelle))
-    .map((l) => ({ cle: l.cle, libelle: l.libelle, valeur: l.n_projets, groupe: nomCourt(l.groupe ?? "") }));
+    .map((l) => {
+      const classe = l.cle.slice(l.cle.indexOf("|") + 1);
+      return { cle: l.cle, libelle: l.libelle, valeur: l.n_projets, groupe: nomCourt(l.groupe ?? ""), href: classe ? lien({ thematique: classe }) : null };
+    });
   const sansTheme = new Map<string, number>();
   for (const l of v.thematiques.filter((x) => nonClasse(x.libelle))) {
     const g = nomCourt(l.groupe ?? "");
@@ -139,8 +143,15 @@ export function graphiques(v: VueEnsemble, f: TFiltres, base = "/"): Graphiques 
     libelle: `${t.libelle} (${champFr(t.champ)})`,
     valeur: t.n_projets,
     groupe: domaineFr(t.groupe),
+    href: lien({ theme: t.cle }),
   }));
-  const champs: Point[] = v.champs.map((c) => ({ cle: c.cle, libelle: champFr(c.libelle), valeur: c.n_projets, groupe: domaineFr(c.groupe) }));
+  const champs: Point[] = v.champs.map((c) => ({
+    cle: c.cle,
+    libelle: champFr(c.libelle),
+    valeur: c.n_projets,
+    groupe: domaineFr(c.groupe),
+    href: lien({ champ: c.cle }),
+  }));
   return {
     annees,
     pic: top ? { annee: top.libelle, n: top.n_projets } : null,

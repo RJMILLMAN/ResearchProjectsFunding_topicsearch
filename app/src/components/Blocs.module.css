@@ -4,3 +4,17 @@
   overflow: visible;
   text-overflow: clip;
 }
+
+/* Chiffres clés : la carte entière sert au corps, pour centrer la valeur */
+.stat {
+  width: 100%;
+}
+
+.corps {
+  flex: 1;
+}
+
+.valeur {
+  justify-content: center;
+  text-align: center;
+}

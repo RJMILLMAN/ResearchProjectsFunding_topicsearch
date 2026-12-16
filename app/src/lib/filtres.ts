@@ -13,7 +13,14 @@ export type Filtres = {
   q: string;
   requete: string; // requête thématique versionnée (D-17, M3.7), code de config/requetes/ ; vide : aucune
   confiance: string; // "haute" : terme dans le titre ou les mots-clés ; vide : toutes
+  // Filtres posés par un clic sur un graphique : thématique publiée par le financeur (valeur brute), thème OpenAlex
+  // (identifiant T…), champ disciplinaire OpenAlex (nom anglais de la taxonomie)
+  thematique: string;
+  theme: string;
+  champ: string;
   page: number;
+  // Libellés lus en base pour l'affichage (hors adresse) : nom du thème OpenAlex
+  libelles?: { theme?: string };
 };
 
 export type Options = {
@@ -24,7 +31,7 @@ export type Options = {
   requetes?: Set<string>; // codes des requêtes versionnées ; absent : aucune admise
 };
 
-export const PARAMETRES = ["perimetre", "debut", "fin", "financeur", "dispositif", "type", "role", "q", "requete", "confiance", "page"] as const;
+export const PARAMETRES = ["perimetre", "debut", "fin", "financeur", "dispositif", "type", "role", "q", "requete", "confiance", "thematique", "theme", "champ", "page"] as const;
 
 export const CONFIANCES_ADMISES = new Set(["haute"]);
 
@@ -50,6 +57,9 @@ export const DEFAUTS: Filtres = {
   q: "",
   requete: "",
   confiance: "",
+  thematique: "",
+  theme: "",
+  champ: "",
   page: 1,
 };
 
@@ -120,6 +130,22 @@ export function lireFiltres(brut: Brut, options: Options): { filtres: Filtres; i
     else ignores.push(`confiance « ${cf} »`);
   }
 
+  const th = premier(brut.thematique);
+  if (th !== "") {
+    if (th.length <= 300) f.thematique = th;
+    else ignores.push("thématique trop longue");
+  }
+  const te = premier(brut.theme);
+  if (te !== "") {
+    if (/^T\d{1,7}$/.test(te)) f.theme = te;
+    else ignores.push(`thème « ${te} »`);
+  }
+  const ch = premier(brut.champ);
+  if (ch !== "") {
+    if (/^[A-Za-z ,&-]{2,80}$/.test(ch)) f.champ = ch;
+    else ignores.push(`champ « ${ch} »`);
+  }
+
   const pg = premier(brut.page);
   if (pg !== "") {
     if (/^\d{1,4}$/.test(pg) && Number(pg) >= 1) f.page = Number(pg);
@@ -142,6 +168,9 @@ export function versQuery(f: Partial<Filtres>, sansPage = true): string {
   if (g.q) out.set("q", g.q);
   if (g.requete) out.set("requete", g.requete);
   if (g.requete && g.confiance) out.set("confiance", g.confiance);
+  if (g.thematique) out.set("thematique", g.thematique);
+  if (g.theme) out.set("theme", g.theme);
+  if (g.champ) out.set("champ", g.champ);
   if (!sansPage && g.page > 1) out.set("page", String(g.page));
   const s = out.toString();
   return s ? `?${s}` : "";
@@ -156,4 +185,12 @@ export const estGrandEtablissement = (f: Filtres) => f.perimetre.length === 1 &&
 
 export function estDefaut(f: Filtres): boolean {
   return versQuery(f) === "";
+}
+
+// Même nettoyage que la vue d'ensemble : « CE16 : 2015 - 2026 - Neurosciences…* » devient « CE16 · Neurosciences… »
+export function libelleThematique(brut: string): string {
+  return brut
+    .trim()
+    .replace(/[*\s]+$/, "")
+    .replace(/^(\S+) : \d{4}( - \d{4})? - /, "$1 · ");
 }

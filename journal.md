@@ -85,4 +85,5 @@ Pour en créer une : `python scripts/new_journal_entry.py "titre court"` (voir [
 | [0068](journal/0068_2026-12-16_m3-7-1-2-requetes-versionnees-calculees-par-le-pip.md) | 2026-12-16 | M3.7 (1/2) : requêtes versionnées calculées par le pipeline, migration 0009 préparée |
 | [0069](journal/0069_2026-12-16_page-sources-financeurs-couverts-et-financements-a.md) | 2026-12-16 | Page Sources : financeurs couverts et financements absents, sans codes |
 | [0070](journal/0070_2026-12-16_site-et-exports-sans-codes-themes-versionnes-dans-.md) | 2026-12-16 | Site et exports sans codes, thèmes versionnés dans l'application (M3.7 2/2, en attente de la vue) |
+| [0071](journal/0071_2026-12-16_tableau-de-bord-visite-guidee-export-sous-l-assist.md) | 2026-12-16 | Tableau de bord : visite guidée, export sous l'assistant, chiffres clés centrés, graphiques cliquables |
 <!-- nouvelles entrées au-dessus de cette ligne -->

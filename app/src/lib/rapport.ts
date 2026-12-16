@@ -1,6 +1,7 @@
 // Rapport de la sélection, commun aux exports PowerPoint et Excel : données, description de la sélection, méthode.
 // Les chiffres sont ceux du tableau de bord pour les mêmes filtres (mêmes requêtes, même cache).
 import { libelleRequete, requete } from "./thematiques";
+import { clics } from "./clics";
 import { nomCourt } from "./couleurs";
 import { sources } from "./data";
 import { ANNEE_MIN, ROLES, type Filtres } from "./filtres";
@@ -49,6 +50,7 @@ export function decrireSelection(f: Filtres, o: OptionsAffichage): { libelle: st
   if (f.q) out.push({ libelle: "Recherche", valeur: `« ${f.q} » (titres, résumés, mots-clés)` });
   const rq = libelleRequete(f.requete, f.confiance);
   if (rq) out.push({ libelle: "Thème", valeur: rq });
+  for (const c of clics(f)) out.push({ libelle: c.libelle, valeur: c.valeur });
   return out;
 }
 

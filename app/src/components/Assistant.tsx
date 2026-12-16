@@ -4,11 +4,13 @@
 // proposés par un modèle ouvert servi par ILaaS (fédération de l'ESR) et contrôlés comme une adresse tapée à la main.
 // Le modèle ne lit pas la base et ne donne aucun chiffre : les chiffres sont ceux de la vue filtrée.
 // Sans clé configurée, l'encart garde son texte d'attente.
-import { Alert, Badge, Button, Group, Input, Paper, Stack, Text, Textarea, Title } from "@mantine/core";
-import { IconSparkles } from "@tabler/icons-react";
+import { Alert, Badge, Button, Drawer, Group, Input, Paper, Progress, Stack, Text, Textarea, Title } from "@mantine/core";
+import { useDisclosure } from "@mantine/hooks";
+import { IconListDetails, IconSparkles } from "@tabler/icons-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Info from "./Info/Info";
+import t from "./Texte/Texte.module.css";
 
 type Resultat = { adresse: string; explication: string; resume?: string; ignores: string[]; restantes: number; question: string };
 const MEMOIRE = "rpf-assistant-dernier";
@@ -21,6 +23,7 @@ export default function Assistant({ page, disponible, quota }: { page: string; d
   const [enCours, setEnCours] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const [resultat, setResultat] = useState<Resultat | null>(null);
+  const [detail, { open: ouvrirDetail, close: fermerDetail }] = useDisclosure(false);
 
   // Dernière réponse, gardée le temps de la session pour la retrouver après l'ouverture de la vue
   useEffect(() => {
@@ -143,25 +146,79 @@ export default function Assistant({ page, disponible, quota }: { page: string; d
           </Alert>
         )}
         {resultat && !erreur && (
-          <Stack gap={4} role="status">
-            <Text size="sm" fw={600}>
-              «&nbsp;{resultat.question}&nbsp;»
+          <Stack gap={6} role="status">
+            <Text size="sm" fw={600} c="charte">
+              {resultat.resume ?? "Vue filtrée ouverte."}
             </Text>
-            {resultat.resume && (
-              <Text size="sm" fw={600} c="charte">
-                {resultat.resume}
+            {resultat.ignores.length > 0 && (
+              <Text size="xs">
+                {resultat.ignores.length > 1 ? "Des valeurs inconnues ont été écartées" : "Une valeur inconnue a été écartée"} :
+                voir le détail.
               </Text>
             )}
-            {resultat.explication && <Text size="sm">Explication du modèle : {resultat.explication}</Text>}
-            {resultat.ignores.length > 0 && (
-              <Alert color="yellow">Écarté, valeur inconnue : {resultat.ignores.join(" ; ")}.</Alert>
-            )}
-            <Text size="xs">
-              Vue filtrée ouverte ; vérifiez les filtres dans le formulaire.{" "}
-              {resultat.restantes} question{resultat.restantes > 1 ? "s" : ""} restante{resultat.restantes > 1 ? "s" : ""} aujourd&apos;hui.
-            </Text>
+            <Button variant="default" size="xs" onClick={ouvrirDetail} leftSection={<IconListDetails size={14} />}>
+              Détail de la réponse
+            </Button>
           </Stack>
         )}
+
+        {resultat && (
+          <Stack gap={4}>
+            <Group justify="space-between" gap="xs" wrap="nowrap">
+              <Text size="xs">Questions restantes aujourd&apos;hui</Text>
+              <Text size="xs" fw={600} className={t.insecable}>
+                {resultat.restantes} / {quota}
+              </Text>
+            </Group>
+            <Progress
+              value={Math.max(0, Math.min(100, (resultat.restantes / quota) * 100))}
+              color="charte"
+              size="sm"
+              aria-label={`${resultat.restantes} questions restantes sur ${quota} aujourd'hui`}
+            />
+          </Stack>
+        )}
+
+        <Drawer
+          opened={detail}
+          onClose={fermerDetail}
+          position="right"
+          size="md"
+          title={
+            <Title order={2} size="h4" c="charte">
+              Réponse de l&apos;assistant
+            </Title>
+          }
+        >
+          {resultat && (
+            <Stack gap="sm">
+              <div>
+                <Text size="xs">Question</Text>
+                <Text size="sm" fw={600}>
+                  «&nbsp;{resultat.question}&nbsp;»
+                </Text>
+              </div>
+              {resultat.resume && (
+                <Text size="sm" fw={600} c="charte">
+                  {resultat.resume}
+                </Text>
+              )}
+              {resultat.explication && (
+                <div>
+                  <Text size="xs">Explication du modèle</Text>
+                  <Text size="sm">{resultat.explication}</Text>
+                </div>
+              )}
+              {resultat.ignores.length > 0 && (
+                <Alert color="yellow">Écarté, valeur inconnue : {resultat.ignores.join(" ; ")}.</Alert>
+              )}
+              <Text size="sm">
+                La vue filtrée est ouverte dans la page ; vérifiez les filtres dans le formulaire de recherche. Les chiffres
+                affichés sont ceux de la base, pas ceux du modèle.
+              </Text>
+            </Stack>
+          )}
+        </Drawer>
 
         <Text size="xs">
           Le formulaire de recherche répond aux mêmes questions, et l&apos;adresse de la page garde vos filtres pour la

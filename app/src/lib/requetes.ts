@@ -19,6 +19,7 @@ const PERTINENCE = `case when $9::text is null then 0
   else ts_rank_cd(r.document, ${REQUETE_TEXTE}) + similarity(r.acronyme, lower(rpf_unaccent($9::text))) end`;
 
 // $1 établissement, $2 périmètre (échelles ou nœuds, tableau), $3 rôles, $4 début, $5 fin, $6 financeurs, $7 dispositifs, $8 types, $9 texte,
+// $12 thématique publiée, $13 thème OpenAlex, $14 champ OpenAlex (clics sur les graphiques) ;
 // $10 requête thématique versionnée (D-17, M3.7), projets calculés par le pipeline (rpf requetes appliquer, vue
 // app_requete_projet, migration 0009) avec les règles du rapport de couverture, $11 confiance haute seule
 const CLAUSE_REQUETE = `and ($10::text is null or p.project_id in (select q.project_id from app_requete_projet q
@@ -32,7 +33,10 @@ const FILTRE_PROJET = `
   and ($7::text[] is null or p.instrument_id = any($7::text[]) or p.instrument_parent_id = any($7::text[]))
   and ($8::text[] is null or p.instrument_detail = any($8::text[]))
   and ($9::text is null or p.project_id in (select r.project_id from app_recherche r where ${CORRESPONDANCE}))
-  ${CLAUSE_REQUETE}`;
+  ${CLAUSE_REQUETE}
+  and ($12::text is null or $12::text = any(p.funder_classification))
+  and ($13::text is null or p.project_id in (select t.project_id from app_theme_projet t where t.topic_id = $13))
+  and ($14::text is null or p.project_id in (select t.project_id from app_theme_projet t where t.field = $14))`;
 
 const SELECTION = `
 with part as (
@@ -74,6 +78,9 @@ function parametres(f: Filtres): unknown[] {
     f.q || null,
     f.requete || null,
     f.confiance === "haute",
+    f.thematique || null,
+    f.theme || null,
+    f.champ || null,
   ];
 }
 
@@ -339,7 +346,7 @@ async function listeBrute(f: Filtres, page: number) {
     filtree<LigneProjet>(
       `${SELECTION} select ${COLONNES_LISTE} from proj p left join app_dispositif d on d.instrument_id = p.instrument_id
        left join app_recherche r on r.project_id = p.project_id
-       order by ${PERTINENCE} desc, p.call_year desc nulls last, p.project_id limit ${PAR_PAGE} offset $12`,
+       order by ${PERTINENCE} desc, p.call_year desc nulls last, p.project_id limit ${PAR_PAGE} offset $15`,
       [...p, (page - 1) * PAR_PAGE],
     ),
     filtree<{ n: number }>(`${SELECTION} select count(*)::int as n from proj`, p),
@@ -418,3 +425,19 @@ async function ficheBrute(id: string): Promise<Fiche | null> {
 }
 
 export const fiche = unstable_cache(ficheBrute, ["fiche-v7"], CACHE);
+
+// Nom du thème OpenAlex d'un filtre posé par un clic (affichage seulement)
+const libelleThemeCache = unstable_cache(
+  async (id: string) =>
+    (
+      await requete<{ l: string }>(`select coalesce(label_fr, label) as l from app_theme_projet where topic_id = $1 limit 1`, [id])
+    )[0]?.l ?? null,
+  ["libelle-theme-v1"],
+  CACHE,
+);
+
+export async function completerLibelles(f: Filtres): Promise<Filtres> {
+  if (!f.theme) return f;
+  const l = await libelleThemeCache(f.theme);
+  return l ? { ...f, libelles: { theme: l } } : f;
+}

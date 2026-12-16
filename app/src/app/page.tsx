@@ -44,7 +44,7 @@ export default async function Accueil({ searchParams }: { searchParams: SearchPa
   const labo1 = [...premierLabo.values()].sort((a, b) => b.valeur - a.valeur)[0];
 
   return (
-    <PageOutils assistant="Tableau de bord">
+    <PageOutils assistant="Tableau de bord" exporter={versQuery(f)}>
       <Presentation miseAJour={v.miseAJour} />
       <FormulaireEtExport query={versQuery(f)}>
         <Filtres key={versQuery(f)} action="/" filtres={f} options={options} ignores={ignores} />
@@ -147,23 +147,25 @@ export default async function Accueil({ searchParams }: { searchParams: SearchPa
             fichier="thematiques"
           />
         <Graphique
-            titre="Thèmes des projets (taxonomie OpenAlex)"
+            titre="Thèmes des projets"
             sousTitre={
               g.sujets[0]
                 ? `${g.sujets[0].libelle} en tête : ${pluriel(g.sujets[0].valeur, "projet")}`
                 : "Thèmes en cours de calcul"
             }
-            source={`${source} · Thèmes calculés pour ${pluriel(v.classes, "projet")} sur ${fmt(c.n_projets)} (${pct(v.classes, c.n_projets)}), au plus trois par projet, d'après le titre, les mots-clés et le résumé (méthode crisalid-taxi, modèle multilingual-e5-small) · Libellés traduits en français par un modèle servi par ILaaS, en anglais quand la traduction manque`}
+            source={`${source} · Thèmes calculés pour ${pluriel(v.classes, "projet")} sur ${fmt(c.n_projets)} (${pct(v.classes, c.n_projets)}), au plus trois par projet, d'après le titre, les mots-clés et le résumé, dans la taxonomie OpenAlex (méthode crisalid-taxi, modèle multilingual-e5-small) · Libellés traduits en français par un modèle servi par ILaaS, en anglais quand la traduction manque`}
             types={["barres"]}
             points={g.sujets}
             filtreGroupe={{ libelle: "Domaine" }}
             max={15}
             fichier="themes-des-projets"
+            renvoi={{ libelle: "Méthode des thèmes", href: "/methode#themes" }}
           />
         <Graphique
-            titre="Champs disciplinaires des projets (taxonomie OpenAlex)"
+            titre="Champs disciplinaires des projets"
             sousTitre={g.champs[0] ? `${g.champs[0].libelle} en tête : ${pluriel(g.champs[0].valeur, "projet")}` : undefined}
-            source={`${source} · Un projet compte dans chaque champ de ses thèmes`}
+            source={`${source} · Champs de la taxonomie OpenAlex ; un projet compte dans chaque champ de ses thèmes`}
+            renvoi={{ libelle: "Méthode des thèmes", href: "/methode#themes" }}
             types={["barres"]}
             points={g.champs}
             filtreGroupe={{ libelle: "Domaine" }}
@@ -216,7 +218,7 @@ export default async function Accueil({ searchParams }: { searchParams: SearchPa
         </Text>
       </Paper>
 
-      <section aria-labelledby="liste-titre">
+      <section aria-labelledby="liste-titre" data-visite="liste">
         <TitreSection
           id="liste-titre"
           titre={`Projets (${fmt(projets.total)})`}

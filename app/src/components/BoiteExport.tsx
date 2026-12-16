@@ -1,14 +1,14 @@
-// Boîte d'export, à droite du formulaire : rapport PowerPoint et classeur Excel de la sélection affichée.
+// Boîte d'export, sous l'assistant (sous le formulaire sur petit écran) : rapport PowerPoint et classeur Excel de la sélection affichée.
 import { Button, Group, Paper, Stack, Text, Title } from "@mantine/core";
 import { IconFileSpreadsheet, IconPresentation } from "@tabler/icons-react";
 import { CHARTE } from "@/charte";
 import Info from "./Info/Info";
 
-export default function BoiteExport({ query }: { query: string }) {
+export default function BoiteExport({ query, id }: { query: string; id: string }) {
   return (
-    <Paper component="aside" withBorder p="md" aria-labelledby="export-titre">
+    <Paper component="aside" withBorder p="md" aria-labelledby={id}>
       <Stack gap="sm">
-        <Title order={2} size="h5" id="export-titre" c="charte">
+        <Title order={2} size="h5" id={id} c="charte">
           Exporter la sélection
         </Title>
         <Group gap={6} wrap="nowrap">

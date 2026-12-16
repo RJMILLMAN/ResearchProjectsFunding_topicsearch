@@ -9,9 +9,11 @@ import {
   Button,
   Collapse,
   Group,
+  Input,
   MultiSelect,
   NumberInput,
   Paper,
+  Pill,
   Select,
   SimpleGrid,
   Stack,
@@ -25,7 +27,8 @@ import { useDisclosure } from "@mantine/hooks";
 import { IconChevronDown, IconChevronRight, IconSearch } from "@tabler/icons-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { ANNEE_MIN, ANNEE_MAX, ROLES, type Filtres } from "@/lib/filtres";
+import { clics } from "@/lib/clics";
+import { ANNEE_MIN, ANNEE_MAX, ROLES, avec, type Filtres } from "@/lib/filtres";
 import type { OptionsAffichage } from "@/lib/requetes";
 import { REQUETES } from "@/lib/thematiques";
 import CopierLien from "./CopierLien";
@@ -80,7 +83,7 @@ export default function Filtres({
   );
   const [labos, setLabos] = useState<string[]>(filtres.perimetre.filter((c) => c.startsWith("LABO-")));
   const [theme, setTheme] = useState<string | null>(filtres.requete || null);
-  const plusActifs = filtres.dispositif.length + filtres.type.length + filtres.role.length > 0;
+  const plusActifs = filtres.dispositif.length + filtres.type.length + filtres.role.length > 0 || !!filtres.requete;
   const [plus, { toggle: basculerPlus }] = useDisclosure(plusActifs);
 
   const noeudsDe = (e: string) => options.noeuds.filter((n) => n.scale_code === e).map((n) => ({ value: n.node_code, label: n.label }));
@@ -148,7 +151,7 @@ export default function Filtres({
             </Text>
           )}
 
-          <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
+          <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="sm">
             <Select
               label="Périmètre"
               data={NIVEAUX}
@@ -187,30 +190,34 @@ export default function Filtres({
                 nothingFoundMessage="Aucun laboratoire"
               />
             )}
-            <Group gap="xs" grow wrap="nowrap" align="flex-start">
-              <NumberInput
-                label="Année d'appel, de"
-                name="debut"
-                min={ANNEE_MIN}
-                max={ANNEE_MAX}
-                defaultValue={filtres.debut ?? ""}
-                placeholder={String(ANNEE_MIN)}
-                allowDecimal={false}
-                allowNegative={false}
-                hideControls
-              />
-              <NumberInput
-                label="à"
-                name="fin"
-                min={ANNEE_MIN}
-                max={ANNEE_MAX}
-                defaultValue={filtres.fin ?? ""}
-                placeholder="en cours"
-                allowDecimal={false}
-                allowNegative={false}
-                hideControls
-              />
-            </Group>
+            <Input.Wrapper label="Années d'appel" labelElement="div">
+              <Group gap="xs" grow wrap="nowrap">
+                <NumberInput
+                  aria-label="Année d'appel, de"
+                  name="debut"
+                  min={ANNEE_MIN}
+                  max={ANNEE_MAX}
+                  defaultValue={filtres.debut ?? ""}
+                  placeholder={String(ANNEE_MIN)}
+                  allowDecimal={false}
+                  allowNegative={false}
+                  hideControls
+                  leftSection={<Text size="xs">de</Text>}
+                />
+                <NumberInput
+                  aria-label="Année d'appel, à"
+                  name="fin"
+                  min={ANNEE_MIN}
+                  max={ANNEE_MAX}
+                  defaultValue={filtres.fin ?? ""}
+                  placeholder="en cours"
+                  allowDecimal={false}
+                  allowNegative={false}
+                  hideControls
+                  leftSection={<Text size="xs">à</Text>}
+                />
+              </Group>
+            </Input.Wrapper>
             <Select
               label="Financeur"
               name="financeur"
@@ -219,39 +226,36 @@ export default function Filtres({
               placeholder="Tous"
               clearable
             />
-            {options.requetesActives && (
-              <>
-                <Select
-                  label="Thème (requête versionnée)"
-                  name="requete"
-                  data={REQUETES.map((r) => ({ value: r.code, label: r.libelle }))}
-                  value={theme}
-                  onChange={setTheme}
-                  placeholder="Aucun"
-                  clearable
-                />
-                <Select
-                  label="Confiance du thème"
-                  name="confiance"
-                  data={[{ value: "haute", label: "Haute : terme dans le titre ou les mots-clés" }]}
-                  defaultValue={filtres.confiance || null}
-                  placeholder="Toutes"
-                  clearable
-                  disabled={!theme}
-                />
-              </>
-            )}
           </SimpleGrid>
+
+          {clics(filtres).length > 0 && (
+            <Group gap="xs">
+              <Text size="sm">Choisi sur un graphique :</Text>
+              {clics(filtres).map((c) => (
+                <Pill
+                  key={c.cle}
+                  withRemoveButton
+                  onRemove={() => router.push(`${action}${avec(filtres, { [c.cle]: "" })}`)}
+                  removeButtonProps={{ "aria-label": `Retirer le filtre ${c.libelle}` }}
+                >
+                  {c.libelle} : {c.valeur}
+                </Pill>
+              ))}
+              {filtres.thematique && <input type="hidden" name="thematique" value={filtres.thematique} />}
+              {filtres.theme && <input type="hidden" name="theme" value={filtres.theme} />}
+              {filtres.champ && <input type="hidden" name="champ" value={filtres.champ} />}
+            </Group>
+          )}
 
           <div>
             <UnstyledButton onClick={basculerPlus} aria-expanded={plus} aria-controls="plus-de-filtres">
-              <Group gap={4} c="charte" fz="sm">
+              <Group gap={4} c="charte" fz="sm" wrap="nowrap" align="flex-start">
                 {plus ? <IconChevronDown size={16} /> : <IconChevronRight size={16} />}
-                Plus de filtres : dispositif, type de projet, rôle
+                {options.requetesActives ? "Plus de filtres : dispositif, type de projet, rôle, thème" : "Plus de filtres : dispositif, type de projet, rôle"}
               </Group>
             </UnstyledButton>
             <Collapse expanded={plus} id="plus-de-filtres">
-              <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="sm" mt="sm">
+              <SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }} spacing="sm" mt="sm">
                 <MultiSelect
                   label="Dispositifs"
                   name="dispositif"
@@ -280,6 +284,28 @@ export default function Filtres({
                   placeholder="Tous"
                   clearable
                 />
+                {options.requetesActives && (
+                  <>
+                    <Select
+                      label="Thème (requête versionnée)"
+                      name="requete"
+                      data={REQUETES.map((r) => ({ value: r.code, label: r.libelle }))}
+                      value={theme}
+                      onChange={setTheme}
+                      placeholder="Aucun"
+                      clearable
+                    />
+                    <Select
+                      label="Confiance du thème"
+                      name="confiance"
+                      data={[{ value: "haute", label: "Haute : terme dans le titre ou les mots-clés" }]}
+                      defaultValue={filtres.confiance || null}
+                      placeholder="Toutes"
+                      clearable
+                      disabled={!theme}
+                    />
+                  </>
+                )}
               </SimpleGrid>
             </Collapse>
           </div>

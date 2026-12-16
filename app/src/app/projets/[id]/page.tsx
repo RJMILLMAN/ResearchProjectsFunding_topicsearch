@@ -327,12 +327,12 @@ export default async function FicheProjet({ params }: { params: Params }) {
                 {parts.map((a, i) => (
                   <TableTr key={i}>
                     <TableTd>
+                      {a.laboratoires ?? a.organisation}
                       {a.perimetre && (
-                        <Badge size="sm" mr={6}>
+                        <Badge size="sm" ml={6}>
                           {ns}
                         </Badge>
                       )}
-                      {a.laboratoires ?? a.organisation}
                       {a.laboratoires && a.laboratoires !== a.organisation && <Text size="xs">{a.organisation}</Text>}
                     </TableTd>
                     <TableTd>{a.role ?? ""}</TableTd>

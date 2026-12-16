@@ -1,7 +1,7 @@
 // Chargement commun aux pages du parcours : options de la barre (lues en base, en cache) puis filtres de l'adresse.
 import { BaseIndisponible } from "./db";
 import { lireFiltres, type Filtres } from "./filtres";
-import { optionsAffichage, versOptions, type OptionsAffichage } from "./requetes";
+import { completerLibelles, optionsAffichage, versOptions, type OptionsAffichage } from "./requetes";
 
 export type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -21,8 +21,9 @@ export async function contexte(searchParams: SearchParams): Promise<Contexte> {
   const brut = await searchParams;
   try {
     const options = await optionsAffichage();
-    const { filtres, ignores } = lireFiltres(brut, versOptions(options));
-    return { ok: true, options, filtres, ignores };
+    const lu = lireFiltres(brut, versOptions(options));
+    const filtres = await completerLibelles(lu.filtres);
+    return { ok: true, options, filtres, ignores: lu.ignores };
   } catch (e) {
     return { ok: false, raison: raisonIndisponible(e) };
   }

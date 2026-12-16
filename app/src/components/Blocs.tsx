@@ -1,20 +1,28 @@
 // Blocs de mise en page communs aux pages (Mantine) : page à colonne d'assistant, en-tête de page, formulaire et
 // boîte d'export côte à côte, chiffres clés, grille de graphiques, avertissement, section titrée.
-import { Alert, Box, Grid, GridCol, Group, Paper, SimpleGrid, Stat, Text, Title } from "@mantine/core";
+import { Alert, Box, Grid, GridCol, Group, Paper, SimpleGrid, Stack, Stat, StatLabel, StatValue, Text, Title } from "@mantine/core";
 import { QUOTA_JOUR, assistantConfigure } from "@/lib/assistant";
 import Assistant from "./Assistant";
 import BoiteExport from "./BoiteExport";
 import classes from "./Blocs.module.css";
 
-// Contenu principal et, à droite sur grand écran, l'emplacement de l'assistant (V2)
-export function PageOutils({ assistant, children }: { assistant: string; children: React.ReactNode }) {
+// Contenu principal et, à droite sur grand écran, l'assistant puis la boîte d'export de la sélection (query), qui
+// suivent le défilement de la page. Sur petit écran, la boîte d'export est sous le formulaire (FormulaireEtExport).
+export function PageOutils({ assistant, exporter, children }: { assistant: string; exporter?: string; children: React.ReactNode }) {
   return (
     <Grid gap="xl">
       <GridCol span={{ base: 12, lg: 9 }}>{children}</GridCol>
       <GridCol span={{ base: 12, lg: 3 }}>
-        <Box pos={{ base: "static", lg: "sticky" }} top={96}>
-          <Assistant page={assistant} disponible={assistantConfigure()} quota={QUOTA_JOUR} />
-        </Box>
+        <Stack gap="md" pos={{ base: "static", lg: "sticky" }} top={96}>
+          <Box data-visite="assistant">
+            <Assistant page={assistant} disponible={assistantConfigure()} quota={QUOTA_JOUR} />
+          </Box>
+          {exporter !== undefined && (
+            <Box visibleFrom="lg" data-visite="export">
+              <BoiteExport query={exporter} id="export-titre" />
+            </Box>
+          )}
+        </Stack>
       </GridCol>
     </Grid>
   );
@@ -35,27 +43,32 @@ export function EnTete({ titre, children }: { titre: React.ReactNode; children?:
   );
 }
 
-// Formulaire de recherche et, à sa droite, la boîte d'export de la sélection
+// Formulaire de recherche sur toute la largeur ; sur petit écran, la boîte d'export de la sélection le suit (sur grand
+// écran, elle est sous l'assistant, dans PageOutils)
 export function FormulaireEtExport({ query, children }: { query: string; children: React.ReactNode }) {
   return (
-    <Grid gap="md" mb="lg" align="flex-start">
-      <GridCol span={{ base: 12, md: 8 }}>{children}</GridCol>
-      <GridCol span={{ base: 12, md: 4 }}>
-        <BoiteExport query={query} />
-      </GridCol>
-    </Grid>
+    <Stack gap="md" mb="lg">
+      <Box data-visite="recherche">{children}</Box>
+      <Box hiddenFrom="lg" data-visite="export">
+        <BoiteExport query={query} id="export-titre-mobile" />
+      </Box>
+    </Stack>
   );
 }
 
 export type Chiffre = { valeur: string; libelle: React.ReactNode };
 
-// Chiffres clés : la valeur en grand, à la couleur de la charte, et son libellé
+// Chiffres clés : la valeur en grand, centrée en haut de la carte à la couleur de la charte, puis son libellé aligné à
+// gauche. Les valeurs sont ainsi sur une même ligne, quelle que soit la longueur des libellés.
 export function Chiffres({ items, titre = "Chiffres clés" }: { items: Chiffre[]; titre?: string }) {
   return (
-    <SimpleGrid component="section" aria-label={titre} cols={{ base: 1, xs: 2, md: 4 }} spacing="md" mb="lg">
+    <SimpleGrid component="section" aria-label={titre} cols={{ base: 1, xs: 2, md: 4 }} spacing="md" mb="lg" data-visite="chiffres">
       {items.map((c, i) => (
         <Paper key={i} withBorder p="md">
-          <Stat value={c.valeur} label={c.libelle} color="charte" size="lg" classNames={{ label: classes.libelle }} />
+          <Stat color="charte" size="lg" classNames={{ root: classes.stat, body: classes.corps }}>
+            <StatValue c="charte" className={classes.valeur}>{c.valeur}</StatValue>
+            <StatLabel className={classes.libelle}>{c.libelle}</StatLabel>
+          </Stat>
         </Paper>
       ))}
     </SimpleGrid>
@@ -64,7 +77,7 @@ export function Chiffres({ items, titre = "Chiffres clés" }: { items: Chiffre[]
 
 export function GrilleGraphiques({ une = false, children }: { une?: boolean; children: React.ReactNode }) {
   return (
-    <SimpleGrid component="section" aria-label="Graphiques" cols={une ? 1 : { base: 1, md: 2 }} spacing="lg" mb="xl">
+    <SimpleGrid component="section" aria-label="Graphiques" cols={une ? 1 : { base: 1, md: 2 }} spacing="lg" mb="xl" data-visite="graphiques">
       {children}
     </SimpleGrid>
   );

@@ -2,7 +2,7 @@
 import { BaseIndisponible } from "@/lib/db";
 import { lireFiltres } from "@/lib/filtres";
 import { construireRapport, type Rapport } from "@/lib/rapport";
-import { optionsAffichage, versOptions } from "@/lib/requetes";
+import { optionsAffichage, completerLibelles, versOptions } from "@/lib/requetes";
 
 export async function exporterRapport(
   req: Request,
@@ -13,7 +13,7 @@ export async function exporterRapport(
   try {
     const url = new URL(req.url);
     const options = await optionsAffichage();
-    const { filtres } = lireFiltres(Object.fromEntries(url.searchParams), versOptions(options));
+    const filtres = await completerLibelles(lireFiltres(Object.fromEntries(url.searchParams), versOptions(options)).filtres);
     const rapport = await construireRapport(filtres, options);
     const corps = await fabriquer(rapport, url.origin);
     const jour = new Date().toISOString().slice(0, 10);

@@ -133,6 +133,23 @@ export default function Methode() {
         l&apos;aide totale du projet est écarté.
       </p>
 
+      <h2 id="themes">Thèmes et champs disciplinaires des projets</h2>
+      <p>
+        Les thèmes viennent de la taxonomie d&apos;OpenAlex (
+        <a href="https://docs.openalex.org/api-entities/topics">documentation des thèmes OpenAlex</a>), qui range 4 516
+        thèmes dans des sous-champs, des champs disciplinaires et quatre domaines. Chaque projet reçoit au plus trois
+        thèmes, ceux dont le texte est le plus proche de son titre, de ses mots-clés et de son résumé, au-dessus d&apos;un
+        seuil de similarité. Le calcul reprend la méthode crisalid-taxi avec un modèle d&apos;embeddings libre exécuté
+        en local (multilingual-e5-small), sans service payant.
+      </p>
+      <p>
+        Un projet sans résumé ni mots-clés assez proches d&apos;un thème n&apos;en reçoit aucun&nbsp;: la part des projets
+        classés est indiquée sous chaque graphique. Un projet compte dans le champ disciplinaire de chacun de ses thèmes.
+        Les libellés sont traduits en français par un modèle de langage servi par ILaaS, l&apos;infrastructure mutualisée
+        de l&apos;enseignement supérieur et de la recherche&nbsp;; le libellé anglais d&apos;OpenAlex reste affiché quand
+        la traduction n&apos;a pas été retenue.
+      </p>
+
       <h2>Période</h2>
       <p>ANR depuis 2010, Union européenne depuis 2014. Un filtre par années et par dates est prévu.</p>
 
