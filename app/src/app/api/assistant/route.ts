@@ -41,6 +41,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       adresse: `${page}${r.query}`,
       explication: r.explication,
+      resume: r.resume,
       ignores: r.ignores,
       restantes: Math.max(0, QUOTA_JOUR - n),
     });

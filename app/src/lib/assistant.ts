@@ -25,6 +25,8 @@ export function empreinte(ip: string, jour = new Date().toISOString().slice(0, 1
 
 export type Proposition = {
   q?: string;
+  laboratoires?: string[]; // sigles ou noms, tels que listés : résolus ici par égalité exacte, jamais au plus proche
+  ensembles?: string[]; // noms d'ensembles du périmètre, tels que listés
   perimetre?: string[];
   debut?: number | null;
   fin?: number | null;
@@ -35,45 +37,80 @@ export type Proposition = {
   explication?: string;
 };
 
-export type Reponse = { query: string; filtres: Filtres; ignores: string[]; explication: string };
+export type Reponse = { query: string; filtres: Filtres; ignores: string[]; explication: string; resume: string };
 
 // Consignes et valeurs admises, construites à partir des options de la base (mêmes listes que le formulaire)
 export function consignes(o: OptionsAffichage): string {
   const liste = (xs: string[]) => xs.join("\n");
-  const noeuds = o.noeuds.filter((n) => n.scale_code !== "LABO").map((n) => `${n.node_code} : ${n.label} (${n.scale_label})`);
-  const labos = o.noeuds.filter((n) => n.scale_code === "LABO").map((n) => `${n.node_code} : ${n.label}`);
-  const programmes = o.dispositifs.filter((d) => d.niveau === "programme").map((d) => `${d.id} : ${d.label}`);
-  const dispositifs = o.dispositifs.filter((d) => d.niveau !== "programme").map((d) => `${d.id} : ${d.label} (${d.code})`);
+  const ensembles = o.noeuds.filter((n) => n.scale_code !== "LABO").map((n) => `${n.label} (${n.scale_label})`);
+  const labos = o.noeuds.filter((n) => n.scale_code === "LABO").map((n) => n.label);
+  const dispositifs = o.dispositifs.map((d) => (d.niveau === "programme" ? `${d.label} (programme)` : `${d.label} [${d.code}]`));
   return `Tu aides à explorer un tableau de bord des projets de recherche financés (ANR depuis 2010, Commission européenne depuis 2014) auxquels participent les laboratoires et établissements de l'Université Paris-Saclay.
 Tu ne réponds jamais par des chiffres ou des noms de projets : tu traduis la question en filtres du tableau de bord, qui affichera lui-même les chiffres.
 Réponds uniquement par un objet JSON avec ces clés, toutes facultatives :
 - "q" : mots à chercher dans les titres, résumés et mots-clés (français ou anglais), entre guillemets pour une expression exacte ; vide si la question porte seulement sur un périmètre, une période ou un financeur.
-- "perimetre" : liste de codes. "GE" pour tout le grand établissement (par défaut). Laboratoires : un ou plusieurs codes LABO-…. Autres ensembles : un code de la liste.
+- "laboratoires" : liste de laboratoires, recopiés exactement comme dans la liste des laboratoires ci-dessous.
+- "ensembles" : liste d'ensembles du périmètre (faculté, établissement-composante, regroupement), recopiés exactement comme dans la liste, sans la parenthèse. Sans laboratoire ni ensemble, tout le grand établissement est pris.
 - "debut", "fin" : années d'appel entre ${ANNEE_MIN} et ${ANNEE_MAX}.
-- "financeur" : liste d'identifiants de financeurs.
-- "dispositif" : liste d'identifiants de dispositifs ou de programmes.
-- "type" : liste de types de projet.
+- "financeur" : liste d'identifiants de financeurs (avant les deux-points).
+- "dispositif" : liste de dispositifs ou de programmes, recopiés exactement comme dans la liste (le code entre crochets suffit).
+- "type" : liste de types de projet, recopiés exactement.
 - "role" : liste parmi ${Object.keys(ROLES).join(", ")} (rôle du périmètre dans le projet).
 - "explication" : une phrase en français qui dit quels filtres tu as choisis et pourquoi ; si une partie de la question ne peut pas devenir un filtre (par exemple un nom de personne ou un montant), dis-le.
-N'utilise que les codes des listes ci-dessous. Si tu n'es pas sûr d'un code, ne le mets pas et dis-le dans l'explication. Ne donne jamais de nom de personne.
+N'utilise que des valeurs des listes ci-dessous. Si tu n'es pas sûr d'une valeur, ne la mets pas et dis-le dans l'explication. Ne donne jamais de nom de personne.
 
 Financeurs :
 ${liste(o.financeurs.map((f) => `${f.funder_id} : ${f.name}`))}
 
 Ensembles du périmètre :
-${liste(noeuds)}
+${liste(ensembles)}
 
 Laboratoires :
 ${liste(labos)}
 
-Programmes :
-${liste(programmes)}
-
-Dispositifs :
+Dispositifs et programmes :
 ${liste(dispositifs)}
 
 Types de projet :
 ${liste(o.types)}`;
+}
+
+const norme = (x: string) =>
+  x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+
+// Résolution par égalité exacte (sans accents ni casse) d'un nom vers son code ; un nom qui désigne plusieurs codes
+// ou aucun est écarté et signalé, jamais rattaché au plus proche.
+function resoudre(noms: string[], table: [string, string][], quoi: string, ignores: string[]): string[] {
+  const index = new Map<string, Set<string>>();
+  for (const [nom, code] of table) {
+    const k = norme(nom);
+    if (!index.has(k)) index.set(k, new Set());
+    index.get(k)!.add(code);
+  }
+  const codes: string[] = [];
+  for (const n of noms) {
+    // Nom tel que listé, ou sans la parenthèse finale ajoutée dans la liste (« (programme) », « (Faculté) »)
+    const t = index.get(norme(n)) ?? index.get(norme(n.replace(/\s*\([^)]*\)\s*$/, "")));
+    if (t && t.size === 1) codes.push([...t][0]);
+    else ignores.push(`${quoi} « ${n} »${t && t.size > 1 ? " (ambigu)" : ""}`);
+  }
+  return codes;
+}
+
+// Résumé des filtres effectivement appliqués, écrit à partir des codes retenus (pas à partir du texte du modèle)
+export function resumer(f: Filtres, o: OptionsAffichage): string {
+  const nom = (c: string) => o.noeuds.find((n) => n.node_code === c)?.label ?? c;
+  const parts: string[] = [];
+  if (f.q) parts.push(`recherche « ${f.q} »`);
+  if (!(f.perimetre.length === 1 && f.perimetre[0] === "GE")) parts.push(`périmètre : ${f.perimetre.map(nom).join(", ")}`);
+  if (f.debut || f.fin) parts.push(`années d'appel : ${f.debut ?? ANNEE_MIN} à ${f.fin ?? "aujourd'hui"}`);
+  if (f.financeur.length)
+    parts.push(`financeur : ${f.financeur.map((x) => o.financeurs.find((y) => y.funder_id === x)?.name ?? x).join(", ")}`);
+  if (f.dispositif.length)
+    parts.push(`dispositif : ${f.dispositif.map((x) => o.dispositifs.find((d) => d.id === x)?.label ?? x).join(", ")}`);
+  if (f.type.length) parts.push(`type : ${f.type.join(", ")}`);
+  if (f.role.length) parts.push(`rôle : ${f.role.map((r) => ROLES[r] ?? r).join(", ")}`);
+  return parts.length ? `Filtres appliqués : ${parts.join(" · ")}.` : "Aucun filtre : tout le grand établissement.";
 }
 
 // Premier objet JSON du texte (certains modèles l'entourent de texte ou d'un bloc de code)
@@ -95,19 +132,44 @@ const an = (v: unknown) => (v === null || v === undefined || v === "" ? "" : Str
 
 // La proposition du modèle passe par le même contrôle qu'une adresse tapée à la main
 export function versReponse(p: Proposition, o: OptionsAffichage): Reponse {
+  const avant: string[] = [];
+  const labos = resoudre(
+    tableau(p.laboratoires),
+    o.noeuds.filter((n) => n.scale_code === "LABO").map((n) => [n.label, n.node_code]),
+    "laboratoire",
+    avant,
+  );
+  const ensembles = resoudre(
+    tableau(p.ensembles),
+    o.noeuds.filter((n) => n.scale_code !== "LABO").map((n) => [n.label, n.node_code]),
+    "ensemble",
+    avant,
+  );
+  const dispositifs = resoudre(
+    tableau(p.dispositif),
+    o.dispositifs.flatMap((d): [string, string][] => [
+      [d.label, d.id],
+      [d.code, d.id],
+      [d.id, d.id],
+      [`${d.label} [${d.code}]`, d.id],
+    ]),
+    "dispositif",
+    avant,
+  );
+  const perimetre = [...new Set([...labos, ...ensembles, ...tableau(p.perimetre)])];
   const brut: Record<string, string> = {
     q: typeof p.q === "string" ? p.q.slice(0, 200) : "",
-    perimetre: tableau(p.perimetre).join(","),
+    perimetre: perimetre.join(","),
     debut: an(p.debut),
     fin: an(p.fin),
     financeur: tableau(p.financeur).join(","),
-    dispositif: tableau(p.dispositif).join(","),
+    dispositif: dispositifs.join(","),
     type: tableau(p.type).join(","),
     role: tableau(p.role).join(","),
   };
   const { filtres, ignores } = lireFiltres(brut, versOptions(o));
   const explication = typeof p.explication === "string" ? p.explication.slice(0, 600) : "";
-  return { query: versQuery(filtres), filtres, ignores, explication };
+  return { query: versQuery(filtres), filtres, ignores: [...avant, ...ignores], explication, resume: resumer(filtres, o) };
 }
 
 export class ErreurAssistant extends Error {

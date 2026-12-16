@@ -10,7 +10,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Info from "./Info/Info";
 
-type Resultat = { adresse: string; explication: string; ignores: string[]; restantes: number; question: string };
+type Resultat = { adresse: string; explication: string; resume?: string; ignores: string[]; restantes: number; question: string };
 const MEMOIRE = "rpf-assistant-dernier";
 const LONGUEUR_MAX = 400;
 
@@ -147,7 +147,12 @@ export default function Assistant({ page, disponible, quota }: { page: string; d
             <Text size="sm" fw={600}>
               «&nbsp;{resultat.question}&nbsp;»
             </Text>
-            {resultat.explication && <Text size="sm">{resultat.explication}</Text>}
+            {resultat.resume && (
+              <Text size="sm" fw={600} c="charte">
+                {resultat.resume}
+              </Text>
+            )}
+            {resultat.explication && <Text size="sm">Explication du modèle : {resultat.explication}</Text>}
             {resultat.ignores.length > 0 && (
               <Alert color="yellow">Écarté, valeur inconnue : {resultat.ignores.join(" ; ")}.</Alert>
             )}
