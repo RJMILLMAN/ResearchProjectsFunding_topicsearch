@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -19,8 +20,23 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "app" / "data" / "referentiels.json"
 PROGRAMMES = ["ANR:DGDS", "ANR:PIA", "EC:H2020", "EC:HE"]
 # Sources utilisées par le lot 1, y compris les compléments décidés (D-19 : S60, D-22 : S27, D-29 : S61)
-COMPLEMENTS = {"S60": "Complément de S09 (D-19)", "S27": "Complément de S28 à S31 (D-22)",
-               "S61": "Libellés des dispositifs PIA, complément de S10 (D-29)"}
+# Rôles affichés sur le site en langage courant, sans code de source ni de décision (demande du porteur, 16/12/2026)
+COMPLEMENTS = {"S60": "Complément des projets de l'ANR : instrument, laboratoires et tutelles des partenaires",
+               "S27": "Complément des projets européens : descriptions et thématiques",
+               "S61": "Libellés des actions de France 2030 opérées par l'ANR"}
+ROLE_DEFAUT = "Projets et participations"
+CODE = re.compile(r"\b(?:S\d{2}|D-\d{2})\b")
+
+
+def sans_codes(texte: str | None) -> str | None:
+    """Texte affiché sur le site sans code de source (Sxx) ni de décision (D-xx), incompris des lecteurs."""
+    if not texte:
+        return texte
+    t = re.sub(r"\s*\((?:complément de |voir )?(?:S\d{2}|D-\d{2})(?:[ ,et]+(?:S\d{2}|D-\d{2}))*\)", "", texte)
+    t = re.sub(r"\s*[;,]\s*voir (?:S\d{2}|D-\d{2})\b", "", t)
+    if CODE.search(t):
+        raise ValueError(f"Code de source ou de décision dans un texte du site : {t!r}")
+    return t.strip()
 PRIVATE = {"S56", "S57"}  # tables internes du périmètre, non diffusées
 
 
@@ -28,8 +44,9 @@ PRIVATE = {"S56", "S57"}  # tables internes du périmètre, non diffusées
 def sources() -> list[dict]:
     rows = yaml.safe_load((ROOT / "config" / "sources.yaml").read_text(encoding="utf-8"))["sources"]
     keep = [s for s in rows if (s["lot"] == "lot-1" or s["id"] in COMPLEMENTS) and s["id"] not in PRIVATE]
-    return [{"id": s["id"], "nom": s["nom"], "producteur": s["producteur"], "licence": s["licence"],
-             "url": s["url"], "role": COMPLEMENTS.get(s["id"], "Source du lot 1")} for s in keep]
+    return [{"id": s["id"], "nom": sans_codes(s["nom"]), "producteur": sans_codes(s["producteur"]),
+             "licence": sans_codes(s["licence"]),
+             "url": s["url"], "role": COMPLEMENTS.get(s["id"], ROLE_DEFAUT)} for s in keep]
 
 
 def dispositifs() -> list[dict]:
@@ -66,6 +83,18 @@ def financeurs() -> list[dict]:
             for f in rows if f["code"] == f["financeur_canonique"]]
 
 
+def couverture() -> dict:
+    """Financeurs couverts, partiellement couverts ou absents de l'outil, et autres financements absents
+    (page Sources du site)."""
+    data = yaml.safe_load((ROOT / "config" / "financeurs.yaml").read_text(encoding="utf-8"))
+    rows = [f for f in data["financeurs"] if f["code"] == f["financeur_canonique"]]
+    return {
+        "financeurs": [{"nom": f["financeur"], "type": f.get("type"), "presence": f["presence_outil"],
+                        "note": f["note_outil"]} for f in rows],
+        "autres": data.get("financements_absents", []),
+    }
+
+
 
 def questions() -> dict:
     """Grammaire de l'encart « Poser une question » (config/questions.yaml), sans les commentaires."""
@@ -76,7 +105,8 @@ def questions() -> dict:
 
 
 def build() -> dict:
-    return {"sources": sources(), "dispositifs": dispositifs(), "financeurs": financeurs(), "questions": questions()}
+    return {"sources": sources(), "dispositifs": dispositifs(), "financeurs": financeurs(), "couverture": couverture(),
+            "questions": questions()}
 
 
 def main() -> None:

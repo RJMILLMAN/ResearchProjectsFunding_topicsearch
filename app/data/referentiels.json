@@ -6,7 +6,7 @@
    "producteur": "MESRE (SIES / DOAD)",
    "licence": "Licence Ouverte Etalab",
    "url": "https://scanr.enseignementsup-recherche.gouv.fr",
-   "role": "Source du lot 1"
+   "role": "Projets et participations"
   },
   {
    "id": "S09",
@@ -14,7 +14,7 @@
    "producteur": "Agence nationale de la recherche",
    "licence": "Licence Ouverte Etalab",
    "url": "https://www.data.gouv.fr/datasets/anr-01-projets-anr-dos-et-dgds-detail-des-projets-et-des-partenaires",
-   "role": "Source du lot 1"
+   "role": "Projets et participations"
   },
   {
    "id": "S10",
@@ -22,7 +22,7 @@
    "producteur": "Agence nationale de la recherche",
    "licence": "Licence Ouverte Etalab",
    "url": "https://www.data.gouv.fr/datasets/anr-02-projets-anr-dgpie-detail-des-projets-et-des-partenaires",
-   "role": "Source du lot 1"
+   "role": "Projets et participations"
   },
   {
    "id": "S27",
@@ -30,7 +30,7 @@
    "producteur": "Office des publications de l'UE / Commission",
    "licence": "CC-BY 4.0",
    "url": "https://cordis.europa.eu/datalab",
-   "role": "Complément de S28 à S31 (D-22)"
+   "role": "Complément des projets européens : descriptions et thématiques"
   },
   {
    "id": "S28",
@@ -38,7 +38,7 @@
    "producteur": "MESRE (DOAD) d'après données Commission",
    "licence": "Licence Ouverte Etalab",
    "url": "https://www.data.gouv.fr/datasets/horizon-europe-projets-laureats-et-participations",
-   "role": "Source du lot 1"
+   "role": "Projets et participations"
   },
   {
    "id": "S29",
@@ -46,7 +46,7 @@
    "producteur": "MESRE (DOAD)",
    "licence": "Licence Ouverte Etalab",
    "url": "https://www.data.gouv.fr/datasets/horizon-2020-projets-laureats-et-participations",
-   "role": "Source du lot 1"
+   "role": "Projets et participations"
   },
   {
    "id": "S30",
@@ -54,7 +54,7 @@
    "producteur": "MESRE (DOAD)",
    "licence": "Licence Ouverte Etalab",
    "url": "https://www.data.gouv.fr/datasets/pcri-erc-participations-et-projets-laureats",
-   "role": "Source du lot 1"
+   "role": "Projets et participations"
   },
   {
    "id": "S31",
@@ -62,7 +62,7 @@
    "producteur": "MESRE (DOAD)",
    "licence": "Licence Ouverte Etalab",
    "url": "https://www.data.gouv.fr/datasets/pcri-actions-marie-curie-participations-et-projets-laureats",
-   "role": "Source du lot 1"
+   "role": "Projets et participations"
   },
   {
    "id": "S48",
@@ -70,7 +70,7 @@
    "producteur": "MESRE",
    "licence": "Licence Ouverte Etalab",
    "url": "https://data.enseignementsup-recherche.gouv.fr",
-   "role": "Source du lot 1"
+   "role": "Projets et participations"
   },
   {
    "id": "S49",
@@ -78,7 +78,7 @@
    "producteur": "MESRE",
    "licence": "Licence Ouverte Etalab",
    "url": "https://scanr.enseignementsup-recherche.gouv.fr",
-   "role": "Source du lot 1"
+   "role": "Projets et participations"
   },
   {
    "id": "S50",
@@ -86,7 +86,7 @@
    "producteur": "Research Organization Registry",
    "licence": "CC0",
    "url": "https://ror.readme.io",
-   "role": "Source du lot 1"
+   "role": "Projets et participations"
   },
   {
    "id": "S58",
@@ -94,23 +94,23 @@
    "producteur": "Université Paris-Saclay",
    "licence": "Pages publiques de l'Université Paris-Saclay ; seuls les termes de recherche sont repris",
    "url": "https://www.universite-paris-saclay.fr/vie-de-campus/handicap/propos-du-handicap-luniversite-paris-saclay",
-   "role": "Source du lot 1"
+   "role": "Projets et participations"
   },
   {
    "id": "S60",
-   "nom": "ANR : appel à projets générique (AAPG), projets, partenaires et tutelles sur data.anr.fr (complément de S09)",
+   "nom": "ANR : appel à projets générique (AAPG), projets, partenaires et tutelles sur data.anr.fr",
    "producteur": "ANR",
-   "licence": "Open Database License (ODbL 1.0), relevée dans les métadonnées des jeux le 15/12/2026 ; voir D-20",
+   "licence": "Open Database License (ODbL 1.0), relevée dans les métadonnées des jeux le 15/12/2026",
    "url": "https://data.anr.fr/pages/aapg/",
-   "role": "Complément de S09 (D-19)"
+   "role": "Complément des projets de l'ANR : instrument, laboratoires et tutelles des partenaires"
   },
   {
    "id": "S61",
    "nom": "ANR : lexique des actions France 2030 (codes et libellés des actions)",
    "producteur": "ANR",
-   "licence": "Open Database License (ODbL 1.0) ; voir D-20",
+   "licence": "Open Database License (ODbL 1.0)",
    "url": "https://data.anr.fr/pages/fr-30-liste-actions/",
-   "role": "Libellés des dispositifs PIA, complément de S10 (D-29)"
+   "role": "Libellés des actions de France 2030 opérées par l'ANR"
   },
   {
    "id": "S63",
@@ -118,7 +118,7 @@
    "producteur": "OurResearch",
    "licence": "CC0",
    "url": "https://docs.openalex.org/api-entities/topics",
-   "role": "Source du lot 1"
+   "role": "Projets et participations"
   }
  ],
  "dispositifs": [
@@ -4955,6 +4955,184 @@
    "type": "UE (gestion partagée)"
   }
  ],
+ "couverture": {
+  "financeurs": [
+   {
+    "nom": "Agence nationale de la recherche (ANR)",
+    "type": "Agence de financement",
+    "presence": "complet",
+    "note": "Projets et partenaires publiés par l'ANR depuis 2010."
+   },
+   {
+    "nom": "Bpifrance",
+    "type": "Banque publique / opérateur",
+    "presence": "absent",
+    "note": "Détail des aides non publié en données ouvertes ; lauréats des concours d'innovation à intégrer dans une prochaine collecte."
+   },
+   {
+    "nom": "SGPI / France 2030 (tous opérateurs)",
+    "type": "Programme d'État",
+    "presence": "absent",
+    "note": "Lauréats de France 2030 des autres opérateurs (Bpifrance, ADEME, Caisse des dépôts) à intégrer dans une prochaine collecte."
+   },
+   {
+    "nom": "Ministère chargé de la santé (DGOS)",
+    "type": "Ministère",
+    "presence": "absent",
+    "note": "Projets de recherche clinique du ministère de la Santé (PHRC et programmes associés) publiés, à intégrer dans une prochaine collecte."
+   },
+   {
+    "nom": "Institut national du cancer (INCa)",
+    "type": "Agence",
+    "presence": "partiel",
+    "note": "Quelques projets seulement, repris de scanR ; le jeu complet de l'Institut est à intégrer dans une prochaine collecte."
+   },
+   {
+    "nom": "ANRS Maladies infectieuses émergentes",
+    "type": "Agence (Inserm)",
+    "presence": "absent",
+    "note": "Résultats des appels publiés par l'agence, à intégrer dans une prochaine collecte."
+   },
+   {
+    "nom": "ADEME",
+    "type": "Agence",
+    "presence": "absent",
+    "note": "Projets de recherche publiés par l'ADEME, à intégrer dans une prochaine collecte."
+   },
+   {
+    "nom": "Anses",
+    "type": "Agence",
+    "presence": "partiel",
+    "note": "Quelques projets seulement, repris de scanR."
+   },
+   {
+    "nom": "ANRT",
+    "type": "Association",
+    "presence": "absent",
+    "note": "Conventions CIFRE non publiées en données ouvertes ; repérage possible par les thèses et les publications."
+   },
+   {
+    "nom": "Agence de l'innovation de défense (AID) / DGA",
+    "type": "Ministère des Armées",
+    "presence": "absent",
+    "note": "Pas de données de projets ouvertes, sauf le programme ASTRID, opéré par l'ANR et donc présent."
+   },
+   {
+    "nom": "CNRS (financements internes et programmes)",
+    "type": "Organisme de recherche",
+    "presence": "absent",
+    "note": "Financements internes non publiés ; repérage possible par les publications qui les citent."
+   },
+   {
+    "nom": "Inserm",
+    "type": "Organisme de recherche",
+    "presence": "absent",
+    "note": "Financements internes non publiés ; repérage possible par les publications qui les citent."
+   },
+   {
+    "nom": "CEA",
+    "type": "Organisme de recherche",
+    "presence": "absent",
+    "note": "Financements internes non publiés ; repérage possible par les publications qui les citent."
+   },
+   {
+    "nom": "INRAE",
+    "type": "Organisme de recherche",
+    "presence": "absent",
+    "note": "Financements internes non publiés ; repérage possible par les publications qui les citent."
+   },
+   {
+    "nom": "Inria",
+    "type": "Organisme de recherche",
+    "presence": "absent",
+    "note": "Financements internes non publiés ; repérage possible par les publications qui les citent."
+   },
+   {
+    "nom": "CNES",
+    "type": "Agence spatiale",
+    "presence": "absent",
+    "note": "Pas de données de projets ouvertes ; repérage possible par les publications qui le citent."
+   },
+   {
+    "nom": "Institut universitaire de France (IUF)",
+    "type": "Dispositif MESRE",
+    "presence": "absent",
+    "note": "Pas de données de projets ouvertes ; repérage possible par les publications qui le citent."
+   },
+   {
+    "nom": "Université Paris-Saclay (financements internes, IdEx)",
+    "type": "Établissement",
+    "presence": "absent",
+    "note": "Financements internes de l'Université (dont l'initiative d'excellence) non publiés en données ouvertes."
+   },
+   {
+    "nom": "Région Île-de-France",
+    "type": "Collectivité",
+    "presence": "partiel",
+    "note": "Projets des domaines d'intérêt majeur (DIM) seulement, repris de scanR ; le détail des projets financés par la Région (DIM, SESAME, fonds européens régionaux) est à intégrer dans une prochaine collecte."
+   },
+   {
+    "nom": "Cancéropôle Île-de-France",
+    "type": "GIP",
+    "presence": "absent",
+    "note": "Pas de données de projets ouvertes."
+   },
+   {
+    "nom": "Fondation pour la Recherche Médicale (FRM)",
+    "type": "Fondation",
+    "presence": "absent",
+    "note": "Fondation sans données de projets ouvertes ; repérage possible par les publications qui la citent."
+   },
+   {
+    "nom": "Fondation ARC",
+    "type": "Fondation",
+    "presence": "absent",
+    "note": "Fondation sans données de projets ouvertes ; repérage possible par les publications qui la citent."
+   },
+   {
+    "nom": "Ligue contre le cancer",
+    "type": "Association",
+    "presence": "absent",
+    "note": "Association sans données de projets ouvertes ; repérage possible par les publications qui la citent."
+   },
+   {
+    "nom": "AFM-Téléthon",
+    "type": "Association",
+    "presence": "absent",
+    "note": "Association sans données de projets ouvertes ; repérage possible par les publications qui la citent."
+   },
+   {
+    "nom": "Commission européenne (programmes-cadres)",
+    "type": "UE",
+    "presence": "complet",
+    "note": "Projets des programmes-cadres Horizon 2020 (depuis 2014) et Horizon Europe, avec un participant établi en France."
+   },
+   {
+    "nom": "FEDER (Fonds européen de développement régional)",
+    "type": "UE (gestion partagée)",
+    "presence": "absent",
+    "note": "Opérations de recherche financées par les fonds européens régionaux, publiées par la Région, à intégrer dans une prochaine collecte."
+   }
+  ],
+  "autres": [
+   {
+    "libelle": "Projets européens antérieurs à 2014 (7e programme-cadre)",
+    "note": "Publiés par la Commission européenne, non chargés à ce stade."
+   },
+   {
+    "libelle": "Financeurs étrangers (NIH, NSF, UKRI, DFG, Wellcome…)",
+    "note": "Hors du champ de l'outil, centré sur les financeurs français et européens."
+   },
+   {
+    "libelle": "Contrats de recherche avec des entreprises et prestations",
+    "note": "Non publiés en données ouvertes."
+   },
+   {
+    "libelle": "Crédit d'impôt recherche",
+    "note": "Agréments publiés sans montant ni projet."
+   }
+  ]
+ },
  "questions": {
   "version": 1,
   "intentions": [

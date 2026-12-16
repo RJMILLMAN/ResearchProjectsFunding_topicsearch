@@ -1,7 +1,7 @@
 # todo-list.md
 
 Feuille de route **défensive** : elle sert autant à dire ce qu'on ne fait pas qu'à suivre ce qu'on fait.
-Dernière révision : 16/12/2026 (journal 0068). Point d'entrée d'une nouvelle session : [`handoff.md`](handoff.md).
+Dernière révision : 16/12/2026 (journal 0069). Point d'entrée d'une nouvelle session : [`handoff.md`](handoff.md).
 
 ---
 

@@ -4,6 +4,8 @@
 # qui porte les projets (clé de dédoublonnage, docs/dedoublonnage.md) ; un code différent de son canonique est un
 # alias de programme (sous-programmes UE, PIA opéré par l'ANR), chargé comme programme en M1.5 (M1.3, 14/12/2026).
 # dispositif (alias seulement) : instrument_id de config/referentiels/funding_instruments.csv qui correspond au programme (M1.5).
+# presence_outil (complet, partiel, absent) et note_outil : couverture dans l'outil, affichée sur la page Sources du site,
+# en langage courant, sans code de source ni de décision (demande du porteur du 16/12/2026).
 financeurs:
 - financeur: Agence nationale de la recherche (ANR)
   code: ANR
@@ -19,6 +21,8 @@ financeurs:
   openalex_works_2026_12_07: 405450
   openaire_funding_short_name: ANR
   donnees_projet_ouvertes: Oui, complètes (projets + partenaires)
+  presence_outil: complet
+  note_outil: Projets et partenaires publiés par l'ANR depuis 2010.
 - financeur: 'ANR pour l''État : PIA / France 2030 (volet ESR)'
   code: ANR-PIA
   financeur_canonique: ANR
@@ -34,6 +38,8 @@ financeurs:
   openalex_works_2026_12_07: null
   openaire_funding_short_name: ANR
   donnees_projet_ouvertes: Oui (ANR_02)
+  presence_outil: complet
+  note_outil: Projets du programme d'investissements d'avenir et de France 2030 opérés par l'ANR.
 - financeur: Bpifrance
   code: BPI
   financeur_canonique: BPI
@@ -48,6 +54,8 @@ financeurs:
   openalex_works_2026_12_07: 1793
   openaire_funding_short_name: ''
   donnees_projet_ouvertes: Partielles (lauréats des concours, scanR) ; détail sur CASD
+  presence_outil: absent
+  note_outil: Détail des aides non publié en données ouvertes ; lauréats des concours d'innovation à intégrer dans une prochaine collecte.
 - financeur: SGPI / France 2030 (tous opérateurs)
   code: SGPI
   financeur_canonique: SGPI
@@ -62,6 +70,8 @@ financeurs:
   openalex_works_2026_12_07: null
   openaire_funding_short_name: ''
   donnees_projet_ouvertes: Cartographie web sans export identifié
+  presence_outil: absent
+  note_outil: Lauréats de France 2030 des autres opérateurs (Bpifrance, ADEME, Caisse des dépôts) à intégrer dans une prochaine collecte.
 - financeur: Ministère chargé de la santé (DGOS)
   code: DGOS
   financeur_canonique: DGOS
@@ -76,6 +86,8 @@ financeurs:
   openalex_works_2026_12_07: 3546
   openaire_funding_short_name: ''
   donnees_projet_ouvertes: Oui
+  presence_outil: absent
+  note_outil: Projets de recherche clinique du ministère de la Santé (PHRC et programmes associés) publiés, à intégrer dans une prochaine collecte.
 - financeur: Institut national du cancer (INCa)
   code: INCA
   financeur_canonique: INCA
@@ -90,6 +102,8 @@ financeurs:
   openalex_works_2026_12_07: 21247
   openaire_funding_short_name: INCa
   donnees_projet_ouvertes: Oui
+  presence_outil: partiel
+  note_outil: Quelques projets seulement, repris de scanR ; le jeu complet de l'Institut est à intégrer dans une prochaine collecte.
 - financeur: ANRS Maladies infectieuses émergentes
   code: ANRS-MIE
   financeur_canonique: ANRS-MIE
@@ -104,6 +118,8 @@ financeurs:
   openalex_works_2026_12_07: 3441
   openaire_funding_short_name: ''
   donnees_projet_ouvertes: Oui (par appel)
+  presence_outil: absent
+  note_outil: Résultats des appels publiés par l'agence, à intégrer dans une prochaine collecte.
 - financeur: ADEME
   code: ADEME
   financeur_canonique: ADEME
@@ -118,6 +134,8 @@ financeurs:
   openalex_works_2026_12_07: 3938
   openaire_funding_short_name: ''
   donnees_projet_ouvertes: Oui
+  presence_outil: absent
+  note_outil: Projets de recherche publiés par l'ADEME, à intégrer dans une prochaine collecte.
 - financeur: Anses
   code: ANSES
   financeur_canonique: ANSES
@@ -132,6 +150,8 @@ financeurs:
   openalex_works_2026_12_07: 4230
   openaire_funding_short_name: ''
   donnees_projet_ouvertes: Via scanR
+  presence_outil: partiel
+  note_outil: Quelques projets seulement, repris de scanR.
 - financeur: ANRT
   code: ANRT
   financeur_canonique: ANRT
@@ -146,6 +166,8 @@ financeurs:
   openalex_works_2026_12_07: 10901
   openaire_funding_short_name: ''
   donnees_projet_ouvertes: Non (liste nominative non publiée)
+  presence_outil: absent
+  note_outil: Conventions CIFRE non publiées en données ouvertes ; repérage possible par les thèses et les publications.
 - financeur: Agence de l'innovation de défense (AID) / DGA
   code: AID
   financeur_canonique: AID
@@ -160,6 +182,8 @@ financeurs:
   openalex_works_2026_12_07: 989
   openaire_funding_short_name: ''
   donnees_projet_ouvertes: Non (sauf ASTRID via ANR)
+  presence_outil: absent
+  note_outil: Pas de données de projets ouvertes, sauf le programme ASTRID, opéré par l'ANR et donc présent.
 - financeur: CNRS (financements internes et programmes)
   code: CNRS
   financeur_canonique: CNRS
@@ -174,6 +198,8 @@ financeurs:
   openalex_works_2026_12_07: 236387
   openaire_funding_short_name: ''
   donnees_projet_ouvertes: Non
+  presence_outil: absent
+  note_outil: Financements internes non publiés ; repérage possible par les publications qui les citent.
 - financeur: Inserm
   code: INSERM
   financeur_canonique: INSERM
@@ -188,6 +214,8 @@ financeurs:
   openalex_works_2026_12_07: 78462
   openaire_funding_short_name: ''
   donnees_projet_ouvertes: Non
+  presence_outil: absent
+  note_outil: Financements internes non publiés ; repérage possible par les publications qui les citent.
 - financeur: CEA
   code: CEA
   financeur_canonique: CEA
@@ -202,6 +230,8 @@ financeurs:
   openalex_works_2026_12_07: 6082
   openaire_funding_short_name: ''
   donnees_projet_ouvertes: Non
+  presence_outil: absent
+  note_outil: Financements internes non publiés ; repérage possible par les publications qui les citent.
 - financeur: INRAE
   code: INRAE
   financeur_canonique: INRAE
@@ -216,6 +246,8 @@ financeurs:
   openalex_works_2026_12_07: 11270
   openaire_funding_short_name: ''
   donnees_projet_ouvertes: Non
+  presence_outil: absent
+  note_outil: Financements internes non publiés ; repérage possible par les publications qui les citent.
 - financeur: Inria
   code: INRIA
   financeur_canonique: INRIA
@@ -230,6 +262,8 @@ financeurs:
   openalex_works_2026_12_07: 7710
   openaire_funding_short_name: ''
   donnees_projet_ouvertes: Non
+  presence_outil: absent
+  note_outil: Financements internes non publiés ; repérage possible par les publications qui les citent.
 - financeur: CNES
   code: CNES
   financeur_canonique: CNES
@@ -244,6 +278,8 @@ financeurs:
   openalex_works_2026_12_07: 32597
   openaire_funding_short_name: ''
   donnees_projet_ouvertes: Non
+  presence_outil: absent
+  note_outil: Pas de données de projets ouvertes ; repérage possible par les publications qui le citent.
 - financeur: Institut universitaire de France (IUF)
   code: IUF
   financeur_canonique: IUF
@@ -258,6 +294,8 @@ financeurs:
   openalex_works_2026_12_07: 10440
   openaire_funding_short_name: ''
   donnees_projet_ouvertes: Non
+  presence_outil: absent
+  note_outil: Pas de données de projets ouvertes ; repérage possible par les publications qui le citent.
 - financeur: Université Paris-Saclay (financements internes, IdEx)
   code: UPSACLAY
   financeur_canonique: UPSACLAY
@@ -272,6 +310,8 @@ financeurs:
   openalex_works_2026_12_07: 4806
   openaire_funding_short_name: ''
   donnees_projet_ouvertes: Non (internes)
+  presence_outil: absent
+  note_outil: Financements internes de l'Université (dont l'initiative d'excellence) non publiés en données ouvertes.
 - financeur: Région Île-de-France
   code: IDF
   financeur_canonique: IDF
@@ -286,6 +326,8 @@ financeurs:
   openalex_works_2026_12_07: 4039
   openaire_funding_short_name: ''
   donnees_projet_ouvertes: Partielles
+  presence_outil: partiel
+  note_outil: Projets des domaines d'intérêt majeur (DIM) seulement, repris de scanR ; le détail des projets financés par la Région (DIM, SESAME, fonds européens régionaux) est à intégrer dans une prochaine collecte.
 - financeur: Cancéropôle Île-de-France
   code: CANCEROPOLE-IDF
   financeur_canonique: CANCEROPOLE-IDF
@@ -300,6 +342,8 @@ financeurs:
   openalex_works_2026_12_07: 608
   openaire_funding_short_name: ''
   donnees_projet_ouvertes: Non
+  presence_outil: absent
+  note_outil: Pas de données de projets ouvertes.
 - financeur: Fondation pour la Recherche Médicale (FRM)
   code: FRM
   financeur_canonique: FRM
@@ -314,6 +358,8 @@ financeurs:
   openalex_works_2026_12_07: 40882
   openaire_funding_short_name: ''
   donnees_projet_ouvertes: Non
+  presence_outil: absent
+  note_outil: Fondation sans données de projets ouvertes ; repérage possible par les publications qui la citent.
 - financeur: Fondation ARC
   code: FONDATION-ARC
   financeur_canonique: FONDATION-ARC
@@ -328,6 +374,8 @@ financeurs:
   openalex_works_2026_12_07: 7054
   openaire_funding_short_name: ''
   donnees_projet_ouvertes: Non
+  presence_outil: absent
+  note_outil: Fondation sans données de projets ouvertes ; repérage possible par les publications qui la citent.
 - financeur: Ligue contre le cancer
   code: LIGUE-CANCER
   financeur_canonique: LIGUE-CANCER
@@ -342,6 +390,8 @@ financeurs:
   openalex_works_2026_12_07: 22240
   openaire_funding_short_name: ''
   donnees_projet_ouvertes: Non
+  presence_outil: absent
+  note_outil: Association sans données de projets ouvertes ; repérage possible par les publications qui la citent.
 - financeur: AFM-Téléthon
   code: AFM-TELETHON
   financeur_canonique: AFM-TELETHON
@@ -356,6 +406,8 @@ financeurs:
   openalex_works_2026_12_07: 768
   openaire_funding_short_name: ''
   donnees_projet_ouvertes: Non
+  presence_outil: absent
+  note_outil: Association sans données de projets ouvertes ; repérage possible par les publications qui la citent.
 - financeur: Commission européenne (programmes-cadres)
   code: EC
   financeur_canonique: EC
@@ -370,6 +422,8 @@ financeurs:
   openalex_works_2026_12_07: 1718003
   openaire_funding_short_name: EC
   donnees_projet_ouvertes: Oui, complètes
+  presence_outil: complet
+  note_outil: Projets des programmes-cadres Horizon 2020 (depuis 2014) et Horizon Europe, avec un participant établi en France.
 - financeur: Horizon 2020 (programme)
   code: H2020
   financeur_canonique: EC
@@ -385,6 +439,8 @@ financeurs:
   openalex_works_2026_12_07: 226831
   openaire_funding_short_name: EC
   donnees_projet_ouvertes: Oui
+  presence_outil: complet
+  note_outil: Projets depuis 2014.
 - financeur: Horizon Europe (programme)
   code: HE
   financeur_canonique: EC
@@ -400,6 +456,8 @@ financeurs:
   openalex_works_2026_12_07: 86552
   openaire_funding_short_name: EC
   donnees_projet_ouvertes: Oui
+  presence_outil: complet
+  note_outil: Projets depuis 2021.
 - financeur: Conseil européen de la recherche (ERC)
   code: ERC
   financeur_canonique: EC
@@ -415,6 +473,8 @@ financeurs:
   openalex_works_2026_12_07: 99810
   openaire_funding_short_name: EC
   donnees_projet_ouvertes: Oui
+  presence_outil: complet
+  note_outil: Bourses du Conseil européen de la recherche, Horizon 2020 et Horizon Europe.
 - financeur: ERC (Horizon Europe)
   code: ERC-HE
   financeur_canonique: EC
@@ -430,6 +490,8 @@ financeurs:
   openalex_works_2026_12_07: 37704
   openaire_funding_short_name: EC
   donnees_projet_ouvertes: Oui
+  presence_outil: complet
+  note_outil: Bourses du Conseil européen de la recherche, Horizon Europe.
 - financeur: Actions Marie Skłodowska-Curie (Horizon Europe)
   code: MSCA-HE
   financeur_canonique: EC
@@ -445,6 +507,8 @@ financeurs:
   openalex_works_2026_12_07: 29835
   openaire_funding_short_name: EC
   donnees_projet_ouvertes: Oui
+  presence_outil: complet
+  note_outil: Actions Marie Skłodowska-Curie, Horizon Europe.
 - financeur: Conseil européen de l'innovation (EIC)
   code: EIC
   financeur_canonique: EC
@@ -460,6 +524,8 @@ financeurs:
   openalex_works_2026_12_07: 8964
   openaire_funding_short_name: EC
   donnees_projet_ouvertes: Oui
+  presence_outil: complet
+  note_outil: Projets du Conseil européen de l'innovation inclus dans Horizon Europe.
 - financeur: FEDER (Fonds européen de développement régional)
   code: FEDER
   financeur_canonique: FEDER
@@ -474,3 +540,15 @@ financeurs:
   openalex_works_2026_12_07: 318984
   openaire_funding_short_name: ''
   donnees_projet_ouvertes: Oui
+  presence_outil: absent
+  note_outil: Opérations de recherche financées par les fonds européens régionaux, publiées par la Région, à intégrer dans une prochaine collecte.
+# Financements absents de l'outil qui ne correspondent à aucun financeur ci-dessus (page Sources du site).
+financements_absents:
+- libelle: Projets européens antérieurs à 2014 (7e programme-cadre)
+  note: Publiés par la Commission européenne, non chargés à ce stade.
+- libelle: Financeurs étrangers (NIH, NSF, UKRI, DFG, Wellcome…)
+  note: Hors du champ de l'outil, centré sur les financeurs français et européens.
+- libelle: Contrats de recherche avec des entreprises et prestations
+  note: Non publiés en données ouvertes.
+- libelle: Crédit d'impôt recherche
+  note: Agréments publiés sans montant ni projet.
