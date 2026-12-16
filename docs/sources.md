@@ -1345,7 +1345,7 @@
 - Accès MCP : Aucun MCP
 - data.gouv.fr : n/a ; autre portail : ilaas.fr
 - Statut : Point d'accès joignable depuis la session de l'agent le 16/12/2026 (réponse 401 sans clé, attendue) ; priorité 2
-- Remarques : Choisi par le porteur le 16/12/2026 (D-34). Accès API hors usages intensifs : usage limité à un utilisateur, plafond de questions par jour. Liste des modèles envoyée avec la clé, lisible par /v1/models. Clé en secret ILAAS_API_KEY (Vercel, GitHub), jamais dans le dépôt.
+- Remarques : Choisi par le porteur le 16/12/2026 (D-34). Accès API hors usages intensifs : usage limité à un utilisateur, plafond de questions par jour. Modèles ouverts par la clé le 16/12/2026 (rpf llm modeles, run 49781672233) : bge-m3, bge-reranker-v2-m3, gemma-4-31b, llama-3.1-8b, mistral-medium-latest, mistral-small-4-119b, qwen-3.8-27b. Assistant : mistral-small-4-119b ; traduction : mistral-medium-latest. Clé en secret ILAAS_API_KEY (Vercel, GitHub), jamais dans le dépôt.
 - Liens :
   - <https://aristote.education/llm-access/>
   - <https://www.ilaas.fr>

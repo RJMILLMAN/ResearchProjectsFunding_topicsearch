@@ -10,7 +10,7 @@ import { versOptions } from "./requetes";
 
 export const URL_ILAAS = process.env.ILAAS_URL ?? "https://llm.aristote.education/v1";
 // Modèle choisi parmi ceux que la clé ouvre (liste par /v1/models) ; réglable sans redéploiement du code
-export const MODELE = process.env.ILAAS_MODELE ?? "mistral-small";
+export const MODELE = process.env.ILAAS_MODELE ?? "mistral-small-4-119b";
 // Usage limité à un utilisateur pour l'instant (D-34) : même plafond par adresse et pour le total du jour
 export const QUOTA_JOUR = Math.max(1, Number(process.env.ASSISTANT_QUOTA_JOUR ?? 30) || 30);
 export const LONGUEUR_MAX = 400;
