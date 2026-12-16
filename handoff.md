@@ -1,6 +1,6 @@
 # handoff.md : point d'entrée d'une nouvelle session
 
-Instantané du 16/12/2026 (journal 0067). M4 est le jalon actif depuis la clôture de M2, avec M3 en parallèle (D-23, D-36). M7.2 et M8.2 ont été avancés à la demande du porteur, sans ouvrir leur jalon. Ce fichier résume et oriente ; en cas d'écart, [`todo-list.md`](todo-list.md) et le [journal](journal.md) font foi. À mettre à jour à chaque changement de jalon ou de fin de session.
+Instantané du 16/12/2026 (journal 0068). M4 est le jalon actif depuis la clôture de M2, avec M3 en parallèle (D-23, D-36). M7.2 et M8.2 ont été avancés à la demande du porteur, sans ouvrir leur jalon. Ce fichier résume et oriente ; en cas d'écart, [`todo-list.md`](todo-list.md) et le [journal](journal.md) font foi. À mettre à jour à chaque changement de jalon ou de fin de session.
 
 ## 1. Mission
 
@@ -27,7 +27,7 @@ Vocation nationale (D-12) : chaque établissement définit son périmètre. L'Un
 
 **Période couverte** (D-05) : depuis 2010 pour l'ANR, depuis 2014 pour l'Union européenne.
 
-## 3. Ce qui a changé le 16/12/2026 (journaux 0051 à 0066)
+## 3. Ce qui a changé le 16/12/2026 (journaux 0051 à 0068)
 
 - **Graphiques** (0051) : lisibles, avec titres descriptifs et message en sous-titre ; filtres propres à chaque graphique ; export PNG et CSV ; charte de l'Université.
 - **Dispositifs** (0052) : page refaite, codes cliquables vers la page Projets. L'Appel à projets générique de 2014 est normalisé en `ANR:DGDS/AAPG2014` (819 projets).
@@ -45,6 +45,7 @@ Vocation nationale (D-12) : chaque établissement définit son périmètre. L'Un
 - **Reconstruction** (0064, D-35) : `rpf reconstruire` refuse toute base non vide, crée le schéma et les droits ([`db/droits.sql`](db/droits.sql)), charge et contrôle les quatre référentiels, relit le lot 1 depuis une version GitHub (`--depuis-version`), puis doublons, rattachement, vues et rapport.
   - vérifiée sur une base locale depuis `brut-lot-1-49564767665` : identique à la production (empreintes des référentiels, des participations, de la provenance et de la revue ouverte ; 4 856 projets au grand établissement) ; aide européenne identique au centime ;
   - S56 lu en lecture seule dans le dépôt privé (fichier seul, par l'API), jamais copié dans ce dépôt.
+- **M3.7, partie pipeline** (0068) : requêtes versionnées calculées par `rpf requetes appliquer` (migration 0009 préparée, vérifiée sur une branche temporaire : 85 projets, 31 en confiance haute) ; le calcul à la volée dans l'application prenait 38 s. **En attente du porteur : migration 0009 en production, action `requetes`, puis déploiement de la partie application (non commitée).**
 - **Jalons** (0065, D-36) : M2 clos, clôture validée par le porteur ; M4 ouvert, M3 continue en parallèle. D-37 à D-40 décidées (0066).
 
 ## 4. Prochaines tâches

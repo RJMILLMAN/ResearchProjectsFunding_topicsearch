@@ -13,7 +13,7 @@
 4. **Sources du lot 1**, dans l'ordre de priorité : relues depuis une version GitHub des fichiers bruts (D-13,
    ``--depuis-version``, reproductible) ou téléchargées chez les producteurs ; staging puis chargement (M2.4).
 5. **Traitements** : doublons probables en revue (M2.5), rattachement (M2.6), vues de l'application (D-30),
-   rapport de couverture (M2.7), bilan chiffré comparable d'une base à l'autre.
+   projets des requêtes versionnées (M3.7), rapport de couverture (M2.7), bilan chiffré comparable d'une base à l'autre.
 
 Hors de la commande (D-35) : les thèmes OpenAlex (D-32) et leurs libellés français (D-34), enrichissements
 relancés ensuite par leurs propres actions.
@@ -284,6 +284,11 @@ def reconstruire(perimetre_source: Path, travail: Path, depuis_version: str | No
         conn.execute("refresh materialized view app_recherche")
         n = conn.execute("select count(*) from app_recherche").fetchone()[0]
         journal(f"7. Vue de recherche (D-30) : {n} lignes")
+    with db.connect() as conn:
+        from rpf import requetes
+
+        resultat["requetes"] = [requetes.ecrire(conn, code) for code in requetes.codes()]
+        journal(f"   Requêtes versionnées (M3.7) : {json.dumps(resultat['requetes'], ensure_ascii=False)}")
     with db.connect() as conn:
         texte = rapport_m2.rendre(rapport_m2.mesurer(conn), datetime.now(UTC).strftime("%d/%m/%Y"))
         resultat["bilan"] = bilan(conn)

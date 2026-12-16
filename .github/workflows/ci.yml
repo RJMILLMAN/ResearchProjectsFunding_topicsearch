@@ -34,6 +34,8 @@ jobs:
         run: |
           python scripts/render_sources_doc.py
           git diff --exit-code docs/sources.md || (echo "docs/sources.md n'est pas à jour : lancer scripts/render_sources_doc.py" && exit 1)
+          python scripts/render_requetes_app.py
+          git diff --exit-code app/src/lib/requetes-versionnees.json || (echo "requetes-versionnees.json n'est pas à jour : lancer scripts/render_requetes_app.py" && exit 1)
 
   app:
     runs-on: ubuntu-latest

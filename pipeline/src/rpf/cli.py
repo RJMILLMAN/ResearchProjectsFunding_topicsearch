@@ -285,6 +285,21 @@ def cmd_db_refresh(args: argparse.Namespace) -> None:
         raise SystemExit(str(exc)) from None
 
 
+def cmd_requetes_appliquer(args: argparse.Namespace) -> None:
+    """(M3.7, D-17) Projets des requêtes versionnées écrits en base pour l'application."""
+    import json
+
+    from rpf import db, requetes
+
+    codes = args.code or requetes.codes()
+    try:
+        with db.connect() as conn:
+            for code in codes:
+                print(json.dumps(requetes.ecrire(conn, code), ensure_ascii=False))
+    except RuntimeError as exc:
+        raise SystemExit(str(exc)) from None
+
+
 def cmd_rapport_couverture(args: argparse.Namespace) -> None:
     """(M2.7) Rapport de couverture du lot 1, en Markdown."""
     from datetime import UTC, datetime
@@ -512,6 +527,11 @@ def main() -> None:
     rc = rpsub.add_parser("couverture", help="rapport de couverture du lot 1 (Markdown)")
     rc.add_argument("--sortie", help="fichier Markdown à écrire (sinon : sortie standard seulement)")
     rc.set_defaults(func=cmd_rapport_couverture)
+    rq_ = sub.add_parser("requetes", help="(M3.7) requêtes thématiques versionnées (config/requetes)")
+    rqsub = rq_.add_subparsers(dest="requetes_cmd", required=True)
+    rqa = rqsub.add_parser("appliquer", help="écrire en base les projets de chaque requête (project_thematic_match)")
+    rqa.add_argument("--code", nargs="+", help="codes des requêtes (défaut : toutes)")
+    rqa.set_defaults(func=cmd_requetes_appliquer)
     th = sub.add_parser("themes", help="(D-32) thèmes des projets")
     thsub = th.add_subparsers(dest="themes_cmd", required=True)
     tho = thsub.add_parser("openalex", help="classer les projets dans la taxonomie OpenAlex (calibration ou écriture)")

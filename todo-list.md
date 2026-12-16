@@ -1,7 +1,7 @@
 # todo-list.md
 
 Feuille de route **défensive** : elle sert autant à dire ce qu'on ne fait pas qu'à suivre ce qu'on fait.
-Dernière révision : 16/12/2026 (journal 0067). Point d'entrée d'une nouvelle session : [`handoff.md`](handoff.md).
+Dernière révision : 16/12/2026 (journal 0068). Point d'entrée d'une nouvelle session : [`handoff.md`](handoff.md).
 
 ---
 
@@ -124,7 +124,7 @@ Sources du lot 1 : S01 scanR, S09 ANR_01, S10 ANR_02, S28-S31 PCRI (Horizon Euro
 - [x] M3.9 *(demande du porteur du 16/12/2026)* Interface en Mantine 9 et charte par établissement (`app/src/charte/`), sans perte de texte, de lien ni de fonction : **fait le 16/12/2026** (journal 0059)
 - [x] M3.5 Export PNG de chaque graphique : **fait le 15/12/2026** (journal 0045), composant commun `Graphique` (titre, légende, source dans l'image), vérifié par téléchargement dans un navigateur
 - [ ] M3.6 *(page d'accueil faite le 15/12/2026 : proportions D-21, D-25, D-26 et date de la dernière ingestion)* Mention des sources et de la date de mise à jour sur chaque vue, avec les choix de méthode et leurs proportions (participations rattachées, en revue, organismes nationaux sans laboratoire : D-21 ; projets qui ne tiennent qu'à un alias, à valider en V2 : D-26 ; universités associées : D-25)
-- [ ] M3.7 *(recherche `q` indexée et classée par pertinence (D-30), liste et export CSV faits le 15/12/2026 ; restent les requêtes versionnées et l'exemple DGSA)* Recherche plein texte par périmètre (titre, résumé, mots-clés ; recherche plein texte native de PostgreSQL, sans coût) et requêtes thématiques versionnées de [`config/requetes/`](config/requetes/) (D-17), avec export de la liste
+- [ ] M3.7 *(recherche `q` indexée et classée par pertinence (D-30), liste et export CSV faits le 15/12/2026 ; restent les requêtes versionnées et l'exemple DGSA)* Recherche plein texte par périmètre (titre, résumé, mots-clés ; recherche plein texte native de PostgreSQL, sans coût) et requêtes thématiques versionnées de [`config/requetes/`](config/requetes/) (D-17), avec export de la liste. **Partie pipeline faite le 16/12/2026** ([journal 0068](journal/0068_2026-12-16_m3-7-1-2-requetes-versionnees-calculees-par-le-pip.md)) : projets des requêtes calculés par `rpf requetes appliquer` (mêmes règles que le rapport de couverture), table et vue de la migration 0009, vérifiés sur une branche temporaire (85 projets au grand établissement, 31 en confiance haute) ; la migration en production et la partie application attendent l'accord du porteur
 - [ ] M3.8 *(années d'appel `debut` et `fin` dans la barre commune faites le 15/12/2026 ; restent la réglette et le calendrier)* Filtre de période commun à toutes les vues (D-05) : réglette des années de début et de fin, et calendrier pour des dates précises (années d'appel, dates de début et de fin des projets) ; valeurs par défaut propres à chaque établissement (D-12). Cas de référence : la période 2022-2026 du recensement « handicap », sur le périmètre iso de l'analyse bibliométrique (M1.6)
 
 ### M4 : Mise à jour régulière

@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "controle-connexion : vérifie les secrets sans rien écrire ; ingestion : téléchargement, archives, chargement en base ; libelles-s61 : lexique France 2030 (D-29), table affichée dans le journal, sans écriture en base ; successions-rnsr : successions de structures du RNSR (D-31), table affichée dans le journal, sans écriture en base ; rattachement : rejoue rpf link et rpf db refresh sur la base, sans téléchargement ; rapport-couverture : rapport M2.7 affiché dans le journal, sans écriture en base ; themes-calibration : thèmes des projets (D-32) calculés et échantillon affiché, sans écriture en base ; themes : thèmes écrits en base avec le seuil de config/themes.yaml ou du champ seuil ; llm-modeles : modèles ouverts par la clé ILaaS (D-34) ; traduction-essai : libellés des thèmes traduits sur un échantillon, sans écriture ; traduction : libellés français écrits en base"
+        description: "controle-connexion : vérifie les secrets sans rien écrire ; ingestion : téléchargement, archives, chargement en base ; libelles-s61 : lexique France 2030 (D-29), table affichée dans le journal, sans écriture en base ; successions-rnsr : successions de structures du RNSR (D-31), table affichée dans le journal, sans écriture en base ; rattachement : rejoue rpf link et rpf db refresh sur la base, sans téléchargement ; rapport-couverture : rapport M2.7 affiché dans le journal, sans écriture en base ; themes-calibration : thèmes des projets (D-32) calculés et échantillon affiché, sans écriture en base ; themes : thèmes écrits en base avec le seuil de config/themes.yaml ou du champ seuil ; llm-modeles : modèles ouverts par la clé ILaaS (D-34) ; traduction-essai : libellés des thèmes traduits sur un échantillon, sans écriture ; traduction : libellés français écrits en base ; requetes : projets des requêtes thématiques versionnées (M3.7) écrits en base, sans téléchargement"
         type: choice
         options:
           - controle-connexion
@@ -23,6 +23,7 @@ on:
           - llm-modeles
           - traduction-essai
           - traduction
+          - requetes
         default: controle-connexion
       projets_ue:
         description: "Projets européens : france (D-24, défaut) ; tous (base complète, offre Neon payante : docs/chargement-complet.md)"
@@ -158,3 +159,6 @@ jobs:
       - name: Vues de l'application (recherche, D-30)
         if: ${{ env.ACTION == 'ingestion' }}
         run: rpf db refresh
+      - name: Projets des requêtes thématiques versionnées (M3.7), mêmes règles que le rapport de couverture
+        if: ${{ env.ACTION == 'ingestion' || env.ACTION == 'requetes' }}
+        run: rpf requetes appliquer

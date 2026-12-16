@@ -15,6 +15,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from dataclasses import dataclass, field
+from functools import cache
 
 from rpf import config
 from rpf.themes import ThematicQuery, load_query
@@ -45,6 +46,15 @@ def _terme(t: str) -> re.Pattern:
     return re.compile(r"(?<!\w)" + re.escape(t.strip('"').lower()) + r"(?!\w)", re.IGNORECASE)
 
 
+@cache
+def _motif(termes: tuple[str, ...]) -> re.Pattern | None:
+    """Les termes d'une liste en un seul motif : vrai dès qu'un terme correspond, comme any(_terme(t)...)."""
+    if not termes:
+        return None
+    return re.compile(r"(?<!\w)(?:" + "|".join(re.escape(t.strip('"').lower()) for t in termes) + r")(?!\w)",
+                      re.IGNORECASE)
+
+
 @dataclass
 class Correspondance:
     blocs_titre: set[str] = field(default_factory=set)
@@ -63,9 +73,10 @@ def appliquer(query: ThematicQuery, titre: str, mots_cles: str, resume: str) -> 
     c = Correspondance()
     haut = f"{titre or ''} \n {mots_cles or ''}"
     for b in query.blocks:
-        if any(_terme(t).search(haut) for t in b.title_terms):
+        mt, mr = _motif(b.title_terms), _motif(b.abstract_terms)
+        if mt and mt.search(haut):
             c.blocs_titre.add(b.code)
-        if resume and any(_terme(t).search(resume) for t in b.abstract_terms):
+        if resume and mr and mr.search(resume):
             c.blocs_resume.add(b.code)
     return c
 
