@@ -81,4 +81,5 @@ Pour en créer une : `python scripts/new_journal_entry.py "titre court"` (voir [
 | [0064](journal/0064_2026-12-16_dod-de-m2-commande-unique-de-reconstruction-rpf-re.md) | 2026-12-16 | DoD de M2 : commande unique de reconstruction (rpf reconstruire, D-35) |
 | [0065](journal/0065_2026-12-16_cloture-de-m2-et-ouverture-de-m4-d-36.md) | 2026-12-16 | Clôture de M2 et ouverture de M4 (D-36) |
 | [0066](journal/0066_2026-12-16_m4-d-37-a-d-40-decidees.md) | 2026-12-16 | M4 : D-37 à D-40 décidées |
+| [0067](journal/0067_2026-12-16_m4-1-et-m4-3-execution-planifiee-et-controle-des-v.md) | 2026-12-16 | M4.1 et M4.3 : exécution planifiée et contrôle des volumes |
 <!-- nouvelles entrées au-dessus de cette ligne -->

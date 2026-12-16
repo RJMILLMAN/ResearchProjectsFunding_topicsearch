@@ -56,6 +56,7 @@ rpf referentiel financeurs               # SQL de la table funder (config/financ
 rpf referentiel institutions             # SQL des institutions UPSACLAY (config/referentiels/upsaclay_institutions.yaml)
 rpf referentiel dispositifs              # SQL des dispositifs (config/referentiels/funding_instruments.csv) ; --construire depuis les sources
 rpf reconstruire --perimetre-source <S56> --depuis-version <brut-lot-1-...>   # DoD de M2 (D-35) : base VIDE seulement, docs/reconstruction.md
+rpf controle-volumes --source S09 S10 S28 S29 S30 S31 S01   # M4.3 (D-38) : volumes avant chargement, docs/mise-a-jour.md
 
 # Base Neon (projet lié dans .neon, non versionné)
 neon env pull                            # écrit DATABASE_URL / DATABASE_URL_UNPOOLED dans .env.local

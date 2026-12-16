@@ -1,8 +1,10 @@
 name: Ingestion
 
-# Ingestion lancée à la main depuis l'onglet Actions (D-13 et M4.0, journal 0019).
+# Ingestion lancée à la main depuis l'onglet Actions (D-13 et M4.0, journal 0019), et chaque lundi à 03:17 UTC
+# (M4.1, D-37) : lot 1 complet, contrôle des volumes avant chargement (M4.3, D-38), sans thèmes (D-40).
+# Une exécution planifiée n'a pas de paramètres : ACTION, SOURCE et PROJETS_UE prennent alors leurs valeurs par
+# défaut ci-dessous. Un échec d'exécution planifiée déclenche la notification de GitHub (D-38).
 # Les chaînes de connexion viennent des secrets du dépôt ; GitHub les masque dans les journaux d'exécution.
-# La planification n'est activée qu'une fois le jalon M2 terminé (voir todo-list.md, M4.1).
 on:
   workflow_dispatch:
     inputs:
@@ -38,8 +40,13 @@ on:
       source:
         description: "Ingestion seulement : lot-1 (toutes les sources du lot 1) ou un ID de source (S01, S09, S10, S28 à S31)"
         required: false
-  # schedule:
-  #   - cron: "17 3 * * 1"   # lundi 03:17 UTC, à activer en M4.1
+  schedule:
+    - cron: "17 3 * * 1"   # lundi 03:17 UTC (D-37), identique à config/mise_a_jour.yaml
+
+# Une seule exécution à la fois : une exécution planifiée attend la fin d'une exécution manuelle, et inversement
+concurrency:
+  group: ingestion
+  cancel-in-progress: false
 
 # contents: write sert seulement à joindre les archives brutes à une version GitHub (D-13, M2.8).
 permissions:
@@ -54,6 +61,10 @@ jobs:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
       CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
+      # Valeurs par défaut d'une exécution planifiée (M4.1) : ingestion du lot 1, projets européens filtrés (D-24)
+      ACTION: ${{ github.event_name == 'schedule' && 'ingestion' || github.event.inputs.action }}
+      SOURCE: ${{ github.event_name == 'schedule' && 'lot-1' || github.event.inputs.source }}
+      PROJETS_UE: ${{ github.event_name == 'schedule' && 'france' || github.event.inputs.projets_ue }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -65,21 +76,20 @@ jobs:
       - name: Contrôle de la connexion mutualisée (application)
         run: rpf db check --pooled
       - name: Libellés des dispositifs avec le lexique S61 (D-29), affichés dans le journal
-        if: ${{ github.event.inputs.action == 'libelles-s61' }}
+        if: ${{ env.ACTION == 'libelles-s61' }}
         run: rpf referentiel libelles --telecharger --afficher
       - name: Successions de structures du RNSR (D-31), affichées dans le journal
-        if: ${{ github.event.inputs.action == 'successions-rnsr' }}
+        if: ${{ env.ACTION == 'successions-rnsr' }}
         run: rpf referentiel successions --telecharger --afficher
       - name: Rattachement seul (rpf link) et vues de l'application
-        if: ${{ github.event.inputs.action == 'rattachement' }}
+        if: ${{ env.ACTION == 'rattachement' }}
         run: |
           rpf link
           rpf db refresh
       - name: Thèmes des projets (D-32) dans la taxonomie OpenAlex, modèle local multilingual-e5-small
-        if: ${{ github.event.inputs.action == 'themes-calibration' || github.event.inputs.action == 'themes' }}
+        if: ${{ env.ACTION == 'themes-calibration' || env.ACTION == 'themes' }}
         timeout-minutes: 40
         env:
-          ACTION: ${{ github.event.inputs.action }}
           SEUIL: ${{ github.event.inputs.seuil }}
         run: |
           # Torch en version processeur seul (pas de carte graphique dans GitHub Actions, téléchargement plus léger)
@@ -90,10 +100,9 @@ jobs:
           if [ "$ACTION" = "themes" ]; then OPTIONS="$OPTIONS --ecrire"; fi
           rpf themes openalex $OPTIONS
       - name: Modèles de langage ILaaS (D-34) et traduction des libellés des thèmes
-        if: ${{ github.event.inputs.action == 'llm-modeles' || github.event.inputs.action == 'traduction-essai' || github.event.inputs.action == 'traduction' }}
+        if: ${{ env.ACTION == 'llm-modeles' || env.ACTION == 'traduction-essai' || env.ACTION == 'traduction' }}
         timeout-minutes: 60
         env:
-          ACTION: ${{ github.event.inputs.action }}
           MODELE: ${{ github.event.inputs.modele }}
           # Clé personnelle du porteur, secret du dépôt créé par lui (jamais affichée)
           ILAAS_API_KEY: ${{ secrets.ILAAS_API_KEY }}
@@ -106,13 +115,11 @@ jobs:
           if [ "$ACTION" = "traduction" ]; then OPTIONS="$OPTIONS --ecrire"; fi
           rpf themes traduire $OPTIONS
       - name: Rapport de couverture (M2.7), affiché dans le journal
-        if: ${{ github.event.inputs.action == 'rapport-couverture' }}
+        if: ${{ env.ACTION == 'rapport-couverture' }}
         run: rpf rapport couverture
       - name: Ingestion (téléchargement et staging)
-        if: ${{ github.event.inputs.action == 'ingestion' }}
+        if: ${{ env.ACTION == 'ingestion' }}
         timeout-minutes: 30
-        env:
-          SOURCE: ${{ github.event.inputs.source }}
         run: |
           # lot-1 : toutes les sources du lot 1, dans l'ordre de priorité (les sources primaires d'abord)
           SOURCES="$SOURCE"
@@ -120,10 +127,9 @@ jobs:
           echo "SOURCES=$SOURCES" >> "$GITHUB_ENV"
           for s in $SOURCES; do rpf ingest --source "$s"; done
       - name: Archives brutes jointes à une version GitHub (D-13, M2.8)
-        if: ${{ github.event.inputs.action == 'ingestion' }}
+        if: ${{ env.ACTION == 'ingestion' }}
         env:
           GH_TOKEN: ${{ github.token }}
-          SOURCE: ${{ github.event.inputs.source }}
         run: |
           TAG="brut-${SOURCE}-${GITHUB_RUN_ID}"
           rpf archive --brut data/raw --sortie /tmp/archives
@@ -131,20 +137,24 @@ jobs:
             --title "Fichiers bruts ${SOURCE}, exécution ${GITHUB_RUN_ID}" \
             --notes "Copies des fichiers sources téléchargés par l'ingestion (D-13). Colonnes nominatives retirées (archives.json). Licences des producteurs : voir docs/sources.md (Licence Ouverte, ODbL pour data.anr.fr, CC BY 4.0 pour CORDIS)."
           echo "TAG=$TAG" >> "$GITHUB_ENV"
+      - name: Contrôle des volumes avant chargement (M4.3, D-38), arrêt sans rien charger si un seuil est franchi
+        if: ${{ env.ACTION == 'ingestion' }}
+        run: |
+          OPTION=""
+          if [ "$PROJETS_UE" = "tous" ]; then OPTION="--tous-les-projets-ue"; fi
+          rpf controle-volumes --source $SOURCES --resume "$GITHUB_STEP_SUMMARY" $OPTION
       - name: Chargement en base (M2.4)
-        if: ${{ github.event.inputs.action == 'ingestion' }}
-        env:
-          PROJETS_UE: ${{ github.event.inputs.projets_ue }}
+        if: ${{ env.ACTION == 'ingestion' }}
         run: |
           OPTION=""
           if [ "$PROJETS_UE" = "tous" ]; then OPTION="--tous-les-projets-ue"; fi
           for s in $SOURCES; do rpf load --source "$s" --version "$TAG" $OPTION; done
       - name: Doublons probables proposés en revue (M2.5)
-        if: ${{ github.event.inputs.action == 'ingestion' }}
+        if: ${{ env.ACTION == 'ingestion' }}
         run: rpf dedup
       - name: Rattachement des participations et file de revue (M2.6)
-        if: ${{ github.event.inputs.action == 'ingestion' }}
+        if: ${{ env.ACTION == 'ingestion' }}
         run: rpf link
       - name: Vues de l'application (recherche, D-30)
-        if: ${{ github.event.inputs.action == 'ingestion' }}
+        if: ${{ env.ACTION == 'ingestion' }}
         run: rpf db refresh

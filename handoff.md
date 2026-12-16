@@ -1,6 +1,6 @@
 # handoff.md : point d'entrée d'une nouvelle session
 
-Instantané du 16/12/2026 (journal 0066). M4 est le jalon actif depuis la clôture de M2, avec M3 en parallèle (D-23, D-36). M7.2 et M8.2 ont été avancés à la demande du porteur, sans ouvrir leur jalon. Ce fichier résume et oriente ; en cas d'écart, [`todo-list.md`](todo-list.md) et le [journal](journal.md) font foi. À mettre à jour à chaque changement de jalon ou de fin de session.
+Instantané du 16/12/2026 (journal 0067). M4 est le jalon actif depuis la clôture de M2, avec M3 en parallèle (D-23, D-36). M7.2 et M8.2 ont été avancés à la demande du porteur, sans ouvrir leur jalon. Ce fichier résume et oriente ; en cas d'écart, [`todo-list.md`](todo-list.md) et le [journal](journal.md) font foi. À mettre à jour à chaque changement de jalon ou de fin de session.
 
 ## 1. Mission
 
@@ -20,7 +20,7 @@ Vocation nationale (D-12) : chaque établissement définit son périmètre. L'Un
 | **M3 Tableau de bord (en parallèle, D-23 puis D-36)** | En ligne sur https://projets-recherche-finances.vercel.app (D-09, public). **4 856 projets au grand établissement**, 5 396 avec les centres du site (D-27). Fait : vue d'ensemble, liste, fiche projet, page Dispositifs, recherche indexée (D-30), graphiques réglables avec export PNG et CSV (M3.5), thèmes OpenAlex (D-32, 3 833 projets classés), interface en Mantine et charte (M3.9, journal 0059). **Restent : M3.7** (requête « handicap » versionnée et exemple DGSA) **et M3.8** (réglette et calendrier) ; M3.2, M3.3, M3.4 et M3.6 sont en première version |
 | M7 Export PowerPoint | M7.1 ✅ ; M7.2 en première version (journal 0053) : PowerPoint et Excel de la sélection, à faire valider par le porteur |
 | M8 Interface conversationnelle | Avancé par D-34. M8.2 en première version : assistant ILaaS en ligne (journaux 0060 à 0062). Restent M8.1 (banc d'essai), M8.1 bis (serveur MCP) et M8.3 |
-| **M4 Mise à jour régulière (actif, D-36)** | Ouvert le 16/12/2026. DoD : exécution planifiée qui tourne seule pendant 4 semaines, chaque exécution trace son `ingestion_run`, alerte en cas d'échec ; au plus tôt mi-janvier 2027. M4.0 (secrets) fait. **D-37 à D-40 décidées le 16/12/2026** (journal 0066) : hebdomadaire le lundi à 03:17 UTC ; notification de GitHub et arrêt avant le chargement au-delà de -5 % ou +20 % par source ou de 900 Mo ; toutes les archives gardées ; pas de thèmes dans l'exécution planifiée. Restent M4.1 à M4.3 |
+| **M4 Mise à jour régulière (actif, D-36)** | Ouvert le 16/12/2026. DoD : exécution planifiée qui tourne seule pendant 4 semaines, chaque exécution trace son `ingestion_run`, alerte en cas d'échec ; au plus tôt mi-janvier 2027. M4.0 (secrets) fait. **D-37 à D-40 décidées le 16/12/2026** (journal 0066) : hebdomadaire le lundi à 03:17 UTC ; notification de GitHub et arrêt avant le chargement au-delà de -5 % ou +20 % par source ou de 900 Mo ; toutes les archives gardées ; pas de thèmes dans l'exécution planifiée. **Calendrier actif depuis le 16/12/2026** (journal 0067, [procédure](docs/mise-a-jour.md)) : première exécution planifiée le lundi 21/12/2026 à 03:17 UTC ; M4.3 (contrôle des volumes) fait. Restent M4.2 et la vérification de M4.1 |
 | M5, M6, M9 | Non commencés |
 
 **Périmètres** : validés provisoirement le 14/12/2026. À réception du référentiel AppliLabo / CRISalid, M1.6 refait un run complet des chargements de référentiel et compare les empreintes. Écarts connus : 484 unités contre 258, unités propres UVSQ / UEVE exclues là-bas. Ne pas les corriger avant.
@@ -58,7 +58,7 @@ En attente du porteur :
 Chemin critique du jalon actif (M4) :
 
 4. **D-37 à D-40** : décidées (journal 0066). La planification n'est activée qu'avec le contrôle des volumes de D-38 en place.
-5. **M4.1** : planification (valeurs par défaut d'une exécution planifiée, qui n'a pas de paramètres, et une exécution à la fois) ; **M4.3** : alerte et contrôle des volumes avant le chargement ; **M4.2** : comptes des enregistrements nouveaux, modifiés et retirés par exécution.
+5. **M4.1** : vérifier la première exécution planifiée (lundi 21/12/2026), puis cocher ; **M4.2** : comptes des enregistrements nouveaux, modifiés et retirés par exécution. Clôture de M4 après quatre semaines d'exécutions autonomes.
 
 Chemin critique de M3, en parallèle :
 
@@ -95,6 +95,7 @@ Règles du porteur, toujours en vigueur :
 Garde-fous **en place** :
 - `pytest` et `ruff` (pipeline), `npm test`, `tsc` et `next build` (application) passent avant tout commit ; la CI ([`ci.yml`](.github/workflows/ci.yml)) est verte ;
 - une entrée de journal par commit (`python scripts/new_journal_entry.py "titre"`, pied `Journal: NNNN`), travail sur `main` ;
+- exécution planifiée hebdomadaire et contrôle des volumes avant chargement ([`docs/mise-a-jour.md`](docs/mise-a-jour.md), D-37, D-38) : l'exécution s'arrête sans rien charger au-delà de -5 % ou +20 % de projets par source, ou de 900 Mo ;
 - reconstruction depuis zéro ([`docs/reconstruction.md`](docs/reconstruction.md), D-35) : `rpf reconstruire` refuse toute base non vide ; toute modification du schéma ou d'un référentiel doit garder la reconstruction identique à la production (bilan et empreintes de la procédure) ; une migration qui ajoute un droit le reporte aussi dans [`db/droits.sql`](db/droits.sql) ;
 - toute modification de [`db/schema.sql`](db/schema.sql) passe par une migration (`db/migrations/`, dernière : 0008) sur une branche Neon temporaire, vérifiée, puis reportée sur `production` ; pas de point-virgule dans les commentaires SQL ;
 - empreinte MD5 de chaque chargement de référentiel ; clés de dédoublonnage couvertes par [`test_keys.py`](pipeline/tests/test_keys.py) ; jeu de dédoublonnage figé ([`test_dedup_cases.py`](pipeline/tests/test_dedup_cases.py)) ;
@@ -107,8 +108,7 @@ Garde-fous **en place** :
   - le rôle de l'application n'écrit que par `app_assistant_compter`.
 
 Garde-fous **à construire** (ne pas les supposer actifs) :
-- l'exécution planifiée (M4.1, D-37) ;
-- la comparaison des volumes d'une exécution à l'autre, avec arrêt avant chargement et alerte (M4.2, M4.3, D-38) ;
+- les comptes par exécution des enregistrements nouveaux, modifiés et retirés (M4.2) ;
 - le banc d'essai de l'assistant (M8.1).
 
 Données publiques : **le dépôt est public**. Ne jamais y recopier les tables privées (S56, S57), des statuts internes ou des noms de personnes. Les données brutes vont dans des versions GitHub (D-13), pas dans git.
@@ -165,6 +165,7 @@ rpf link && rpf db refresh            # rattachement (M2.6) puis vue de recherch
 rpf dedup                             # doublons probables en revue (M2.5)
 rpf rapport couverture                # rapport M2.7
 rpf reconstruire --perimetre-source <S56> --depuis-version <brut-lot-1-...>   # D-35, base VIDE seulement
+rpf controle-volumes --source S09 S10 ...   # M4.3 (D-38) : code de sortie 1 si un seuil est franchi
 rpf referentiel perimetre|financeurs|institutions|dispositifs|libelles|successions|alias
 rpf themes openalex [--seuil X] [--ecrire]     # D-32 (dans GitHub Actions)
 rpf llm modeles                       # D-34, modèles de la clé ILaaS

@@ -1,0 +1,10 @@
+# Mise à jour régulière (M4) : calendrier et contrôle des volumes avant chargement.
+# Décisions du porteur du 16/12/2026 : D-37 (calendrier), D-38 (alerte et seuils), D-39 (archives gardées),
+# D-40 (thèmes hors de l'exécution planifiée). Le calendrier lui-même est dans .github/workflows/ingest.yml.
+
+calendrier: "17 3 * * 1"          # lundi 03:17 UTC (D-37), à garder identique au workflow
+
+controle_volumes:                  # D-38 : l'exécution s'arrête avant le chargement si un seuil est franchi
+  baisse_max: 0.05                 # une source perd plus de 5 % de ses projets par rapport à la dernière exécution réussie
+  hausse_max: 0.20                 # ou en gagne plus de 20 %
+  taille_base_max_mo: 900          # ou la base dépasse 900 Mo (limite de l'offre Neon gratuite : 1 Go par branche)

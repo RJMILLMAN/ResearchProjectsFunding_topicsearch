@@ -225,6 +225,22 @@ def cmd_load(args: argparse.Namespace) -> None:
     print(json.dumps(stats, ensure_ascii=False, indent=1))
 
 
+def cmd_controle_volumes(args: argparse.Namespace) -> None:
+    """(M4.3, D-38) Contrôle des volumes avant chargement : code de sortie 1 si un seuil est franchi."""
+    from rpf import controle, db
+
+    staging = {s: _latest(Path(args.sortie) / s) for s in args.source}
+    with db.connect() as conn:
+        res = controle.controler(conn, staging, france_only=not args.tous_les_projets_ue)
+    texte = controle.rendre(res)
+    print(texte)
+    if args.resume:
+        with Path(args.resume).open("a", encoding="utf-8") as f:
+            f.write("## Contrôle des volumes avant chargement (D-38)\n\n" + texte + "\n")
+    if res["anomalies"]:
+        raise SystemExit(1)
+
+
 def cmd_archive(args: argparse.Namespace) -> None:
     """Prépare les archives des fichiers bruts pour une version GitHub (D-13, M2.8)."""
     from rpf.archive import archive_dir
@@ -479,6 +495,12 @@ def main() -> None:
     ld.add_argument("--tous-les-projets-ue", action="store_true",
                     help="charger aussi les projets européens sans participant en France (D-24)")
     ld.set_defaults(func=cmd_load)
+    cv = sub.add_parser("controle-volumes", help="(M4.3, D-38) contrôle des volumes avant chargement")
+    cv.add_argument("--source", nargs="+", required=True, help="sources à contrôler (S09 S10 ...)")
+    cv.add_argument("--sortie", default="data/staging")
+    cv.add_argument("--tous-les-projets-ue", action="store_true")
+    cv.add_argument("--resume", help="fichier Markdown où ajouter le tableau (résumé de l'exécution GitHub)")
+    cv.set_defaults(func=cmd_controle_volumes)
     ar = sub.add_parser("archive", help="(M2.8) archives compressées des fichiers bruts, sans colonnes nominatives")
     ar.add_argument("--brut", default="data/raw")
     ar.add_argument("--sortie", required=True)
