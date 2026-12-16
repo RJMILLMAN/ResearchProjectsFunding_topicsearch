@@ -144,7 +144,7 @@
    "dispositifs": [
     {
      "code": "AAPG2021",
-     "libelle": "AAPG2021",
+     "libelle": "Appel à projets générique 2021",
      "projets": 1783,
      "debut": 2021,
      "fin": 2021,
@@ -152,7 +152,7 @@
     },
     {
      "code": "AAPG2025",
-     "libelle": "AAPG2025",
+     "libelle": "Appel à projets générique 2025",
      "projets": 1736,
      "debut": 2025,
      "fin": 2025,
@@ -160,7 +160,7 @@
     },
     {
      "code": "AAPG2022",
-     "libelle": "AAPG2022",
+     "libelle": "Appel à projets générique 2022",
      "projets": 1714,
      "debut": 2022,
      "fin": 2022,
@@ -168,7 +168,7 @@
     },
     {
      "code": "AAPG2024",
-     "libelle": "AAPG2024",
+     "libelle": "Appel à projets générique 2024",
      "projets": 1712,
      "debut": 2024,
      "fin": 2024,
@@ -176,7 +176,7 @@
     },
     {
      "code": "AAPG2023",
-     "libelle": "AAPG2023",
+     "libelle": "Appel à projets générique 2023",
      "projets": 1639,
      "debut": 2023,
      "fin": 2023,
@@ -184,7 +184,7 @@
     },
     {
      "code": "BLANC",
-     "libelle": "BLANC",
+     "libelle": "Programme Blanc",
      "projets": 1460,
      "debut": 2010,
      "fin": 2012,
@@ -192,7 +192,7 @@
     },
     {
      "code": "AAPG2026",
-     "libelle": "AAPG2026",
+     "libelle": "Appel à projets générique 2026",
      "projets": 1397,
      "debut": 2026,
      "fin": 2026,
@@ -200,7 +200,7 @@
     },
     {
      "code": "AAPG2020",
-     "libelle": "AAPG2020",
+     "libelle": "Appel à projets générique 2020",
      "projets": 1227,
      "debut": 2020,
      "fin": 2020,
@@ -208,7 +208,7 @@
     },
     {
      "code": "AAPG2019",
-     "libelle": "AAPG2019",
+     "libelle": "Appel à projets générique 2019",
      "projets": 1155,
      "debut": 2019,
      "fin": 2019,
@@ -216,7 +216,7 @@
     },
     {
      "code": "AAPG2018",
-     "libelle": "AAPG2018",
+     "libelle": "Appel à projets générique 2018",
      "projets": 1133,
      "debut": 2018,
      "fin": 2018,
@@ -224,7 +224,7 @@
     },
     {
      "code": "AAPG2017",
-     "libelle": "AAPG2017",
+     "libelle": "Appel à projets générique 2017",
      "projets": 1064,
      "debut": 2017,
      "fin": 2017,
@@ -232,7 +232,7 @@
     },
     {
      "code": "AAPG2016",
-     "libelle": "AAPG2016",
+     "libelle": "Appel à projets générique 2016",
      "projets": 946,
      "debut": 2016,
      "fin": 2016,
@@ -240,7 +240,7 @@
     },
     {
      "code": "AAPG2014",
-     "libelle": "Appel à projets générique",
+     "libelle": "Appel à projets générique 2014",
      "projets": 819,
      "debut": 2014,
      "fin": 2014,
@@ -248,7 +248,7 @@
     },
     {
      "code": "AAPG2015",
-     "libelle": "AAPG2015",
+     "libelle": "Appel à projets générique 2015",
      "projets": 768,
      "debut": 2015,
      "fin": 2015,
@@ -256,7 +256,7 @@
     },
     {
      "code": "ASTRID",
-     "libelle": "ASTRID",
+     "libelle": "ASTRID : Programme d'accompagnement spécifique des travaux d'intérêt défense",
      "projets": 510,
      "debut": 2011,
      "fin": 2026,
@@ -264,7 +264,7 @@
     },
     {
      "code": "MRSEI",
-     "libelle": "MRSEI",
+     "libelle": "Montage de réseaux scientifiques européens ou internationaux (MRSEI)",
      "projets": 480,
      "debut": 2016,
      "fin": 2026,
@@ -288,7 +288,7 @@
     },
     {
      "code": "Blanc 2013",
-     "libelle": "Blanc 2013",
+     "libelle": "Programme Blanc 2013",
      "projets": 347,
      "debut": 2013,
      "fin": 2013,
@@ -304,7 +304,7 @@
     },
     {
      "code": "LabCom",
-     "libelle": "LabCom",
+     "libelle": "Laboratoires communs (LabCom)",
      "projets": 334,
      "debut": 2013,
      "fin": 2026,
@@ -328,7 +328,7 @@
     },
     {
      "code": "T-ERC",
-     "libelle": "T-ERC",
+     "libelle": "Tremplin-ERC (T-ERC)",
      "projets": 166,
      "debut": 2020,
      "fin": 2026,
@@ -424,7 +424,7 @@
     },
     {
      "code": "ASTRID-Maturation",
-     "libelle": "ASTRID-Maturation",
+     "libelle": "ASTRID Maturation",
      "projets": 72,
      "debut": 2013,
      "fin": 2024,
@@ -880,7 +880,7 @@
     },
     {
      "code": "TSIA",
-     "libelle": "TSIA",
+     "libelle": "Thématiques spécifiques en intelligence artificielle (TSIA)",
      "projets": 22,
      "debut": 2025,
      "fin": 2026,
@@ -2919,7 +2919,7 @@
     },
     {
      "code": "LABX",
-     "libelle": "LABX",
+     "libelle": "Laboratoires d'excellence (LABX)",
      "projets": 171,
      "debut": 2010,
      "fin": 2011,
@@ -2927,7 +2927,7 @@
     },
     {
      "code": "CMAS",
-     "libelle": "CMAS",
+     "libelle": "Compétences et Métiers d'Avenir (CMAS)",
      "projets": 107,
      "debut": 2022,
      "fin": 2025,
@@ -2935,7 +2935,7 @@
     },
     {
      "code": "EQPX",
-     "libelle": "EQPX",
+     "libelle": "Equipements d'excellence (EQPX)",
      "projets": 98,
      "debut": 2010,
      "fin": 2020,
@@ -2943,7 +2943,7 @@
     },
     {
      "code": "RHUS",
-     "libelle": "RHUS",
+     "libelle": "Recherches Hospitalo-universitaires en santé (RHUS)",
      "projets": 75,
      "debut": 2015,
      "fin": 2023,
@@ -2951,7 +2951,7 @@
     },
     {
      "code": "GURE",
-     "libelle": "GURE",
+     "libelle": "Universités européennes (GURE)",
      "projets": 70,
      "debut": 2019,
      "fin": 2024,
@@ -2959,7 +2959,7 @@
     },
     {
      "code": "CFFS",
-     "libelle": "CFFS",
+     "libelle": "Choose France For Science (CFFS)",
      "projets": 64,
      "debut": 2025,
      "fin": 2025,
@@ -2975,7 +2975,7 @@
     },
     {
      "code": "ESRE",
-     "libelle": "ESRE",
+     "libelle": "Equipements structurants pour la recherche (ESRE)",
      "projets": 54,
      "debut": 2021,
      "fin": 2022,
@@ -2983,7 +2983,7 @@
     },
     {
      "code": "EURE",
-     "libelle": "EURE",
+     "libelle": "Ecole universitaires de recherche (EURE)",
      "projets": 53,
      "debut": 2017,
      "fin": 2018,
@@ -2991,7 +2991,7 @@
     },
     {
      "code": "NCUN",
-     "libelle": "NCUN",
+     "libelle": "Hybridation des formations de l'enseignement supérieur (NCUN)",
      "projets": 53,
      "debut": 2017,
      "fin": 2020,
@@ -2999,7 +2999,7 @@
     },
     {
      "code": "PEXD",
-     "libelle": "PEXD",
+     "libelle": "PEPR DIADEME Dispositif intégrés pour l'accélaration du déploiement de matériaux émergents (PEXD)",
      "projets": 53,
      "debut": 2022,
      "fin": 2025,
@@ -3007,7 +3007,7 @@
     },
     {
      "code": "EXES",
-     "libelle": "EXES",
+     "libelle": "Excellence sous toutes ses formes (EXES)",
      "projets": 46,
      "debut": 2021,
      "fin": 2023,
@@ -3015,7 +3015,7 @@
     },
     {
      "code": "ASDR",
-     "libelle": "ASDR",
+     "libelle": "Accélération des stratégies de développement des établissements d'enseignement supérieur et de recherche (ASDR)",
      "projets": 44,
      "debut": 2022,
      "fin": 2022,
@@ -3023,7 +3023,7 @@
     },
     {
      "code": "MPGA",
-     "libelle": "MPGA",
+     "libelle": "PPR Make Our Planet Great Again (MPGA)",
      "projets": 44,
      "debut": 2017,
      "fin": 2019,
@@ -3031,7 +3031,7 @@
     },
     {
      "code": "INBS",
-     "libelle": "INBS",
+     "libelle": "Infrastructures en biologie santé (INBS)",
      "projets": 42,
      "debut": 2010,
      "fin": 2024,
@@ -3039,7 +3039,7 @@
     },
     {
      "code": "CHBS",
-     "libelle": "CHBS",
+     "libelle": "Chaire d'excellence en biologie/santé (CHBS)",
      "projets": 37,
      "debut": 2023,
      "fin": 2025,
@@ -3047,7 +3047,7 @@
     },
     {
      "code": "IDFI",
-     "libelle": "IDFI",
+     "libelle": "Initiatives d'excellence en formations innovantes (IDFI)",
      "projets": 37,
      "debut": 2011,
      "fin": 2011,
@@ -3055,7 +3055,7 @@
     },
     {
      "code": "MATP",
-     "libelle": "MATP",
+     "libelle": "Maturation - Pré-maturation (MATP)",
      "projets": 36,
      "debut": 2021,
      "fin": 2021,
@@ -3063,7 +3063,7 @@
     },
     {
      "code": "PEBB",
-     "libelle": "PEBB",
+     "libelle": "PEPR Produits biosourcés et biotechnologies industrielles - Carburants durables B-BEST (PEBB)",
      "projets": 36,
      "debut": 2022,
      "fin": 2025,
@@ -3071,7 +3071,7 @@
     },
     {
      "code": "PESN",
-     "libelle": "PESN",
+     "libelle": "PEPR Santé numérique (PESN)",
      "projets": 34,
      "debut": 2022,
      "fin": 2025,
@@ -3087,7 +3087,7 @@
     },
     {
      "code": "PESP",
-     "libelle": "PESP",
+     "libelle": "PEPR Soutenir l'innovation pour développer de nouveaux procédés industriels largement décarbonés SPLEEN (PESP)",
      "projets": 30,
      "debut": 2022,
      "fin": 2025,
@@ -3095,7 +3095,7 @@
     },
     {
      "code": "SATT",
-     "libelle": "SATT",
+     "libelle": "Sociétés d'Accelération Transfert technologique (SATT)",
      "projets": 27,
      "debut": 2010,
      "fin": 2025,
@@ -3103,7 +3103,7 @@
     },
     {
      "code": "IDEX",
-     "libelle": "IDEX",
+     "libelle": "Initiative d'excellence (IDEX)",
      "projets": 25,
      "debut": 2010,
      "fin": 2018,
@@ -3111,7 +3111,7 @@
     },
     {
      "code": "PEAE",
-     "libelle": "PEAE",
+     "libelle": "PEPR Agroécologie et Numérique (PEAE)",
      "projets": 25,
      "debut": 2022,
      "fin": 2025,
@@ -3119,7 +3119,7 @@
     },
     {
      "code": "DMRO",
-     "libelle": "DMRO",
+     "libelle": "Défi Transfert Robotique (DMRO)",
      "projets": 23,
      "debut": 2023,
      "fin": 2023,
@@ -3127,7 +3127,7 @@
     },
     {
      "code": "EXMA",
-     "libelle": "EXMA",
+     "libelle": "PEPR MATHS VivES Mathématiques en interaction, pour le vivant, l’environnement et la société (EXMA)",
      "projets": 23,
      "debut": 2023,
      "fin": 2024,
@@ -3135,7 +3135,7 @@
     },
     {
      "code": "PEBI",
-     "libelle": "PEBI",
+     "libelle": "PEPR Biothérapie et Bioproduction de thérapies innovantes BBIT (PEBI)",
      "projets": 23,
      "debut": 2022,
      "fin": 2025,
@@ -3143,7 +3143,7 @@
     },
     {
      "code": "PESA",
-     "libelle": "PESA",
+     "libelle": "PEPR Système Alimentaire Microbiote et Santé (SAMS) (PESA)",
      "projets": 23,
      "debut": 2023,
      "fin": 2026,
@@ -3151,7 +3151,7 @@
     },
     {
      "code": "CRNT",
-     "libelle": "CRNT",
+     "libelle": "Instituts Carnot (CRNT)",
      "projets": 22,
      "debut": 2011,
      "fin": 2016,
@@ -3159,7 +3159,7 @@
     },
     {
      "code": "EXIR",
-     "libelle": "EXIR",
+     "libelle": "PEPR IRiMa Gestion intégrée des risques pour des sociétés plus résilientes à l'ère des changements globaux (EXIR)",
      "projets": 22,
      "debut": 2022,
      "fin": 2025,
@@ -3167,7 +3167,7 @@
     },
     {
      "code": "EXOR",
-     "libelle": "EXOR",
+     "libelle": "PEPR ORIGINS Comprendre nos origines : de la formation des planètes à la vie. (EXOR)",
      "projets": 22,
      "debut": 2022,
      "fin": 2025,
@@ -3175,7 +3175,7 @@
     },
     {
      "code": "EXSS",
-     "libelle": "EXSS",
+     "libelle": "PEPR SousSol Sous-sol, bien commun (EXSS)",
      "projets": 22,
      "debut": 2022,
      "fin": 2025,
@@ -3183,7 +3183,7 @@
     },
     {
      "code": "RSNR",
-     "libelle": "RSNR",
+     "libelle": "Sûreté nucléaire (RSNR)",
      "projets": 22,
      "debut": 2011,
      "fin": 2017,
@@ -3191,7 +3191,7 @@
     },
     {
      "code": "EXLU",
-     "libelle": "EXLU",
+     "libelle": "PEPR LUMA Valoriser les interactions Lumière-Matière (EXLU)",
      "projets": 21,
      "debut": 2022,
      "fin": 2024,
@@ -3199,7 +3199,7 @@
     },
     {
      "code": "EXSP",
-     "libelle": "EXSP",
+     "libelle": "PEPR SPIN SPINtronique (EXSP)",
      "projets": 21,
      "debut": 2022,
      "fin": 2024,
@@ -3207,7 +3207,7 @@
     },
     {
      "code": "PEHY",
-     "libelle": "PEHY",
+     "libelle": "PEPR Hydrogène décarboné H2 (PEHY)",
      "projets": 21,
      "debut": 2022,
      "fin": 2024,
@@ -3215,7 +3215,7 @@
     },
     {
      "code": "PERE",
-     "libelle": "PERE",
+     "libelle": "PEPR Recyclabilité, recyclage et réincorporation des matériaux (PERE)",
      "projets": 21,
      "debut": 2022,
      "fin": 2025,
@@ -3223,7 +3223,7 @@
     },
     {
      "code": "PETQ",
-     "libelle": "PETQ",
+     "libelle": "PEPR sur les technologies quantiques (PETQ)",
      "projets": 21,
      "debut": 2022,
      "fin": 2023,
@@ -3231,7 +3231,7 @@
     },
     {
      "code": "AIRT",
-     "libelle": "AIRT",
+     "libelle": "Instituts de recherche technologique (AIRT)",
      "projets": 20,
      "debut": 2010,
      "fin": 2026,
@@ -3239,7 +3239,7 @@
     },
     {
      "code": "EXTR",
-     "libelle": "EXTR",
+     "libelle": "PEPR TRACCS Transformer la modélisation du climat (EXTR)",
      "projets": 20,
      "debut": 2022,
      "fin": 2025,
@@ -3247,7 +3247,7 @@
     },
     {
      "code": "IAHU",
-     "libelle": "IAHU",
+     "libelle": "Instituts Hospitalo-Universitaires (IAHU)",
      "projets": 20,
      "debut": 2010,
      "fin": 2023,
@@ -3255,7 +3255,7 @@
     },
     {
      "code": "PAMR",
-     "libelle": "PAMR",
+     "libelle": "PPR ANTIBIORESISTANCE: comprendre, innover, agir (PAMR)",
      "projets": 20,
      "debut": 2020,
      "fin": 2022,
@@ -3263,7 +3263,7 @@
     },
     {
      "code": "PEBA",
-     "libelle": "PEBA",
+     "libelle": "PEPR Batteries (PEBA)",
      "projets": 20,
      "debut": 2022,
      "fin": 2024,
@@ -3271,7 +3271,7 @@
     },
     {
      "code": "PESV",
-     "libelle": "PESV",
+     "libelle": "PEPR Sélection végétale avancée pour faire face au changement climatique et assurer la transition agroécologique (PESV)",
      "projets": 20,
      "debut": 2022,
      "fin": 2025,
@@ -3279,7 +3279,7 @@
     },
     {
      "code": "PEEL",
-     "libelle": "PEEL",
+     "libelle": "PEPR Electronique (PEEL)",
      "projets": 19,
      "debut": 2022,
      "fin": 2023,
@@ -3287,7 +3287,7 @@
     },
     {
      "code": "PEIA",
-     "libelle": "PEIA",
+     "libelle": "PEPR Intelligence Artificielle (PEIA)",
      "projets": 19,
      "debut": 2023,
      "fin": 2025,
@@ -3295,7 +3295,7 @@
     },
     {
      "code": "SFRI",
-     "libelle": "SFRI",
+     "libelle": "Structuration de la formation par la recherche dans les initiatives d'excellence (SFRI)",
      "projets": 19,
      "debut": 2020,
      "fin": 2021,
@@ -3303,7 +3303,7 @@
     },
     {
      "code": "COHO",
-     "libelle": "COHO",
+     "libelle": "Cohortes (COHO)",
      "projets": 17,
      "debut": 2010,
      "fin": 2023,
@@ -3311,7 +3311,7 @@
     },
     {
      "code": "DMES",
-     "libelle": "DMES",
+     "libelle": "Démonstrateurs numériques dans l'enseignement supérieur (DMES)",
      "projets": 17,
      "debut": 2021,
      "fin": 2021,
@@ -3319,7 +3319,7 @@
     },
     {
      "code": "EXSO",
-     "libelle": "EXSO",
+     "libelle": "PEPR Exploratoire SOLU-BIOD Solutions fondées sur la Nature (EXSO)",
      "projets": 17,
      "debut": 2022,
      "fin": 2025,
@@ -3327,7 +3327,7 @@
     },
     {
      "code": "IDES",
-     "libelle": "IDES",
+     "libelle": "Intégration et développement des IdEx et des ISITE (IDES)",
      "projets": 17,
      "debut": 2020,
      "fin": 2021,
@@ -3335,7 +3335,7 @@
     },
     {
      "code": "PEFT",
-     "libelle": "PEFT",
+     "libelle": "PEPR 5G et réseaux du futur (PEFT)",
      "projets": 17,
      "debut": 2022,
      "fin": 2026,
@@ -3343,7 +3343,7 @@
     },
     {
      "code": "PEXF",
-     "libelle": "PEXF",
+     "libelle": "PEPR FairCarboN Le carbone dans les écosystèmes continentaux: léviers et trajectoires pour la neutralité carbone (PEXF)",
      "projets": 17,
      "debut": 2022,
      "fin": 2023,
@@ -3351,7 +3351,7 @@
     },
     {
      "code": "EXEN",
-     "libelle": "EXEN",
+     "libelle": "PEPR eNSEMBLE Futur de la collaboration numérique (EXEN)",
      "projets": 16,
      "debut": 2022,
      "fin": 2025,
@@ -3367,7 +3367,7 @@
     },
     {
      "code": "IEED",
-     "libelle": "IEED",
+     "libelle": "Instituts d'Excellence en Energies Décarbonées (IEED)",
      "projets": 16,
      "debut": 2010,
      "fin": 2026,
@@ -3375,7 +3375,7 @@
     },
     {
      "code": "PEFO",
-     "libelle": "PEFO",
+     "libelle": "PEPR FORESTT (PEFO)",
      "projets": 16,
      "debut": 2024,
      "fin": 2025,
@@ -3383,7 +3383,7 @@
     },
     {
      "code": "PETA",
-     "libelle": "PETA",
+     "libelle": "Technologies Avancées des Systèmes Energétiques (TASE) (PETA)",
      "projets": 16,
      "debut": 2022,
      "fin": 2022,
@@ -3391,7 +3391,7 @@
     },
     {
      "code": "NMRC",
-     "libelle": "NMRC",
+     "libelle": "Evaluation des nouveaux outils, nouveaux usages et nouvelles approches méthodologiques de recherche clinique (NMRC)",
      "projets": 15,
      "debut": 2025,
      "fin": 2025,
@@ -3399,7 +3399,7 @@
     },
     {
      "code": "EXME",
-     "libelle": "EXME",
+     "libelle": "PEPR Organes et organoïdes sur puces (MED-OOC) (EXME)",
      "projets": 14,
      "debut": 2024,
      "fin": 2025,
@@ -3407,7 +3407,7 @@
     },
     {
      "code": "EXPR",
-     "libelle": "EXPR",
+     "libelle": "PEPR Exploratoire PROPSY Psychiatrie de Précision (EXPR)",
      "projets": 14,
      "debut": 2022,
      "fin": 2022,
@@ -3415,7 +3415,7 @@
     },
     {
      "code": "PEXO",
-     "libelle": "PEXO",
+     "libelle": "PEPR OneWater Eau bien commun (PEXO)",
      "projets": 14,
      "debut": 2022,
      "fin": 2024,
@@ -3423,7 +3423,7 @@
     },
     {
      "code": "BTBR",
-     "libelle": "BTBR",
+     "libelle": "Biotech - Bioressources (BTBR)",
      "projets": 13,
      "debut": 2010,
      "fin": 2011,
@@ -3431,7 +3431,7 @@
     },
     {
      "code": "PEVD",
-     "libelle": "PEVD",
+     "libelle": "PEPR Solutions pour la ville durable et les bâtiments innovants (PEVD)",
      "projets": 13,
      "debut": 2022,
      "fin": 2025,
@@ -3439,7 +3439,7 @@
     },
     {
      "code": "SATE",
-     "libelle": "SATE",
+     "libelle": "Expérimentations complémentaires des SATT (SATE)",
      "projets": 13,
      "debut": 2017,
      "fin": 2025,
@@ -3447,7 +3447,7 @@
     },
     {
      "code": "BINF",
-     "libelle": "BINF",
+     "libelle": "Bio-informatique (BINF)",
      "projets": 12,
      "debut": 2010,
      "fin": 2011,
@@ -3455,7 +3455,7 @@
     },
     {
      "code": "IDFN",
-     "libelle": "IDFN",
+     "libelle": "Initiative d'excellence en formation numérique (IDFN)",
      "projets": 12,
      "debut": 2015,
      "fin": 2015,
@@ -3463,7 +3463,7 @@
     },
     {
      "code": "PEPZ",
-     "libelle": "PEPZ",
+     "libelle": "PEPR Prézode (PEPZ)",
      "projets": 12,
      "debut": 2023,
      "fin": 2025,
@@ -3471,7 +3471,7 @@
     },
     {
      "code": "PMRB",
-     "libelle": "PMRB",
+     "libelle": "PPR Maladies rares: accélérer la recherche et l'innovation grâce aux bases de données (PMRB)",
      "projets": 12,
      "debut": 2021,
      "fin": 2021,
@@ -3479,7 +3479,7 @@
     },
     {
      "code": "STHP",
-     "libelle": "STHP",
+     "libelle": "PPR Sport de Très Haute Performance (STHP)",
      "projets": 12,
      "debut": 2019,
      "fin": 2020,
@@ -3487,7 +3487,7 @@
     },
     {
      "code": "PAVH",
-     "libelle": "PAVH",
+     "libelle": "PPR Autonomie: vieillissement et situation de handicap (PAVH)",
      "projets": 11,
      "debut": 2022,
      "fin": 2023,
@@ -3495,7 +3495,7 @@
     },
     {
      "code": "PCPA",
-     "libelle": "PCPA",
+     "libelle": "PPR Cultiver et Protéger Autrement (PCPA)",
      "projets": 11,
      "debut": 2020,
      "fin": 2022,
@@ -3503,7 +3503,7 @@
     },
     {
      "code": "PECY",
-     "libelle": "PECY",
+     "libelle": "PEPR Cybersécurité (PECY)",
      "projets": 11,
      "debut": 2022,
      "fin": 2022,
@@ -3511,7 +3511,7 @@
     },
     {
      "code": "CONV",
-     "libelle": "CONV",
+     "libelle": "Instituts de convergence (CONV)",
      "projets": 10,
      "debut": 2016,
      "fin": 2017,
@@ -3519,7 +3519,7 @@
     },
     {
      "code": "EXCI",
-     "libelle": "EXCI",
+     "libelle": "PEPR CELL-ID Identités et destins cellulaires (EXCI)",
      "projets": 10,
      "debut": 2024,
      "fin": 2025,
@@ -3527,7 +3527,7 @@
     },
     {
      "code": "EXNU",
-     "libelle": "EXNU",
+     "libelle": "PEPR NumPEx Le Numérique Pour l'Exascale (EXNU)",
      "projets": 10,
      "debut": 2022,
      "fin": 2025,
@@ -3535,7 +3535,7 @@
     },
     {
      "code": "FRAN",
-     "libelle": "FRAN",
+     "libelle": "Soutien au déploiement des projets e-FRAN (FRAN)",
      "projets": 9,
      "debut": 2022,
      "fin": 2022,
@@ -3543,7 +3543,7 @@
     },
     {
      "code": "IACL",
-     "libelle": "IACL",
+     "libelle": "IA-CLUSTER (IACL)",
      "projets": 9,
      "debut": 2023,
      "fin": 2023,
@@ -3551,7 +3551,7 @@
     },
     {
      "code": "IBHU",
-     "libelle": "IBHU",
+     "libelle": "Instituts Hospitalo-Universitaires B (IBHU)",
      "projets": 9,
      "debut": 2010,
      "fin": 2018,
@@ -3559,7 +3559,7 @@
     },
     {
      "code": "PECL",
-     "libelle": "PECL",
+     "libelle": "PEPR Cloud (PECL)",
      "projets": 9,
      "debut": 2023,
      "fin": 2023,
@@ -3567,7 +3567,7 @@
     },
     {
      "code": "PLEG",
-     "libelle": "PLEG",
+     "libelle": "Développer les protéines végétales et diversifier les sources de protéine (PLEG)",
      "projets": 9,
      "debut": 2022,
      "fin": 2023,
@@ -3575,7 +3575,7 @@
     },
     {
      "code": "POCE",
-     "libelle": "POCE",
+     "libelle": "PPR Un océan de solutions (POCE)",
      "projets": 9,
      "debut": 2021,
      "fin": 2023,
@@ -3583,7 +3583,7 @@
     },
     {
      "code": "AIBB",
-     "libelle": "AIBB",
+     "libelle": "Intégrateurs Biothérapie-Bioproduction (AIBB)",
      "projets": 8,
      "debut": 2022,
      "fin": 2022,
@@ -3591,7 +3591,7 @@
     },
     {
      "code": "EXBR",
-     "libelle": "EXBR",
+     "libelle": "PEPR Exploratoire BRIDGES Pêche et biodiversité dans l'océan Indien (EXBR)",
      "projets": 8,
      "debut": 2022,
      "fin": 2022,
@@ -3599,7 +3599,7 @@
     },
     {
      "code": "EXOD",
-     "libelle": "EXOD",
+     "libelle": "PEPR Exploratoire Robotique Organique (EXOD)",
      "projets": 8,
      "debut": 2022,
      "fin": 2022,
@@ -3607,7 +3607,7 @@
     },
     {
      "code": "EXSF",
-     "libelle": "EXSF",
+     "libelle": "Programme de recherche Supraconducteurs à haute température de fusion (EXSF)",
      "projets": 8,
      "debut": 2024,
      "fin": 2026,
@@ -3615,7 +3615,7 @@
     },
     {
      "code": "GDBB",
-     "libelle": "GDBB",
+     "libelle": "Grand Défi Biocontrôle Biostimulant (GDBB)",
      "projets": 8,
      "debut": 2023,
      "fin": 2026,
@@ -3623,7 +3623,7 @@
     },
     {
      "code": "MAFM",
-     "libelle": "MAFM",
+     "libelle": "Grands Fonds Marins (MAFM)",
      "projets": 8,
      "debut": 2022,
      "fin": 2025,
@@ -3631,7 +3631,7 @@
     },
     {
      "code": "NANB",
-     "libelle": "NANB",
+     "libelle": "Nanobiotechnologies (NANB)",
      "projets": 8,
      "debut": 2010,
      "fin": 2011,
@@ -3639,7 +3639,7 @@
     },
     {
      "code": "PEMO",
-     "libelle": "PEMO",
+     "libelle": "PEPR Le numérique au service de la mobilité dans les territoires (Mobilités) (PEMO)",
      "projets": 8,
      "debut": 2023,
      "fin": 2024,
@@ -3647,7 +3647,7 @@
     },
     {
      "code": "PEXM",
-     "libelle": "PEXM",
+     "libelle": "PEPR MoleculArXiv Stockage de données massives sur Adn et polymères artificiels (PEXM)",
      "projets": 8,
      "debut": 2022,
      "fin": 2024,
@@ -3655,7 +3655,7 @@
     },
     {
      "code": "PEIC",
-     "libelle": "PEIC",
+     "libelle": "PEPR Industries culturelles et créatives ICC (PEIC)",
      "projets": 7,
      "debut": 2023,
      "fin": 2023,
@@ -3671,7 +3671,7 @@
     },
     {
      "code": "DIME",
-     "libelle": "DIME",
+     "libelle": "Réseaux d'investigations cliniques, dispositifs médicaux et dispositifs médicaux de diagnostics in vitro (DIME)",
      "projets": 6,
      "debut": 2024,
      "fin": 2024,
@@ -3679,7 +3679,7 @@
     },
     {
      "code": "DIVP",
-     "libelle": "DIVP",
+     "libelle": "Développer les protéines végétales et diversifier les sources de protéine phase 2 (DIVP)",
      "projets": 6,
      "debut": 2023,
      "fin": 2023,
@@ -3687,7 +3687,7 @@
     },
     {
      "code": "DPBS",
-     "libelle": "DPBS",
+     "libelle": "Démonstrateurs Préindustriels en Biotechnologie (DPBS)",
      "projets": 6,
      "debut": 2010,
      "fin": 2026,
@@ -3695,7 +3695,7 @@
     },
     {
      "code": "EXTF",
-     "libelle": "EXTF",
+     "libelle": "PEPR Transform Pour une Terre habitable (EXTF)",
      "projets": 6,
      "debut": 2026,
      "fin": 2026,
@@ -3703,7 +3703,7 @@
     },
     {
      "code": "INDF",
-     "libelle": "INDF",
+     "libelle": "Soutien à l'offre de solutions pour l'industrie du futur (INDF)",
      "projets": 6,
      "debut": 2023,
      "fin": 2023,
@@ -3711,7 +3711,7 @@
     },
     {
      "code": "PENE",
-     "libelle": "PENE",
+     "libelle": "PEPR Numérique écoresponsable (PENE)",
      "projets": 6,
      "debut": 2025,
      "fin": 2025,
@@ -3719,7 +3719,7 @@
     },
     {
      "code": "RSHS",
-     "libelle": "RSHS",
+     "libelle": "Programmes de recherche en sciences humaines et sociales (RSHS)",
      "projets": 6,
      "debut": 2024,
      "fin": 2024,
@@ -3727,7 +3727,7 @@
     },
     {
      "code": "SATM",
-     "libelle": "SATM",
+     "libelle": "Actions mutualisées des SATT (SATM)",
      "projets": 6,
      "debut": 2021,
      "fin": 2021,
@@ -3735,7 +3735,7 @@
     },
     {
      "code": "DUNE",
-     "libelle": "DUNE",
+     "libelle": "Développement d'Universités Numériques Expérimentales (DUNE)",
      "projets": 5,
      "debut": 2016,
      "fin": 2016,
@@ -3743,7 +3743,7 @@
     },
     {
      "code": "FRVC",
-     "libelle": "FRVC",
+     "libelle": "France Vaccin (FRVC)",
      "projets": 5,
      "debut": 2025,
      "fin": 2025,
@@ -3751,7 +3751,7 @@
     },
     {
      "code": "PERO",
-     "libelle": "PERO",
+     "libelle": "PEPR Robotique (PERO)",
      "projets": 5,
      "debut": 2025,
      "fin": 2025,
@@ -3759,7 +3759,7 @@
     },
     {
      "code": "RRII",
-     "libelle": "RRII",
+     "libelle": "Recherche à risque (RRII)",
      "projets": 5,
      "debut": 2024,
      "fin": 2024,
@@ -3767,7 +3767,7 @@
     },
     {
      "code": "BIOC",
-     "libelle": "BIOC",
+     "libelle": "Bioclusters (BIOC)",
      "projets": 4,
      "debut": 2022,
      "fin": 2023,
@@ -3775,7 +3775,7 @@
     },
     {
      "code": "EMCO",
-     "libelle": "EMCO",
+     "libelle": "Emballages et contenants alimentaires et politiques de durabilité: nouvelles contraintes d'alimentarité et impacts sur la nutrition et la santé (EMCO)",
      "projets": 4,
      "debut": 2024,
      "fin": 2024,
@@ -3783,7 +3783,7 @@
     },
     {
      "code": "EXAT",
-     "libelle": "EXAT",
+     "libelle": "PEPR ATLASea Un atlas des génomes marins (EXAT)",
      "projets": 4,
      "debut": 2022,
      "fin": 2022,
@@ -3799,7 +3799,7 @@
     },
     {
      "code": "MIEM",
-     "libelle": "MIEM",
+     "libelle": "Maladies infectieuses émergentes et menaces NRBC (MIEM)",
      "projets": 4,
      "debut": 2024,
      "fin": 2024,
@@ -3807,7 +3807,7 @@
     },
     {
      "code": "P3IA",
-     "libelle": "P3IA",
+     "libelle": "PPR Instituts interdisciplinaires d'intelligence artificielle (P3IA)",
      "projets": 4,
      "debut": 2019,
      "fin": 2019,
@@ -3815,7 +3815,7 @@
     },
     {
      "code": "PESF",
-     "libelle": "PESF",
+     "libelle": "PEPR Santé des femmes, santé des couples - SFSC (PESF)",
      "projets": 4,
      "debut": 2024,
      "fin": 2024,
@@ -3823,7 +3823,7 @@
     },
     {
      "code": "CMAQ",
-     "libelle": "CMAQ",
+     "libelle": "Soutien à la formation dans le cadre de la stratégie nationale quantique (CMAQ)",
      "projets": 3,
      "debut": 2021,
      "fin": 2021,
@@ -3831,7 +3831,7 @@
     },
     {
      "code": "GDRA",
-     "libelle": "GDRA",
+     "libelle": "Grand défi Robotique Agricole (GDRA)",
      "projets": 3,
      "debut": 2023,
      "fin": 2025,
@@ -3839,7 +3839,7 @@
     },
     {
      "code": "APIA",
-     "libelle": "APIA",
+     "libelle": "Agence de programme COMPOSANTS IA (APIA)",
      "projets": 2,
      "debut": 2025,
      "fin": 2025,
@@ -3847,7 +3847,7 @@
     },
     {
      "code": "PFAN",
-     "libelle": "PFAN",
+     "libelle": "ProFAN-Transfert (PFAN)",
      "projets": 2,
      "debut": 2023,
      "fin": 2023,
@@ -3855,7 +3855,7 @@
     },
     {
      "code": "PHUC",
-     "libelle": "PHUC",
+     "libelle": "Pôle hospitalier Universitaire Cancer (PHUC) (PHUC)",
      "projets": 2,
      "debut": 2011,
      "fin": 2011,
@@ -3863,7 +3863,7 @@
     },
     {
      "code": "PNCQ",
-     "libelle": "PNCQ",
+     "libelle": "Plateforme Nationale de calcul quantique hybride (PNCQ)",
      "projets": 2,
      "debut": 2022,
      "fin": 2022,
@@ -3871,7 +3871,7 @@
     },
     {
      "code": "PSPE",
-     "libelle": "PSPE",
+     "libelle": "Science pour l'éducation (PSPE)",
      "projets": 2,
      "debut": 2024,
      "fin": 2024,
@@ -3879,7 +3879,7 @@
     },
     {
      "code": "PTCC",
-     "libelle": "PTCC",
+     "libelle": "Programme de transfert du campus cyber (PTCC)",
      "projets": 2,
      "debut": 2022,
      "fin": 2022,
@@ -3887,7 +3887,7 @@
     },
     {
      "code": "QMET",
-     "libelle": "QMET",
+     "libelle": "Développement des référentiels de mesure et d'évaluation des technologies quantiques et habilitantes associés (QMET)",
      "projets": 2,
      "debut": 2022,
      "fin": 2022,
@@ -3903,7 +3903,7 @@
     },
     {
      "code": "APDY",
-     "libelle": "APDY",
+     "libelle": "Agence de programme DYNABIOD (APDY)",
      "projets": 1,
      "debut": 2025,
      "fin": 2025,
@@ -3911,7 +3911,7 @@
     },
     {
      "code": "APEC",
-     "libelle": "APEC",
+     "libelle": "Agence de programme Carburants durables hybrides (APEC)",
      "projets": 1,
      "debut": 2025,
      "fin": 2025,
@@ -3919,7 +3919,7 @@
     },
     {
      "code": "APEV",
-     "libelle": "APEV",
+     "libelle": "Agence de programme EVALUATION DE L'IA (APEV)",
      "projets": 1,
      "debut": 2025,
      "fin": 2025,
@@ -3927,7 +3927,7 @@
     },
     {
      "code": "APIP",
-     "libelle": "APIP",
+     "libelle": "Agence de programme INITIATIVE PACKAGING (APIP)",
      "projets": 1,
      "debut": 2025,
      "fin": 2025,
@@ -3935,7 +3935,7 @@
     },
     {
      "code": "APJN",
-     "libelle": "APJN",
+     "libelle": "Agence de programme Jumeau numérique (APJN)",
      "projets": 1,
      "debut": 2025,
      "fin": 2025,
@@ -3943,7 +3943,7 @@
     },
     {
      "code": "APKO",
-     "libelle": "APKO",
+     "libelle": "Agence de programme AI for publication KnOwledge (APKO)",
      "projets": 1,
      "debut": 2025,
      "fin": 2025,
@@ -3951,7 +3951,7 @@
     },
     {
      "code": "APMN",
-     "libelle": "APMN",
+     "libelle": "Agence de programme PRODROM-ND (APMN)",
      "projets": 1,
      "debut": 2025,
      "fin": 2025,
@@ -3959,7 +3959,7 @@
     },
     {
      "code": "APNU",
-     "libelle": "APNU",
+     "libelle": "Agence de programme Science amont pour le nucléaire de fission (APNU)",
      "projets": 1,
      "debut": 2025,
      "fin": 2025,
@@ -3967,7 +3967,7 @@
     },
     {
      "code": "APRE",
-     "libelle": "APRE",
+     "libelle": "Agence de programme RESFUT (APRE)",
      "projets": 1,
      "debut": 2025,
      "fin": 2025,
@@ -3975,7 +3975,7 @@
     },
     {
      "code": "APSE",
-     "libelle": "APSE",
+     "libelle": "Agence de programme ELEVAGES DURABLES (APSE)",
      "projets": 1,
      "debut": 2025,
      "fin": 2025,
@@ -3983,7 +3983,7 @@
     },
     {
      "code": "APSV",
-     "libelle": "APSV",
+     "libelle": "Agence de programme SOLS VIVANTS (APSV)",
      "projets": 1,
      "debut": 2025,
      "fin": 2025,
@@ -3991,7 +3991,7 @@
     },
     {
      "code": "APTI",
-     "libelle": "APTI",
+     "libelle": "Agence de programme TRANSCEND (APTI)",
      "projets": 1,
      "debut": 2025,
      "fin": 2025,
@@ -3999,7 +3999,7 @@
     },
     {
      "code": "APTR",
-     "libelle": "APTR",
+     "libelle": "Agence de programme TREASURE (APTR)",
      "projets": 1,
      "debut": 2025,
      "fin": 2025,
@@ -4007,7 +4007,7 @@
     },
     {
      "code": "ATOM",
-     "libelle": "ATOM",
+     "libelle": "Soutien au déploiement Quantique (ATOM)",
      "projets": 1,
      "debut": 2023,
      "fin": 2023,
@@ -4023,7 +4023,7 @@
     },
     {
      "code": "BCOM",
-     "libelle": "BCOM",
+     "libelle": "Numérique B-COM (BCOM)",
      "projets": 1,
      "debut": 2023,
      "fin": 2023,
@@ -4031,7 +4031,7 @@
     },
     {
      "code": "CRYO",
-     "libelle": "CRYO",
+     "libelle": "Soutien au déploiement Quantique CRYO-NEXT (CRYO)",
      "projets": 1,
      "debut": 2024,
      "fin": 2024,
@@ -4039,7 +4039,7 @@
     },
     {
      "code": "DEGR",
-     "libelle": "DEGR",
+     "libelle": "DeepGreen Plateforme de Deep Learning open source et indépendante dédiée à l'embarqué (DEGR)",
      "projets": 1,
      "debut": 2023,
      "fin": 2023,
@@ -4047,7 +4047,7 @@
     },
     {
      "code": "DMAV",
-     "libelle": "DMAV",
+     "libelle": "Démonstration en conditions réelles, amorçage et premières commerciales (DMAV)",
      "projets": 1,
      "debut": 2021,
      "fin": 2021,
@@ -4055,7 +4055,7 @@
     },
     {
      "code": "DSLA",
-     "libelle": "DSLA",
+     "libelle": "Data Space Lab (DSLA)",
      "projets": 1,
      "debut": 2023,
      "fin": 2023,
@@ -4063,7 +4063,7 @@
     },
     {
      "code": "FCSN",
-     "libelle": "FCSN",
+     "libelle": "France Cohortes Santé Numérique (FCSN)",
      "projets": 1,
      "debut": 2026,
      "fin": 2026,
@@ -4071,7 +4071,7 @@
     },
     {
      "code": "FR6G",
-     "libelle": "FR6G",
+     "libelle": "Stratégie d'accélération 5G et réseaux du futur (FR6G)",
      "projets": 1,
      "debut": 2025,
      "fin": 2025,
@@ -4079,7 +4079,7 @@
     },
     {
      "code": "FRAT",
-     "libelle": "FRAT",
+     "libelle": "Un nouveau démonstrateur pour la radiothérapie FLASH avec des électrons de très haute énergie (FRAT)",
      "projets": 1,
      "debut": 2024,
      "fin": 2024,
@@ -4087,7 +4087,7 @@
     },
     {
      "code": "FRBN",
-     "libelle": "FRBN",
+     "libelle": "Structuration des biobanques (FRBN)",
      "projets": 1,
      "debut": 2024,
      "fin": 2024,
@@ -4095,7 +4095,7 @@
     },
     {
      "code": "FRMI",
-     "libelle": "FRMI",
+     "libelle": "Matériaux durables (FRMI)",
      "projets": 1,
      "debut": 2022,
      "fin": 2022,
@@ -4103,7 +4103,7 @@
     },
     {
      "code": "GDFF",
-     "libelle": "GDFF",
+     "libelle": "Grand défi Ferments du futur (GDFF)",
      "projets": 1,
      "debut": 2022,
      "fin": 2022,
@@ -4111,7 +4111,7 @@
     },
     {
      "code": "IEEC",
-     "libelle": "IEEC",
+     "libelle": "Internats d'excellence et égalité des chances (IEEC)",
      "projets": 1,
      "debut": 2017,
      "fin": 2017,
@@ -4119,7 +4119,7 @@
     },
     {
      "code": "IRMC",
-     "libelle": "IRMC",
+     "libelle": "Métaux critiques (IRMC)",
      "projets": 1,
      "debut": 2024,
      "fin": 2024,
@@ -4127,7 +4127,7 @@
     },
     {
      "code": "JZAY",
-     "libelle": "JZAY",
+     "libelle": "Plan d'investissement pour l'extension des capacités de calcul du supercalculateur Jean Zay (JZAY)",
      "projets": 1,
      "debut": 2023,
      "fin": 2023,
@@ -4135,7 +4135,7 @@
     },
     {
      "code": "NEXG",
-     "libelle": "NEXG",
+     "libelle": "NextGen (NEXG)",
      "projets": 1,
      "debut": 2022,
      "fin": 2022,
@@ -4143,7 +4143,7 @@
     },
     {
      "code": "NUDD",
-     "libelle": "NUDD",
+     "libelle": "Nucléaire de demain (NUDD)",
      "projets": 1,
      "debut": 2018,
      "fin": 2018,
@@ -4151,7 +4151,7 @@
     },
     {
      "code": "NUWA",
-     "libelle": "NUWA",
+     "libelle": "Nuward (NUWA)",
      "projets": 1,
      "debut": 2021,
      "fin": 2021,
@@ -4159,7 +4159,7 @@
     },
     {
      "code": "PAST",
-     "libelle": "PAST",
+     "libelle": "Pastis (PAST)",
      "projets": 1,
      "debut": 2022,
      "fin": 2022,
@@ -4167,7 +4167,7 @@
     },
     {
      "code": "PEFM",
-     "libelle": "PEFM",
+     "libelle": "PEPR Grands Fonds Marins (PEFM)",
      "projets": 1,
      "debut": 2024,
      "fin": 2024,
@@ -4175,7 +4175,7 @@
     },
     {
      "code": "PEMI",
-     "libelle": "PEMI",
+     "libelle": "PEPR Maladies infectieuses émergentes (MIE) (PEMI)",
      "projets": 1,
      "debut": 2024,
      "fin": 2024,
@@ -4183,7 +4183,7 @@
     },
     {
      "code": "POUM",
-     "libelle": "POUM",
+     "libelle": "PPR Outre-Mer (POUM)",
      "projets": 1,
      "debut": 2024,
      "fin": 2024,
@@ -4191,7 +4191,7 @@
     },
     {
      "code": "PVIL",
-     "libelle": "PVIL",
+     "libelle": "PREVAIL (PVIL)",
      "projets": 1,
      "debut": 2022,
      "fin": 2022,
@@ -4199,7 +4199,7 @@
     },
     {
      "code": "RDIA",
-     "libelle": "RDIA",
+     "libelle": "Soutenir la mise en place et le développement d’une plateforme souveraine ouverte et interopérable de librairies logicielles de l’IA pour les entreprises françaises, et son passage à l’échelle européenne. (RDIA)",
      "projets": 1,
      "debut": 2023,
      "fin": 2023,
@@ -4207,7 +4207,7 @@
     },
     {
      "code": "RESH",
-     "libelle": "RESH",
+     "libelle": "France Recherche en Santé Humaine (RESH)",
      "projets": 1,
      "debut": 2022,
      "fin": 2022,
@@ -4215,7 +4215,7 @@
     },
     {
      "code": "RIIA",
-     "libelle": "RIIA",
+     "libelle": "Réseau des ingénieurs du Programme National de Recherche en Intelligence Artificielle (RIIA)",
      "projets": 1,
      "debut": 2024,
      "fin": 2024,
@@ -4223,7 +4223,7 @@
     },
     {
      "code": "SIRC",
-     "libelle": "SIRC",
+     "libelle": "Structuration de la recherche clinique (SIRC)",
      "projets": 1,
      "debut": 2024,
      "fin": 2024,
@@ -4231,7 +4231,7 @@
     },
     {
      "code": "ZEUS",
-     "libelle": "ZEUS",
+     "libelle": "Financement structurel de l'écosystème de l'éducation (ZEUS)",
      "projets": 1,
      "debut": 2023,
      "fin": 2023,

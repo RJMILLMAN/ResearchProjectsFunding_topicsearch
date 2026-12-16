@@ -27,7 +27,8 @@ COMPLEMENTS = {"S60": "Complément des projets de l'ANR : instrument, laboratoir
 ROLE_DEFAUT = "Projets et participations"
 # Nom court affiché à la place de l'identifiant de source (fiche projet) ; à défaut, le nom avant « : »
 COURTS = {"S09": "ANR", "S10": "ANR (France 2030)", "S60": "ANR (data.anr.fr)", "S28": "PCRI Horizon Europe",
-          "S29": "PCRI Horizon 2020", "S30": "PCRI ERC", "S31": "PCRI Marie Skłodowska-Curie", "S61": "ANR (actions France 2030)"}
+          "S29": "PCRI Horizon 2020", "S30": "PCRI ERC", "S31": "PCRI Marie Skłodowska-Curie",
+          "S61": "ANR (actions France 2030)"}
 CODE = re.compile(r"\b(?:S\d{2}|D-\d{2})\b")
 
 
@@ -57,6 +58,9 @@ def dispositifs() -> list[dict]:
     with (ROOT / "config" / "referentiels" / "funding_instruments.csv").open(encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     by_id = {r["instrument_id"]: r for r in rows}
+    # Libellés lisibles (D-29), comme en base : « Programme Blanc » pour BLANC et Blanc 2013
+    with (ROOT / "config" / "referentiels" / "libelles_dispositifs.csv").open(encoding="utf-8") as f:
+        lisibles = {r["instrument_id"]: r["libelle"] for r in csv.DictReader(f)}
 
     def top(r: dict) -> str | None:
         while r and r["parent_id"]:
@@ -69,7 +73,7 @@ def dispositifs() -> list[dict]:
     for pid in PROGRAMMES:
         root = by_id[pid]
         children = sorted(
-            ({"code": r["code"].split("/", 1)[-1], "libelle": r["label"],
+            ({"code": r["code"].split("/", 1)[-1], "libelle": lisibles.get(r["instrument_id"], r["label"]),
               "projets": int(r["n_projets"]) if r["n_projets"] else None,
               "debut": int(r["premiere_annee"]) if r["premiere_annee"] else None,
               "fin": int(r["derniere_annee"]) if r["derniere_annee"] else None,

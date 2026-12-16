@@ -27,6 +27,26 @@ const projets = (n: number) => `${fmt(n)} projet${n > 1 ? "s" : ""}`;
 const couper = (t: string, n: number) => (t.length > n ? `${t.slice(0, n - 1)}…` : t);
 const sansAccent = (s: string) => s.replace(/[’']/g, "'");
 
+// Libellé d'axe sur plusieurs lignes plutôt que tronqué (demande du porteur du 16/12/2026) : lignes d'au plus
+// « largeur » caractères coupées entre les mots, deux lignes au plus (au-delà, PowerPoint saute des étiquettes) ;
+// seul un libellé plus long encore est abrégé.
+export function replier(texte: string, largeur = 34, lignesMax = 3): string {
+  const lignes: string[] = [];
+  let l = "";
+  for (const mot of texte.split(/\s+/).filter(Boolean)) {
+    const e = l ? `${l} ${mot}` : mot;
+    if (e.length > largeur && l) {
+      lignes.push(l);
+      l = mot;
+    } else l = e;
+  }
+  if (l) lignes.push(l);
+  if (lignes.length <= lignesMax) return lignes.join("\n");
+  const garde = lignes.slice(0, lignesMax);
+  garde[lignesMax - 1] = couper(`${garde[lignesMax - 1]} ${lignes.slice(lignesMax).join(" ")}`, largeur);
+  return garde.join("\n");
+}
+
 // Somme des points de même clé (filtre « Tous »), triés par valeur
 function agreger(points: Point[], groupe?: string): Point[] {
   const m = new Map<string, Point>();
@@ -37,7 +57,10 @@ function agreger(points: Point[], groupe?: string): Point[] {
   return [...m.values()].sort((a, b) => b.valeur - a.valeur);
 }
 
-export async function presentation(r: Rapport): Promise<Buffer> {
+// finances : false pour un rapport sans montants (demande du porteur du 16/12/2026, D-42) : pas d'aide reçue dans les
+// chiffres clés, le tableau des financeurs et la méthode ; les projets les plus récents remplacent ceux qui apportent
+// le plus d'aide.
+export async function presentation(r: Rapport, { finances = true }: { finances?: boolean } = {}): Promise<Buffer> {
   const pres = new PptxGenJS();
   pres.layout = "LAYOUT_WIDE";
   pres.author = `${CHARTE.nom} · ${CHARTE.service}`;
@@ -70,13 +93,14 @@ export async function presentation(r: Rapport): Promise<Buffer> {
     const inv = [...points].reverse();
     s.addChart(
       pres.ChartType.bar,
-      [{ name: "Projets", labels: inv.map((p) => couper(sansAccent(p.libelle), 48)), values: inv.map((p) => p.valeur) }],
+      [{ name: "Projets", labels: inv.map((p) => replier(sansAccent(p.libelle), box.w > 8 ? 70 : 42, 2)), values: inv.map((p) => p.valeur) }],
       {
         x: box.x,
         y,
         w: box.w,
         // Hauteur selon le nombre de barres : des barres fines même quand il y en a peu
         h: Math.min(box.h - (titre ? 0.36 : 0), 0.35 + points.length * 0.46),
+        catAxisLabelFrequency: "1",
         barDir: "bar",
         chartColors: couleurs ?? [PRUNE],
         barGapWidthPct: 45,
@@ -87,7 +111,7 @@ export async function presentation(r: Rapport): Promise<Buffer> {
         dataLabelFontFace: POLICE,
         dataLabelFormatCode: "#,##0",
         catAxisLabelColor: ENCRE,
-        catAxisLabelFontSize: 10,
+        catAxisLabelFontSize: 9,
         catAxisLabelFontFace: POLICE,
         valAxisHidden: true,
         valGridLine: { style: "none" },
@@ -119,7 +143,9 @@ export async function presentation(r: Rapport): Promise<Buffer> {
     );
     const stats: [string, string, string][] = [
       [fmt(c.n_projets), "projets", "comptés une fois"],
-      [meur(c.aide_recue), "d'aide reçue", `par le périmètre, connue pour ${pct(c.n_part_aide, c.n_participations)} des participations`],
+      finances
+        ? [meur(c.aide_recue), "d'aide reçue", `par le périmètre, connue pour ${pct(c.n_part_aide, c.n_participations)} des participations`]
+        : [fmt(c.n_dispositifs), "dispositifs", `de ${c.n_financeurs} financeur${c.n_financeurs > 1 ? "s" : ""}`],
       [fmt(c.n_participations), "participations", "de laboratoires ou d'établissements du périmètre"],
     ];
     stats.forEach(([val, lib, det], i) => {
@@ -172,8 +198,8 @@ export async function presentation(r: Rapport): Promise<Buffer> {
     const premier = fin[0];
     const s = cadre(
       premier ? `${premier.libelle} finance ${pct(premier.valeur, c.n_projets)} des projets` : "Répartition par financeur",
-      "Répartition des projets et de l'aide reçue par financeur",
-      `${r.source}. Aide reçue : montant du financeur, à défaut celui de scanR pour les projets PIA.`,
+      finances ? "Répartition des projets et de l'aide reçue par financeur" : "Répartition des projets par financeur",
+      finances ? `${r.source}. Aide reçue : montant du financeur, à défaut celui de scanR pour les projets PIA.` : `${r.source}.`,
     );
     if (fin.length) {
       s.addChart(pres.ChartType.doughnut, [{ name: "Projets", labels: fin.map((p) => p.libelle), values: fin.map((p) => p.valeur) }], {
@@ -196,15 +222,15 @@ export async function presentation(r: Rapport): Promise<Buffer> {
         dataBorder: { pt: 2, color: "FFFFFF" },
       });
       const lignes: PptxGenJS.TableRow[] = [
-        ["Financeur", "Projets", "Part", "Aide reçue"].map((t) => ({ text: t, options: { bold: true, color: "FFFFFF", fill: { color: PRUNE }, fontFace: POLICE, fontSize: 12 } })),
+        ["Financeur", "Projets", "Part", ...(finances ? ["Aide reçue"] : [])].map((t) => ({ text: t, options: { bold: true, color: "FFFFFF", fill: { color: PRUNE }, fontFace: POLICE, fontSize: 12 } })),
         ...r.v.financeurs.map((x) =>
-          [nomCourt(x.cle), fmt(x.n_projets), pct(x.n_projets, c.n_projets), meur(x.aide ?? null)].map((t, i) => ({
+          [nomCourt(x.cle), fmt(x.n_projets), pct(x.n_projets, c.n_projets), ...(finances ? [meur(x.aide ?? null)] : [])].map((t, i) => ({
             text: t,
             options: { fontFace: POLICE, fontSize: 12, color: ENCRE, align: (i ? "right" : "left") as PptxGenJS.HAlign },
           })),
         ),
       ];
-      s.addTable(lignes, { x: 6.5, y: 2.0, w: 6.2, colW: [2.6, 1.1, 1.0, 1.5], border: { type: "solid", pt: 0.5, color: hex(CHARTE.couleurs.trait) }, rowH: 0.42 });
+      s.addTable(lignes, { x: 6.5, y: 2.0, w: finances ? 6.2 : 4.7, colW: finances ? [2.6, 1.1, 1.0, 1.5] : [2.6, 1.1, 1.0], border: { type: "solid", pt: 0.5, color: hex(CHARTE.couleurs.trait) }, rowH: 0.42 });
     }
   }
 
@@ -260,25 +286,27 @@ export async function presentation(r: Rapport): Promise<Buffer> {
     barres(s, labos, { x: 6.8, y: 1.75, w: 5.9, h: 4.95 }, "Laboratoires les plus présents");
   }
 
-  // 7. Principaux projets par aide reçue
+  // 7. Principaux projets par aide reçue (sans montants : les plus récents)
   {
-    const top = [...r.projets].filter((p) => p.aide_recue !== null).sort((a, b) => (b.aide_recue ?? 0) - (a.aide_recue ?? 0)).slice(0, 10);
+    const top = finances
+      ? [...r.projets].filter((p) => p.aide_recue !== null).sort((a, b) => (b.aide_recue ?? 0) - (a.aide_recue ?? 0)).slice(0, 10)
+      : [...r.projets].sort((a, b) => (b.call_year ?? 0) - (a.call_year ?? 0)).slice(0, 10);
     const s = cadre(
-      "Les projets qui apportent le plus d'aide au périmètre",
-      "Dix premiers projets de la sélection par aide reçue par le périmètre",
+      finances ? "Les projets qui apportent le plus d'aide au périmètre" : "Les projets les plus récents",
+      finances ? "Dix premiers projets de la sélection par aide reçue par le périmètre" : "Dix projets de la sélection, par année d'appel décroissante",
       `${r.source}. Liste complète dans l'export Excel (onglet Projets) et sur la page Projets.`,
     );
     const lignes: PptxGenJS.TableRow[] = [
-      ["Acronyme", "Titre", "Financeur", "Année", "Aide reçue"].map((t) => ({ text: t, options: { bold: true, color: "FFFFFF", fill: { color: PRUNE }, fontFace: POLICE, fontSize: 11 } })),
+      ["Acronyme", "Titre", "Financeur", "Année", ...(finances ? ["Aide reçue"] : [])].map((t) => ({ text: t, options: { bold: true, color: "FFFFFF", fill: { color: PRUNE }, fontFace: POLICE, fontSize: 11 } })),
       ...top.map((p) =>
-        [p.acronym ?? p.project_id, couper(p.title ?? "", 90), nomCourt(p.funder_id), String(p.call_year ?? ""), meur(p.aide_recue)].map((t, i) => ({
+        [p.acronym ?? p.project_id, couper(p.title ?? "", 170), nomCourt(p.funder_id), String(p.call_year ?? ""), ...(finances ? [meur(p.aide_recue)] : [])].map((t, i) => ({
           text: t,
           options: { fontFace: POLICE, fontSize: 10, color: ENCRE, align: (i >= 3 ? "right" : "left") as PptxGenJS.HAlign, valign: "middle" as PptxGenJS.VAlign },
         })),
       ),
     ];
-    if (top.length) s.addTable(lignes, { x: 0.6, y: 1.75, w: 12.1, colW: [1.7, 6.6, 1.9, 0.8, 1.1], border: { type: "solid", pt: 0.5, color: hex(CHARTE.couleurs.trait) }, rowH: 0.42 });
-    else s.addText("Aucune aide publiée pour cette sélection.", { x: 0.6, y: 1.9, w: 8, h: 0.4, fontFace: POLICE, fontSize: 12, color: GRIS, isTextBox: true });
+    if (top.length) s.addTable(lignes, { x: 0.6, y: 1.75, w: 12.1, colW: finances ? [1.7, 6.6, 1.9, 0.8, 1.1] : [1.7, 7.7, 1.9, 0.8], border: { type: "solid", pt: 0.5, color: hex(CHARTE.couleurs.trait) }, rowH: 0.42 });
+    else s.addText(finances ? "Aucune aide publiée pour cette sélection." : "Aucun projet pour cette sélection.", { x: 0.6, y: 1.9, w: 8, h: 0.4, fontFace: POLICE, fontSize: 12, color: GRIS, isTextBox: true });
   }
 
   // 8. Méthodologie (trois encadrés, comme la dernière diapositive du modèle)
@@ -292,10 +320,12 @@ export async function presentation(r: Rapport): Promise<Buffer> {
         titre: "Périmètre et rattachement",
         texte: `${METHODE[1].texte} ${METHODE[2].texte} Dans la sélection : ${projets(m.alias_seul)} (${pct(m.alias_seul, c.n_projets)}) ne ${m.alias_seul > 1 ? "tiennent" : "tient"} au périmètre que par un nom d'établissement, à valider ; ${projets(m.ua_seule)} que par l'UVSQ ou l'Université d'Évry sans laboratoire. Sur toute la base, ${fmt(revue)} participation${revue > 1 ? "s" : ""} d'organismes nationaux sans laboratoire ${revue > 1 ? "restent" : "reste"} en revue, non comptées.`,
       },
-      {
-        titre: "Aide reçue et limites",
-        texte: `${METHODE[3].texte} Dans la sélection, ${meur(c.aide_a_defaut ?? 0)} sur ${meur(c.aide_recue)} viennent de scanR. ${METHODE[5].texte}`,
-      },
+      finances
+        ? {
+            titre: "Aide reçue et limites",
+            texte: `${METHODE[3].texte} Dans la sélection, ${meur(c.aide_a_defaut ?? 0)} sur ${meur(c.aide_recue)} viennent de scanR. ${METHODE[5].texte}`,
+          }
+        : { titre: "Limites", texte: METHODE[5].texte },
     ];
     blocs.forEach((b, i) => {
       const x = 0.6 + i * 4.1;

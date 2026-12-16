@@ -11,11 +11,9 @@ import {
   ListItem,
   Spoiler,
   Table,
-  TableScrollContainer,
   TableTbody,
   TableTd,
   TableTh,
-  TableThead,
   TableTr,
   Text,
   Title,
@@ -27,6 +25,7 @@ import t from "@/components/Texte/Texte.module.css";
 import { Avis, Chiffres, PageOutils } from "@/components/Blocs";
 import Graphique, { type Point } from "@/components/Graphique";
 import Info from "@/components/Info/Info";
+import TableauPartenaires from "@/components/TableauPartenaires";
 import { PRUNE } from "@/lib/couleurs";
 import { fmt, nomSource } from "@/lib/data";
 import { eur, meur, pct, raisonIndisponible } from "@/lib/page";
@@ -309,45 +308,19 @@ export default async function FicheProjet({ params }: { params: Params }) {
               />
             </Box>
           )}
-          <TableScrollContainer minWidth={640}>
-            <Table withTableBorder verticalSpacing="xs" fz="sm">
-              <TableThead>
-                <TableTr>
-                  <TableTh scope="col">Partenaire</TableTh>
-                  <TableTh scope="col">Rôle</TableTh>
-                  <TableTh scope="col" ta="right">
-                    <Group gap={2} justify="flex-end" wrap="nowrap">
-                      Aide reçue <Info libelle="Source du montant">{NOTE_AIDE}</Info>
-                    </Group>
-                  </TableTh>
-                  <TableTh scope="col">Sources</TableTh>
-                </TableTr>
-              </TableThead>
-              <TableTbody>
-                {parts.map((a, i) => (
-                  <TableTr key={i}>
-                    <TableTd>
-                      {a.laboratoires ?? a.organisation}
-                      {a.perimetre && (
-                        <Badge size="sm" ml={6}>
-                          {ns}
-                        </Badge>
-                      )}
-                      {a.laboratoires && a.laboratoires !== a.organisation && <Text size="xs">{a.organisation}</Text>}
-                    </TableTd>
-                    <TableTd>{a.role ?? ""}</TableTd>
-                    <TableTd ta="right" className={t.insecable}>
-                      {eur(a.funded_amount)}
-                      {a.aide_source_defaut && <Text size="xs">scanR</Text>}
-                    </TableTd>
-                    <TableTd>
-                      <Text size="xs">{[...new Set((a.source_ids ?? []).map(nomSource))].join(", ")}</Text>
-                    </TableTd>
-                  </TableTr>
-                ))}
-              </TableTbody>
-            </Table>
-          </TableScrollContainer>
+          <TableauPartenaires
+            nomPerimetre={ns}
+            noteAide={NOTE_AIDE}
+            lignes={parts.map((a) => ({
+              nom: a.laboratoires ?? a.organisation,
+              organisation: a.laboratoires && a.laboratoires !== a.organisation ? a.organisation : null,
+              perimetre: !!a.perimetre,
+              role: a.role ?? null,
+              aide: eur(a.funded_amount),
+              scanr: !!a.aide_source_defaut,
+              sources: [...new Set((a.source_ids ?? []).map(nomSource))].join(", "),
+            }))}
+          />
         </section>
 
         {ls.length > 0 && (

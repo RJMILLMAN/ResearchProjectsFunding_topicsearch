@@ -24,3 +24,11 @@ libelles:
   - instrument_id: "ANR:DGDS/TSIA"
     libelle: "Thématiques spécifiques en intelligence artificielle (TSIA)"
     source: https://anr.fr/fr/detail/call/appel-a-projets-thematiques-specifiques-en-intelligence-artificielle-tsia-2025/
+  # Même programme sous deux codes publiés (BLANC de 2010 à 2012, « Blanc 2013 ») : un libellé commun réunit les
+  # deux dans la même famille de dispositifs (demande du porteur du 16/12/2026)
+  - instrument_id: "ANR:DGDS/BLANC"
+    libelle: "Programme Blanc"
+    source: https://anr.fr/fr/detail/call/programme-blanc-1/
+  - instrument_id: "ANR:DGDS/Blanc 2013"
+    libelle: "Programme Blanc 2013"
+    source: https://anr.fr/fr/detail/call/programme-blanc/

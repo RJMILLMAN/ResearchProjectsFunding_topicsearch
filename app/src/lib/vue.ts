@@ -56,6 +56,8 @@ export type Graphiques = {
   notesThemes: Record<string, string>;
   noeuds: Point[];
   labos: Point[];
+  montantsAnnees: Point[];
+  montantsFinanceurs: Point[];
   sujets: Point[]; // D-32 : thèmes OpenAlex des projets
   champs: Point[];
 };
@@ -72,6 +74,22 @@ export function graphiques(v: VueEnsemble, f: TFiltres, base = "/"): Graphiques 
     href: lien({ debut: Number(l.cle), fin: Number(l.cle) }),
   }));
   const top = [...v.annees].sort((a, b) => b.n_projets - a.n_projets)[0];
+  // Montants (aide reçue par le périmètre, D-42) par année d'appel et par financeur
+  const montantsAnnees: Point[] = v.annees.map((l) => ({
+    cle: l.cle,
+    libelle: l.libelle,
+    valeur: Math.round(l.aide ?? 0),
+    href: lien({ debut: Number(l.cle), fin: Number(l.cle) }),
+  }));
+  const montantsFinanceurs: Point[] = v.financeurs
+    .filter((l) => (l.aide ?? 0) > 0)
+    .map((l) => ({
+      cle: l.cle,
+      libelle: nomCourt(l.cle),
+      valeur: Math.round(l.aide ?? 0),
+      couleur: couleurFinanceur(l.cle),
+      href: lien({ financeur: [l.cle] }),
+    }));
   const financeurs: Point[] = v.financeurs.map((l) => ({
     cle: l.cle,
     libelle: nomCourt(l.cle),
@@ -156,6 +174,8 @@ export function graphiques(v: VueEnsemble, f: TFiltres, base = "/"): Graphiques 
     annees,
     pic: top ? { annee: top.libelle, n: top.n_projets } : null,
     financeurs,
+    montantsAnnees,
+    montantsFinanceurs,
     familles,
     cellules,
     themes,

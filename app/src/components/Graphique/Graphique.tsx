@@ -314,11 +314,11 @@ export default function Graphique(props: Props) {
           <Select
             size="xs"
             aria-label="Nombre de lignes affichées"
-            value={String(nb)}
+            value={nb >= lignesBarres ? "9999" : String(nb)}
             onChange={(v) => v && setNb(Number(v))}
             allowDeselect={false}
             data={[
-              ...[10, 15, 25, 50].filter((v) => v < lignesBarres).map((v) => ({ value: String(v), label: `${v} premiers` })),
+              ...[...new Set([10, 15, 25, 50, max])].sort((x, y) => x - y).filter((v) => v < lignesBarres).map((v) => ({ value: String(v), label: `${v} premiers` })),
               { value: "9999", label: `tout (${lignesBarres})` },
             ]}
             w={130}
@@ -343,13 +343,13 @@ export default function Graphique(props: Props) {
         {points.length === 0 && !(courbes?.length || cellules?.length) ? (
           <Text size="sm">Aucun projet pour ces filtres.</Text>
         ) : type === "anneau" ? (
-          <Anneau points={visibles} svgRef={svgRef} survol={survol} setSurvol={setSurvol} largeur={largeur} />
+          <Anneau points={visibles} svgRef={svgRef} survol={survol} setSurvol={setSurvol} euros={euros} largeur={largeur} />
         ) : type === "courbe" && courbes ? (
           <Lignes courbes={courbesVisibles} toutes={courbes} masquees={masquees} setMasquees={setMasquees} svgRef={svgRef} largeur={largeur} />
         ) : type === "bulles" && cellules ? (
           <Bulles {...cellulesVisibles} svgRef={svgRef} largeur={largeur} />
         ) : temporel ? (
-          <Colonnes points={visibles} svgRef={svgRef} survol={survol} setSurvol={setSurvol} largeur={largeur} />
+          <Colonnes points={visibles} svgRef={svgRef} survol={survol} setSurvol={setSurvol} euros={euros} largeur={largeur} />
         ) : (
           <Barres points={visibles} svgRef={svgRef} survol={survol} setSurvol={setSurvol} euros={euros} largeur={largeur} />
         )}
@@ -437,7 +437,10 @@ export function part(v: number, total: number): string {
   return `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: x < 10 ? 1 : 0 }).format(x)} %`;
 }
 
-const valeurCourte = (v: number, euros?: boolean) => (euros ? `${fmt(v)} €` : fmt(v));
+// Montants : en M€ à partir du million, pour garder des étiquettes courtes
+const valeurCourte = (v: number, euros?: boolean) =>
+  euros ? (v >= 1e6 ? `${fmt1(v / 1e6)} M€` : `${fmt(v)} €`) : fmt(v);
+const fmt1 = (n: number) => new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(n);
 const valeurLongue = (v: number, euros?: boolean) => (euros ? `${fmt(v)} €` : `${fmt(v)} projet${v > 1 ? "s" : ""}`);
 
 // Barres horizontales triées, valeur en bout de barre ; libellé replié sur trois lignes au plus ; un clic filtre
@@ -489,7 +492,7 @@ function Barres({ points, svgRef, survol, setSurvol, euros, largeur }: SousProps
 }
 
 // Colonnes chronologiques (années) ; valeur au survol, au maximum et à la dernière année
-function Colonnes({ points, svgRef, survol, setSurvol, largeur }: SousProps) {
+function Colonnes({ points, svgRef, survol, setSurvol, euros, largeur }: SousProps) {
   const L = largeur;
   const H = 240;
   const bas = 208;
@@ -511,12 +514,12 @@ function Colonnes({ points, svgRef, survol, setSurvol, largeur }: SousProps) {
         const etiquette = actif || i === imax || i === n - 1;
         const corps = (
           <g onMouseEnter={() => setSurvol(p.cle)} onMouseLeave={() => setSurvol(null)}>
-            <title>{`${p.libelle} : ${valeurLongue(p.valeur)}`}</title>
+            <title>{`${p.libelle} : ${valeurLongue(p.valeur, euros)}`}</title>
             <rect x={g + i * pas} y={haut} width={pas} height={bas - haut} fill="transparent" />
             <rect x={x} y={bas - hgt} width={w} height={hgt} rx={4} fill={p.couleur ?? PRUNE} opacity={survol && !actif ? 0.45 : 1} />
             {etiquette && (
               <text x={x + w / 2} y={bas - hgt - 6} textAnchor="middle" fontSize="11" fill={ENCRE} fontWeight={actif ? 700 : 600}>
-                {fmt(p.valeur)}
+                {valeurCourte(p.valeur, euros)}
               </text>
             )}
             {annees.has(i) && (
@@ -527,7 +530,7 @@ function Colonnes({ points, svgRef, survol, setSurvol, largeur }: SousProps) {
           </g>
         );
         return p.href ? (
-          <a key={p.cle} href={p.href} aria-label={`${p.libelle} : ${valeurLongue(p.valeur)}`}>
+          <a key={p.cle} href={p.href} aria-label={`${p.libelle} : ${valeurLongue(p.valeur, euros)}`}>
             {corps}
           </a>
         ) : (
@@ -703,7 +706,7 @@ function Bulles({ lignes, cases, svgRef, largeur }: { lignes: string[]; cases: C
 }
 
 // Anneau : réservé aux entités à couleur fixe (financeurs) ; 2 px entre segments ; légende repliée, jamais tronquée
-function Anneau({ points, svgRef, survol, setSurvol, largeur }: SousProps) {
+function Anneau({ points, svgRef, survol, setSurvol, euros, largeur }: SousProps) {
   const L = largeur;
   const R = Math.min(88, Math.max(60, L * 0.18));
   const r = R * 0.62;
@@ -742,15 +745,15 @@ function Anneau({ points, svgRef, survol, setSurvol, largeur }: SousProps) {
             onMouseEnter={() => setSurvol(p.cle)}
             onMouseLeave={() => setSurvol(null)}
           >
-            <title>{`${p.libelle} : ${valeurLongue(p.valeur)} (${part(p.valeur, total)})`}</title>
+            <title>{`${p.libelle} : ${valeurLongue(p.valeur, euros)} (${part(p.valeur, total)})`}</title>
           </path>
         );
       })}
       <text x={cx} y={cy - 2} textAnchor="middle" fontSize="20" fontWeight={700} fill={ENCRE}>
-        {fmt(actif ? actif.valeur : total)}
+        {euros ? valeurCourte(actif ? actif.valeur : total, true) : fmt(actif ? actif.valeur : total)}
       </text>
       <text x={cx} y={cy + 16} textAnchor="middle" fontSize="11" fill={ENCRE}>
-        {actif ? part(actif.valeur, total) : total > 1 ? "projets" : "projet"}
+        {actif ? part(actif.valeur, total) : euros ? "d'aide reçue" : total > 1 ? "projets" : "projet"}
       </text>
       {points.map((p, i) => {
         const y = yLeg;
@@ -766,7 +769,7 @@ function Anneau({ points, svgRef, survol, setSurvol, largeur }: SousProps) {
               ))}
             </text>
             <text x={20} y={15 + legendes[i].length * 16} fontSize="12" fill={ENCRE} fontWeight={700}>
-              {fmt(p.valeur)} projet{p.valeur > 1 ? "s" : ""} · {part(p.valeur, total)}
+              {euros ? valeurCourte(p.valeur, true) : `${fmt(p.valeur)} projet${p.valeur > 1 ? "s" : ""}`} · {part(p.valeur, total)}
             </text>
           </g>
         );

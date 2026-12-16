@@ -9,6 +9,7 @@ import Filtres from "@/components/Filtres";
 import Graphique, { type Point } from "@/components/Graphique";
 import Info from "@/components/Info/Info";
 import ListeProjets from "@/components/ListeProjets";
+import OutilsListe from "@/components/OutilsListe";
 import Presentation from "@/components/Presentation";
 import t from "@/components/Texte/Texte.module.css";
 import { nomCourt } from "@/lib/couleurs";
@@ -125,6 +126,45 @@ export default async function Accueil({ searchParams }: { searchParams: SearchPa
             fichier="projets-par-financeur"
           />
         <Graphique
+            titre="Montant des projets par année d'appel"
+            sousTitre="Aide reçue par le périmètre, selon l'année d'appel du projet"
+            source={`${source} · ${NOTE_AIDE}`}
+            types={["barres"]}
+            points={g.montantsAnnees}
+            temporel
+            euros
+            fichier="montants-par-annee"
+          />
+        <Graphique
+            titre="Montant des projets par financeur"
+            sousTitre={g.montantsFinanceurs[0] ? `${g.montantsFinanceurs[0].libelle} : ${pct(g.montantsFinanceurs[0].valeur, c.aide_recue ?? 0)} de l'aide reçue` : undefined}
+            source={`${source} · ${NOTE_AIDE}`}
+            types={["anneau", "barres"]}
+            points={g.montantsFinanceurs}
+            euros
+            fichier="montants-par-financeur"
+          />
+        <Graphique
+            titre="Projets par ensemble du périmètre"
+            sousTitre="Un projet compte dans chaque ensemble où il a une participation"
+            source={source}
+            types={["barres"]}
+            points={g.noeuds}
+            filtreGroupe={{ libelle: "Échelle" }}
+            max={15}
+            fichier="ensembles-du-perimetre"
+          />
+        <Graphique
+            titre="Laboratoires présents dans le plus de projets"
+            sousTitre={labo1 ? `${labo1.libelle} en tête (${pluriel(labo1.valeur, "projet")})` : undefined}
+            source={source}
+            types={["barres"]}
+            points={g.labos}
+            filtreGroupe={{ libelle: "Financeur" }}
+            max={10}
+            fichier="laboratoires"
+          />
+        <Graphique
             titre="Dispositifs de financement"
             sousTitre={premiereFamille ? `En tête : ${premiereFamille.libelle} (${pluriel(premiereFamille.valeur, "projet")})` : undefined}
             source={`${source} · Dispositifs regroupés par libellé, toutes années d'appel (AAPG 2014 à 2026 réunis) · DIM Île-de-France, INCa et Anses : dispositif non publié`}
@@ -172,26 +212,6 @@ export default async function Accueil({ searchParams }: { searchParams: SearchPa
             max={15}
             fichier="champs-des-projets"
           />
-        <Graphique
-            titre="Projets par ensemble du périmètre"
-            sousTitre="Un projet compte dans chaque ensemble où il a une participation"
-            source={source}
-            types={["barres"]}
-            points={g.noeuds}
-            filtreGroupe={{ libelle: "Échelle" }}
-            max={15}
-            fichier="ensembles-du-perimetre"
-          />
-        <Graphique
-            titre="Laboratoires présents dans le plus de projets"
-            sousTitre={labo1 ? `${labo1.libelle} en tête (${pluriel(labo1.valeur, "projet")})` : undefined}
-            source={source}
-            types={["barres"]}
-            points={g.labos}
-            filtreGroupe={{ libelle: "Financeur" }}
-            max={10}
-            fichier="laboratoires"
-          />
       </GrilleGraphiques>
 
       <Paper component="section" withBorder p="md" maw="46rem" aria-labelledby="methode-titre">
@@ -234,6 +254,7 @@ export default async function Accueil({ searchParams }: { searchParams: SearchPa
             </>
           }
         />
+        <OutilsListe action="/" filtres={f} options={options} />
         <ListeProjets lignes={projets.lignes.slice(0, 20)} />
       </section>
     </PageOutils>

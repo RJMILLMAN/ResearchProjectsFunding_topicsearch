@@ -8,6 +8,7 @@ import Filtres from "@/components/Filtres";
 import Graphique from "@/components/Graphique";
 import Info from "@/components/Info/Info";
 import ListeProjets from "@/components/ListeProjets";
+import OutilsListe from "@/components/OutilsListe";
 import { fmt } from "@/lib/data";
 import { versQuery } from "@/lib/filtres";
 import { contexte, meur, pct, pluriel, raisonIndisponible, type SearchParams } from "@/lib/page";
@@ -123,6 +124,7 @@ export default async function Projets({ searchParams }: { searchParams: SearchPa
           </>
         }
       />
+      <OutilsListe action="/projets" filtres={f} options={options} />
       <ListeProjets lignes={r.lignes} />
       {pages > 1 && (
         <Group component="nav" aria-label="Pages" justify="center" gap="lg" my="lg">

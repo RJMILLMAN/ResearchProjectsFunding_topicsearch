@@ -1,7 +1,8 @@
 // Boîte d'export, sous l'assistant (sous le formulaire sur petit écran) : rapport PowerPoint et classeur Excel de la sélection affichée.
 import { Button, Group, Paper, Stack, Text, Title } from "@mantine/core";
-import { IconFileSpreadsheet, IconPresentation } from "@tabler/icons-react";
+import { IconFileSpreadsheet } from "@tabler/icons-react";
 import { CHARTE } from "@/charte";
+import BoutonPowerPoint from "./BoutonPowerPoint";
 import Info from "./Info/Info";
 
 export default function BoiteExport({ query, id }: { query: string; id: string }) {
@@ -11,16 +12,16 @@ export default function BoiteExport({ query, id }: { query: string; id: string }
         <Title order={2} size="h5" id={id} c="charte">
           Exporter la sélection
         </Title>
-        <Group gap={6} wrap="nowrap">
-          <Button component="a" href={`/export/pptx${query}`} download leftSection={<IconPresentation size={18} />} fullWidth>
-            Rapport PowerPoint
-          </Button>
-          <Info libelle="Rapport PowerPoint">
-            Exporte la sélection actuelle sous la forme d&apos;un rapport PowerPoint à la charte de l&apos;{CHARTE.nom} :
-            chiffres clés, années, financeurs, dispositifs, thématiques, ensembles et laboratoires, principaux projets,
-            méthodologie. Graphiques natifs, modifiables dans PowerPoint.
-          </Info>
-        </Group>
+        <BoutonPowerPoint
+          query={query}
+          aide={
+            <Info libelle="Rapport PowerPoint">
+                Exporte la sélection actuelle sous la forme d&apos;un rapport PowerPoint à la charte de l&apos;{CHARTE.nom} :
+                chiffres clés, années, financeurs, dispositifs, thématiques, ensembles et laboratoires, principaux projets,
+                méthodologie. Graphiques natifs, modifiables dans PowerPoint. Sans le détail financier, le rapport ne montre aucun montant.
+              </Info>
+          }
+        />
         <Group gap={6} wrap="nowrap">
           <Button
             component="a"

@@ -128,7 +128,7 @@ export const optionsAffichage = unstable_cache(
     ]);
     return { noeuds, financeurs, dispositifs, types: types.map((r) => r.t), requetesActives: vueRequetes[0]?.ok === true };
   },
-  ["options-v5"],
+  ["options-v6"],
   CACHE,
 );
 
@@ -195,8 +195,10 @@ async function vueEnsembleBrute(f: Filtres): Promise<VueEnsemble> {
              where cs.establishment_code = $1 and ($3::text[] is null or cs.role = any($3::text[]))
                and cs.project_id not in (select project_id from proj) and ${FILTRE_PROJET}`)
         : Promise.resolve(null),
-      q<Ligne>(`select call_year::text as cle, call_year::text as libelle, count(*)::int as n_projets
-                from proj where call_year is not null group by 1 order by 1`),
+      q<Ligne>(`select p.call_year::text as cle, p.call_year::text as libelle, count(distinct p.project_id)::int as n_projets,
+                  sum(s.funded_amount)::float8 as aide
+                from proj p left join partsel s on s.project_id = p.project_id
+                where p.call_year is not null group by 1 order by 1`),
       q<Ligne>(`select p.funder_id as cle, coalesce(fi.name, p.funder_id) as libelle, count(distinct p.project_id)::int as n_projets,
                   (select count(*) from partsel s join proj p2 on p2.project_id = s.project_id where p2.funder_id = p.funder_id)::int as n_participations,
                   (select sum(s.funded_amount) from partsel s join proj p2 on p2.project_id = s.project_id where p2.funder_id = p.funder_id)::float8 as aide,
@@ -277,7 +279,7 @@ async function vueEnsembleBrute(f: Filtres): Promise<VueEnsemble> {
   };
 }
 
-const vueEnsembleCache = unstable_cache((_cle: string, f: Filtres) => vueEnsembleBrute(f), ["vue-ensemble-v9"], CACHE);
+const vueEnsembleCache = unstable_cache((_cle: string, f: Filtres) => vueEnsembleBrute(f), ["vue-ensemble-v10"], CACHE);
 export const vueEnsemble = (f: Filtres) => vueEnsembleCache(cle(f), f);
 
 // ---------- Dispositifs de la sélection ----------
