@@ -1,134 +1,190 @@
 # handoff.md : point d'entrée d'une nouvelle session
 
-Instantané du 15/12/2026, M2 en cours et M3 en parallèle ([journal 0035](journal/0035_2026-12-15_m3-tableau-de-bord-dgsa-barre-de-filtres-vues-app-.md) : page d'accueil en tableau de bord). Il résume et oriente ; en cas d'écart, [`todo-list.md`](todo-list.md) et le [journal](journal.md) font foi. À mettre à jour à chaque changement de jalon.
+Instantané du 16/12/2026 (journal 0063). M2 est le jalon actif, avec M3 en parallèle (D-23). M7.2 et M8.2 ont été avancés à la demande du porteur, sans ouvrir leur jalon. Ce fichier résume et oriente ; en cas d'écart, [`todo-list.md`](todo-list.md) et le [journal](journal.md) font foi. À mettre à jour à chaque changement de jalon ou de fin de session.
 
 ## 1. Mission
 
-Construire une base, mise à jour régulièrement, qui collecte, dédoublonne et rattache aux structures de recherche les projets financés (Europe, national, régions, financeurs publics et privés quand une source ouverte existe), et l'exposer dans un tableau de bord Vercel : périmètres, financeurs, dispositifs, thématiques, topics, exports PNG puis PPT. Une interface conversationnelle est prévue en fin de parcours (M8, après M7 : Open WebUI, modèle local via Ollama, serveur MCP en lecture seule, D-07).
+Construire une base, mise à jour régulièrement, qui collecte, dédoublonne et rattache aux structures de recherche les projets financés (Europe, national, régions, financeurs publics et privés quand une source ouverte existe). L'exposer dans un tableau de bord Vercel : périmètres, financeurs, dispositifs, thématiques, thèmes, exports PNG, CSV, PowerPoint et Excel.
 
-Vocation nationale (D-12) : chaque établissement définit son périmètre ; l'Université Paris-Saclay (`UPSACLAY`) est le seul établissement visé jusqu'au jalon M9.
+Une interface conversationnelle est prévue en M8. D-34 (16/12/2026) a déplacé les modèles vers ILaaS, la fédération de l'ESR ([S66](docs/sources.md#s66)) : un assistant intégré à l'application traduit déjà les questions en filtres, et Open WebUI sur ILaaS reste à héberger.
+
+Vocation nationale (D-12) : chaque établissement définit son périmètre. L'Université Paris-Saclay (`UPSACLAY`) est le seul établissement visé jusqu'au jalon M9. Une charte par établissement existe déjà dans l'application (`app/src/charte/`).
 
 ## 2. Où en est-on
 
 | Jalon | État |
 |---|---|
 | M0 Cadrage | ✅ |
-| M1 Référentiels et modèle de données | ✅ clos le 14/12/2026 : schéma sur Neon `production` (16 tables, 3 vues) ; périmètre UPSACLAY (275 nœuds, 258 laboratoires) ; 26 financeurs et 7 alias de programme ; 16 institutions (SIREN, Paysage, ROR, PIC avec provenance) ; 559 dispositifs ANR et Horizon Europe. M1.6 reste ouverte, hors DoD |
-| **M2 Ingestion du lot 1 (actif)** | M2.1 à M2.8 faits ; [rapport de couverture](docs/rapport-couverture-lot1.md) le 15/12/2026 (laboratoires pilotes C2N, LSCE, I2BC, MICALIS entre 96,8 % et 99,0 %) ; **reste à la DoD de M2 : la commande unique qui reconstruit la base depuis zéro** ; base : 44 648 projets, 296 500 participations, **4 856 projets dans le périmètre UPSACLAY** (après D-31), environ 700 Mo sur 1 Go |
-| **M3 Tableau de bord (en parallèle, D-23)** | Page d'accueil en tableau de bord pour la DGSA ([`docs/tableau-de-bord.md`](docs/tableau-de-bord.md)) : présentation et bulles « i », formulaire simplifié (périmètre en deux temps, laboratoires multiples) dans l'adresse, graphiques au choix avec export PNG (M3.5 faite), liste, fiche projet sur le modèle ANR, export CSV, emplacement de l'assistant (V2) en colonne de droite (journal 0045) ; vues `app_*` et rôle `rpf_app_lecture` (migration 0002), recherche indexée (D-30) ; bloc « Thèmes des projets » fait (D-32, seuil 0,845, journal 0058) ; restent M3.7 (requêtes versionnées) et M3.8 (réglette, calendrier) |
-| M4 à M9 | Non commencés |
+| M1 Référentiels et modèle de données | ✅ clos le 14/12/2026. 275 nœuds, 258 laboratoires, 26 financeurs, 16 institutions, 588 dispositifs. M1.6 (réalignement sur le référentiel AppliLabo / CRISalid) reste ouverte, hors DoD |
+| **M2 Ingestion du lot 1 (actif)** | M2.1 à M2.8 faits ; [rapport de couverture](docs/rapport-couverture-lot1.md) (laboratoires pilotes C2N, LSCE, I2BC, MICALIS entre 96,8 % et 99,0 %). **Reste à la DoD : la commande unique qui reconstruit la base depuis zéro.** Base au 16/12/2026 : 44 648 projets, 296 500 participations, 10 256 entrées en revue, dernière ingestion le 15/12/2026, 707 Mo sur 1 Go |
+| **M3 Tableau de bord (en parallèle, D-23)** | En ligne sur https://projets-recherche-finances.vercel.app (D-09, public). **4 856 projets au grand établissement**, 5 396 avec les centres du site (D-27). Fait : vue d'ensemble, liste, fiche projet, page Dispositifs, recherche indexée (D-30), graphiques réglables avec export PNG et CSV (M3.5), thèmes OpenAlex (D-32, 3 833 projets classés), interface en Mantine et charte (M3.9, journal 0059). **Restent : M3.7** (requête « handicap » versionnée et exemple DGSA) **et M3.8** (réglette et calendrier) ; M3.2, M3.3, M3.4 et M3.6 sont en première version |
+| M7 Export PowerPoint | M7.1 ✅ ; M7.2 en première version (journal 0053) : PowerPoint et Excel de la sélection, à faire valider par le porteur |
+| M8 Interface conversationnelle | Avancé par D-34. M8.2 en première version : assistant ILaaS en ligne (journaux 0060 à 0062). Restent M8.1 (banc d'essai), M8.1 bis (serveur MCP) et M8.3 |
+| M4, M5, M6, M9 | Non commencés |
 
-Périmètre : **les périmètres institutionnels actuels sont validés provisoirement** (14/12/2026). À réception du référentiel des structures de l'équipe AppliLabo / CRISalid, M1.6 fait un **nouveau run complet** des chargements de référentiel (périmètre, institutions) et compare les empreintes, pour que le projet soit iso avec le périmètre de l'analyse bibliométrique « handicap ». Écarts déjà connus : 484 unités contre 258 ici, unités propres UVSQ / UEVE exclues là-bas et incluses ici. Ne pas les corriger avant.
+**Périmètres** : validés provisoirement le 14/12/2026. À réception du référentiel AppliLabo / CRISalid, M1.6 refait un run complet des chargements de référentiel et compare les empreintes. Écarts connus : 484 unités contre 258, unités propres UVSQ / UEVE exclues là-bas. Ne pas les corriger avant.
 
-Période couverte (D-05, 14/12/2026) : depuis 2010 pour l'ANR, depuis 2014 pour l'Union européenne ; dans l'application, réglette des années et calendrier des dates (M3.8).
+**Période couverte** (D-05) : depuis 2010 pour l'ANR, depuis 2014 pour l'Union européenne.
 
-## 3. Prochaine tâche et chemin critique
+## 3. Ce qui a changé le 16/12/2026 (journaux 0051 à 0062)
 
-Jalon actif : **M2**. Ordre proposé, guidé par le cas « handicap » :
+- **Graphiques** (0051) : lisibles, avec titres descriptifs et message en sous-titre ; filtres propres à chaque graphique ; export PNG et CSV ; charte de l'Université.
+- **Dispositifs** (0052) : page refaite, codes cliquables vers la page Projets. L'Appel à projets générique de 2014 est normalisé en `ANR:DGDS/AAPG2014` (819 projets).
+- **Exports** (0053) : boîte d'export à droite du formulaire. `/export/pptx` produit un rapport de 8 diapositives, `/export/xlsx` un classeur de 11 onglets, dont Rapport, Méthodologie et Sources.
+- **Thèmes OpenAlex** (0054 à 0058, D-32) :
+  - méthode crisalid-taxi, modèle local `multilingual-e5-small` calculé dans GitHub Actions ;
+  - seuil 0,845 choisi par le porteur, au plus 3 thèmes par projet ;
+  - migration 0007 ; 9 597 liens ; graphiques « Thèmes » et « Champs », section de la fiche, onglet Excel, diapositive.
+- **Mantine** (0059) : interface en Mantine 9.9.1 et charte par établissement, sans perte : textes, liens et bulles comparés avant et après.
+- **ILaaS** (0060 à 0062, D-34) :
+  - assistant en ligne (`mistral-small-4-119b`, 30 questions par jour) ;
+  - migration 0008 (compteur `assistant_quota` et fonction `app_assistant_compter`, colonne `topic.label_fr`) ;
+  - commandes `rpf llm modeles` et `rpf themes traduire` ;
+  - laboratoires résolus par leur sigle après une erreur du modèle sur des codes RNSR (journal 0062).
 
-1. ✅ **M2.2 connecteurs ANR_01 et ANR_02** (15/12/2026) : staging seul ; reste à lancer une fois l'action `ingestion` (S09 puis S10) pour valider le téléchargement réel ;
-2. ✅ **M2.3 connecteurs PCRI** (15/12/2026) : Horizon Europe, H2020, ERC, MSCA, staging seul ; 29 parties Horizon 2020 au référentiel ; D-21 (organismes nationaux) et D-22 (titres et dates CORDIS) proposées ;
-3. ✅ **M2.1 scanR** (15/12/2026) : staging seul, 4 306 projets du périmètre ;
-   - **M3 en parallèle** (D-23) : itération 1 de l'application en ligne (référentiels, méthode, sources) ; itérations suivantes au fil de M2.4 à M2.7 ;
-4. ✅ **M2.4 chargement en base** et **M2.8 archives** : premier chargement réel le 15/12/2026 (44 648 projets, 296 500 participations, 373 Mo sur 1 Go) ;
-5. ✅ **M2.5 dédoublonnage** (15/12/2026) : clé native, 10 doublons probables en revue, jeu de test figé ; **relancer `lot-1`** pour corriger les DOI CORDIS décalés ;
-6. ✅ **M2.6 rattachement** (15/12/2026) : identifiants exacts, D-21, D-25 et D-26 (alias, méthode CRISalid, à valider en V2) ; **4 542 projets dans le périmètre**, dont 177 (3,9 %) ne tiennent qu'à un alias ;
-7. ✅ **M2.7 rapport de couverture** (15/12/2026) : [`docs/rapport-couverture-lot1.md`](docs/rapport-couverture-lot1.md), `rpf rapport couverture` ; D-31 (successions RNSR) appliquée ;
-8. **M2.7** : laboratoires pilotes C2N, LSCE, I2BC, MICALIS ([journal 0038](journal/0038_2026-12-15_d-29-libelles-des-dispositifs-d-30-recherche-index.md)) ;
-9. **M3, page d'accueil en tableau de bord** ([journal 0035](journal/0035_2026-12-15_m3-tableau-de-bord-dgsa-barre-de-filtres-vues-app-.md)) : D-03, D-04, D-11, D-27 et D-28 décidées ; itération de l'interface et M3.5 faites (journal 0045) ; D-33 (fusion des participations répétées) appliquée (journal 0046) ; D-32 faite avec multilingual-e5-small (journal 0058, bge-m3 en second temps) ; ensuite M3.7 (requête « handicap » versionnée, exemple DGSA « périmètre à 14 ») et M3.8.
+## 4. Prochaines tâches
 
-Prérequis à lever avant l'ingestion (décisions du 15/12/2026, [journal 0019](journal/0019_2026-12-15_ingestion-par-github-actions-secrets-et-archives-b.md)) :
+En attente du porteur :
 
-- **les ingestions tournent dans GitHub Actions** ([`ingest.yml`](.github/workflows/ingest.yml), lancement manuel) : le porteur crée les secrets `DATABASE_URL_UNPOOLED` et `DATABASE_URL` (procédure dans [`docs/architecture.md`](docs/architecture.md)) et vérifie avec l'action `controle-connexion`. L'agent ne peut pas les créer (proxy) et ne doit jamais afficher une chaîne de connexion ;
-- **données brutes** (M2.8, D-13) : archives compressées jointes à des versions GitHub, stockage Neon écarté ;
-- **D-03** (unité de compte) : à trancher après un test sur données réelles en M2.5 ; les connecteurs M2.2 et M2.3 avancent sans elle ;
-- **chargement des projets** (M2.4) : migration préalable (titre et résumé anglais, code partenaire dans la clé de `participation`), voir [`docs/modele-donnees.md`](docs/modele-donnees.md#staging-anr-m22) ;
-- **D-19** décidée le 15/12/2026 : complément AAPG (S60) appliqué au staging de S09 ;
-- **D-20** décidée le 15/12/2026 : données dérivées publiées sous ODbL, avec mention des producteurs ;
-- **D-21** décidée le 15/12/2026 : organismes nationaux sans laboratoire en `review_queue` avec motif, comptés à part, proportions et choix de méthode restitués dans le tableau de bord et le PPT ;
-- **D-22** décidée le 15/12/2026 : complément CORDIS (titres, dates) appliqué au staging PCRI ;
-- **D-09** décidée le 15/12/2026 : application publique (partagée avec la DGSA) à l'adresse https://projets-recherche-finances.vercel.app.
+1. **Écriture des libellés français des thèmes** : l'essai sur 120 thèmes (run 49781929109, `mistral-medium-latest`) a gardé 120 traductions sur 120, de bonne qualité. Lancer l'action `traduction` **seulement avec son accord** (écriture en production), puis vérifier la fiche, les graphiques et les exports (caches `vue-ensemble-v9`, `fiche-v7`).
+2. **Validation de M7.2** (exports) par le porteur, puis reprise du gabarit `modele_paris-saclay.pptx` lui-même.
+3. **Conditions d'usage d'Aristote** pour un site public et quota réel de la clé (parking lot).
 
-Ensuite : D-02 et D-09, puis M3 (vue par périmètre, recherche plein texte M3.7, filtre de période M3.8).
+Chemin critique du jalon actif :
 
-## 4. Test d'acceptation : « projets de recherche liés au handicap » (D-17, décidée le 14/12/2026)
+4. **DoD de M2** : la commande unique qui reconstruit la base depuis zéro.
+5. **M3.7** : requête « handicap » versionnée ([`config/requetes/handicap.yaml`](config/requetes/handicap.yaml)) dans l'application, avec la question d'exemple DGSA (« périmètre à 14, 2022-2026 ») et l'export de la liste.
+6. **M3.8** : réglette des années et calendrier des dates.
 
-- Besoin réel : la liste des projets de recherche liés au handicap pour l'Université Paris-Saclay (DGSA). Il répond à l'axe 4, action 1 du schéma directeur handicap 2025-2030 : recenser chaque année les recherches du domaine ([S58](docs/sources.md#s58)).
-- Déjà produit hors de ce projet : le recensement des **publications et thèses** 2022-2026 du 25/11/2026 (présenté le 10/12/2026), interne et non versé. Il ne couvre pas les **projets financés** : c'est l'apport de ce projet.
-- Définition commune : [`config/requetes/handicap.yaml`](config/requetes/handicap.yaml), reprise à l'identique de ce recensement (sept blocs, termes du titre et des mots-clés, expressions du résumé, confiance faible si seul le résumé correspond). Son empreinte est figée par [`pipeline/tests/test_requetes.py`](pipeline/tests/test_requetes.py) : toute modification passe par une décision journalisée.
-- Mesures : couverture du thème dans chaque rapport (M2.7 pour le lot 1, M5.2 pour les lots 2 et 3), topic vérifiable en M6.4, recherche plein texte et export en M3.7, même liste dans l'interface conversationnelle avec export PPT en M8.
+Suivis connus, à ne pas traiter sans demande :
+- libellés D-29 encore bruts (BLANC, Blanc, JCJC, deux graphies MSCA) ;
+- 24 projets dont l'aide du périmètre dépasse l'aide totale ;
+- montant scanR de l'IPS à signaler ;
+- seconde phase de D-32 avec `bge-m3`, servi par ILaaS (à proposer, parking lot) ;
+- `npm audit` : image-size, unzipper et glob, par pptxgenjs et exceljs, sans exposition (journal 0053).
 
-## 5. Règles
+## 5. Test d'acceptation : « projets de recherche liés au handicap » (D-17)
 
-Relire la section 0 de [`todo-list.md`](todo-list.md) avant chaque session (un seul jalon actif, parking lot, aucune source hors lots, budget nul, pas de rattachement deviné, Done = vérifié, une tâche par session, les questions ouvertes ne se tranchent pas en codant), puis [`CLAUDE.md`](CLAUDE.md).
+- **Besoin** : la liste des projets de recherche liés au handicap pour l'Université Paris-Saclay (DGSA), pour l'axe 4, action 1 du schéma directeur handicap 2025-2030 ([S58](docs/sources.md#s58)).
+- **Déjà produit hors de ce projet** : le recensement des publications et thèses 2022-2026 (25/11/2026), interne. Les projets financés sont l'apport de ce projet.
+- **Définition commune** : [`config/requetes/handicap.yaml`](config/requetes/handicap.yaml), empreinte figée par [`pipeline/tests/test_requetes.py`](pipeline/tests/test_requetes.py). Toute modification passe par une décision journalisée.
+- **Mesures** : rapport M2.7 (85 projets au périmètre, dont 31 en confiance haute), M3.7 (recherche et export), M6.4 (topic vérifiable), M8 (même liste dans l'interface, export PPT).
+
+## 6. Règles
+
+Relire la section 0 de [`todo-list.md`](todo-list.md) avant chaque session, puis [`CLAUDE.md`](CLAUDE.md). Règles de la section 0 : un seul jalon actif, parking lot, aucune source hors lots, budget nul, pas de rattachement deviné, Done = vérifié, une tâche par session, les questions ouvertes ne se tranchent pas en codant.
+
+Règles du porteur, toujours en vigueur :
+- **Décisions** : ne jamais trancher une D-xx ; proposer, puis attendre.
+- **Budget nul** : ILaaS est admis par D-34 (service mutualisé de l'ESR, rien n'est payé par le projet). Aucun autre service payant.
+- **Données** : aucune donnée personnelle (ni nom de porteur ANR, ni champ `persons` de scanR) ; jamais de rattachement « au plus probable », la règle vaut aussi pour l'assistant.
+- **Secrets** : ne jamais afficher une chaîne de connexion (`rpf.db.redact`) ; l'agent ne manipule ni mot de passe ni clé, et c'est le porteur qui crée les secrets.
+- **Git** : pas de `--force` ; ne pas modifier le dépôt OpenAlex-PartenairePrive.
+- **Réseau** : signaler tout domaine bloqué au lieu de le contourner.
+- **Production** : chaque écriture et chaque migration en production attend un accord explicite du porteur.
 
 Garde-fous **en place** :
-
-- `pytest` et `ruff` passent avant tout commit ; la CI GitHub ([`ci.yml`](.github/workflows/ci.yml)) est verte ;
-- une entrée de journal par commit (`python scripts/new_journal_entry.py "titre"`, pied `Journal: NNNN`) ; travail sur `main`, sans branche ni `--force` ;
-- toute modification de [`db/schema.sql`](db/schema.sql) passe par une migration sur une branche Neon temporaire, vérifiée, puis reportée sur `production` ; pas de point-virgule dans les commentaires SQL ;
-- tout chargement en base est contrôlé par une empreinte MD5 calculée en base et dans le code (tri `collate "C"`) ;
-- les clés de dédoublonnage sont couvertes par [`pipeline/tests/test_keys.py`](pipeline/tests/test_keys.py) : ne jamais les modifier sans test de non-régression.
+- `pytest` et `ruff` (pipeline), `npm test`, `tsc` et `next build` (application) passent avant tout commit ; la CI ([`ci.yml`](.github/workflows/ci.yml)) est verte ;
+- une entrée de journal par commit (`python scripts/new_journal_entry.py "titre"`, pied `Journal: NNNN`), travail sur `main` ;
+- toute modification de [`db/schema.sql`](db/schema.sql) passe par une migration (`db/migrations/`, dernière : 0008) sur une branche Neon temporaire, vérifiée, puis reportée sur `production` ; pas de point-virgule dans les commentaires SQL ;
+- empreinte MD5 de chaque chargement de référentiel ; clés de dédoublonnage couvertes par [`test_keys.py`](pipeline/tests/test_keys.py) ; jeu de dédoublonnage figé ([`test_dedup_cases.py`](pipeline/tests/test_dedup_cases.py)) ;
+- interface : vérificateur du skill mantine-ui (0 erreur, 0 avertissement), inventaire avant et après de toute refonte (textes, liens, bulles), captures à 1400 px et à 390 px ;
+- assistant :
+  - le modèle ne lit pas la base ;
+  - noms résolus par égalité exacte, puis `lireFiltres` ;
+  - résumé des filtres écrit par l'application ;
+  - plafond par jour ;
+  - le rôle de l'application n'écrit que par `app_assistant_compter`.
 
 Garde-fous **à construire** (ne pas les supposer actifs) :
+- la commande unique de reconstruction (DoD de M2) ;
+- la comparaison des volumes d'une exécution à l'autre, avec alerte (M4.2, M4.3) ;
+- le banc d'essai de l'assistant (M8.1).
 
-- une commande unique qui reconstruit la base depuis zéro (DoD de M2) ;
-- la comparaison des volumes d'une exécution à l'autre via `ingestion_run`, avec alerte (M4.2, M4.3) ;
-- un jeu de test figé pour le dédoublonnage (M2.5).
+Données publiques : **le dépôt est public**. Ne jamais y recopier les tables privées (S56, S57), des statuts internes ou des noms de personnes. Les données brutes vont dans des versions GitHub (D-13), pas dans git.
 
-Données et secrets :
+## 7. Environnement de travail
 
-- **le dépôt est public** : ne jamais y recopier les tables privées lues depuis un clone local (S56, S57), ni des statuts internes ou des noms de personnes ; les données brutes vont sur le stockage objet (D-13), pas dans git ;
-- aucune chaîne de connexion affichée ; `.env.local` est un placeholder vide ; les secrets GitHub `DATABASE_URL_UNPOOLED` et `DATABASE_URL` sont en place (contrôle réussi le 15/12/2026).
+- **Base** : Neon, projet `morning-mud-77939119`, branche `production` (`br-wandering-cake-bgj6kx7p`), PostgreSQL 18, environ 707 Mo sur 1 Go. Dans une session cloud, passer par le connecteur MCP Neon : `run_sql`, `prepare_database_migration` puis `complete_database_migration` (avec accord).
+- **Lecture par l'application** :
+  - variable Vercel `DATABASE_URL_LECTURE`, rôle `rpf_app_lecture` (`default_transaction_read_only`, 15 s), qui hérite de `rpf_lecture_vues` (`SELECT` sur les vues `app_*`, exécution de `app_assistant_compter`) ;
+  - ne jamais créer un tel rôle dans la console Neon : il hériterait de `neon_superuser`.
+- **Vercel** :
+  - projet `prj_JOoNOxTpZST7NAlwjHAQNWo4XjZH` (équipe `rjmillman`), dossier racine `app`, Next.js 16, Mantine 9.9.1 ;
+  - variables : `DATABASE_URL_LECTURE`, `ILAAS_API_KEY`, et en option `ILAAS_MODELE`, `ASSISTANT_QUOTA_JOUR`, `ILAAS_URL` ([`.env.example`](.env.example)) ;
+  - après chaque push, contrôler que le statut Vercel du commit est `success`, puis les pages publiques ;
+  - caches `unstable_cache` d'une heure : changer la clé (`options-v4`, `vue-ensemble-v9`, `liste-v5`, `fiche-v7`, `dispositifs-v1`) quand une requête change.
+- **GitHub Actions** ([`ingest.yml`](.github/workflows/ingest.yml), lancement manuel) :
+  - actions disponibles : `controle-connexion`, `ingestion`, `libelles-s61`, `successions-rnsr`, `rattachement`, `rapport-couverture`, `themes-calibration`, `themes`, `llm-modeles`, `traduction-essai`, `traduction` ;
+  - secrets : `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `CONTACT_EMAIL`, `ILAAS_API_KEY` ;
+  - lancer : `gh workflow run ingest.yml -R RJMILLMAN/ResearchProjectsFunding_topicsearch --ref main -f action=<action>` ;
+  - lire le journal d'une exécution : `gh run view <id> --log | cut -f3-`.
+- **ILaaS** : `https://llm.aristote.education/v1` (compatible OpenAI), joignable depuis la session.
+  - Modèles de la clé : bge-m3, bge-reranker-v2-m3, gemma-4-31b, llama-3.1-8b, mistral-medium-latest, mistral-small-4-119b, qwen-3.8-27b.
+  - Choix actuels : assistant `mistral-small-4-119b`, traduction `mistral-medium-latest` ([`themes.yaml`](config/themes.yaml)).
+- **Bases locales de test** (PostgreSQL 16, `pg_ctlcluster 16 main start`, à relancer après un redémarrage) :
+  - `rpf_t2` pour les tests du pipeline (`TEST_DATABASE_URL`, lancés en tant que `postgres`) ;
+  - `rpf_test` pour l'application, données fictives, migrations 0007 et 0008 appliquées : `DATABASE_URL_LECTURE=postgresql://rpf_app_lecture:local-test-only-xyz@localhost:5432/rpf_test` ;
+  - essai de l'assistant sans clé réelle : faux service compatible OpenAI (`ILAAS_URL=http://127.0.0.1:4010/v1`) ;
+  - jamais de copie des données de production.
+- **Réseau bloqué depuis la session** : data.anr.fr, static.data.gouv.fr, data.enseignementsup-recherche.gouv.fr, Hugging Face, Cirrus (privé). Ce qui les demande passe par GitHub Actions. api.openalex.org et llm.aristote.education répondent.
 
-## 6. Environnement de travail
+## 8. Décisions
 
-- **Base** : projet Neon `fr-research-funding-db`, branche `production`, PostgreSQL 18 (Francfort). Dans une session cloud, `neon login` est impossible (pas de navigateur) : passer par le connecteur MCP Neon (`run_sql`, `run_sql_transaction`, `prepare_database_migration` puis `complete_database_migration`).
-- **Vercel** : projet `research-projects-funding-topicsearch`, adresse publique https://projets-recherche-finances.vercel.app (D-09) ; application Next.js (dossier racine `app`, [README](app/README.md)) ; vérifier après chaque push que le déploiement est `READY`.
-- **Lecture de la base par l'application** : variable Vercel `DATABASE_URL_LECTURE` (rôle `rpf_app_lecture`, `SELECT` sur les vues `app_*` seulement, [migration 0002](db/migrations/0002_m31_vues_application.sql)). Ne jamais créer ce genre de rôle dans la console Neon : il hériterait de `neon_superuser`, que le propriétaire de la base ne peut pas retirer.
-- **Base Postgres locale de test** : PostgreSQL 16 de l'environnement (`pg_ctlcluster 16 main start`), base `rpf_test` créée depuis [`db/schema.sql`](db/schema.sql) et les migrations ; les tests du pipeline la lisent par `TEST_DATABASE_URL`, l'application par `DATABASE_URL_LECTURE` (`npx next build && npx next start`). Jamais de copie des données de production : un jeu fictif suffit.
-- **Référentiel de périmètre** : `rpf referentiel perimetre` lit la table S56 depuis un clone local du dépôt privé OpenAlex-PartenairePrive (lecture seule, ne jamais le modifier) et le complément RNSR versionné ([`config/referentiels/`](config/referentiels/)).
-- **Réseau** : si un domaine manque ou coupe, le signaler au porteur et demander l'accès ; ne pas contourner. Le 15/12/2026, data.anr.fr et static.data.gouv.fr coupent à travers le proxy de la session cloud (`ws_closed_mid_exchange`) : ce qui les demande passe par GitHub Actions (action `libelles-s61` du workflow d'ingestion pour S61).
+Ouverte : **D-10** (licence du code ; données sous ODbL, D-20).
 
-## 7. Décisions ouvertes
+Décidées, détail et dates en section 2 de [`todo-list.md`](todo-list.md) : D-01 à D-09, D-11 à D-34. Les plus récentes :
+- **D-29** : libellés des dispositifs ;
+- **D-30** : recherche plein texte native ;
+- **D-31** : successions RNSR ;
+- **D-32** : thèmes OpenAlex, seuil 0,845 ;
+- **D-33** : fusion exacte des participations répétées, montant scanR à défaut plafonné ;
+- **D-34** : ILaaS pour l'assistant, Open WebUI et le pipeline, usage limité à un utilisateur ; elle révise D-07 et D-28.
 
-| ID | Objet | Bloque |
-|---|---|---|
-| D-10 | Licence du code (données : ODbL, D-20) | Publication |
-
-Décidées le 14/12/2026 : D-07 (Open WebUI, Ollama, Ministral 3 14B par défaut, hébergement à confirmer avec la DSI), D-08 (modèle [`app/templates/modele_paris-saclay.pptx`](app/templates/modele_paris-saclay.pptx)), D-15 (Île-de-France seule jusqu'à M9), D-16 (manque privé documenté puis chiffré), D-17 (cas handicap), D-05 (depuis 2010 pour l'ANR, 2014 pour l'UE ; réglette et calendrier), D-18 (sources des opérateurs France 2030 au lot 3) ; le 15/12/2026 : D-19 (complément AAPG de data.anr.fr), D-20 (données dérivées sous ODbL), D-21 (organismes nationaux), D-22 (complément CORDIS), D-09 (application publique), D-02 (usage non commercial, plan Hobby), D-23 (M3 en parallèle de M2), D-24 (projets européens avec un participant en France ; base complète plus tard, [`docs/chargement-complet.md`](docs/chargement-complet.md)), D-25, D-26, et pour le tableau de bord D-03 (projets en tête, participations à côté), D-04 (aide reçue par le périmètre et sa couverture), D-11 (nomenclatures des financeurs), D-27 (périmètre à 14 : grand établissement, centres du site à part), D-28 (Open WebUI séparé, D-07 confirmée), D-29 (libellés des dispositifs : S61, règle AAPG, table sourcée), D-30 (recherche plein texte native améliorée, pas d'Elasticsearch). Détail et propositions par défaut : section 2 de [`todo-list.md`](todo-list.md). Ne jamais les trancher à la place du porteur.
-
-## 8. Commandes
+## 9. Commandes
 
 ```bash
 cd pipeline && pip install -e ".[dev]" && pytest && ruff check .
-rpf sources --lot lot-1
-rpf db check                     # connexion directe, sans afficher la chaîne (nécessite DATABASE_URL)
-rpf referentiel perimetre --source <clone OpenAlex-PartenairePrive>/data/export/cdp/laboratoires.csv
-rpf referentiel financeurs        # script SQL de la table funder et empreinte attendue
-rpf referentiel institutions      # script SQL des institutions UPSACLAY et empreinte attendue
-rpf referentiel dispositifs       # script SQL des dispositifs (--construire pour les reconstruire depuis ANR_01, ANR_02, CORDIS)
-rpf ingest --source S01 --structures <csv rnsr>   # scanR (en GitHub Actions : périmètre lu en base)
-rpf referentiel alias --ror <json>  # table d'alias (D-26) ; sans --ror, lecture de l'API ROR
-rpf link                          # rattachement des participations et file de revue (M2.6)
-rpf db refresh                    # vue de recherche de l'application (D-30), après rpf link
-rpf referentiel libelles [--telecharger]  # libellés des dispositifs (D-29), puis rpf referentiel dispositifs
-cd app && npm test && npx next build  # application : tests des filtres, construction (DATABASE_URL_LECTURE pour lire la base)
-rpf dedup                         # doublons probables proposés en revue (M2.5)
-rpf load --source S09              # chargement du staging en base (M2.4) ; rpf archive --sortie <dossier> (M2.8)
-rpf ingest --source S28           # PCRI Horizon Europe (S29 H2020, S30 ERC, S31 MSCA), staging seul
-rpf ingest --source S09           # téléchargement et staging, avec le complément AAPG S60, sans écriture en base (--depuis, --complement pour relire)
-python scripts/render_sources_doc.py
+rpf db check                          # connexion, sans afficher la chaîne
+rpf ingest --source S09               # staging d'une source (S01, S09, S10, S28 à S31)
+rpf load --source S09                 # chargement du staging (M2.4) ; rpf archive (M2.8)
+rpf link && rpf db refresh            # rattachement (M2.6) puis vue de recherche
+rpf dedup                             # doublons probables en revue (M2.5)
+rpf rapport couverture                # rapport M2.7
+rpf referentiel perimetre|financeurs|institutions|dispositifs|libelles|successions|alias
+rpf themes openalex [--seuil X] [--ecrire]     # D-32 (dans GitHub Actions)
+rpf llm modeles                       # D-34, modèles de la clé ILaaS
+rpf themes traduire [--modele M] [--limite N] [--ecrire]   # D-34
+cd app && npm test && npx tsc --noEmit && npx next build && npx next start -p 3100
+python scripts/render_sources_doc.py  # après toute modification de config/sources.yaml (66 sources)
+python scripts/build_app_data.py      # après une modification des référentiels
 python scripts/new_journal_entry.py "titre"
 ```
 
-## 9. Carte du dépôt
+## 10. Carte du dépôt
 
-[`config/`](config/) sources, périmètres, financeurs, référentiels · [`db/schema.sql`](db/schema.sql) · [`pipeline/`](pipeline/) package `rpf` · [`app/`](app/README.md) Next.js (à venir) · [`docs/`](docs/) méthodes (périmètres, dédoublonnage, sources) · [`journal/`](journal/) · [`todo-list.md`](todo-list.md) · [`CLAUDE.md`](CLAUDE.md).
+[`config/`](config/) sources, périmètres, financeurs, référentiels, thèmes · [`db/schema.sql`](db/schema.sql) et [`db/migrations/`](db/migrations/) · [`pipeline/`](pipeline/) package `rpf` (dont `topics.py`, `llm.py`, `traduction.py`) · [`app/`](app/README.md) Next.js et Mantine (charte, assistant, exports) · [`docs/`](docs/) méthodes ([tableau de bord](docs/tableau-de-bord.md), [interface conversationnelle](docs/interface-conversationnelle.md), périmètres, dédoublonnage, sources) · [`journal/`](journal/) · [`todo-list.md`](todo-list.md) · [`CLAUDE.md`](CLAUDE.md).
 
 ## Prompt de session
 
-> Lis d'abord `handoff.md`, puis la section 0 de `todo-list.md`, `CLAUDE.md` et les deux dernières entrées du journal. Le jalon actif est M2, avec M3 en parallèle depuis D-23 (application améliorée par itérations) ; ne commence pas M4 tant que les *Definition of Done* de M2 et M3 ne sont pas vérifiées. Les périmètres actuels sont validés provisoirement ; ne les modifie qu'au nouveau run complet avec le référentiel AppliLabo / CRISalid (M1.6). Aucune idée nouvelle ne sort du parking lot sans décision D-xx du porteur, et aucune D-xx ne se tranche à ma place : propose, puis attends. Jamais de rattachement deviné : tout cas non résolu va en `review_queue`. Avant tout commit : tests et lint passent, une entrée de journal est créée ; push sur `main` puis contrôle du déploiement Vercel. Le dépôt est public. Budget nul, modèles locaux seulement. Tâche de cette session : [M2.2 connecteurs ANR / M2.3 PCRI / …].
+> Lis d'abord `handoff.md`, puis la section 0 de `todo-list.md`, `CLAUDE.md` et les trois dernières entrées du journal.
+>
+> Le jalon actif est M2, avec M3 en parallèle (D-23). M7.2 et M8.2 ont été avancés à ma demande, sans ouvrir leur jalon. Ne commence ni M4 ni aucune autre tâche hors jalon sans mon accord : une idée nouvelle va au parking lot.
+>
+> Règles :
+> - aucune D-xx ne se tranche à ma place : propose, puis attends ;
+> - jamais de rattachement deviné ;
+> - aucune donnée personnelle ;
+> - budget nul, ILaaS seul admis (D-34) ;
+> - jamais de chaîne de connexion ni de clé affichée ;
+> - migrations sur une branche Neon temporaire, sans point-virgule dans les commentaires SQL ;
+> - chaque écriture ou migration en production attend mon accord ;
+> - une entrée de journal par commit, push sur `main` sans `--force`, puis contrôle du déploiement Vercel et des pages publiques ;
+> - signale tout domaine réseau bloqué au lieu de le contourner.
+>
+> Le dépôt est public.
+>
+> Tâche de cette session : [à préciser].
 
 ## Prompt de relance entre jalons
 

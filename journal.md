@@ -77,4 +77,5 @@ Pour en créer une : `python scripts/new_journal_entry.py "titre court"` (voir [
 | [0060](journal/0060_2026-12-16_d-34-ilaas-assistant-de-l-application-et-traductio.md) | 2026-12-16 | D-34 : ILaaS, assistant de l'application et traduction des thèmes |
 | [0061](journal/0061_2026-12-16_d-34-modeles-ilaas-de-l-assistant-et-de-la-traduct.md) | 2026-12-16 | D-34 : modèles ILaaS de l'assistant et de la traduction |
 | [0062](journal/0062_2026-12-16_d-34-laboratoires-de-l-assistant-resolus-par-leur-.md) | 2026-12-16 | D-34 : laboratoires de l'assistant résolus par leur nom |
+| [0063](journal/0063_2026-12-16_fraicheur-de-la-documentation-et-handoff-du-16-12-.md) | 2026-12-16 | Fraîcheur de la documentation et handoff du 16/12/2026 |
 <!-- nouvelles entrées au-dessus de cette ligne -->

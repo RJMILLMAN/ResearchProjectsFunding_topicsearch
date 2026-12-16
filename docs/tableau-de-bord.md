@@ -1,6 +1,6 @@
 # Tableau de bord : conception de la page d'accueil (M3)
 
-Statut : **conception du 15/12/2026, construite le même jour** ([journal 0035](../journal/0035_2026-12-15_m3-tableau-de-bord-dgsa-barre-de-filtres-vues-app-.md)) ; **deuxième itération de l'interface le 15/12/2026** (journal 0045 : présentation, formulaire simplifié, graphiques au choix, fiche projet sur le modèle ANR, emplacement de l'assistant). Ce document précise M3.1 à M3.8 pour la page d'accueil destinée à la DGSA. Décisions du porteur du 15/12/2026 qui s'y appliquent : **D-03** (projets distincts en tête, participations à côté), **D-04** (aide reçue par le périmètre, avec sa couverture), **D-11** (nomenclatures des financeurs), **D-27** (périmètre à 14) et **D-28** (Open WebUI séparé).
+Statut : **conception du 15/12/2026, construite le même jour** ([journal 0035](../journal/0035_2026-12-15_m3-tableau-de-bord-dgsa-barre-de-filtres-vues-app-.md)) ; **deuxième itération de l'interface le 15/12/2026** (journal 0045 : présentation, formulaire simplifié, graphiques au choix, fiche projet sur le modèle ANR, emplacement de l'assistant) ; **le 16/12/2026** : graphiques réglables, exports PowerPoint et Excel (journaux 0051 à 0053), thèmes OpenAlex (journal 0058), interface en Mantine (journal 0059), assistant ILaaS (journaux 0060 à 0062). Ce document précise M3.1 à M3.8 pour la page d'accueil destinée à la DGSA. Décisions du porteur du 15/12/2026 qui s'y appliquent : **D-03** (projets distincts en tête, participations à côté), **D-04** (aide reçue par le périmètre, avec sa couverture), **D-11** (nomenclatures des financeurs), **D-27** (périmètre à 14) et **D-28** (Open WebUI séparé).
 
 Inspiration : les tableaux de bord de [data.anr.fr](https://data.anr.fr/pages/aapg/) ([S60](sources.md#s60)), avec leurs filtres par édition, instrument, comité et action France 2030 appliqués à toutes les visualisations d'une page.
 
@@ -121,9 +121,22 @@ Demande du porteur du 16/12/2026 : [Mantine](https://mantine.dev/) 9 remplace le
 
 Le libellé affiché vient de [`libelles_dispositifs.csv`](../config/referentiels/libelles_dispositifs.csv) : lexique France 2030 de l'ANR (S61) pour les codes PIA, « Appel à projets générique AAAA » pour les éditions AAPG, table sourcée ([`libelles_dispositifs_sources.yaml`](../config/referentiels/libelles_dispositifs_sources.yaml)) pour les autres programmes. Le code brut de la source reste affiché à côté. Statut : automatique en V1, à valider en V2.
 
-## 6. Assistant à venir (V2) et grammaire des questions
+## 6. Assistant (D-34) et grammaire des questions
 
-**Itération du 15/12/2026** (demande du porteur) : l'encart « Poser une question » (phrase à trous en bas de page) est retiré des pages. À sa place, une colonne de droite sur le tableau de bord, la liste et la fiche annonce l'assistant conversationnel de la V2 ([`AssistantAVenir.tsx`](../app/src/components/AssistantAVenir.tsx)) ; une bulle « i » en donne les contraintes : modèle de langage ouvert (Mistral ou Ministral, servi par Ollama) hébergé sur un serveur de l'Université, à confirmer avec la DSI, aucune donnée envoyée à un service payant, lecture seule. Le dialogue de M8 reste dans Open WebUI (D-28). La grammaire [`config/questions.yaml`](../config/questions.yaml) est gardée pour le serveur MCP de M8.1 bis.
+**En ligne depuis le 16/12/2026** (D-34, journaux 0060 à 0062) : la colonne de droite du tableau de bord, de la liste et de la page Dispositifs porte l'assistant ([`Assistant.tsx`](../app/src/components/Assistant.tsx), route `/api/assistant`, [`assistant.ts`](../app/src/lib/assistant.ts)).
+
+- **Ce qu'il fait** : une question en langage courant devient des filtres de l'adresse. Un modèle ouvert servi par ILaaS, l'infrastructure de l'ESR ([S66](sources.md#s66), `mistral-small-4-119b` par défaut, variable `ILAAS_MODELE`), propose les filtres, puis la vue filtrée s'ouvre et le formulaire se met à jour.
+- **Garde-fous** :
+  - le modèle ne lit pas la base et ne donne aucun chiffre ;
+  - il reçoit les sigles des laboratoires et les libellés des dispositifs, que l'application résout par égalité exacte (nom inconnu ou ambigu écarté et signalé, jamais rattaché au plus proche), puis tout passe par `lireFiltres` ;
+  - la réponse affiche d'abord le résumé des filtres appliqués, écrit par l'application, puis l'explication du modèle.
+- **Plafond** : usage limité à un utilisateur pour l'instant (D-34), 30 questions par jour par défaut (`ASSISTANT_QUOTA_JOUR`), par empreinte d'adresse IP et au total. Le compteur est tenu dans Neon par la fonction `app_assistant_compter`, seule écriture de l'application ([migration 0008](../db/migrations/0008_d34_assistant_et_libelles_fr.sql)). L'adresse IP n'est jamais stockée : seule une empreinte du jour est gardée, et elle est effacée le lendemain.
+- **Sans clé** (`ILAAS_API_KEY` absente), l'encart garde son texte d'attente.
+- **D-28 est révisée** : l'application appelle un modèle. Open WebUI reste prévu, branché sur ILaaS ([`interface-conversationnelle.md`](interface-conversationnelle.md)).
+
+La grammaire [`config/questions.yaml`](../config/questions.yaml) est gardée pour le serveur MCP de M8.1 bis.
+
+Encart de la V1 (15/12/2026), remplacé : une colonne annonçait l'assistant de la V2 (Ollama de la DSI).
 
 Conception initiale de l'encart, gardée pour mémoire :
 
@@ -156,4 +169,6 @@ Une phrase à compléter, dont chaque blanc est un filtre de la barre :
 | F | Question d'exemple DGSA, requête handicap | M3.7 |
 | G | Itération de l'interface : présentation et bulles « i », formulaire simplifié et laboratoires multiples, graphiques au choix et export PNG (M3.5), liste en bas de page, fiche projet sur le modèle ANR, emplacement de l'assistant (V2) | fait (15/12/2026) |
 | G bis | Itération du 16/12/2026 : graphiques lisibles et réglables (filtres, PNG, CSV), charte de l'Université, page Dispositifs, boîte d'export (rapport PowerPoint `/export/pptx`, classeur Excel `/export/xlsx` avec un onglet par facette, Rapport, Méthodologie, Sources) | fait (journaux 0051 à 0053) |
-| H | Thèmes des projets (taxonomie OpenAlex, méthode CRISalid) classés par nombre de projets de la sélection | D-32 décidée le 15/12/2026 (multilingual-e5-small, puis bge-m3) ; à construire |
+| H | Thèmes des projets (taxonomie OpenAlex, méthode CRISalid) classés par nombre de projets de la sélection | fait le 16/12/2026 (D-32, seuil 0,845, journal 0058) ; libellés français prêts (D-34, écriture en attente de l'accord du porteur) ; bge-m3 dans un second temps |
+| I | Interface en Mantine 9, charte par établissement (`app/src/charte/`) | fait le 16/12/2026 (journal 0059) |
+| J | Assistant ILaaS (question → filtres), plafond par jour | fait le 16/12/2026 (D-34, journaux 0060 à 0062) |
