@@ -87,4 +87,5 @@ Pour en créer une : `python scripts/new_journal_entry.py "titre court"` (voir [
 | [0070](journal/0070_2026-12-16_site-et-exports-sans-codes-themes-versionnes-dans-.md) | 2026-12-16 | Site et exports sans codes, thèmes versionnés dans l'application (M3.7 2/2, en attente de la vue) |
 | [0071](journal/0071_2026-12-16_tableau-de-bord-visite-guidee-export-sous-l-assist.md) | 2026-12-16 | Tableau de bord : visite guidée, export sous l'assistant, chiffres clés centrés, graphiques cliquables |
 | [0072](journal/0072_2026-12-16_m3-7-en-production-d-42-powerpoint-sans-montants-o.md) | 2026-12-16 | M3.7 en production, D-42 (PowerPoint sans montants, ordre des vues), filtres des tableaux, Programme Blanc |
+| [0073](journal/0073_2026-12-16_d-41-perimetre-iso-en-production-facultes-msca.md) | 2026-12-16 | D-41 périmètre iso en production, facultés, MSCA |
 <!-- nouvelles entrées au-dessus de cette ligne -->

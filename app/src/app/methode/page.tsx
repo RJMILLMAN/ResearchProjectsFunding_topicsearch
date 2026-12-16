@@ -15,10 +15,12 @@ export default function Methode() {
 
       <h2>Périmètre</h2>
       <p>
-        Le périmètre de l&apos;<span className={t.insecable}>Université Paris-Saclay</span> réunit 258 laboratoires,
-        identifiés par leur numéro RNSR, et 16 établissements (universités, établissements-composantes, organismes
-        nationaux). Il est validé à titre provisoire et sera aligné sur le référentiel des structures de
-        l&apos;université dès sa réception.
+        Le périmètre de l&apos;<span className={t.insecable}>Université Paris-Saclay</span> suit le référentiel des
+        unités de l&apos;analyse bibliométrique de l&apos;université (état du 16/12/2026) : 229 laboratoires, identifiés
+        par leur numéro RNSR et rattachés à leur faculté ou à leur établissement-composante, et 16 établissements
+        (universités, établissements-composantes, organismes nationaux). Comme dans cette analyse, les unités propres de
+        l&apos;UVSQ et de l&apos;Université d&apos;Évry et les unités fermées ne sont pas comptées comme laboratoires du
+        périmètre. Un nouveau numéro RNSR qui succède à une unité du référentiel compte pour cette unité.
       </p>
 
       <h2>Rattachement aux laboratoires et aux établissements</h2>

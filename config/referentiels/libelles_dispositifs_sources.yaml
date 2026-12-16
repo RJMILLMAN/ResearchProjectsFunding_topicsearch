@@ -1,4 +1,5 @@
-# Libellés de dispositifs ANR hors France 2030, relevés dans des documents de l'ANR (D-29, 15/12/2026, journal 0038).
+# Libellés de dispositifs relevés dans des documents des financeurs (ANR hors France 2030 depuis D-29, 15/12/2026,
+# journal 0038 ; programmes européens depuis le 16/12/2026, journal 0073).
 #
 # Le fichier ANR_01 (S09) ne publie que l'acronyme du programme (colonne Programme.Acronyme) : ces libellés viennent
 # de pages ou de documents de l'ANR, cités ligne à ligne. Aucun libellé sans source : un code absent d'ici garde
@@ -32,3 +33,9 @@ libelles:
   - instrument_id: "ANR:DGDS/Blanc 2013"
     libelle: "Programme Blanc 2013"
     source: https://anr.fr/fr/detail/call/programme-blanc/
+  # Même programme européen sous deux graphies selon le programme-cadre (Horizon 2020, Horizon Europe) : le libellé
+  # d'Horizon Europe est repris pour Horizon 2020, pour une seule famille de dispositifs (décision du porteur du
+  # 16/12/2026). Les deux identifiants restent distincts.
+  - instrument_id: "EC:H2020/MSCA"
+    libelle: "Marie Skłodowska-Curie Actions (MSCA)"
+    source: https://marie-sklodowska-curie-actions.ec.europa.eu/about-msca/the-history-of-the-msca

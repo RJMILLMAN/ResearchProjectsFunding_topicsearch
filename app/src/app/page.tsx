@@ -14,7 +14,7 @@ import Presentation from "@/components/Presentation";
 import t from "@/components/Texte/Texte.module.css";
 import { nomCourt } from "@/lib/couleurs";
 import { fmt } from "@/lib/data";
-import { avec, versQuery } from "@/lib/filtres";
+import { avec, niveauEnsembles, versQuery } from "@/lib/filtres";
 import { contexte, meur, pct, pluriel, raisonIndisponible, type SearchParams } from "@/lib/page";
 import { liste, vueEnsemble, type VueEnsemble } from "@/lib/requetes";
 import { graphiques, NOTE_AIDE, noteSource, series } from "@/lib/vue";
@@ -145,7 +145,13 @@ export default async function Accueil({ searchParams }: { searchParams: SearchPa
             fichier="montants-par-financeur"
           />
         <Graphique
-            titre="Projets par ensemble du périmètre"
+            titre={
+              niveauEnsembles(f) === "PE"
+                ? "Projets par faculté de l'Université Paris-Saclay"
+                : niveauEnsembles(f) === "ETAB"
+                  ? "Projets par établissement-composante"
+                  : "Projets par ensemble du grand établissement"
+            }
             sousTitre="Un projet compte dans chaque ensemble où il a une participation"
             source={source}
             types={["barres"]}

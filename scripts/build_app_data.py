@@ -41,7 +41,7 @@ def sans_codes(texte: str | None) -> str | None:
     if CODE.search(t):
         raise ValueError(f"Code de source ou de décision dans un texte du site : {t!r}")
     return t.strip()
-PRIVATE = {"S56", "S57"}  # tables internes du périmètre, non diffusées
+PRIVATE = {"S56", "S57", "S67"}  # tables internes du périmètre, non diffusées
 
 
 

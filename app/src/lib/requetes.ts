@@ -4,7 +4,7 @@
 // Périmètre à 14 (D-27, 15/12/2026) : le grand établissement, centres des organismes nationaux du site comptés à part.
 import { unstable_cache } from "next/cache";
 import { requete } from "./db";
-import { estGrandEtablissement, ROLES, type Filtres, type Options } from "./filtres";
+import { estGrandEtablissement, ROLES, type Filtres, type Options, niveauEnsembles } from "./filtres";
 import { REQUETES } from "./thematiques";
 
 export const ETAB = "UPSACLAY"; // seul établissement chargé avant M9 (D-12)
@@ -220,7 +220,7 @@ async function vueEnsembleBrute(f: Filtres): Promise<VueEnsemble> {
       q<Ligne>(`select n.node_code as cle, n.label as libelle, n.scale_label as groupe, count(distinct pp.project_id)::int as n_projets
                 from app_participation_perimetre pp join app_noeud n
                   on n.establishment_code = pp.establishment_code and n.node_code = pp.node_code
-                where pp.establishment_code = $1 and pp.scale_code in ('GE', 'PE', 'ETAB')
+                where pp.establishment_code = $1 and pp.scale_code = '${niveauEnsembles(f)}'
                   and pp.project_id in (select project_id from proj)
                   and ($3::text[] is null or pp.role = any($3::text[]))
                 group by n.node_code, n.label, n.scale_label, n.sort_order order by n.sort_order, 4 desc`),

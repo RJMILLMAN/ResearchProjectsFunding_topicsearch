@@ -30,3 +30,4 @@ node_modules/
 # Sortie de build Vercel (page d'attente copiée depuis app/placeholder, jusqu'à M3.1)
 /public/
 data/reconstruction/
+pipeline/data/

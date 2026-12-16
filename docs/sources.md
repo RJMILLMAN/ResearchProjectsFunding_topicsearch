@@ -73,6 +73,7 @@
 | [S64](#s64) | CRISalid : crisalid-taxi, classement par plongements dans la taxonomie OpenAlex (méthode) | Hors périmètre (parking lot) | 3 | Documentation consultée le 16/12/2026 (docs/configuration.md, docs/pipeline.md) ; seule la méthode est reprise, aucun code n'est copié | <https://github.com/CRISalid-esr/crisalid-taxi> |
 | [S65](#s65) | Modèle de plongements intfloat/multilingual-e5-small (Hugging Face) | Hors périmètre (parking lot) | 2 | Choisi par le porteur le 16/12/2026 (D-32) ; Hugging Face inaccessible depuis la session de l'agent, accessible depuis GitHub Actions | <https://huggingface.co/intfloat/multilingual-e5-small> |
 | [S66](#s66) | ILaaS : modèles de langage servis par la fédération de l'ESR (accès API Aristote) | Hors périmètre (parking lot) | 2 | Point d'accès joignable depuis la session de l'agent le 16/12/2026 (réponse 401 sans clé, attendue) | <https://aristote.education/llm-access/> |
+| [S67](#s67) | Référentiel des unités de recherche du périmètre iso de l'analyse bibliométrique (table de rattachement institutionnelle) | Lot 1 (MVP) | 1 | Testé le 16/12/2026 (empreinte, chargement local puis en production) | <https://github.com/RJMILLMAN/ResearchProjectsFunding_topicsearch/blob/main/docs/perimetres.md> |
 
 ## Lot 1 (MVP)
 
@@ -379,6 +380,23 @@
 - Liens :
   - <https://docs.openalex.org/api-entities/topics>
   - <https://api.openalex.org/topics>
+
+### S67
+
+**Référentiel des unités de recherche du périmètre iso de l'analyse bibliométrique (table de rattachement institutionnelle)** (Université Paris-Saclay, Direction de la Recherche et de la Valorisation) : F. Référentiels pour le rattachement aux laboratoires
+
+- Financeurs couverts : Sans objet (référentiel)
+- Granularité : Une ligne par unité OpenAlex : identifiant DiReV, sigle, RNSR, état (active ou fermée), niveau (institution, unité, équipe), ensembles du grand établissement, faculté, établissement-composante, organismes
+- Clé de rattachement labo : Code RNSR (sigle exact pour les unités sans RNSR déjà présentes au périmètre)
+- Couverture : État transmis le 16/12/2026 ; volume constaté : 484 lignes, dont 223 unités chargées avec la variante A de D-41 (111 331 octets)
+- Formats : CSV (Windows-1252 ou UTF-8, séparateur point-virgule, valeurs multiples séparées par « | ») ; licence : Usage interne Université Paris-Saclay ; table non recopiée dans ce dépôt public
+- Endpoint : `Fichier interne lu depuis un chemin local ; SHA-256 0499e87a91c1e7362e1250e094acf2d3715b7f0a0cecd80c871f1e6b67ff76f8`
+- Accès MCP : Aucun
+- data.gouv.fr : n/a ; autre portail : n/a
+- Statut : Testé le 16/12/2026 (empreinte, chargement local puis en production) ; priorité 1
+- Remarques : Remplace S56 pour les laboratoires du périmètre depuis le 16/12/2026 (D-41, variante A) : chargé par `rpf referentiel iso` (pipeline/src/rpf/link/referentiel_iso.py), empreinte contrôlée à chaque lecture. Donne le rattachement aux facultés. Les institutions (SIREN) restent celles de config/referentiels/upsaclay_institutions.yaml.
+- Liens :
+  - <https://github.com/RJMILLMAN/ResearchProjectsFunding_topicsearch/blob/main/docs/perimetres.md>
 
 
 ## Lot 2

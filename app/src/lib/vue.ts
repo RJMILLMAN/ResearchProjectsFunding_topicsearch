@@ -1,5 +1,6 @@
 // Aides d'affichage communes au tableau de bord et à la page Projets.
 import type { Cellule, Courbe, Point } from "@/components/Graphique";
+import { CHARTE } from "@/charte";
 import { AUTRE, couleurFinanceur, nomCourt } from "./couleurs";
 import { avec, estGrandEtablissement, type Filtres as TFiltres } from "./filtres";
 import { champFr, domaineFr } from "./openalex";
@@ -9,7 +10,12 @@ import type { OptionsAffichage, VueEnsemble } from "./requetes";
 
 export function libellePerimetre(f: TFiltres, o: OptionsAffichage) {
   if (estGrandEtablissement(f)) return "grand établissement";
-  const noms = f.perimetre.map((c) => o.noeuds.find((n) => n.node_code === c)?.label ?? (c === "LABO" ? "laboratoires" : c));
+  // Une échelle choisie en entier (PE, ETAB) prend le libellé de l'échelle, jamais son code
+  const noms = f.perimetre.map(
+    (c) =>
+      o.noeuds.find((n) => n.node_code === c)?.label ??
+      ({ LABO: "laboratoires", PE: `${CHARTE.nom} (composante PE)`, ETAB: "établissements-composantes" }[c] ?? c),
+  );
   return noms.length > 3 ? `${noms.slice(0, 3).join(", ")} et ${noms.length - 3} autres` : noms.join(", ");
 }
 

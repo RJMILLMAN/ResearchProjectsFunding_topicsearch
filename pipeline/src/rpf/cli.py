@@ -43,6 +43,27 @@ def cmd_referentiel_perimetre(args: argparse.Namespace) -> None:
         print(f"  {key:<32} {value}")
 
 
+def cmd_referentiel_iso(args: argparse.Namespace) -> None:
+    """(D-41) Périmètre iso : laboratoires du référentiel des unités transmis le 16/12/2026 (fichier interne)."""
+    from pathlib import Path
+
+    from rpf.link import referentiel_iso as iso
+
+    rows = iso.lire(Path(args.source))
+    opt = iso.Options(unites_propres_ua=args.unites_propres_ua, unites_fermees=args.unites_fermees)
+    from rpf.link import successions
+
+    succ = successions.load() if successions.SUCCESSIONS.exists() else None
+    affs, stats = iso.affectations(rows, config.perimeters(), opt, succ)
+    out = Path(args.sortie)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(iso.build_sql(affs), encoding="utf-8")
+    print(f"{len(rows)} lignes lues ({iso.SOURCE_REF}), options {opt}, script écrit : {out}")
+    for key, value in sorted(stats.items()):
+        print(f"  {key:<32} {value}")
+    print("Ensuite : rpf link, rpf db refresh, rpf requetes appliquer")
+
+
 def cmd_referentiel_financeurs(args: argparse.Namespace) -> None:
     from pathlib import Path
 
@@ -465,6 +486,14 @@ def main() -> None:
     )
     rp.add_argument("--sortie", default="data/staging/perimetre_UPSACLAY.sql")
     rp.set_defaults(func=cmd_referentiel_perimetre)
+    ri = rsub.add_parser("iso", help="(D-41) script SQL du périmètre iso (référentiel des unités, fichier interne)")
+    ri.add_argument("--source", required=True, help="chemin local du référentiel des unités (non versé au dépôt)")
+    ri.add_argument("--unites-propres-ua", choices=["exclues", "gardees"], default="exclues",
+                    help="unités propres UVSQ / UEVE : exclues (variante A, D-41) ou gardées")
+    ri.add_argument("--unites-fermees", action="store_true",
+                    help="charger aussi les unités fermées (variante B) ; par défaut non (variante A, D-41)")
+    ri.add_argument("--sortie", default="data/staging/perimetre_iso_UPSACLAY.sql")
+    ri.set_defaults(func=cmd_referentiel_iso)
     rf = rsub.add_parser("financeurs", help="script SQL de la table funder (M1.3, config/financeurs.yaml)")
     rf.add_argument("--sortie", default="data/staging/financeurs.sql")
     rf.set_defaults(func=cmd_referentiel_financeurs)

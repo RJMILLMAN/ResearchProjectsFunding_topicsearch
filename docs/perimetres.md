@@ -112,6 +112,43 @@ Le niveau de confiance de chaque identifiant est consigné dans le fichier (cham
 
 Le porteur considère les périmètres chargés comme validés en l'état (D-14, [journal 0012](../journal/0012_2026-12-14_handoff-et-validation-provisoire-des-perimetres.md)). Ils seront réalignés sur le référentiel des structures de l'équipe AppliLabo / CRISalid dès sa réception (tâche M1.6 de [`todo-list.md`](../todo-list.md)), pour que les chiffres de ce projet soient comparables à ceux des autres analyses de l'Université. Écarts déjà relevés avec le recensement bibliométrique « handicap » du 10/12/2026 : référentiel de 484 unités contre 258 ici, unités propres UVSQ / UEVE exclues là-bas et rattachées au GE ici. Ils ne sont pas corrigés avant le réalignement.
 
+### Périmètre iso : référentiel des unités (D-41, 16/12/2026)
+
+Depuis le 16/12/2026, les laboratoires du périmètre viennent du référentiel des unités de l'analyse bibliométrique (S67, [catalogue](sources.md#s67)), une table interne non recopiée dans ce dépôt public, contrôlée par son empreinte SHA-256. Le porteur a retenu la variante A ([journal 0073](../journal/0073_2026-12-16_d-41-perimetre-iso-en-production-facultes-msca.md)). Les institutions (SIREN) ne changent pas.
+
+Règles appliquées par `rpf referentiel iso` ([`referentiel_iso.py`](../pipeline/src/rpf/link/referentiel_iso.py)), jamais « au plus probable » :
+
+- **Unité chargée** : rattachée par son RNSR à son nœud `LABO-*`.
+  - **Ensembles du grand établissement** : selon la colonne `ensembles`.
+  - **Faculté** : selon la colonne `faculte`, nœuds `PE-FAC-*`.
+  - **Établissement-composante** : selon la colonne `etablissements_composantes`, nœuds `ETAB-*`.
+- **Unités non chargées** :
+  - « Hors GE », « hors périmètre » et les signatures d'institution ;
+  - les unités propres UVSQ / UEVE (exclues, comme dans l'analyse bibliométrique) ;
+  - les unités fermées.
+- **Unité sans RNSR** : elle est rattachée au laboratoire du périmètre précédent qui porte exactement le même sigle, s'il est seul. Sinon, elle part en file de revue. Six unités sont dans ce cas (IDMIT, MIMOSA, NEXTIO, ONRECAP, S2CM, SGLS).
+- **Lien de parenté** : le successeur RNSR (table des successions, D-31) d'une unité chargée, absent du référentiel, est rattaché au nœud de son prédécesseur. Quatre cas : LBPA, RaMo-IT, FTICR, CEPS.
+- **Contradictions** :
+  - deux lignes contradictoires pour un même RNSR, ou un ensemble « À déterminer » : rattachement au seul nœud `LABO-*` et file de revue ;
+  - pour un RNSR en double, l'unité active l'emporte sur l'unité fermée.
+
+Effet mesuré en production, comparé au périmètre précédent (S56) :
+
+| Mesure | Avant | Après |
+|---|---:|---:|
+| Projets du grand établissement | 4 856 | 4 884 |
+| Projets du grand établissement, 2022-2026 | 2 110 | 2 123 |
+| Projets de la composante PE (facultés) | 542 | 2 973 |
+| Nœuds de laboratoire | 258 | 229 |
+| Handicap, grand établissement, 2022-2026 | 43 | 41 |
+
+**Projets perdus (63)** : ceux qui ne tenaient au périmètre que par :
+- une unité propre UVSQ / UEVE (IBISC, CHCSC, DYPAC…) ;
+- une unité hors site (ABI, ILLS) ;
+- l'ancien numéro de SOLEIL, fermé, qui figure aussi comme partenaire hors GE.
+
+**Projets gagnés (91)** : surtout ceux du centre Inria de Saclay et du CES, unités que le référentiel range dans le grand établissement.
+
 ## Rattachement des participations (M2.6)
 
 Mise en œuvre : [`pipeline/src/rpf/link/participations.py`](../pipeline/src/rpf/link/participations.py), `rpf link`, lancé par l'ingestion après le chargement ; idempotent. Décisions : D-21, D-25, D-26 ([journal 0034](journal/0034_2026-12-15_d-25-et-d-26-appliquees-aliasing-methode-crisalid.md)).
