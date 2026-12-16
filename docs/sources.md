@@ -72,6 +72,7 @@
 | [S63](#s63) | OpenAlex : taxonomie des thèmes (domains, fields, subfields, topics) | Lot 1 (MVP) | 2 | Testé le 16/12/2026 : 4 516 thèmes, JSON avec description, mots-clés et hiérarchie ; la réponse affiche un coût de 0,0001 $ par requête (23 requêtes pour la taxonomie complète, sans clé, dans l'accès gratuit d'OpenAlex : budget nul respecté) | <https://docs.openalex.org/api-entities/topics> |
 | [S64](#s64) | CRISalid : crisalid-taxi, classement par plongements dans la taxonomie OpenAlex (méthode) | Hors périmètre (parking lot) | 3 | Documentation consultée le 16/12/2026 (docs/configuration.md, docs/pipeline.md) ; seule la méthode est reprise, aucun code n'est copié | <https://github.com/CRISalid-esr/crisalid-taxi> |
 | [S65](#s65) | Modèle de plongements intfloat/multilingual-e5-small (Hugging Face) | Hors périmètre (parking lot) | 2 | Choisi par le porteur le 16/12/2026 (D-32) ; Hugging Face inaccessible depuis la session de l'agent, accessible depuis GitHub Actions | <https://huggingface.co/intfloat/multilingual-e5-small> |
+| [S66](#s66) | ILaaS : modèles de langage servis par la fédération de l'ESR (accès API Aristote) | Hors périmètre (parking lot) | 2 | Point d'accès joignable depuis la session de l'agent le 16/12/2026 (réponse 401 sans clé, attendue) | <https://aristote.education/llm-access/> |
 
 ## Lot 1 (MVP)
 
@@ -1330,4 +1331,23 @@
 - Remarques : Préfixes du modèle : « query: » pour le texte des projets, « passage: » pour le texte des thèmes. Le modèle bge-m3 de CRISalid viendra dans un second temps (D-32).
 - Liens :
   - <https://huggingface.co/intfloat/multilingual-e5-small>
+
+### S66
+
+**ILaaS : modèles de langage servis par la fédération de l'ESR (accès API Aristote)** (Fédération ILaaS (Inférence LLM as a Service), plateforme Aristote de CentraleSupélec) : F. Référentiels pour le rattachement aux laboratoires
+
+- Financeurs couverts : Aucun (outil)
+- Granularité : API compatible OpenAI (/v1/chat/completions, /v1/models), modèles ouverts sur serveurs souverains de l'ESR ; clé personnelle du porteur
+- Clé de rattachement labo : Aucune ; assistant de l'application et traduction des libellés de thèmes (D-34)
+- Couverture :  ; volume constaté : 
+- Formats : JSON (API) ; licence : Service réservé à l'Université Paris-Saclay, à ses composantes et établissements-composantes ; données non utilisées pour réentraîner les modèles (page d'accès Aristote)
+- Endpoint : `https://llm.aristote.education/v1`
+- Accès MCP : Aucun MCP
+- data.gouv.fr : n/a ; autre portail : ilaas.fr
+- Statut : Point d'accès joignable depuis la session de l'agent le 16/12/2026 (réponse 401 sans clé, attendue) ; priorité 2
+- Remarques : Choisi par le porteur le 16/12/2026 (D-34). Accès API hors usages intensifs : usage limité à un utilisateur, plafond de questions par jour. Liste des modèles envoyée avec la clé, lisible par /v1/models. Clé en secret ILAAS_API_KEY (Vercel, GitHub), jamais dans le dépôt.
+- Liens :
+  - <https://aristote.education/llm-access/>
+  - <https://www.ilaas.fr>
+  - <https://aristote.pages.centralesupelec.fr/aristote-user-docs/>
 

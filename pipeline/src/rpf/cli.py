@@ -379,6 +379,54 @@ def cmd_themes_openalex(args: argparse.Namespace) -> None:
             raise SystemExit(str(exc)) from None
 
 
+def cmd_themes_traduire(args: argparse.Namespace) -> None:
+    """D-34 : traduction en français des libellés des thèmes OpenAlex par un modèle servi par ILaaS (S66)."""
+    import os
+
+    from rpf import db, llm, topics, traduction
+
+    cfg = topics.parametres().get("traduction", {})
+    modele = args.modele or cfg.get("modele")
+    if not modele:
+        raise SystemExit("modèle de traduction absent : config/themes.yaml (traduction.modele) ou --modele")
+    try:
+        with db.connect() as conn:
+            themes = traduction.lire_themes(conn, tout=args.tout)
+    except RuntimeError as exc:
+        raise SystemExit(str(exc)) from None
+    if args.limite:
+        themes = themes[: args.limite]
+    print(f"Thèmes à traduire : {len(themes)} (modèle {modele})")
+    try:
+        fr = traduction.traduire(themes, modele, taille=cfg.get("lot", 40))
+    except llm.ErreurLLM as exc:
+        raise SystemExit(str(exc)) from None
+    print(f"Traductions gardées : {len(fr)} sur {len(themes)}")
+    ech = traduction.echantillon(themes, fr, cfg.get("echantillon", 40))
+    print("Échantillon à relire (CSV) :")
+    print(ech)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+            f.write("## Traduction des thèmes (D-34)\n\n```\n" + ech + "```\n")
+    if args.ecrire:
+        try:
+            with db.connect() as conn:
+                print(f"Libellés français écrits : {traduction.ecrire(conn, fr)}")
+        except RuntimeError as exc:
+            raise SystemExit(str(exc)) from None
+
+
+def cmd_llm_modeles(args: argparse.Namespace) -> None:
+    """D-34 : modèles ouverts par la clé ILaaS."""
+    from rpf import llm
+
+    try:
+        for m in llm.modeles():
+            print(m)
+    except llm.ErreurLLM as exc:
+        raise SystemExit(str(exc)) from None
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(prog="rpf", description="Projets de recherche financés, Université Paris-Saclay")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -462,6 +510,16 @@ def main() -> None:
     tho.add_argument("--seuil", type=float, help="similarité minimale (sinon config/themes.yaml)")
     tho.add_argument("--ecrire", action="store_true", help="écrire la taxonomie et les thèmes retenus en base")
     tho.set_defaults(func=cmd_themes_openalex)
+    tht = thsub.add_parser("traduire", help="(D-34) traduire en français les libellés des thèmes (ILaaS)")
+    tht.add_argument("--modele", help="modèle ILaaS (sinon config/themes.yaml, traduction.modele)")
+    tht.add_argument("--tout", action="store_true", help="retraduire aussi les thèmes déjà traduits")
+    tht.add_argument("--limite", type=int, help="nombre de thèmes au plus (essai)")
+    tht.add_argument("--ecrire", action="store_true", help="écrire les traductions dans topic.label_fr")
+    tht.set_defaults(func=cmd_themes_traduire)
+    lm = sub.add_parser("llm", help="(D-34) modèles de langage servis par ILaaS")
+    lmsub = lm.add_subparsers(dest="llm_cmd", required=True)
+    lmm = lmsub.add_parser("modeles", help="lister les modèles ouverts par la clé ILAAS_API_KEY")
+    lmm.set_defaults(func=cmd_llm_modeles)
     lk = sub.add_parser("link", help="(M2.6) rattacher les participations par identifiant exact, file de revue")
     lk.set_defaults(func=cmd_link)
     for name in ("coverage",):

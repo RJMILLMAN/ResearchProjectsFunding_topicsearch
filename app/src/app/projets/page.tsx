@@ -59,7 +59,7 @@ export default async function Projets({ searchParams }: { searchParams: SearchPa
         )}
       </EnTete>
       <FormulaireEtExport query={versQuery(f)}>
-        <Filtres action="/projets" filtres={f} options={options} ignores={ignores} />
+        <Filtres key={versQuery(f)} action="/projets" filtres={f} options={options} ignores={ignores} />
       </FormulaireEtExport>
 
       <Chiffres

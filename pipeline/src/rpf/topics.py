@@ -199,6 +199,7 @@ def ecrire(conn, themes: list[Theme], retenus: dict[str, list[tuple[str, float, 
                         select topic_id, model_version, label, keywords, description, subfield, field, domain
                         from tmp_topic
                         on conflict (topic_id) do update set model_version = excluded.model_version,
+                          label_fr = case when topic.label = excluded.label then topic.label_fr end,
                           label = excluded.label, keywords = excluded.keywords, description = excluded.description,
                           subfield = excluded.subfield, field = excluded.field, domain = excluded.domain""")
         retires = conn.execute("delete from project_topic").rowcount

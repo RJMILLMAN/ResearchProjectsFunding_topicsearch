@@ -74,4 +74,5 @@ Pour en créer une : `python scripts/new_journal_entry.py "titre court"` (voir [
 | [0057](journal/0057_2026-12-16_d-32-seuil-0-845-et-migration-0007-en-production.md) | 2026-12-16 | D-32 : seuil 0,845 et migration 0007 en production |
 | [0058](journal/0058_2026-12-16_d-32-themes-des-projets-dans-le-tableau-de-bord-et.md) | 2026-12-16 | D-32 : thèmes des projets dans le tableau de bord et les exports |
 | [0059](journal/0059_2026-12-16_interface-en-mantine-et-charte-par-etablissement.md) | 2026-12-16 | Interface en Mantine et charte par établissement |
+| [0060](journal/0060_2026-12-16_d-34-ilaas-assistant-de-l-application-et-traductio.md) | 2026-12-16 | D-34 : ILaaS, assistant de l'application et traduction des thèmes |
 <!-- nouvelles entrées au-dessus de cette ligne -->

@@ -1,7 +1,8 @@
 // Blocs de mise en page communs aux pages (Mantine) : page à colonne d'assistant, en-tête de page, formulaire et
 // boîte d'export côte à côte, chiffres clés, grille de graphiques, avertissement, section titrée.
 import { Alert, Box, Grid, GridCol, Group, Paper, SimpleGrid, Stat, Text, Title } from "@mantine/core";
-import AssistantAVenir from "./AssistantAVenir";
+import { QUOTA_JOUR, assistantConfigure } from "@/lib/assistant";
+import Assistant from "./Assistant";
 import BoiteExport from "./BoiteExport";
 import classes from "./Blocs.module.css";
 
@@ -12,7 +13,7 @@ export function PageOutils({ assistant, children }: { assistant: string; childre
       <GridCol span={{ base: 12, lg: 9 }}>{children}</GridCol>
       <GridCol span={{ base: 12, lg: 3 }}>
         <Box pos={{ base: "static", lg: "sticky" }} top={96}>
-          <AssistantAVenir page={assistant} />
+          <Assistant page={assistant} disponible={assistantConfigure()} quota={QUOTA_JOUR} />
         </Box>
       </GridCol>
     </Grid>

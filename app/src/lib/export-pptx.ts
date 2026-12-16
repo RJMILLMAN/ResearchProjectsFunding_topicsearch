@@ -241,7 +241,7 @@ export async function presentation(r: Rapport): Promise<Buffer> {
     const s = cadre(
       `${champs[0]?.libelle ?? "Thèmes"} : le premier champ des projets (${projets(champs[0]?.valeur ?? 0)})`,
       `Thèmes OpenAlex calculés pour ${projets(r.v.classes)} sur ${fmt(c.n_projets)} (${pct(r.v.classes, c.n_projets)}), au plus trois par projet`,
-      `${r.source}. D-32 : similarité entre le texte des projets et les thèmes d'OpenAlex (méthode crisalid-taxi, modèle multilingual-e5-small). Libellés des thèmes en anglais.`,
+      `${r.source}. D-32 : similarité entre le texte des projets et les thèmes d'OpenAlex (méthode crisalid-taxi, modèle multilingual-e5-small). Libellés traduits en français par un modèle servi par ILaaS (D-34), en anglais quand la traduction manque.`,
     );
     barres(s, champs, { x: 0.6, y: 1.75, w: 5.6, h: 4.95 }, "Champs disciplinaires");
     barres(s, sujets, { x: 6.4, y: 1.75, w: 6.3, h: 4.95 }, "Thèmes les plus fréquents");

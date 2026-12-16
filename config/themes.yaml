@@ -12,3 +12,10 @@ max_themes: 3
 # Thèmes affichés dans l'échantillon de calibration, par projet
 candidats: 5
 echantillon: 40
+
+# Traduction des libellés en français (D-34, décidée le 16/12/2026) : modèle servi par ILaaS (S66), lots de
+# libellés, échantillon relu avant écriture (rpf themes traduire). Modèle à choisir parmi ceux de rpf llm modeles.
+traduction:
+  modele: null
+  lot: 40
+  echantillon: 40

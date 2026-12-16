@@ -38,3 +38,24 @@ export async function requete<T>(sql: string, params: unknown[] = []): Promise<T
     throw new BaseIndisponible("erreur");
   }
 }
+
+// Seule écriture de l'application (D-34, migration 0008) : compter une question posée à l'assistant. Le rôle n'a
+// aucun droit sur la table ; la fonction app_assistant_compter (security definer) fait l'écriture, dans une
+// transaction ouverte explicitement en lecture-écriture. Renvoie le rang de la question du jour, ou limite + 1.
+export async function compterQuestion(empreinte: string, limite: number): Promise<number> {
+  const client = await lePool().connect().catch(() => {
+    throw new BaseIndisponible("erreur");
+  });
+  try {
+    await client.query("begin read write");
+    const r = await client.query<{ n: number }>("select app_assistant_compter($1, $2) as n", [empreinte, limite]);
+    await client.query("commit");
+    return Number(r.rows[0].n);
+  } catch (e) {
+    await client.query("rollback").catch(() => undefined);
+    console.error("Base : comptage de l'assistant en échec, code", (e as { code?: string }).code ?? "inconnu");
+    throw new BaseIndisponible("erreur");
+  } finally {
+    client.release();
+  }
+}

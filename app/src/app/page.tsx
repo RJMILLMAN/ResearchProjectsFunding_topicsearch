@@ -46,7 +46,7 @@ export default async function Accueil({ searchParams }: { searchParams: SearchPa
     <PageOutils assistant="Tableau de bord">
       <Presentation miseAJour={v.miseAJour} />
       <FormulaireEtExport query={versQuery(f)}>
-        <Filtres action="/" filtres={f} options={options} ignores={ignores} />
+        <Filtres key={versQuery(f)} action="/" filtres={f} options={options} ignores={ignores} />
       </FormulaireEtExport>
 
       <Chiffres
@@ -141,7 +141,7 @@ export default async function Accueil({ searchParams }: { searchParams: SearchPa
                 ? `${g.sujets[0].libelle} en tête : ${pluriel(g.sujets[0].valeur, "projet")}`
                 : "Thèmes en cours de calcul"
             }
-            source={`${source} · Thèmes calculés pour ${pluriel(v.classes, "projet")} sur ${fmt(c.n_projets)} (${pct(v.classes, c.n_projets)}), au plus trois par projet, d'après le titre, les mots-clés et le résumé (D-32 : méthode crisalid-taxi, modèle multilingual-e5-small) · Libellés des thèmes en anglais, tels que publiés par OpenAlex`}
+            source={`${source} · Thèmes calculés pour ${pluriel(v.classes, "projet")} sur ${fmt(c.n_projets)} (${pct(v.classes, c.n_projets)}), au plus trois par projet, d'après le titre, les mots-clés et le résumé (D-32 : méthode crisalid-taxi, modèle multilingual-e5-small) · Libellés traduits en français par un modèle servi par ILaaS (D-34), en anglais quand la traduction manque`}
             types={["barres"]}
             points={g.sujets}
             filtreGroupe={{ libelle: "Domaine" }}

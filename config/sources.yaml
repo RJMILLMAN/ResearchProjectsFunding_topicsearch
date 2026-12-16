@@ -1519,3 +1519,27 @@ sources:
   lot: hors-perimetre
   urls:
   - https://huggingface.co/intfloat/multilingual-e5-small
+- id: S66
+  bloc: F. Référentiels pour le rattachement aux laboratoires
+  nom: "ILaaS : modèles de langage servis par la fédération de l'ESR (accès API Aristote)"
+  producteur: Fédération ILaaS (Inférence LLM as a Service), plateforme Aristote de CentraleSupélec
+  financeurs_couverts: Aucun (outil)
+  granularite: "API compatible OpenAI (/v1/chat/completions, /v1/models), modèles ouverts sur serveurs souverains de l'ESR ; clé personnelle du porteur"
+  cle_rattachement_labo: Aucune ; assistant de l'application et traduction des libellés de thèmes (D-34)
+  couverture_temporelle: ''
+  volume_constate: ''
+  formats: JSON (API)
+  endpoint: "https://llm.aristote.education/v1"
+  acces_mcp: Aucun MCP
+  datagouv: ''
+  autre_portail: ilaas.fr
+  url: https://aristote.education/llm-access/
+  licence: "Service réservé à l'Université Paris-Saclay, à ses composantes et établissements-composantes ; données non utilisées pour réentraîner les modèles (page d'accès Aristote)"
+  statut_verification: "Point d'accès joignable depuis la session de l'agent le 16/12/2026 (réponse 401 sans clé, attendue)"
+  priorite: 2
+  remarques: "Choisi par le porteur le 16/12/2026 (D-34). Accès API hors usages intensifs : usage limité à un utilisateur, plafond de questions par jour. Liste des modèles envoyée avec la clé, lisible par /v1/models. Clé en secret ILAAS_API_KEY (Vercel, GitHub), jamais dans le dépôt."
+  lot: hors-perimetre
+  urls:
+  - https://aristote.education/llm-access/
+  - https://www.ilaas.fr
+  - https://aristote.pages.centralesupelec.fr/aristote-user-docs/

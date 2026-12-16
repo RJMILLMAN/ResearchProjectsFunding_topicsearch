@@ -58,7 +58,7 @@ export default async function Dispositifs({ searchParams }: { searchParams: Sear
         aux projets ; le code d&apos;un dispositif ouvre la liste de ses projets.
       </EnTete>
       <FormulaireEtExport query={versQuery(f)}>
-        <Filtres action="/dispositifs" filtres={f} options={options} ignores={ignores} />
+        <Filtres key={versQuery(f)} action="/dispositifs" filtres={f} options={options} ignores={ignores} />
       </FormulaireEtExport>
 
       <Chiffres

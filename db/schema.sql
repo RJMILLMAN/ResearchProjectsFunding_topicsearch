@@ -226,7 +226,8 @@ create table topic (
     description           text,
     subfield              text,
     field                 text,
-    domain                text
+    domain                text,
+    label_fr              text                               -- traduction française du libellé (D-34, ILaaS)
 );
 
 create table project_topic (
@@ -410,7 +411,29 @@ commit;
 
 -- D-32 : thèmes des projets du périmètre (migration 0007 ; droit de lecture pour rpf_lecture_vues dans la migration)
 create view app_theme_projet as
-select pt.project_id, t.topic_id, t.label, t.subfield, t.field, t.domain, pt.score, pt.rang, pt.model_version
+select pt.project_id, t.topic_id, t.label, t.subfield, t.field, t.domain, pt.score, pt.rang, pt.model_version, t.label_fr
 from project_topic pt
 join topic t on t.topic_id = pt.topic_id
 where pt.project_id in (select project_id from app_projet);
+
+-- Assistant de l'application (D-34, migration 0008) : questions comptées par jour et par empreinte (condensat de
+-- l'adresse IP, du jour et d'un sel, jamais l'adresse), la valeur étoile pour le total du jour. Seul chemin
+-- d'écriture du rôle de l'application : app_assistant_compter, en security definer.
+create table assistant_quota (
+    jour                  date not null,
+    empreinte             text not null,
+    n                     integer not null default 0,
+    primary key (jour, empreinte)
+);
+
+create function app_assistant_compter(p_empreinte text, p_limite integer) returns integer
+language sql security definer set search_path = public as $$
+  with purge as (
+    delete from assistant_quota where jour < current_date
+  ), compte as (
+    insert into assistant_quota as q (jour, empreinte, n) values (current_date, p_empreinte, 1)
+    on conflict (jour, empreinte) do update set n = q.n + 1 where q.n < p_limite
+    returning n
+  )
+  select coalesce((select n from compte), p_limite + 1)
+$$;

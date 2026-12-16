@@ -221,7 +221,7 @@ async function vueEnsembleBrute(f: Filtres): Promise<VueEnsemble> {
                   array_agg(distinct p.instrument_id) filter (where p.instrument_id is not null) as ids
                 from proj p left join app_dispositif d on d.instrument_id = p.instrument_id
                 group by 1, 2, 3 order by 1, 3`),
-      q<VueEnsemble["themes"][number]>(`select t.topic_id as cle, t.label as libelle, t.domain as groupe, t.field as champ,
+      q<VueEnsemble["themes"][number]>(`select t.topic_id as cle, coalesce(t.label_fr, t.label) as libelle, t.domain as groupe, t.field as champ,
                   count(distinct p.project_id)::int as n_projets
                 from proj p join app_theme_projet t on t.project_id = p.project_id
                 group by 1, 2, 3, 4 order by 5 desc, 2 limit 400`),
@@ -250,7 +250,7 @@ async function vueEnsembleBrute(f: Filtres): Promise<VueEnsemble> {
   };
 }
 
-const vueEnsembleCache = unstable_cache((_cle: string, f: Filtres) => vueEnsembleBrute(f), ["vue-ensemble-v8"], CACHE);
+const vueEnsembleCache = unstable_cache((_cle: string, f: Filtres) => vueEnsembleBrute(f), ["vue-ensemble-v9"], CACHE);
 export const vueEnsemble = (f: Filtres) => vueEnsembleCache(cle(f), f);
 
 // ---------- Dispositifs de la sélection ----------
@@ -349,7 +349,7 @@ export type Fiche = {
     call_year: number | null; start_date: string | null; end_date: string | null; aide_totale: number | null; cout_total: number | null;
     grant_doi: string | null; funder_classification: string[] | null; keywords: string[] | null; abstract_en: string | null;
   };
-  themes: { label: string; subfield: string | null; field: string | null; score: number; rang: number }[];
+  themes: { label: string; label_en: string | null; subfield: string | null; field: string | null; score: number; rang: number }[];
   participations: {
     organisation: string; role: string | null; funded_amount: number | null; perimetre: boolean; source_ids: string[] | null;
     laboratoires: string | null; aide_source_defaut: string | null;
@@ -388,7 +388,8 @@ async function ficheBrute(id: string): Promise<Fiche | null> {
     ),
     requete<{ c: boolean }>(`select exists (select 1 from app_centre_site where project_id = $1 and establishment_code = $2) as c`, [id, ETAB]),
     requete<Fiche["themes"][number]>(
-      `select label, subfield, field, score::float8 as score, rang from app_theme_projet where project_id = $1 order by rang`,
+      `select coalesce(label_fr, label) as label, case when label_fr is not null then label end as label_en, subfield, field,
+              score::float8 as score, rang from app_theme_projet where project_id = $1 order by rang`,
       [id],
     ),
   ]);
@@ -396,4 +397,4 @@ async function ficheBrute(id: string): Promise<Fiche | null> {
   return { projet: projet[0], participations, sources, centre: centre[0].c, themes };
 }
 
-export const fiche = unstable_cache(ficheBrute, ["fiche-v6"], CACHE);
+export const fiche = unstable_cache(ficheBrute, ["fiche-v7"], CACHE);

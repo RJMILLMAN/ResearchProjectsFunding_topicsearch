@@ -2,6 +2,16 @@
 
 Décision du porteur du 14/12/2026 : **Open WebUI auto-hébergé, modèle local servi par Ollama**, accès en lecture seule aux données. Ce document fixe le modèle et l'intégration retenus. Leur mise en œuvre reste au jalon M8, qui démarre après M7 (règle 1 de [`todo-list.md`](../todo-list.md)).
 
+## Révision du 16/12/2026 : modèles servis par ILaaS (D-34)
+
+Le porteur dispose d'une clé d'accès à ILaaS, la fédération de l'ESR qui sert des modèles ouverts sur des serveurs souverains, par la plateforme Aristote ([S66](sources.md#s66), <https://aristote.education/llm-access/>). L'API est compatible OpenAI (`https://llm.aristote.education/v1`). Décision du porteur (D-34) : trois usages, M8 avancé.
+
+1. **Assistant dans l'application Vercel** (révise D-28). Une question en langage courant est traduite en filtres de l'adresse de la page : mots recherchés, périmètre, laboratoires, période, financeur, dispositif, type, rôle. Le modèle ne lit ni n'écrit dans la base et ne donne aucun chiffre : la réponse est la vue filtrée du tableau de bord, avec ses chiffres et ses sources. Les filtres proposés passent par le même contrôle que l'adresse ([`filtres.ts`](../app/src/lib/filtres.ts)) : une valeur inconnue est écartée et signalée. Usage limité à un utilisateur pour l'instant : plafond de questions par jour et par adresse IP. Le compteur est tenu dans Neon et ne garde de l'adresse qu'une empreinte du jour, effacée le lendemain. Code : [`app/src/lib/assistant.ts`](../app/src/lib/assistant.ts), route `/api/assistant`.
+2. **Open WebUI branché sur ILaaS** (révise D-07 pour le serveur de modèles). Dans Open WebUI : *Réglages d'administration → Connexions → API OpenAI*, adresse `https://llm.aristote.education/v1`, clé du porteur, puis choix du modèle. Le serveur MCP du projet (M8.1 bis) reste l'accès aux données, en lecture seule. Il manque toujours un serveur pour héberger Open WebUI : rien n'est installé à ce jour.
+3. **Traitements du pipeline** dans GitHub Actions : traduction en français des libellés des 4 516 thèmes OpenAlex (D-32), par lots, relue sur un échantillon avant écriture. Commande `rpf themes traduire`.
+
+Le banc d'essai de M8.1 portera sur les modèles qu'ILaaS sert (liste par `/v1/models`) au lieu des modèles Ollama du tableau ci-dessous.
+
 ## Intégration
 
 ```

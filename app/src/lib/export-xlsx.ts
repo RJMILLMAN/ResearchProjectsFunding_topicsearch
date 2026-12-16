@@ -177,7 +177,7 @@ export async function classeur(r: Rapport, origine: string): Promise<Buffer> {
     wb,
     "Thèmes OpenAlex",
     [
-      { titre: "Thème (OpenAlex, en anglais)", largeur: 60 },
+      { titre: "Thème (OpenAlex, traduit en français quand la traduction existe)", largeur: 60 },
       { titre: "Champ", largeur: 40 },
       { titre: "Domaine", largeur: 30 },
       { titre: "Projets", largeur: 10, format: ENTIER },

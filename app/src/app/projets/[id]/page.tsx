@@ -163,13 +163,19 @@ export default async function FicheProjet({ params }: { params: Params }) {
               <Info libelle="Thèmes OpenAlex">
                 Thèmes calculés d&apos;après le titre, les mots-clés et le résumé : similarité avec les 4 516 thèmes
                 d&apos;OpenAlex (méthode crisalid-taxi, modèle multilingual-e5-small), au plus trois au-dessus du seuil
-                (D-32). Libellés en anglais, tels que publiés par OpenAlex.
+                (D-32). Libellés traduits en français par un modèle de langage servi par ILaaS (D-34), libellé anglais d'OpenAlex entre parenthèses ; libellé anglais seul quand la traduction n'a pas été retenue.
               </Info>,
             )}
             <List type="ordered" spacing={4}>
               {fp.themes.map((t) => (
                 <ListItem key={t.label}>
                   <strong>{t.label}</strong>
+                  {t.label_en && (
+                    <Text span size="sm" lang="en">
+                      {" "}
+                      ({t.label_en})
+                    </Text>
+                  )}
                   <Text span size="sm">
                     {" "}
                     · {champFr(t.field)} · {t.subfield} · similarité {t.score.toFixed(2).replace(".", ",")}
