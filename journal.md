@@ -79,4 +79,5 @@ Pour en créer une : `python scripts/new_journal_entry.py "titre court"` (voir [
 | [0062](journal/0062_2026-12-16_d-34-laboratoires-de-l-assistant-resolus-par-leur-.md) | 2026-12-16 | D-34 : laboratoires de l'assistant résolus par leur nom |
 | [0063](journal/0063_2026-12-16_fraicheur-de-la-documentation-et-handoff-du-16-12-.md) | 2026-12-16 | Fraîcheur de la documentation et handoff du 16/12/2026 |
 | [0064](journal/0064_2026-12-16_dod-de-m2-commande-unique-de-reconstruction-rpf-re.md) | 2026-12-16 | DoD de M2 : commande unique de reconstruction (rpf reconstruire, D-35) |
+| [0065](journal/0065_2026-12-16_cloture-de-m2-et-ouverture-de-m4-d-36.md) | 2026-12-16 | Clôture de M2 et ouverture de M4 (D-36) |
 <!-- nouvelles entrées au-dessus de cette ligne -->
