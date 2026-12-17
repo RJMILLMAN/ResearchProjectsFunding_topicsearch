@@ -1,22 +1,16 @@
 // Aides d'affichage communes au tableau de bord et à la page Projets.
 import type { Cellule, Courbe, Point } from "@/components/Graphique";
-import { CHARTE } from "@/charte";
 import { AUTRE, couleurFinanceur, nomCourt } from "./couleurs";
 import { avec, estGrandEtablissement, type Filtres as TFiltres } from "./filtres";
 import { champFr, domaineFr } from "./openalex";
 import { libelleRequete } from "./thematiques";
+import { libelleSelection } from "./perimetres";
 import { clics } from "./clics";
 import type { OptionsAffichage, VueEnsemble } from "./requetes";
 
 export function libellePerimetre(f: TFiltres, o: OptionsAffichage) {
   if (estGrandEtablissement(f)) return "grand établissement";
-  // Une échelle choisie en entier (PE, ETAB) prend le libellé de l'échelle, jamais son code
-  const noms = f.perimetre.map(
-    (c) =>
-      o.noeuds.find((n) => n.node_code === c)?.label ??
-      ({ LABO: "laboratoires", PE: `${CHARTE.nom} (composante PE)`, ETAB: "établissements-composantes" }[c] ?? c),
-  );
-  return noms.length > 3 ? `${noms.slice(0, 3).join(", ")} et ${noms.length - 3} autres` : noms.join(", ");
+  return libelleSelection(f.perimetre, (c) => o.noeuds.find((n) => n.node_code === c)?.label);
 }
 
 // Choix de méthode et source du montant d'aide (D-33), repris partout où une aide est affichée
@@ -61,6 +55,7 @@ export type Graphiques = {
   themes: Point[];
   notesThemes: Record<string, string>;
   noeuds: Point[];
+  noeudsDetail: Point[];
   labos: Point[];
   montantsAnnees: Point[];
   montantsFinanceurs: Point[];
@@ -147,13 +142,17 @@ export function graphiques(v: VueEnsemble, f: TFiltres, base = "/"): Graphiques 
   const notesThemes: Record<string, string> = {};
   for (const [g, n] of sansTheme)
     notesThemes[g] = `${new Intl.NumberFormat("fr-FR").format(n)} projet${n > 1 ? "s" : ""} de ce financeur sans thématique publiée, non représenté${n > 1 ? "s" : ""}.`;
-  const noeuds: Point[] = v.noeuds.map((l) => ({
+  // Périmètres : « GE,UA » (grand établissement et universités partenaires) s'ouvre sur les deux codes
+  const versPoint = (l: VueEnsemble["noeuds"][number]): Point => ({
     cle: l.cle,
     libelle: l.libelle,
     valeur: l.n_projets,
     groupe: l.groupe ?? null,
-    href: lien({ perimetre: [l.cle] }),
-  }));
+    niveau: l.niveau ?? 0,
+    href: lien({ perimetre: l.cle.split(",") }),
+  });
+  const noeuds: Point[] = v.noeuds.map(versPoint);
+  const noeudsDetail: Point[] = v.noeudsDetail.map(versPoint);
   const labos: Point[] = v.laboratoires.map((l) => ({
     cle: l.cle,
     libelle: l.libelle,
@@ -187,6 +186,7 @@ export function graphiques(v: VueEnsemble, f: TFiltres, base = "/"): Graphiques 
     themes,
     notesThemes,
     noeuds,
+    noeudsDetail,
     labos,
     sujets: themesOA,
     champs,

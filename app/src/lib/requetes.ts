@@ -4,7 +4,8 @@
 // Périmètre à 14 (D-27, 15/12/2026) : le grand établissement, centres des organismes nationaux du site comptés à part.
 import { unstable_cache } from "next/cache";
 import { requete } from "./db";
-import { estGrandEtablissement, ROLES, type Filtres, type Options, niveauEnsembles } from "./filtres";
+import { estGrandEtablissement, ROLES, type Filtres, type Options } from "./filtres";
+import { BASE_GE_UA, NOEUD_UA, PERIMETRES, vueGraphique, type LienLabo, type VueGraphique } from "./perimetres";
 import { REQUETES } from "./thematiques";
 
 export const ETAB = "UPSACLAY"; // seul établissement chargé avant M9 (D-12)
@@ -41,7 +42,7 @@ const FILTRE_PROJET = `
 const SELECTION = `
 with part as (
   select pp.project_id, pp.participation_id, pp.role, pp.funded_amount, pp.aide_a_defaut, pp.resolution_method,
-         pp.node_code, pp.scale_code
+         pp.node_code, pp.scale_code, pp.org_id
   from app_participation_perimetre pp
   where pp.establishment_code = $1 and (pp.scale_code = any($2::text[]) or pp.node_code = any($2::text[]))
     and ($3::text[] is null or pp.role = any($3::text[]))
@@ -89,10 +90,11 @@ const cle = (f: Filtres) => JSON.stringify({ ...f, page: 0 });
 
 // ---------- Options de la barre de filtres ----------
 
-export type Noeud = { node_code: string; scale_code: string; scale_label: string; sort_order: number; label: string };
+export type Noeud = { node_code: string; scale_code: string; scale_label: string; sort_order: number; label: string; parent_code: string | null };
 export type OptionDispositif = { id: string; label: string; code: string; programme: string | null; niveau: "programme" | "dispositif" };
 export type OptionsAffichage = {
   noeuds: Noeud[];
+  liens: LienLabo[]; // nœuds de périmètre et de détail de chaque laboratoire (migration 0010)
   financeurs: { funder_id: string; name: string }[];
   dispositifs: OptionDispositif[];
   types: string[];
@@ -101,9 +103,9 @@ export type OptionsAffichage = {
 
 export const optionsAffichage = unstable_cache(
   async (): Promise<OptionsAffichage> => {
-    const [noeuds, financeurs, dispositifs, types, vueRequetes] = await Promise.all([
+    const [noeuds, financeurs, dispositifs, types, vueRequetes, vueLiens] = await Promise.all([
       requete<Noeud>(
-        `select node_code, scale_code, scale_label, sort_order, label from app_noeud
+        `select node_code, scale_code, scale_label, sort_order, label, parent_code from app_noeud
          where establishment_code = $1 order by sort_order, scale_code, label`,
         [ETAB],
       ),
@@ -125,10 +127,15 @@ export const optionsAffichage = unstable_cache(
       ),
       // Thèmes versionnés servis seulement si la vue existe (migration 0009) ; sinon le filtre est ignoré
       requete<{ ok: boolean }>(`select to_regclass('public.app_requete_projet') is not null as ok`),
+      requete<{ ok: boolean }>(`select to_regclass('public.app_noeud_laboratoire') is not null as ok`),
     ]);
-    return { noeuds, financeurs, dispositifs, types: types.map((r) => r.t), requetesActives: vueRequetes[0]?.ok === true };
+    // Menu arborescent : liens des laboratoires servis seulement si la vue existe (migration 0010)
+    const liens = vueLiens[0]?.ok
+      ? await requete<LienLabo>(`select labo_code, parent_code from app_noeud_laboratoire where establishment_code = $1 order by 1, 2`, [ETAB])
+      : [];
+    return { noeuds, liens, financeurs, dispositifs, types: types.map((r) => r.t), requetesActives: vueRequetes[0]?.ok === true };
   },
-  ["options-v6"],
+  ["options-v7"],
   CACHE,
 );
 
@@ -154,7 +161,7 @@ export type Chiffres = {
   n_financeurs: number;
   n_dispositifs: number;
 };
-export type Ligne = { cle: string; libelle: string; code?: string | null; groupe?: string | null; n_projets: number; n_participations?: number; aide?: number | null; n_aide?: number };
+export type Ligne = { cle: string; libelle: string; code?: string | null; groupe?: string | null; niveau?: number; n_projets: number; n_participations?: number; aide?: number | null; n_aide?: number };
 export type Serie = { annee: number; funder_id: string; n: number };
 // Famille de dispositifs (libellé sans année : « Appel à projets générique » pour AAPG2014 à AAPG2026) par année
 export type Famille = { famille: string; groupe: string; annee: number | null; n_projets: number; ids: string[] };
@@ -167,6 +174,8 @@ export type VueEnsemble = {
   dispositifs: Ligne[];
   thematiques: Ligne[];
   noeuds: Ligne[];
+  noeudsDetail: Ligne[]; // vue de base : périmètres et leurs établissements, organismes ou facultés (interrupteur)
+  vuePerimetres: VueGraphique; // vue de base ou détail d'un périmètre (perimetres.ts)
   laboratoires: Ligne[];
   familles: Famille[];
   // D-32 : thèmes des projets (taxonomie OpenAlex), au plus trois par projet
@@ -177,9 +186,78 @@ export type VueEnsemble = {
   miseAJour: string | null;
 };
 
+// Graphique des périmètres. Vue de base : cinq barres, quel que soit le périmètre choisi (le grand établissement, avec
+// et sans les universités associées, et ses trois périmètres), sur les projets des autres filtres. Vue détaillée : le
+// périmètre et ses établissements, organismes ou facultés, ou les périmètres présents, dans la sélection.
+const LIBELLES_BASE: [string, string][] = [
+  ["GE", "Grand établissement"],
+  ["GE,UA", "Grand établissement et universités partenaires"],
+  ["GE-ORGANISMES-PARTENAIRES", "Organismes de recherche partenaires"],
+  ["GE-ETABLISSEMENTS-COMPOSANTES", "Établissements composantes"],
+  ["GE-PERIMETRE-COMPOSANTES", "Périmètre composantes"],
+];
+
+type Perimetres = { noeuds: Ligne[]; detail: Ligne[] };
+
+async function requetePerimetres(vue: VueGraphique, o: OptionsAffichage, p: unknown[]): Promise<Perimetres> {
+  if (vue.type === "base") {
+    const lignes = await filtree<{ cle: string; n: number }>(
+      `${SELECTION},
+       partb as (
+         select pp.project_id, pp.node_code, pp.scale_code from app_participation_perimetre pp
+         where pp.establishment_code = $1 and pp.scale_code = any($15::text[])
+           and ($3::text[] is null or pp.role = any($3::text[]))),
+       pb as (select * from partb where project_id in (
+         select p.project_id from app_projet p where p.project_id in (select project_id from partb) and ${FILTRE_PROJET}))
+       select 'GE' as cle, count(distinct project_id)::int as n from pb where scale_code = 'GE'
+       union all select 'GE,UA', count(distinct project_id)::int from pb where scale_code in ('GE', 'UA')
+       union all select node_code, count(distinct project_id)::int from pb group by node_code`,
+      [...p, [...BASE_GE_UA, "ENT"]],
+    );
+    const n = new Map(lignes.map((l) => [l.cle, l.n]));
+    const lib = new Map(o.noeuds.map((x) => [x.node_code, x.label]));
+    const ligne = (cle: string, libelle: string, niveau = 0): Ligne => ({ cle, libelle, groupe: null, n_projets: n.get(cle) ?? 0, niveau });
+    const enfants = (parent: string, niveau: number) =>
+      o.noeuds
+        .filter((x) => x.parent_code === parent)
+        .map((x) => ligne(x.node_code, x.label, niveau))
+        .sort((a, b) => b.n_projets - a.n_projets || a.libelle.localeCompare(b.libelle, "fr"));
+    const noeuds = LIBELLES_BASE.map(([cle, libelle]) => ligne(cle, libelle));
+    // Détail (interrupteur du graphique) : chaque périmètre suivi de ses établissements, organismes ou facultés,
+    // par nombre de projets ; les universités associées sous la vue qui les ajoute
+    const detail = noeuds.flatMap((l) =>
+      l.cle === "GE"
+        ? [l]
+        : l.cle === "GE,UA"
+          ? [l, ligne(NOEUD_UA, lib.get(NOEUD_UA) ?? "Universités associées", 1), ...enfants(NOEUD_UA, 2)]
+          : [l, ...enfants(l.cle, 1)],
+    );
+    return { noeuds, detail };
+  }
+  const codes =
+    vue.type === "groupe"
+      ? [vue.groupe, ...o.noeuds.filter((n) => n.parent_code === vue.groupe).map((n) => n.node_code)]
+      : [...PERIMETRES, NOEUD_UA];
+  const noeuds = await filtree<Ligne>(
+    `${SELECTION}
+     select n.node_code as cle, n.label as libelle, null as groupe, count(distinct pp.project_id)::int as n_projets
+     from app_participation_perimetre pp join app_noeud n
+       on n.establishment_code = pp.establishment_code and n.node_code = pp.node_code
+     where pp.establishment_code = $1 and pp.node_code = any($15::text[])
+       and pp.project_id in (select project_id from proj)
+       and ($3::text[] is null or pp.role = any($3::text[]))
+     group by n.node_code, n.label
+     order by 4 desc, 2`,
+    [...p, codes],
+  );
+  return { noeuds, detail: [] };
+}
+
 async function vueEnsembleBrute(f: Filtres): Promise<VueEnsemble> {
   const p = parametres(f);
   const q = <T>(sql: string) => filtree<T>(`${SELECTION} ${sql}`, p);
+  const o = await optionsAffichage();
+  const vuePerimetres = vueGraphique(f.perimetre, o.noeuds, o.liens);
   const [chiffres, centres, annees, financeurs, dispositifs, thematiques, noeuds, laboratoires, methode, revue, maj, series, familles, themes, champs, classes] =
     await Promise.all([
       q<Chiffres>(`select (select count(*) from proj)::int as n_projets,
@@ -217,13 +295,7 @@ async function vueEnsembleBrute(f: Filtres): Promise<VueEnsemble> {
                   p.funder_id as groupe, count(distinct p.project_id)::int as n_projets
                 from proj p left join lateral unnest(p.funder_classification) as c(classe) on true
                 group by 1, 2, 3 order by 4 desc, 2`),
-      q<Ligne>(`select n.node_code as cle, n.label as libelle, n.scale_label as groupe, count(distinct pp.project_id)::int as n_projets
-                from app_participation_perimetre pp join app_noeud n
-                  on n.establishment_code = pp.establishment_code and n.node_code = pp.node_code
-                where pp.establishment_code = $1 and pp.scale_code = '${niveauEnsembles(f)}'
-                  and pp.project_id in (select project_id from proj)
-                  and ($3::text[] is null or pp.role = any($3::text[]))
-                group by n.node_code, n.label, n.scale_label, n.sort_order order by n.sort_order, 4 desc`),
+      requetePerimetres(vuePerimetres, o, p),
       q<Ligne>(`select n.node_code as cle, n.label as libelle, p.funder_id as groupe,
                   count(distinct pp.project_id)::int as n_projets
                 from app_participation_perimetre pp join app_noeud n
@@ -235,9 +307,9 @@ async function vueEnsembleBrute(f: Filtres): Promise<VueEnsemble> {
       q<{ alias_seul: number; ua_seule: number }>(`select
                   count(*) filter (where alias_seul)::int as alias_seul, count(*) filter (where ua_seule)::int as ua_seule
                 from (select pp.project_id, bool_and(pp.resolution_method = 'alias_auto') as alias_seul,
-                             bool_and(pp.node_code = 'GE-UNIVERSITES-ASSOCIEES') as ua_seule
-                      from app_participation_perimetre pp
-                      where pp.establishment_code = $1 and pp.scale_code = 'GE' and pp.project_id in (select project_id from proj)
+                             bool_and(pp.org_id like 'siren:%' and pp.node_code in ('UA-UNIVERSITES-ASSOCIEES', 'UA-UVSQ', 'UA-UEVE')) as ua_seule
+                      from part pp
+                      where pp.project_id in (select project_id from proj)
                       group by 1) g`),
       requete<{ motif: string; n_participations: number; n_projets: number }>(
         `select motif, n_participations::int, n_projets::int from app_revue_compte order by motif`,
@@ -268,7 +340,9 @@ async function vueEnsembleBrute(f: Filtres): Promise<VueEnsemble> {
     financeurs,
     dispositifs,
     thematiques,
-    noeuds,
+    noeuds: noeuds.noeuds,
+    noeudsDetail: noeuds.detail,
+    vuePerimetres,
     laboratoires,
     familles: familles.map((x) => ({ ...x, ids: x.ids ?? [] })),
     themes,
@@ -279,7 +353,7 @@ async function vueEnsembleBrute(f: Filtres): Promise<VueEnsemble> {
   };
 }
 
-const vueEnsembleCache = unstable_cache((_cle: string, f: Filtres) => vueEnsembleBrute(f), ["vue-ensemble-v10"], CACHE);
+const vueEnsembleCache = unstable_cache((_cle: string, f: Filtres) => vueEnsembleBrute(f), ["vue-ensemble-v12"], CACHE);
 export const vueEnsemble = (f: Filtres) => vueEnsembleCache(cle(f), f);
 
 // ---------- Dispositifs de la sélection ----------

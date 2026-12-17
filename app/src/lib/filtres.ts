@@ -3,7 +3,7 @@
 // Règle : une valeur inconnue est ignorée et signalée, jamais interprétée au plus proche.
 
 export type Filtres = {
-  perimetre: string[]; // échelles (GE, PE, ETAB, LABO) ou nœuds ; plusieurs laboratoires possibles
+  perimetre: string[]; // échelles (GE, UA) ou nœuds de config/perimetres_tutelles.yaml ; choix multiple
   debut: number | null;
   fin: number | null;
   financeur: string[];
@@ -182,19 +182,6 @@ export function avec(f: Filtres, change: Partial<Filtres>): string {
 
 // Le « périmètre à 14 » (D-27) ne s'affiche que pour le grand établissement entier
 export const estGrandEtablissement = (f: Filtres) => f.perimetre.length === 1 && f.perimetre[0] === "GE";
-
-// Niveau montré par le graphique « Projets par ensemble du périmètre » (D-41) : les ensembles du grand
-// établissement par défaut ; les facultés quand l'Université Paris-Saclay (PE) est choisie ; les
-// établissements-composantes quand ce niveau est choisi. Lu sur les codes des nœuds (préfixes PE-, ETAB-).
-export type NiveauEnsembles = "GE" | "PE" | "ETAB";
-export function niveauEnsembles(f: Filtres): NiveauEnsembles {
-  const p = f.perimetre;
-  const dans = (scale: string, noeudGe: string) =>
-    p.length > 0 && p.every((c) => c === scale || c.startsWith(`${scale}-`) || c === noeudGe);
-  if (dans("PE", "GE-COMPOSANTES-PE")) return "PE";
-  if (dans("ETAB", "GE-ETAB-COMPOSANTES")) return "ETAB";
-  return "GE";
-}
 
 export function estDefaut(f: Filtres): boolean {
   return versQuery(f) === "";

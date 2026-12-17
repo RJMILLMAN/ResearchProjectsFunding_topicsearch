@@ -74,6 +74,7 @@
 | [S65](#s65) | Modèle de plongements intfloat/multilingual-e5-small (Hugging Face) | Hors périmètre (parking lot) | 2 | Choisi par le porteur le 16/12/2026 (D-32) ; Hugging Face inaccessible depuis la session de l'agent, accessible depuis GitHub Actions | <https://huggingface.co/intfloat/multilingual-e5-small> |
 | [S66](#s66) | ILaaS : modèles de langage servis par la fédération de l'ESR (accès API Aristote) | Hors périmètre (parking lot) | 2 | Point d'accès joignable depuis la session de l'agent le 16/12/2026 (réponse 401 sans clé, attendue) | <https://aristote.education/llm-access/> |
 | [S67](#s67) | Référentiel des unités de recherche du périmètre iso de l'analyse bibliométrique (table de rattachement institutionnelle) | Lot 1 (MVP) | 1 | Testé le 16/12/2026 (empreinte, chargement local puis en production) | <https://github.com/RJMILLMAN/ResearchProjectsFunding_topicsearch/blob/main/docs/perimetres.md> |
+| [S68](#s68) | Définition des périmètres du grand établissement par les tutelles des laboratoires | Lot 1 (MVP) | 1 | Testé le 17/12/2026 (classement local, puis en production) | <https://github.com/RJMILLMAN/ResearchProjectsFunding_topicsearch/blob/main/docs/perimetres.md> |
 
 ## Lot 1 (MVP)
 
@@ -225,7 +226,7 @@
 - Accès MCP : MCP data.gouv : search_datasets / list_dataset_resources / query_resource_data
 - data.gouv.fr : n/a ; autre portail : ODS : fr-esr-repertoire-national-structures-recherche, fr-esr-structures-recherche-publiques-actives
 - Statut : Testé le 07/12/2026 ; priorité 1
-- Remarques : MAJ du 02/12/2026. Pivot du rattachement labo. Périmètre UPSACLAY (labos et tutelles) chargé depuis S56 (D-06, 08/12/2026).
+- Remarques : MAJ du 02/12/2026. Pivot du rattachement labo. Périmètre UPSACLAY (labos et tutelles) chargé depuis S56 (D-06, 08/12/2026). Depuis le 17/12/2026, les tutelles (type « établissement tutelle » seulement) des structures actives fondent les périmètres par tutelles (S68, révision de D-41) ; lues le 17/12/2026 par l'API tabulaire de data.gouv.fr (ressource d6c58b36-cbc0-4dac-8bff-9bb2694b010e, 4 759 structures actives), le portail du ministère restant bloqué depuis l'environnement d'exécution.
 - Liens :
   - <https://data.enseignementsup-recherche.gouv.fr>
   - <https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-repertoire-national-structures-recherche/records>
@@ -394,9 +395,27 @@
 - Accès MCP : Aucun
 - data.gouv.fr : n/a ; autre portail : n/a
 - Statut : Testé le 16/12/2026 (empreinte, chargement local puis en production) ; priorité 1
-- Remarques : Remplace S56 pour les laboratoires du périmètre depuis le 16/12/2026 (D-41, variante A) : chargé par `rpf referentiel iso` (pipeline/src/rpf/link/referentiel_iso.py), empreinte contrôlée à chaque lecture. Donne le rattachement aux facultés. Les institutions (SIREN) restent celles de config/referentiels/upsaclay_institutions.yaml.
+- Remarques : A remplacé S56 pour les laboratoires du périmètre du 16/12/2026 (D-41, variante A) au 17/12/2026. Depuis la révision de D-41 (17/12/2026, S68), seules ses colonnes faculté et établissement-composante sont reprises, pour les structures de S56 ; `rpf referentiel iso` reste disponible. Les institutions (SIREN) restent celles de config/referentiels/upsaclay_institutions.yaml.
 - Liens :
   - <https://github.com/RJMILLMAN/ResearchProjectsFunding_topicsearch/blob/main/docs/perimetres.md>
+
+### S68
+
+**Définition des périmètres du grand établissement par les tutelles des laboratoires** (Université Paris-Saclay, Direction de la Recherche et de la Valorisation) : F. Référentiels pour le rattachement aux laboratoires
+
+- Financeurs couverts : Sans objet (référentiel)
+- Granularité : Un périmètre par catégorie d'établissement tutelle : périmètre composantes, établissements composantes, organismes de recherche partenaires, universités associées (hors grand établissement)
+- Clé de rattachement labo : Tutelles RNSR des laboratoires (S48), dans l'ordre de la cascade
+- Couverture : Définition transmise le 17/12/2026 ; volume constaté : 15 établissements dans quatre périmètres ; deux exceptions signalées, conformes à la cascade
+- Formats : XLSX (tableau de définition) ; licence : Usage interne Université Paris-Saclay ; définition résumée dans config/perimetres_tutelles.yaml
+- Endpoint : `Fichier interne ; classement des 258 structures lu depuis un chemin local (SHA-256 e12d39c9376c11874b743fddab5e930c49a552e0b6af34e636f31fa7672a2b23)`
+- Accès MCP : Aucun
+- data.gouv.fr : n/a ; autre portail : n/a
+- Statut : Testé le 17/12/2026 (classement local, puis en production) ; priorité 1
+- Remarques : Révision de D-41 validée par le porteur le 17/12/2026 : chargée par `rpf referentiel tutelles` (pipeline/src/rpf/link/referentiel_tutelles.py), structures du référentiel consolidé (S56), faculté et établissement-composante de S67, tutelles du RNSR (S48).
+- Liens :
+  - <https://github.com/RJMILLMAN/ResearchProjectsFunding_topicsearch/blob/main/docs/perimetres.md>
+  - <https://github.com/RJMILLMAN/ResearchProjectsFunding_topicsearch/blob/main/config/perimetres_tutelles.yaml>
 
 
 ## Lot 2

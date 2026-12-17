@@ -15,6 +15,7 @@ import {
   ScrollArea,
   SegmentedControl,
   Select,
+  Switch,
   Table,
   Text,
   UnstyledButton,
@@ -33,6 +34,7 @@ export type Point = {
   href?: string | null;
   couleur?: string;
   groupe?: string | null; // dimension filtrable (financeur, échelle) ; les points de même clé sont additionnés sur « Tous »
+  niveau?: number; // retrait du libellé dans une liste hiérarchique (détail des périmètres)
 };
 export type Courbe = { nom: string; couleur: string; points: { x: number; y: number }[] };
 export type Cellule = { ligne: string; libelle: string; x: number; valeur: number; groupe?: string | null; href?: string | null };
@@ -56,6 +58,9 @@ type Props = {
   courbes?: Courbe[];
   cellules?: Cellule[]; // bulles : lignes × années
   temporel?: boolean; // colonnes dans l'ordre chronologique
+  ordreFixe?: boolean; // barres dans l'ordre donné (vue de base des périmètres), sans tri par valeur
+  // Interrupteur en bas à droite : remplace les points par une liste détaillée et hiérarchique, dans l'ordre donné
+  detail?: { libelle: string; points: Point[] };
   max?: number; // lignes affichées par défaut
   euros?: boolean;
   filtreGroupe?: { libelle: string; defaut?: string; tous?: boolean };
@@ -132,8 +137,11 @@ const nomFichier = (t: string) =>
   t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
 
 export default function Graphique(props: Props) {
-  const { titre, sousTitre, source, types, points, courbes, cellules, temporel, max = 12, euros = false, filtreGroupe, notes, renvoi } = props;
+  const { titre, sousTitre, source, types, points: pointsBase, courbes, cellules, temporel, ordreFixe: ordreBase = false, detail, max = 12, euros = false, filtreGroupe, notes, renvoi } = props;
   const [type, setType] = useState<TypeGraphique>(types[0]);
+  const [detaille, setDetaille] = useState(false);
+  const points = detail && detaille ? detail.points : pointsBase;
+  const ordreFixe = ordreBase || (!!detail && detaille);
   const [survol, setSurvol] = useState<string | null>(null);
   const groupes = useMemo(
     () => [...new Set([...points, ...(cellules ?? [])].map((p) => p.groupe).filter((g): g is string => !!g))],
@@ -155,9 +163,9 @@ export default function Graphique(props: Props) {
       parCle.set(p.cle, d ? { ...d, valeur: d.valeur + p.valeur } : { ...p });
     }
     const out = [...parCle.values()];
-    return temporel ? out : out.sort((a, b) => b.valeur - a.valeur || a.libelle.localeCompare(b.libelle, "fr"));
-  }, [points, groupe, temporel]);
-  const visibles = temporel || type === "anneau" ? filtres : filtres.slice(0, nb);
+    return temporel || ordreFixe ? out : out.sort((a, b) => b.valeur - a.valeur || a.libelle.localeCompare(b.libelle, "fr"));
+  }, [points, groupe, temporel, ordreFixe]);
+  const visibles = temporel || type === "anneau" || (detail && detaille) ? filtres : filtres.slice(0, nb);
   const cellulesVisibles = useMemo(() => {
     const garde = (cellules ?? []).filter((c) => !groupe || c.groupe === groupe);
     const tot = new Map<string, number>();
@@ -264,16 +272,17 @@ export default function Graphique(props: Props) {
 
   // Réglages propres au graphique, remis à leur valeur de départ par « Réinitialiser »
   const groupeDefaut = filtreGroupe?.defaut && groupes.includes(filtreGroupe.defaut) ? filtreGroupe.defaut : "";
-  const modifie = type !== types[0] || groupe !== groupeDefaut || nb !== max || masquees.length > 0;
+  const modifie = type !== types[0] || groupe !== groupeDefaut || nb !== max || masquees.length > 0 || detaille;
   function reinitialiser() {
     setType(types[0]);
     setGroupe(groupeDefaut);
     setNb(max);
     setMasquees([]);
+    setDetaille(false);
   }
 
   const lignesBarres = type === "bulles" ? (cellules ? new Set(cellules.map((c) => c.ligne)).size : 0) : filtres.length;
-  const choixNb = !temporel && type !== "anneau" && type !== "courbe" && lignesBarres > 10;
+  const choixNb = !temporel && type !== "anneau" && type !== "courbe" && lignesBarres > 10 && !(detail && detaille);
 
   return (
     <Paper component="figure" withBorder p="md" m={0} className={classes.graphique} aria-labelledby={`${id}-t`}>
@@ -355,6 +364,11 @@ export default function Graphique(props: Props) {
         )}
       </div>
 
+      {detail && (
+        <Group justify="flex-end" mt="xs">
+          <Switch size="sm" label={detail.libelle} checked={detaille} onChange={(e) => setDetaille(e.currentTarget.checked)} />
+        </Group>
+      )}
       {note && (
         <Text size="xs" fs="italic" mt={6}>
           {note}
@@ -444,11 +458,14 @@ const fmt1 = (n: number) => new Intl.NumberFormat("fr-FR", { minimumFractionDigi
 const valeurLongue = (v: number, euros?: boolean) => (euros ? `${fmt(v)} €` : `${fmt(v)} projet${v > 1 ? "s" : ""}`);
 
 // Barres horizontales triées, valeur en bout de barre ; libellé replié sur trois lignes au plus ; un clic filtre
+const RETRAIT = 14; // retrait d'un niveau, en pixels
+
 function Barres({ points, svgRef, survol, setSurvol, euros, largeur }: SousProps) {
   const L = largeur;
   const gauche = Math.round(Math.min(300, Math.max(130, L * 0.5)));
+  const hierarchie = points.some((p) => (p.niveau ?? 0) > 0);
   const car = Math.floor((gauche - 12) / 6.4); // caractères par ligne à 12 px
-  const lignes = points.map((p) => lignesDe(p.libelle, car));
+  const lignes = points.map((p) => lignesDe(p.libelle, hierarchie ? car - Math.ceil(((p.niveau ?? 0) * RETRAIT) / 6.4) : car));
   const hauteurs = lignes.map((l) => Math.max(26, l.length * 14 + 10));
   const ys = hauteurs.reduce<number[]>((acc, h, i) => [...acc, i ? acc[i - 1] + hauteurs[i - 1] : 4], []);
   const H = (ys.at(-1) ?? 0) + (hauteurs.at(-1) ?? 0) + 4;
@@ -466,14 +483,15 @@ function Barres({ points, svgRef, survol, setSurvol, euros, largeur }: SousProps
           <g onMouseEnter={() => setSurvol(p.cle)} onMouseLeave={() => setSurvol(null)} onFocus={() => setSurvol(p.cle)} onBlur={() => setSurvol(null)}>
             <title>{`${p.libelle} : ${valeurLongue(p.valeur, euros)}`}</title>
             <rect x={0} y={y} width={L} height={h} fill="transparent" />
-            <text textAnchor="end" fontSize="12" fill={ENCRE}>
+            {/* Liste hiérarchique : libellés alignés à gauche, en retrait selon le niveau ; sinon alignés sur les barres */}
+            <text textAnchor={hierarchie ? "start" : "end"} fontSize="12" fill={ENCRE} fontWeight={hierarchie && !p.niveau ? 700 : 400}>
               {lignes[i].map((l, k) => (
-                <tspan key={k} x={gauche - 10} y={t0 + k * 14}>
+                <tspan key={k} x={hierarchie ? 4 + (p.niveau ?? 0) * RETRAIT : gauche - 10} y={t0 + k * 14}>
                   {l}
                 </tspan>
               ))}
             </text>
-            <rect x={gauche} y={y + h / 2 - 7} width={w} height={14} rx={4} fill={p.couleur ?? PRUNE} opacity={survol && !actif ? 0.45 : 1} />
+            <rect x={gauche} y={y + h / 2 - 7} width={w} height={14} rx={4} fill={p.couleur ?? PRUNE} opacity={(survol && !actif ? 0.45 : 1) * (p.niveau ? 0.7 : 1)} />
             <text x={gauche + w + 6} y={y + h / 2 + 4} fontSize="12" fill={ENCRE} fontWeight={actif ? 700 : 600}>
               {valeurCourte(p.valeur, euros)}
             </text>

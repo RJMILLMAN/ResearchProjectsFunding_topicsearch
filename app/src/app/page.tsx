@@ -14,7 +14,8 @@ import Presentation from "@/components/Presentation";
 import t from "@/components/Texte/Texte.module.css";
 import { nomCourt } from "@/lib/couleurs";
 import { fmt } from "@/lib/data";
-import { avec, niveauEnsembles, versQuery } from "@/lib/filtres";
+import { avec, versQuery } from "@/lib/filtres";
+import { sousTitrePerimetres, titreGraphique } from "@/lib/perimetres";
 import { contexte, meur, pct, pluriel, raisonIndisponible, type SearchParams } from "@/lib/page";
 import { liste, vueEnsemble, type VueEnsemble } from "@/lib/requetes";
 import { graphiques, NOTE_AIDE, noteSource, series } from "@/lib/vue";
@@ -145,20 +146,15 @@ export default async function Accueil({ searchParams }: { searchParams: SearchPa
             fichier="montants-par-financeur"
           />
         <Graphique
-            titre={
-              niveauEnsembles(f) === "PE"
-                ? "Projets par faculté de l'Université Paris-Saclay"
-                : niveauEnsembles(f) === "ETAB"
-                  ? "Projets par établissement-composante"
-                  : "Projets par ensemble du grand établissement"
-            }
-            sousTitre="Un projet compte dans chaque ensemble où il a une participation"
-            source={source}
+            titre={titreGraphique(v.vuePerimetres)}
+            sousTitre={sousTitrePerimetres(v)}
+            source={`${source} · Un projet compte dans chaque périmètre où il a une participation${v.vuePerimetres.type === "base" ? " ; vue de base : tous les périmètres, quel que soit le choix du menu" : ""}`}
             types={["barres"]}
             points={g.noeuds}
-            filtreGroupe={{ libelle: "Échelle" }}
+            ordreFixe={v.vuePerimetres.type === "base"}
+            detail={g.noeudsDetail.length ? { libelle: "Détail par établissement", points: g.noeudsDetail } : undefined}
             max={15}
-            fichier="ensembles-du-perimetre"
+            fichier="perimetres-institutionnels"
           />
         <Graphique
             titre="Laboratoires présents dans le plus de projets"
@@ -236,8 +232,14 @@ export default async function Accueil({ searchParams }: { searchParams: SearchPa
         </Group>
         <Text size="sm" mt={4}>
           Parmi les {fmt(c.n_projets)} projets : {pluriel(v.methode.alias_seul, "projet")} ({pct(v.methode.alias_seul, c.n_projets)}) ne
-          tiennent au périmètre que par un nom d&apos;établissement reconnu, à valider ;{" "}
-          {pluriel(v.methode.ua_seule, "projet")} que par l&apos;UVSQ ou l&apos;Université d&apos;Évry sans laboratoire.{" "}
+          tiennent au périmètre que par un nom d&apos;établissement reconnu, à valider
+          {v.methode.ua_seule > 0 ? (
+            <>
+              {" "};{" "}{pluriel(v.methode.ua_seule, "projet")} que par l&apos;UVSQ ou l&apos;Université d&apos;Évry sans laboratoire.{" "}
+            </>
+          ) : (
+            ". "
+          )}
           <LienInterne href="/methode" size="sm">
             Méthode complète
           </LienInterne>

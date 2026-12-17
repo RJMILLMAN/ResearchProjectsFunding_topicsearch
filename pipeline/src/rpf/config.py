@@ -30,6 +30,11 @@ def perimeters() -> dict:
     return _load("perimetres.yaml")
 
 
+def perimeters_tutelles() -> dict:
+    """Périmètres par tutelles chargés en base depuis le 17/12/2026 (révision de D-41)."""
+    return _load("perimetres_tutelles.yaml")
+
+
 def source(source_id: str) -> dict:
     for s in sources():
         if s["id"] == source_id:

@@ -360,6 +360,17 @@ select pn.establishment_code, pn.node_code, pn.scale_code, ps.label as scale_lab
 from perimeter_node pn
 join perimeter_scale ps on ps.establishment_code = pn.establishment_code and ps.scale_code = pn.scale_code;
 
+-- Nœuds de périmètre et de détail de chaque laboratoire (migration 0010, périmètres par tutelles du 17/12/2026) :
+-- un laboratoire peut relever de plusieurs organismes ou établissements, ce que parent_code ne porte pas.
+create view app_noeud_laboratoire as
+select distinct ol.establishment_code, ol.node_code as labo_code, op.node_code as parent_code
+from org_perimeter ol
+join perimeter_node nl on nl.establishment_code = ol.establishment_code and nl.node_code = ol.node_code
+                      and nl.scale_code = 'LABO'
+join org_perimeter op on op.establishment_code = ol.establishment_code and op.org_id = ol.org_id
+join perimeter_node np on np.establishment_code = op.establishment_code and np.node_code = op.node_code
+                      and np.scale_code <> 'LABO';
+
 create view app_financeur as
 select funder_id, name, funder_type from funder;
 

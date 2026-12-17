@@ -43,6 +43,23 @@ def cmd_referentiel_perimetre(args: argparse.Namespace) -> None:
         print(f"  {key:<32} {value}")
 
 
+def cmd_referentiel_tutelles(args: argparse.Namespace) -> None:
+    """Périmètres par tutelles (révision de D-41, 17/12/2026) : fichier de classement interne."""
+    from pathlib import Path
+
+    from rpf.link import institutions
+    from rpf.link import referentiel_tutelles as tut
+
+    conf = config.perimeters_tutelles()
+    labs, stats = tut.laboratoires(tut.lire(Path(args.source)), conf)
+    out = Path(args.sortie)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(tut.build_sql(labs, conf, institutions.load()), encoding="utf-8")
+    detail = ", ".join(f"{k} {v}" for k, v in sorted(stats.items()))
+    print(f"{len(labs)} laboratoires chargés ({tut.SOURCE_REF}), {detail}")
+    print(f"Script écrit : {out}")
+
+
 def cmd_referentiel_iso(args: argparse.Namespace) -> None:
     """(D-41) Périmètre iso : laboratoires du référentiel des unités transmis le 16/12/2026 (fichier interne)."""
     from pathlib import Path
@@ -494,6 +511,10 @@ def main() -> None:
                     help="charger aussi les unités fermées (variante B) ; par défaut non (variante A, D-41)")
     ri.add_argument("--sortie", default="data/staging/perimetre_iso_UPSACLAY.sql")
     ri.set_defaults(func=cmd_referentiel_iso)
+    rt = rsub.add_parser("tutelles", help="script SQL des périmètres par tutelles (fichier de classement interne)")
+    rt.add_argument("--source", required=True, help="chemin local du fichier de classement (non versé au dépôt)")
+    rt.add_argument("--sortie", default="data/staging/perimetre_tutelles_UPSACLAY.sql")
+    rt.set_defaults(func=cmd_referentiel_tutelles)
     rf = rsub.add_parser("financeurs", help="script SQL de la table funder (M1.3, config/financeurs.yaml)")
     rf.add_argument("--sortie", default="data/staging/financeurs.sql")
     rf.set_defaults(func=cmd_referentiel_financeurs)

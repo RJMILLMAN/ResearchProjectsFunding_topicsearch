@@ -1,0 +1,20 @@
+/* Lignes de l'arborescence du périmètre : une ligne par nœud, séparées par la couleur de bordure du thème */
+.ligne {
+  min-height: 40px;
+  padding-block: 6px;
+  padding-inline-start: calc(var(--profondeur, 0) * var(--mantine-spacing-lg));
+  border-bottom: 1px solid var(--mantine-color-border);
+}
+
+.racine {
+  font-weight: 600;
+  color: var(--mantine-color-bright);
+}
+
+.resume {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: start;
+}

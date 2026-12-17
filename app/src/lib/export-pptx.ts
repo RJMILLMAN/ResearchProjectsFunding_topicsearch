@@ -276,13 +276,14 @@ export async function presentation(r: Rapport, { finances = true }: { finances?:
   // 6. Où se situent les projets
   {
     const labos = agreger(g.labos).slice(0, 10);
-    const noeuds = agreger(g.noeuds).slice(0, 10);
+    // Vue de base des périmètres : ordre de la définition ; détail d'un périmètre : par nombre de projets
+    const noeuds = (r.v.vuePerimetres.type === "base" ? g.noeuds : agreger(g.noeuds)).slice(0, 10);
     const s = cadre(
       labos[0] ? `${labos[0].libelle} en tête des laboratoires (${projets(labos[0].valeur)})` : "Où se situent les projets",
-      "Projets par ensemble du périmètre et laboratoires les plus présents",
-      `${r.source}. Comptage de présence : un projet compte dans chaque ensemble et chaque laboratoire où il a une participation.`,
+      "Projets par périmètre institutionnel et laboratoires les plus présents",
+      `${r.source}. Comptage de présence : un projet compte dans chaque périmètre et chaque laboratoire où il a une participation.`,
     );
-    barres(s, noeuds, { x: 0.6, y: 1.75, w: 6.0, h: 4.95 }, "Par ensemble du périmètre");
+    barres(s, noeuds, { x: 0.6, y: 1.75, w: 6.0, h: 4.95 }, "Par périmètre institutionnel");
     barres(s, labos, { x: 6.8, y: 1.75, w: 5.9, h: 4.95 }, "Laboratoires les plus présents");
   }
 
@@ -318,7 +319,7 @@ export async function presentation(r: Rapport, { finances = true }: { finances?:
       { titre: "Sources", texte: `${METHODE[0].texte} ${METHODE[4].texte}` },
       {
         titre: "Périmètre et rattachement",
-        texte: `${METHODE[1].texte} ${METHODE[2].texte} Dans la sélection : ${projets(m.alias_seul)} (${pct(m.alias_seul, c.n_projets)}) ne ${m.alias_seul > 1 ? "tiennent" : "tient"} au périmètre que par un nom d'établissement, à valider ; ${projets(m.ua_seule)} que par l'UVSQ ou l'Université d'Évry sans laboratoire. Sur toute la base, ${fmt(revue)} participation${revue > 1 ? "s" : ""} d'organismes nationaux sans laboratoire ${revue > 1 ? "restent" : "reste"} en revue, non comptées.`,
+        texte: `${METHODE[1].texte} ${METHODE[2].texte} Dans la sélection : ${projets(m.alias_seul)} (${pct(m.alias_seul, c.n_projets)}) ne ${m.alias_seul > 1 ? "tiennent" : "tient"} au périmètre que par un nom d'établissement, à valider${m.ua_seule > 0 ? ` ; ${projets(m.ua_seule)} que par l'UVSQ ou l'Université d'Évry sans laboratoire` : ""}. Sur toute la base, ${fmt(revue)} participation${revue > 1 ? "s" : ""} d'organismes nationaux sans laboratoire ${revue > 1 ? "restent" : "reste"} en revue, non comptées.`,
       },
       finances
         ? {

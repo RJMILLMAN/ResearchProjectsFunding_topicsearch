@@ -17,7 +17,7 @@ grant usage on schema public to rpf_lecture_vues;
 
 grant select on app_participation_perimetre, app_centre_site, app_projet, app_participation, app_source_projet,
       app_noeud, app_financeur, app_dispositif, app_revue_compte, app_mise_a_jour, app_recherche,
-      app_theme_projet, app_requete_projet to rpf_lecture_vues;
+      app_theme_projet, app_requete_projet, app_noeud_laboratoire to rpf_lecture_vues;
 
 revoke all on function app_assistant_compter(text, integer) from public;
 grant execute on function app_assistant_compter(text, integer) to rpf_lecture_vues;

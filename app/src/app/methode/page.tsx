@@ -15,12 +15,35 @@ export default function Methode() {
 
       <h2>Périmètre</h2>
       <p>
-        Le périmètre de l&apos;<span className={t.insecable}>Université Paris-Saclay</span> suit le référentiel des
-        unités de l&apos;analyse bibliométrique de l&apos;université (état du 16/12/2026) : 229 laboratoires, identifiés
-        par leur numéro RNSR et rattachés à leur faculté ou à leur établissement-composante, et 16 établissements
-        (universités, établissements-composantes, organismes nationaux). Comme dans cette analyse, les unités propres de
-        l&apos;UVSQ et de l&apos;Université d&apos;Évry et les unités fermées ne sont pas comptées comme laboratoires du
-        périmètre. Un nouveau numéro RNSR qui succède à une unité du référentiel compte pour cette unité.
+        Le périmètre de l&apos;<span className={t.insecable}>Université Paris-Saclay</span> est défini par les tutelles
+        des laboratoires (définition de la Direction de la recherche et de la valorisation, 17/12/2026). Il part du
+        référentiel consolidé des 258 structures de recherche du site ; les tutelles sont celles du Répertoire national
+        des structures de recherche (RNSR), au sens d&apos;« établissement tutelle » seulement. Chaque laboratoire entre
+        dans un seul périmètre, dans cet ordre&nbsp;:
+      </p>
+      <ul>
+        <li>
+          <strong>Périmètre composantes</strong>&nbsp;: l&apos;<span className={t.insecable}>Université Paris-Saclay</span>{" "}
+          est tutelle (129 laboratoires, rattachés à leur faculté quand elle est connue)&nbsp;;
+        </li>
+        <li>
+          <strong>Établissements composantes</strong>&nbsp;: sinon, CentraleSupélec, l&apos;ENS Paris-Saclay,
+          AgroParisTech ou l&apos;Institut d&apos;Optique est tutelle (4 laboratoires)&nbsp;;
+        </li>
+        <li>
+          <strong>Organismes de recherche partenaires</strong>&nbsp;: sinon, le CEA, le CNRS, l&apos;IHES, INRAE, Inria,
+          l&apos;ONERA ou l&apos;Inserm est tutelle (96 laboratoires)&nbsp;;
+        </li>
+        <li>
+          <strong>Universités associées</strong>&nbsp;: sinon, l&apos;Université de Versailles Saint-Quentin-en-Yvelines
+          (UVSQ) ou l&apos;Université d&apos;Évry est tutelle (27 laboratoires).
+        </li>
+      </ul>
+      <p>
+        Le grand établissement réunit les trois premiers périmètres (229 laboratoires)&nbsp;; la vue «&nbsp;Grand
+        établissement et universités partenaires&nbsp;» y ajoute les universités associées. Une participation signée par
+        un établissement, sans laboratoire, compte dans le périmètre de cet établissement. Un nouveau numéro RNSR qui
+        succède à une unité du référentiel compte pour cette unité.
       </p>
 
       <h2>Rattachement aux laboratoires et aux établissements</h2>

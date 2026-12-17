@@ -1,12 +1,14 @@
 # Périmètres institutionnels et rattachement
 
-Configuration : [`config/perimetres.yaml`](../config/perimetres.yaml). Tables : `establishment`, `perimeter_scale`, `perimeter_node`, `org_perimeter` dans [`db/schema.sql`](../db/schema.sql).
+Configuration : [`config/perimetres_tutelles.yaml`](../config/perimetres_tutelles.yaml) pour le périmètre chargé en base depuis le 17/12/2026 (périmètres par tutelles, section ci-dessous) ; [`config/perimetres.yaml`](../config/perimetres.yaml) garde le schéma des ensembles de S56, que la reconstruction utilise encore. Tables : `establishment`, `perimeter_scale`, `perimeter_node`, `org_perimeter` dans [`db/schema.sql`](../db/schema.sql).
 
 ## Plusieurs établissements (D-12)
 
 Chaque établissement définit ses propres échelles et nœuds ; toutes les clés de périmètre incluent le code d'établissement ([journal 0003](../journal/0003_2026-12-08_m1-1-schema-valide-et-cree-sur-neon-d-12-d-13.md)). L'Université Paris-Saclay (`UPSACLAY`) est le premier établissement chargé ; ses échelles et nœuds sont décrits ci-dessous. Un même laboratoire peut figurer dans les périmètres de plusieurs établissements (UMR à tutelles multiples) : les chiffres d'un établissement ne mélangent jamais ceux d'un autre. L'interface qui permettra à un autre établissement de charger son référentiel (recherche d'institution ou fichier CSV) relève du jalon M9 de [`todo-list.md`](../todo-list.md).
 
 ## Échelles de l'Université Paris-Saclay
+
+Depuis le 17/12/2026, les échelles chargées sont celles des périmètres par tutelles : **GE** (trois périmètres), **UA** (universités associées), **ENT** (établissements, organismes et facultés), **LABO**. Le tableau suivant décrit le schéma précédent (S56, puis D-41 variante A).
 
 
 | Échelle | Nœuds |
@@ -148,6 +150,41 @@ Effet mesuré en production, comparé au périmètre précédent (S56) :
 - l'ancien numéro de SOLEIL, fermé, qui figure aussi comme partenaire hors GE.
 
 **Projets gagnés (91)** : surtout ceux du centre Inria de Saclay et du CES, unités que le référentiel range dans le grand établissement.
+
+### Périmètres par tutelles (révision de D-41, 17/12/2026)
+
+Définition de la Direction de la recherche et de la valorisation (S68, [catalogue](sources.md#s68)), validée par le porteur le 17/12/2026 ([journal 0074](../journal/0074_2026-12-17_perimetres-par-tutelles.md)). Elle remplace la variante A du 16/12/2026.
+
+**Base** : les 258 structures du référentiel consolidé de départ (S56). Le référentiel des unités du 16/12/2026 (S67) ne sert plus qu'à la faculté et à l'établissement-composante (colonnes H et I), validés structure par structure par le porteur. Les établissements-composantes absents de S67 mais présents dans S56 sont gardés.
+
+**Règle, appliquée en cascade** : un laboratoire entre dans un seul périmètre, selon ses tutelles au RNSR (S48, type « établissement tutelle » seulement, jamais « participant ») :
+
+| Ordre | Périmètre | Tutelle | Nœud |
+|---|---|---|---|
+| 1 | Périmètre composantes | Université Paris-Saclay | `GE-PERIMETRE-COMPOSANTES`, détail par faculté (`PE-FAC-*`) |
+| 2 | Établissements composantes | CentraleSupélec, ENS Paris-Saclay, AgroParisTech, IOGS | `GE-ETABLISSEMENTS-COMPOSANTES`, détail `ETAB-*` |
+| 3 | Organismes de recherche partenaires | CEA, CNRS, IHES, INRAE, Inria, ONERA, Inserm | `GE-ORGANISMES-PARTENAIRES`, détail `ORG-*` |
+| 4 | Universités associées (hors grand établissement) | UVSQ, Université d'Évry | `UA-UNIVERSITES-ASSOCIEES`, détail `UA-UVSQ`, `UA-UEVE` |
+
+Le grand établissement est l'échelle **GE** (trois premiers périmètres) ; la vue « Grand établissement et universités partenaires » réunit **GE** et **UA**. Les deux exceptions signalées par la direction (CESP dans le périmètre composantes, GÉMAC dans les organismes) suivent déjà la cascade.
+
+**Classement** : `rpf referentiel tutelles` ([`referentiel_tutelles.py`](../pipeline/src/rpf/link/referentiel_tutelles.py)) lit un fichier de classement interne (non versé, empreinte SHA-256 contrôlée) et écrit une transaction qui remplace tout le périmètre de l'établissement. Contrôles faits avant chargement :
+
+- **Tutelles au RNSR** : 254 structures sur 258 sont parmi les structures actives du RNSR ; leur périmètre suit la cascade. CEPS et EPEE (absentes des structures actives) gardent leur rangement validé ; QUACS et SRHI, fermées et hors de tout périmètre, ne sont pas chargées.
+- **Écarts avec le référentiel validé** : 18 structures, arbitrées par le porteur en faveur du RNSR. Onze changent de périmètre (BIOGER, EM2C et LAF : Organismes ; LCF et ICSN : Périmètre composantes ; CRD : Établissements composantes ; S2CM, SIMBIOTX, SODA, TRIBE et VIM : Organismes). Sept changent seulement de liste d'organismes (FG, IRIS, LAG, LAMBE, LIDYL, MUSCA, NIMBE).
+- **Huit structures sans organisme connu** dans S67, résolues par le RNSR : SOLEIL (CNRS), IDMIT (CEA), CReFIX (Inserm, Inria, CEA), OSUPS-UAR (Périmètre composantes) ; HandiStart, LBEPS, LITEM et SOURCE (Universités associées : leurs autres tutelles ne sont pas dans la liste de la définition).
+- **Successeurs** : les nouveaux numéros RNSR de LBPA et du CEPS comptent pour leur laboratoire.
+- **Participations sans laboratoire** : l'Université Paris-Saclay (et ses prédécesseurs) dans le périmètre composantes ; chaque établissement-composante dans le sien ; l'UVSQ et l'Université d'Évry dans les universités associées.
+
+| Périmètre (production, 17/12/2026) | Laboratoires | Projets |
+|---|---:|---:|
+| Grand établissement | 229 | 4 687 |
+| Grand établissement et universités partenaires | 256 | 4 852 |
+| Organismes de recherche partenaires | 96 | 1 341 |
+| Établissements composantes | 4 | 486 |
+| Périmètre composantes | 129 | 3 281 |
+
+Empreinte du périmètre (requête `FINGERPRINT_SQL` du module) : `c90210bc062afc38f2224603a44f1ebb`, identique en local et en production. Les 12 cas de périmètre ambigu de la variante A sont soldés.
 
 ## Rattachement des participations (M2.6)
 

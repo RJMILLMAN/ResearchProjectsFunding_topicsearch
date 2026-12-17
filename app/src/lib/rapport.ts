@@ -104,5 +104,7 @@ export const SOURCES_RAPPORT = sources;
 
 // « grand établissement » prend des majuscules dans les titres des exports
 export function titrePerimetre(libelle: string) {
-  return libelle === "grand établissement" ? "Grand Établissement" : libelle;
+  if (libelle === "grand établissement") return "Grand Établissement";
+  if (libelle === "grand établissement et universités partenaires") return "Grand Établissement et universités partenaires";
+  return libelle;
 }

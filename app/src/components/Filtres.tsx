@@ -1,8 +1,8 @@
 "use client";
 
-// Formulaire de recherche simplifié (docs/tableau-de-bord.md, section 2) : recherche, périmètre en deux temps
-// (niveau puis sous-périmètre), laboratoires en recherche déroulante à choix multiple, période, financeur ;
-// dispositif, type et rôle repliés sous « Plus de filtres ». Les filtres restent dans l'adresse de la page.
+// Formulaire de recherche simplifié (docs/tableau-de-bord.md, section 2) : recherche, périmètre dans un menu
+// déroulant par niveaux (périmètres par tutelles, SelecteurPerimetre), période, financeur ; dispositif, type et rôle
+// repliés sous « Plus de filtres ». Les filtres restent dans l'adresse de la page.
 import {
   Alert,
   Anchor,
@@ -26,21 +26,13 @@ import {
 import { useDisclosure } from "@mantine/hooks";
 import { IconChevronDown, IconChevronRight, IconSearch } from "@tabler/icons-react";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { clics } from "@/lib/clics";
 import { ANNEE_MIN, ANNEE_MAX, ROLES, avec, type Filtres } from "@/lib/filtres";
 import type { OptionsAffichage } from "@/lib/requetes";
 import { REQUETES } from "@/lib/thematiques";
 import CopierLien from "./CopierLien";
-
-type Niveau = "GE" | "GE-NOEUD" | "PE" | "ETAB" | "LABO";
-const NIVEAUX: { value: Niveau; label: string }[] = [
-  { value: "GE", label: "Tout le grand établissement" },
-  { value: "PE", label: "Université (établissement principal)" },
-  { value: "ETAB", label: "Établissements-composantes" },
-  { value: "GE-NOEUD", label: "Regroupements du grand établissement" },
-  { value: "LABO", label: "Laboratoires" },
-];
+import SelecteurPerimetre from "./SelecteurPerimetre";
 
 const sansAccent = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
@@ -52,15 +44,6 @@ const filtreSansAccent: OptionsFilter = ({ options, search }) => {
     .map((o) => ("items" in o ? { ...o, items: o.items.filter((i) => garde(i as ComboboxItem)) } : o))
     .filter((o) => ("items" in o ? o.items.length > 0 : garde(o as ComboboxItem)));
 };
-
-function niveauInitial(perimetre: string[], echelle: (c: string) => string | undefined): Niveau {
-  if (perimetre.length === 1 && perimetre[0] === "GE") return "GE";
-  const e = perimetre[0] === "LABO" ? "LABO" : echelle(perimetre[0]);
-  if (e === "LABO") return "LABO";
-  if (perimetre[0] === "PE" || e === "PE") return "PE";
-  if (perimetre[0] === "ETAB" || e === "ETAB") return "ETAB";
-  return "GE-NOEUD";
-}
 
 export default function Filtres({
   action,
@@ -74,20 +57,12 @@ export default function Filtres({
   ignores: string[];
 }) {
   const router = useRouter();
-  const echelleDe = useMemo(() => new Map(options.noeuds.map((n) => [n.node_code, n.scale_code])), [options.noeuds]);
-  const [niveau, setNiveau] = useState<Niveau>(niveauInitial(filtres.perimetre, (c) => echelleDe.get(c)));
-  const [sousPerimetre, setSousPerimetre] = useState<string | null>(
-    filtres.perimetre.length === 1 && !filtres.perimetre[0].startsWith("LABO-") && echelleDe.has(filtres.perimetre[0])
-      ? filtres.perimetre[0]
-      : null,
-  );
-  const [labos, setLabos] = useState<string[]>(filtres.perimetre.filter((c) => c.startsWith("LABO-")));
+  const formulaire = useRef<HTMLFormElement>(null);
+  const choixPerimetre = useRef<string[]>(filtres.perimetre);
   const [theme, setTheme] = useState<string | null>(filtres.requete || null);
   const plusActifs = filtres.dispositif.length + filtres.type.length + filtres.role.length > 0 || !!filtres.requete;
   const [plus, { toggle: basculerPlus }] = useDisclosure(plusActifs);
 
-  const noeudsDe = (e: string) => options.noeuds.filter((n) => n.scale_code === e).map((n) => ({ value: n.node_code, label: n.label }));
-  const laboratoires = useMemo(() => noeudsDe("LABO"), [options.noeuds]);
   const dispositifs = useMemo(
     () =>
       [...new Set(options.dispositifs.map((d) => d.programme ?? "Autres"))].map((prog) => ({
@@ -103,12 +78,7 @@ export default function Filtres({
     [options.dispositifs],
   );
 
-  function perimetre(): string {
-    if (niveau === "GE") return "GE";
-    if (niveau === "LABO") return labos.length ? labos.join(",") : "LABO";
-    if (niveau === "GE-NOEUD") return sousPerimetre || "GE";
-    return sousPerimetre || niveau;
-  }
+  const perimetre = () => choixPerimetre.current.join(",") || "GE";
 
   function envoyer(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -127,7 +97,7 @@ export default function Filtres({
 
   return (
     <Paper component="section" withBorder p="md" aria-label="Recherche et filtres">
-      <form method="get" action={action} onSubmit={envoyer}>
+      <form ref={formulaire} method="get" action={action} onSubmit={envoyer}>
         <Stack gap="md">
           <Group gap="xs" wrap="nowrap" align="flex-start">
             <TextInput
@@ -152,44 +122,15 @@ export default function Filtres({
           )}
 
           <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="sm">
-            <Select
-              label="Périmètre"
-              data={NIVEAUX}
-              value={niveau}
-              allowDeselect={false}
-              onChange={(v) => {
-                setNiveau((v as Niveau) ?? "GE");
-                setSousPerimetre(null);
+            <SelecteurPerimetre
+              noeuds={options.noeuds}
+              liens={options.liens}
+              valeur={filtres.perimetre}
+              onValider={(codes) => {
+                choixPerimetre.current = codes;
+                formulaire.current?.requestSubmit();
               }}
             />
-            {(niveau === "PE" || niveau === "ETAB" || niveau === "GE-NOEUD") && (
-              <Select
-                label="Sous-périmètre"
-                data={noeudsDe(niveau === "GE-NOEUD" ? "GE" : niveau)}
-                value={sousPerimetre}
-                onChange={setSousPerimetre}
-                placeholder={niveau === "GE-NOEUD" ? "Choisir un regroupement" : "Tous"}
-                clearable
-                searchable
-                filter={filtreSansAccent}
-                nothingFoundMessage="Aucun ensemble"
-              />
-            )}
-            {niveau === "LABO" && (
-              <MultiSelect
-                id="labo-saisie"
-                label="Laboratoires (choix multiple)"
-                data={laboratoires}
-                value={labos}
-                onChange={setLabos}
-                placeholder={labos.length ? "Ajouter un laboratoire" : "Sigle ou nom (tous si vide)"}
-                searchable
-                clearable
-                filter={filtreSansAccent}
-                limit={8}
-                nothingFoundMessage="Aucun laboratoire"
-              />
-            )}
             <Input.Wrapper label="Années d'appel" labelElement="div">
               <Group gap="xs" grow wrap="nowrap">
                 <NumberInput

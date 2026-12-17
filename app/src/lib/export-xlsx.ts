@@ -62,7 +62,7 @@ export async function classeur(r: Rapport, origine: string): Promise<Buffer> {
   }
   if (r.v.centres) ws.addRow(["Centres des organismes du site (à part)", `${r.v.centres} projets de plus`]);
   ws.addRow([]);
-  ws.addRow(["Onglets : Projets, Années, Financeurs, Dispositifs, Familles par année, Thématiques, Thèmes OpenAlex, Ensembles, Laboratoires, Méthodologie, Sources."]).font = {
+  ws.addRow(["Onglets : Projets, Années, Financeurs, Dispositifs, Familles par année, Thématiques, Thèmes OpenAlex, Périmètres, Laboratoires, Méthodologie, Sources."]).font = {
     italic: true,
     color: { argb: "FF656E76" },
   };
@@ -185,16 +185,15 @@ export async function classeur(r: Rapport, origine: string): Promise<Buffer> {
     r.v.themes.map((t) => [t.libelle, champFr(t.champ), domaineFr(t.groupe), t.n_projets]),
   );
 
-  // Ensembles du périmètre
+  // Périmètres institutionnels (vue de base ou détail du périmètre choisi)
   feuille(
     wb,
-    "Ensembles",
+    "Périmètres",
     [
-      { titre: "Échelle", largeur: 34 },
-      { titre: "Ensemble du périmètre", largeur: 50 },
+      { titre: "Périmètre institutionnel", largeur: 56 },
       { titre: "Projets", largeur: 10, format: ENTIER },
     ],
-    r.v.noeuds.map((n) => [n.groupe ?? "", n.libelle, n.n_projets]),
+    r.v.noeuds.map((n) => [n.libelle, n.n_projets]),
   );
 
   // Laboratoires × financeurs

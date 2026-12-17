@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { lireFiltres, versQuery, avec, niveauEnsembles, DEFAUTS, PARAMETRES, type Options } from "./filtres.ts";
+import { lireFiltres, versQuery, avec, DEFAUTS, PARAMETRES, type Options } from "./filtres.ts";
 
 const options: Options = {
   perimetres: new Set(["GE", "PE", "ETAB-CENTRALESUPELEC", "LABO-201622200R", "LABO-200611689J"]),
@@ -102,15 +102,4 @@ test("filtres posés par un clic sur un graphique : thématique, thème et champ
   assert.equal(r.filtres.theme, "");
   assert.equal(r.filtres.champ, "");
   assert.deepEqual(r.ignores, ["thème « 10451 »", "champ « <script> »"]);
-});
-
-test("niveau du graphique des ensembles : grand établissement, facultés ou établissements-composantes", () => {
-  const f = (perimetre: string[]) => ({ ...DEFAUTS, perimetre });
-  assert.equal(niveauEnsembles(f(["GE"])), "GE");
-  assert.equal(niveauEnsembles(f(["PE"])), "PE");
-  assert.equal(niveauEnsembles(f(["PE-FAC-SCIENCES"])), "PE");
-  assert.equal(niveauEnsembles(f(["GE-COMPOSANTES-PE"])), "PE");
-  assert.equal(niveauEnsembles(f(["ETAB-CENTRALESUPELEC"])), "ETAB");
-  assert.equal(niveauEnsembles(f(["LABO-201622200R"])), "GE");
-  assert.equal(niveauEnsembles(f(["PE", "ETAB"])), "GE");
 });

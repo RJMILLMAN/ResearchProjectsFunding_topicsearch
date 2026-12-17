@@ -1,0 +1,117 @@
+# Périmètres institutionnels de l'Université Paris-Saclay définis par les tutelles des laboratoires (17/12/2026).
+#
+# Définition transmise par la Direction de la recherche et de la valorisation le 17/12/2026 (source S68, interne),
+# validée par le porteur le 17/12/2026 : révision de D-41, voir docs/perimetres.md.
+#
+# Règle, appliquée en cascade : chaque laboratoire entre dans UN SEUL périmètre, selon ses tutelles au RNSR
+# (type « établissement tutelle » seulement, jamais « participant » ; source S48) :
+#   1. l'Université Paris-Saclay est tutelle                  -> Périmètre composantes ;
+#   2. sinon, un établissement-composante est tutelle         -> Établissements composantes ;
+#   3. sinon, un organisme de recherche partenaire est tutelle -> Organismes de recherche partenaires ;
+#   4. sinon, l'UVSQ ou l'Université d'Évry est tutelle        -> Universités associées (hors grand établissement).
+# Le grand établissement réunit les trois premiers périmètres ; les universités associées s'y ajoutent dans la vue
+# « Grand établissement et universités partenaires ».
+#
+# La liste des laboratoires est celle du référentiel consolidé de départ (S56), validée le 17/12/2026, avec la
+# faculté et l'établissement-composante du référentiel des unités du 16/12/2026 (S67, colonnes faculté et
+# établissement-composante). Le fichier de classement est interne : il n'est pas versé dans ce dépôt public
+# (pipeline/data/, contrôlé par son empreinte), voir rpf referentiel tutelles.
+#
+# Ce fichier remplace, pour le périmètre chargé en base, le schéma des ensembles de config/perimetres.yaml (S56),
+# que garde la reconstruction (rpf reconstruire) jusqu'à son adaptation (parking lot).
+
+etablissement:
+  code: UPSACLAY
+  libelle: "Université Paris-Saclay"
+
+echelles:
+  - code: GE
+    libelle: "Grand établissement"
+    noeuds:
+      - code: GE-PERIMETRE-COMPOSANTES
+        libelle: "Périmètre composantes"
+        regle: "L'Université Paris-Saclay est tutelle du laboratoire."
+      - code: GE-ETABLISSEMENTS-COMPOSANTES
+        libelle: "Établissements composantes"
+        regle: "L'Université n'est pas tutelle ; un établissement-composante (CentraleSupélec, ENS Paris-Saclay, AgroParisTech, IOGS) est tutelle."
+      - code: GE-ORGANISMES-PARTENAIRES
+        libelle: "Organismes de recherche partenaires"
+        regle: "Ni l'Université ni un établissement-composante ne sont tutelles ; un organisme partenaire (CEA, CNRS, IHES, INRAE, Inria, ONERA, Inserm) est tutelle."
+
+  - code: UA
+    libelle: "Universités associées"
+    noeuds:
+      - code: UA-UNIVERSITES-ASSOCIEES
+        libelle: "Universités associées"
+        regle: "Aucune des tutelles précédentes ; l'UVSQ ou l'Université d'Évry est tutelle. Hors du grand établissement."
+
+  - code: ENT
+    libelle: "Établissements, organismes et facultés"
+    noeuds:
+      - {code: PE-FAC-SCIENCES, libelle: "Faculté des Sciences", parent: GE-PERIMETRE-COMPOSANTES}
+      - {code: PE-FAC-MEDECINE, libelle: "Faculté de Médecine", parent: GE-PERIMETRE-COMPOSANTES}
+      - {code: PE-FAC-PHARMACIE, libelle: "Faculté de Pharmacie", parent: GE-PERIMETRE-COMPOSANTES}
+      - {code: PE-FAC-DEG, libelle: "Faculté de Droit-Économie-Gestion", parent: GE-PERIMETRE-COMPOSANTES}
+      - {code: PE-FAC-SPORT, libelle: "Faculté des Sciences du Sport", parent: GE-PERIMETRE-COMPOSANTES}
+      - {code: PE-UNIVERSITE, libelle: "Université Paris-Saclay, sans laboratoire", parent: GE-PERIMETRE-COMPOSANTES}
+      - {code: ETAB-CENTRALESUPELEC, libelle: "CentraleSupélec", parent: GE-ETABLISSEMENTS-COMPOSANTES}
+      - {code: ETAB-ENS-PARIS-SACLAY, libelle: "ENS Paris-Saclay", parent: GE-ETABLISSEMENTS-COMPOSANTES}
+      - {code: ETAB-AGROPARISTECH, libelle: "AgroParisTech", parent: GE-ETABLISSEMENTS-COMPOSANTES}
+      - {code: ETAB-IOGS, libelle: "Institut d'Optique Graduate School", parent: GE-ETABLISSEMENTS-COMPOSANTES}
+      - {code: ORG-CEA, libelle: "CEA", parent: GE-ORGANISMES-PARTENAIRES}
+      - {code: ORG-CNRS, libelle: "CNRS", parent: GE-ORGANISMES-PARTENAIRES}
+      - {code: ORG-IHES, libelle: "IHES", parent: GE-ORGANISMES-PARTENAIRES}
+      - {code: ORG-INRAE, libelle: "INRAE", parent: GE-ORGANISMES-PARTENAIRES}
+      - {code: ORG-INRIA, libelle: "Inria", parent: GE-ORGANISMES-PARTENAIRES}
+      - {code: ORG-ONERA, libelle: "ONERA", parent: GE-ORGANISMES-PARTENAIRES}
+      - {code: ORG-INSERM, libelle: "Inserm", parent: GE-ORGANISMES-PARTENAIRES}
+      - {code: UA-UVSQ, libelle: "Université de Versailles Saint-Quentin-en-Yvelines", parent: UA-UNIVERSITES-ASSOCIEES}
+      - {code: UA-UEVE, libelle: "Université d'Évry", parent: UA-UNIVERSITES-ASSOCIEES}
+
+  - code: LABO
+    libelle: "Par laboratoire"
+
+# Code du fichier de classement -> nœud du périmètre et nœud de détail
+perimetres:
+  PE: GE-PERIMETRE-COMPOSANTES
+  ETAB: GE-ETABLISSEMENTS-COMPOSANTES
+  ORG: GE-ORGANISMES-PARTENAIRES
+  UA: UA-UNIVERSITES-ASSOCIEES
+entites:
+  CentraleSupélec: ETAB-CENTRALESUPELEC
+  ENS Paris-Saclay: ETAB-ENS-PARIS-SACLAY
+  AgroParisTech: ETAB-AGROPARISTECH
+  IOGS: ETAB-IOGS
+  CEA: ORG-CEA
+  CNRS: ORG-CNRS
+  IHES: ORG-IHES
+  INRAE: ORG-INRAE
+  Inria: ORG-INRIA
+  ONERA: ORG-ONERA
+  Inserm: ORG-INSERM
+  UVSQ: UA-UVSQ
+  UEVE: UA-UEVE
+facultes:
+  Faculté des Sciences: PE-FAC-SCIENCES
+  Faculté de Médecine: PE-FAC-MEDECINE
+  Faculté de Pharmacie: PE-FAC-PHARMACIE
+  Faculté de Droit-Économie-Gestion: PE-FAC-DEG
+  Faculté des Sciences du Sport: PE-FAC-SPORT
+
+# Participations résolues vers une institution, sans laboratoire (code de config/referentiels/upsaclay_institutions.yaml)
+institutions:
+  UPSACLAY: [GE-PERIMETRE-COMPOSANTES, PE-UNIVERSITE]
+  UPSACLAY-COMUE: [GE-PERIMETRE-COMPOSANTES, PE-UNIVERSITE]
+  UPSUD: [GE-PERIMETRE-COMPOSANTES, PE-UNIVERSITE]
+  CENTRALESUPELEC: [GE-ETABLISSEMENTS-COMPOSANTES, ETAB-CENTRALESUPELEC]
+  ENS-PARIS-SACLAY: [GE-ETABLISSEMENTS-COMPOSANTES, ETAB-ENS-PARIS-SACLAY]
+  AGROPARISTECH: [GE-ETABLISSEMENTS-COMPOSANTES, ETAB-AGROPARISTECH]
+  IOGS: [GE-ETABLISSEMENTS-COMPOSANTES, ETAB-IOGS]
+  UVSQ: [UA-UNIVERSITES-ASSOCIEES, UA-UVSQ]
+  UEVE: [UA-UNIVERSITES-ASSOCIEES, UA-UEVE]
+
+# Successeurs RNSR publiés sous un nouveau numéro, rattachés au laboratoire de leur prédécesseur (règle de D-41,
+# conservée : les participations publiées sous le nouveau numéro comptent pour la même unité)
+successeurs:
+  "202023572P": "200212770B"   # LBPA
+  "202624913W": "202023496G"   # CEPS
