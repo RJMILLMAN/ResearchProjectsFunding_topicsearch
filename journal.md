@@ -89,4 +89,5 @@ Pour en créer une : `python scripts/new_journal_entry.py "titre court"` (voir [
 | [0072](journal/0072_2026-12-16_m3-7-en-production-d-42-powerpoint-sans-montants-o.md) | 2026-12-16 | M3.7 en production, D-42 (PowerPoint sans montants, ordre des vues), filtres des tableaux, Programme Blanc |
 | [0073](journal/0073_2026-12-16_d-41-perimetre-iso-en-production-facultes-msca.md) | 2026-12-16 | D-41 périmètre iso en production, facultés, MSCA |
 | [0074](journal/0074_2026-12-17_perimetres-par-tutelles.md) | 2026-12-17 | Périmètres par tutelles |
+| [0075](journal/0075_2026-12-17_menu-perimetre-champ-de-recherche-vide-apres-une-s.md) | 2026-12-17 | Menu Périmètre : champ de recherche vidé après une suggestion |
 <!-- nouvelles entrées au-dessus de cette ligne -->

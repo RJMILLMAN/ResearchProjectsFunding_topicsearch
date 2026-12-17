@@ -106,7 +106,8 @@ export default function SelecteurPerimetre({
     if (!code || !chemin) return;
     if (!coche(sel, code, ch)) changer(chemin);
     setDeplies((d) => new Set([...d, ...chemin.slice(0, -1).map((_, i) => chemin.slice(0, i + 1).join("/"))]));
-    setRecherche("");
+    // Le champ reçoit le libellé choisi après cet appel : il est vidé au tour suivant
+    setTimeout(() => setRecherche(""), 0);
   }
 
   return (
