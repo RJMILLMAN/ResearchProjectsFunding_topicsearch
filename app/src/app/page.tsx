@@ -151,7 +151,6 @@ export default async function Accueil({ searchParams }: { searchParams: SearchPa
             source={`${source} · Un projet compte dans chaque périmètre où il a une participation${v.vuePerimetres.type === "base" ? " ; vue de base : tous les périmètres, quel que soit le choix du menu" : ""}`}
             types={["barres"]}
             points={g.noeuds}
-            ordreFixe={v.vuePerimetres.type === "base"}
             detail={g.noeudsDetail.length ? { libelle: "Détail par établissement", points: g.noeudsDetail } : undefined}
             max={15}
             fichier="perimetres-institutionnels"

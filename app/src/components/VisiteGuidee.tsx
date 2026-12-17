@@ -5,7 +5,7 @@
 // configuré) est sautée.
 import { Button, Tour } from "@mantine/core";
 import { IconRoute } from "@tabler/icons-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Etape = { cle: string; titre: string; texte: React.ReactNode };
 
@@ -50,6 +50,8 @@ function zone(cle: string): HTMLElement | null {
   return [...toutes].find((e) => e.getClientRects().length > 0) ?? null;
 }
 
+const CLE_VISITE = "rpf-visite-guidee-vue";
+
 export default function VisiteGuidee() {
   const [active, setActive] = useState(false);
   const [etapes, setEtapes] = useState<Etape[]>([]);
@@ -64,6 +66,21 @@ export default function VisiteGuidee() {
     setEtapes(presentes);
     setActive(presentes.length > 0);
   }
+
+  // Première visite (demande du porteur du 17/12/2026) : la visite démarre seule, une fois par navigateur ; le bouton
+  // la relance à tout moment. Stockage du navigateur indisponible : pas de démarrage automatique.
+  useEffect(() => {
+    let premiere = false;
+    try {
+      premiere = window.localStorage.getItem(CLE_VISITE) === null;
+      if (premiere) window.localStorage.setItem(CLE_VISITE, new Date().toISOString());
+    } catch {
+      premiere = false;
+    }
+    if (!premiere) return;
+    const t = window.setTimeout(demarrer, 800);
+    return () => window.clearTimeout(t);
+  }, []);
 
   return (
     <>

@@ -366,7 +366,7 @@ export default function Graphique(props: Props) {
 
       {detail && (
         <Group justify="flex-end" mt="xs">
-          <Switch size="sm" label={detail.libelle} checked={detaille} onChange={(e) => setDetaille(e.currentTarget.checked)} />
+          <Switch size="xs" label={detail.libelle} checked={detaille} onChange={(e) => setDetaille(e.currentTarget.checked)} />
         </Group>
       )}
       {note && (

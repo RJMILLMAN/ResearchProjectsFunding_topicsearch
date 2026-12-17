@@ -222,7 +222,8 @@ async function requetePerimetres(vue: VueGraphique, o: OptionsAffichage, p: unkn
         .filter((x) => x.parent_code === parent)
         .map((x) => ligne(x.node_code, x.label, niveau))
         .sort((a, b) => b.n_projets - a.n_projets || a.libelle.localeCompare(b.libelle, "fr"));
-    const noeuds = LIBELLES_BASE.map(([cle, libelle]) => ligne(cle, libelle));
+    // Par nombre de projets (demande du porteur du 17/12/2026), comme les autres graphiques
+    const noeuds = LIBELLES_BASE.map(([cle, libelle]) => ligne(cle, libelle)).sort((a, b) => b.n_projets - a.n_projets);
     // Détail (interrupteur du graphique) : chaque périmètre suivi de ses établissements, organismes ou facultés,
     // par nombre de projets ; les universités associées sous la vue qui les ajoute
     const detail = noeuds.flatMap((l) =>
@@ -234,11 +235,12 @@ async function requetePerimetres(vue: VueGraphique, o: OptionsAffichage, p: unkn
     );
     return { noeuds, detail };
   }
+  const groupes = [...PERIMETRES, NOEUD_UA];
   const codes =
     vue.type === "groupe"
       ? [vue.groupe, ...o.noeuds.filter((n) => n.parent_code === vue.groupe).map((n) => n.node_code)]
-      : [...PERIMETRES, NOEUD_UA];
-  const noeuds = await filtree<Ligne>(
+      : [...groupes, ...o.noeuds.filter((n) => n.parent_code && groupes.includes(n.parent_code)).map((n) => n.node_code)];
+  const lignes = await filtree<Ligne>(
     `${SELECTION}
      select n.node_code as cle, n.label as libelle, null as groupe, count(distinct pp.project_id)::int as n_projets
      from app_participation_perimetre pp join app_noeud n
@@ -250,7 +252,15 @@ async function requetePerimetres(vue: VueGraphique, o: OptionsAffichage, p: unkn
      order by 4 desc, 2`,
     [...p, codes],
   );
-  return { noeuds, detail: [] };
+  if (vue.type === "groupe") return { noeuds: lignes, detail: [] };
+  // Plusieurs périmètres : les périmètres présents, et en détail leurs établissements, organismes ou facultés
+  const parent = new Map(o.noeuds.map((n) => [n.node_code, n.parent_code]));
+  const noeuds = lignes.filter((l) => groupes.includes(l.cle));
+  const detail = noeuds.flatMap((g) => [
+    { ...g, niveau: 0 },
+    ...lignes.filter((l) => parent.get(l.cle) === g.cle).map((l) => ({ ...l, niveau: 1 })),
+  ]);
+  return { noeuds, detail };
 }
 
 async function vueEnsembleBrute(f: Filtres): Promise<VueEnsemble> {
@@ -353,7 +363,7 @@ async function vueEnsembleBrute(f: Filtres): Promise<VueEnsemble> {
   };
 }
 
-const vueEnsembleCache = unstable_cache((_cle: string, f: Filtres) => vueEnsembleBrute(f), ["vue-ensemble-v12"], CACHE);
+const vueEnsembleCache = unstable_cache((_cle: string, f: Filtres) => vueEnsembleBrute(f), ["vue-ensemble-v13"], CACHE);
 export const vueEnsemble = (f: Filtres) => vueEnsembleCache(cle(f), f);
 
 // ---------- Dispositifs de la sélection ----------

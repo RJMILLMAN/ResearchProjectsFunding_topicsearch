@@ -90,4 +90,5 @@ Pour en créer une : `python scripts/new_journal_entry.py "titre court"` (voir [
 | [0073](journal/0073_2026-12-16_d-41-perimetre-iso-en-production-facultes-msca.md) | 2026-12-16 | D-41 périmètre iso en production, facultés, MSCA |
 | [0074](journal/0074_2026-12-17_perimetres-par-tutelles.md) | 2026-12-17 | Périmètres par tutelles |
 | [0075](journal/0075_2026-12-17_menu-perimetre-champ-de-recherche-vide-apres-une-s.md) | 2026-12-17 | Menu Périmètre : champ de recherche vidé après une suggestion |
+| [0076](journal/0076_2026-12-17_perimetres-ordre-par-volume-menu-a-plat-visite-a-l.md) | 2026-12-17 | Périmètres : ordre par volume, menu à plat, visite à la première venue |
 <!-- nouvelles entrées au-dessus de cette ligne -->

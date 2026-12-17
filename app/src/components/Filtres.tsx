@@ -26,7 +26,7 @@ import {
 import { useDisclosure } from "@mantine/hooks";
 import { IconChevronDown, IconChevronRight, IconSearch } from "@tabler/icons-react";
 import { useRouter } from "next/navigation";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
 import { clics } from "@/lib/clics";
 import { ANNEE_MIN, ANNEE_MAX, ROLES, avec, type Filtres } from "@/lib/filtres";
 import type { OptionsAffichage } from "@/lib/requetes";
@@ -58,6 +58,8 @@ export default function Filtres({
 }) {
   const router = useRouter();
   const formulaire = useRef<HTMLFormElement>(null);
+  // Navigation en transition : le menu montre le choix validé et un indicateur pendant le calcul de la page
+  const [enAttente, demarrerTransition] = useTransition();
   const choixPerimetre = useRef<string[]>(filtres.perimetre);
   const [theme, setTheme] = useState<string | null>(filtres.requete || null);
   const plusActifs = filtres.dispositif.length + filtres.type.length + filtres.role.length > 0 || !!filtres.requete;
@@ -90,7 +92,7 @@ export default function Filtres({
       if (s && !(k === "perimetre" && s === "GE") && !(k === "debut" && s === String(ANNEE_MIN))) p.set(k, s);
     }
     const q = p.toString();
-    router.push(q ? `${action}?${q}` : action);
+    demarrerTransition(() => router.push(q ? `${action}?${q}` : action));
   }
 
   const un = (v: string[]) => (v.length === 1 ? v[0] : v.length > 1 ? v.join(",") : null);
@@ -126,6 +128,7 @@ export default function Filtres({
               noeuds={options.noeuds}
               liens={options.liens}
               valeur={filtres.perimetre}
+              enAttente={enAttente}
               onValider={(codes) => {
                 choixPerimetre.current = codes;
                 formulaire.current?.requestSubmit();

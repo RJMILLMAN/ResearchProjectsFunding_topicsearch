@@ -276,8 +276,7 @@ export async function presentation(r: Rapport, { finances = true }: { finances?:
   // 6. Où se situent les projets
   {
     const labos = agreger(g.labos).slice(0, 10);
-    // Vue de base des périmètres : ordre de la définition ; détail d'un périmètre : par nombre de projets
-    const noeuds = (r.v.vuePerimetres.type === "base" ? g.noeuds : agreger(g.noeuds)).slice(0, 10);
+    const noeuds = agreger(g.noeuds).slice(0, 10);
     const s = cadre(
       labos[0] ? `${labos[0].libelle} en tête des laboratoires (${projets(labos[0].valeur)})` : "Où se situent les projets",
       "Projets par périmètre institutionnel et laboratoires les plus présents",

@@ -4,10 +4,10 @@
 // descend dans les niveaux (grand établissement et universités associées, périmètres, établissements, organismes ou
 // facultés, laboratoires). Choix unique ou multiple ; « Valider » applique le choix. Règles de sélection :
 // lib/perimetres.ts.
-import { ActionIcon, Autocomplete, Button, Checkbox, Group, Input, Popover, ScrollArea, Stack, type ComboboxItem, type OptionsFilter } from "@mantine/core";
+import { ActionIcon, Autocomplete, Button, Checkbox, Group, Input, Loader, Popover, ScrollArea, Stack, type ComboboxItem, type OptionsFilter } from "@mantine/core";
 import { IconChevronDown, IconMinus, IconPlus, IconSearch } from "@tabler/icons-react";
 import { useMemo, useState } from "react";
-import { arbre, basculer, chemins, coche, libelleSelection, ordonner, partiel, type Branche, type LienLabo, type NoeudBrut } from "@/lib/perimetres";
+import { GE, arbre, basculer, chemins, coche, libelleSelection, ordonner, partiel, type Branche, type LienLabo, type NoeudBrut } from "@/lib/perimetres";
 import classes from "./SelecteurPerimetre.module.css";
 
 const sansAccent = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -26,11 +26,13 @@ export default function SelecteurPerimetre({
   liens,
   valeur,
   onValider,
+  enAttente = false,
 }: {
   noeuds: NoeudBrut[];
   liens: LienLabo[];
   valeur: string[];
   onValider: (codes: string[]) => void;
+  enAttente?: boolean; // page en cours de calcul après « Valider »
 }) {
   const racines = useMemo(() => arbre(noeuds, liens), [noeuds, liens]);
   const ch = useMemo(() => chemins(racines), [racines]);
@@ -40,7 +42,9 @@ export default function SelecteurPerimetre({
   const [deplies, setDeplies] = useState<Set<string>>(new Set(["GE"]));
   const [recherche, setRecherche] = useState("");
 
-  const resume = libelleSelection(valeur, (c) => libelle.get(c));
+  // Choix validé affiché tout de suite, pendant que la page se recalcule
+  const [valide, setValide] = useState<string[]>(valeur);
+  const resume = libelleSelection(valide, (c) => libelle.get(c));
   const changer = (chemin: string[]) => setSel((s) => basculer(racines, s, chemin));
   const deplier = (cle: string) =>
     setDeplies((d) => {
@@ -50,9 +54,9 @@ export default function SelecteurPerimetre({
       return n;
     });
 
-  function ligne(b: Branche, chemin: string[], profondeur: number) {
+  function ligne(b: Branche, chemin: string[], profondeur: number, sansEnfants = false) {
     const cle = chemin.join("/");
-    const ouvre = b.enfants.length > 0;
+    const ouvre = b.enfants.length > 0 && !sansEnfants;
     const estDeplie = deplies.has(cle);
     return (
       <div key={cle}>
@@ -116,13 +120,15 @@ export default function SelecteurPerimetre({
         opened={ouvert}
         onChange={(o) => {
           setOuvert(o);
-          if (!o) setSel(new Set(valeur));
+          if (!o) {
+            setSel(new Set(valide));
+            setRecherche("");
+          }
         }}
         position="bottom-start"
         middlewares={{ flip: false, shift: true }}
         width="target"
         shadow="md"
-        trapFocus
       >
         <Popover.Target>
           <Input
@@ -132,7 +138,7 @@ export default function SelecteurPerimetre({
             aria-haspopup="dialog"
             aria-expanded={ouvert}
             aria-labelledby="perimetre-choix-label"
-            rightSection={<IconChevronDown size={16} />}
+            rightSection={enAttente ? <Loader size={14} aria-label="Calcul en cours" /> : <IconChevronDown size={16} />}
             rightSectionPointerEvents="none"
             onClick={() => setOuvert((o) => !o)}
           >
@@ -152,10 +158,20 @@ export default function SelecteurPerimetre({
               filter={filtreSansAccent}
               limit={12}
               comboboxProps={{ withinPortal: false }}
+              // Suggestions seulement quand on tape : à l'ouverture du menu, l'arbre reste visible
+              dropdownOpened={recherche.trim().length > 0}
             />
             <ScrollArea.Autosize mah={360} type="auto" offsetScrollbars>
               <div role="group" aria-label="Périmètres institutionnels">
-                {racines.map((r) => ligne(r, [r.code], 0))}
+                {/* Premier niveau (demande du porteur du 17/12/2026) : grand établissement et universités associées,
+                    puis chaque périmètre, séparés par un trait */}
+                {racines.map((r) => ligne(r, [r.code], 0, r.code === GE))}
+                {(racines.find((r) => r.code === GE)?.enfants ?? []).map((g) => (
+                  <div key={g.code}>
+                    <div className={classes.separateur} role="separator" />
+                    {ligne(g, [GE, g.code], 0)}
+                  </div>
+                ))}
               </div>
             </ScrollArea.Autosize>
             <Button
@@ -163,7 +179,8 @@ export default function SelecteurPerimetre({
               onClick={() => {
                 const codes = ordonner(racines, sel);
                 setOuvert(false);
-                onValider(codes.length ? codes : ["GE"]);
+                setValide(codes.length ? codes : [GE]);
+                onValider(codes.length ? codes : [GE]);
               }}
             >
               Valider
