@@ -96,4 +96,5 @@ Pour en créer une : `python scripts/new_journal_entry.py "titre court"` (voir [
 | [0079](journal/0079_2026-12-18_envoi-dgsa-corrections-du-site-et-des-exports.md) | 2026-12-18 | Envoi DGSA : corrections du site et des exports |
 | [0080](journal/0080_2026-12-18_powerpoint-libelles-alignes-blocs-centres.md) | 2026-12-18 | PowerPoint : libellés alignés, blocs centrés |
 | [0081](journal/0081_2026-12-18_powerpoint-libelles-alignes-sur-le-seul-graphique-.md) | 2026-12-18 | PowerPoint : libellés alignés sur le seul graphique des thèmes |
+| [0082](journal/0082_2026-12-18_excel-ordre-des-onglets.md) | 2026-12-18 | Excel : ordre des onglets |
 <!-- nouvelles entrées au-dessus de cette ligne -->

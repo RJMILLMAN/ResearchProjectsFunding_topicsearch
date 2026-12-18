@@ -15,6 +15,23 @@ const entier = (n: number) => new Intl.NumberFormat("fr-FR").format(n); // sépa
 const projets = (n: number) => `${entier(n)} projet${n > 1 ? "s" : ""}`;
 const PRESENCE: Record<string, string> = { complet: "Complet", partiel: "Partiel", absent: "Absent" };
 const ORDRE_PRESENCE = ["complet", "partiel", "absent"];
+// Ordre des onglets (demande du porteur du 18/12/2026, d'après son classeur de référence) : le rapport, puis où se
+// situent les projets, puis les projets et leurs financements, enfin la méthode et les sources
+const ORDRE_ONGLETS = [
+  "Rapport",
+  "Périmètres",
+  "Institutions",
+  "Laboratoires",
+  "Années",
+  "Projets",
+  "Financeurs",
+  "Dispositifs",
+  "Familles par année",
+  "Thématiques",
+  "Thèmes OpenAlex",
+  "Méthodologie",
+  "Sources",
+];
 
 type Col = { titre: string; largeur: number; format?: string };
 
@@ -68,7 +85,7 @@ export async function classeur(r: Rapport, _origine: string): Promise<Buffer> {
   }
   if (r.v.centres) ws.addRow(["Centres des organismes du site (à part)", `${r.v.centres} projets de plus`]);
   ws.addRow([]);
-  ws.addRow(["Onglets : Projets, Années, Financeurs, Dispositifs, Familles par année, Thématiques, Thèmes OpenAlex, Périmètres, Institutions, Laboratoires, Méthodologie, Sources."]).font = {
+  ws.addRow([`Onglets : ${ORDRE_ONGLETS.slice(1).join(", ")}.`]).font = {
     italic: true,
     color: { argb: "FF656E76" },
   };
@@ -308,5 +325,11 @@ export async function classeur(r: Rapport, _origine: string): Promise<Buffer> {
     l.alignment = { wrapText: true, vertical: "top" };
   }
 
+  // Les onglets sont créés dans l'ordre des données ; ExcelJS les écrit selon orderNo
+  // (propriété présente à l'exécution, absente des types d'ExcelJS)
+  for (const f of wb.worksheets as (ExcelJS.Worksheet & { orderNo: number })[]) {
+    const rang = ORDRE_ONGLETS.indexOf(f.name);
+    f.orderNo = rang < 0 ? ORDRE_ONGLETS.length + f.orderNo : rang;
+  }
   return Buffer.from(await wb.xlsx.writeBuffer());
 }
