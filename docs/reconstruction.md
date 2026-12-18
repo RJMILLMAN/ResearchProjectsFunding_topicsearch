@@ -48,7 +48,7 @@ Base PostgreSQL locale vide, version `brut-lot-1-49564767665` (celle de la derni
 | Projets par financeur et par source retenue | 44 648 | identiques |
 | Participations : total, rattachées, fusionnées (D-33) | 296 500, 7 016, 815 | identiques |
 | Participations, provenance et file de revue ouverte (empreintes ligne à ligne) | identiques | identiques |
-| Projets par échelle UPSACLAY (GE, ETAB, PE, LABO) | 4 856, 1 369, 542, 3 980 | identiques |
+| Projets par échelle UPSACLAY (GE, ETAB, PE, LABO) | 4 856, 1 369, 542, 3 980 | identiques (au 16/12/2026) |
 | Vue de recherche | 5 396 lignes | identique |
 | Rapport de couverture | identique au [rapport versionné](rapport-couverture-lot1.md), date mise à part | |
 
@@ -63,3 +63,7 @@ Le mode « téléchargement chez les producteurs » n'a pas pu être essayé dep
 ## Suite
 
 L'action GitHub `reconstruction` est au parking lot (D-35, point 3). Elle demande deux secrets créés par le porteur : l'adresse d'une base cible vide et un jeton de lecture du dépôt privé pour S56.
+
+## Depuis le 17/12/2026 : périmètres par tutelles
+
+La production porte désormais les périmètres par tutelles ([`docs/perimetres.md`](perimetres.md), révision de D-41), chargés par `rpf referentiel tutelles` depuis un fichier de classement interne. `rpf reconstruire` charge encore le schéma des ensembles de S56 : une base reconstruite doit ensuite recevoir `rpf referentiel tutelles`, puis `rpf db refresh` et l'action `requetes`. L'enchaînement automatique est au parking lot ([`todo-list.md`](../todo-list.md)).

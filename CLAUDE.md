@@ -51,7 +51,8 @@ pytest                                   # tests
 rpf sources --lot lot-1                  # liste les sources d'un lot
 rpf ingest --source S09                  # téléchargement et staging d'une source (S01, S09, S10, S28 à S31), sans écriture en base
 rpf db check                             # teste la connexion directe à Neon (sans afficher la chaîne)
-rpf referentiel perimetre --source <clone OpenAlex-PartenairePrive>/data/export/cdp/laboratoires.csv   # SQL du périmètre UPSACLAY (S56)
+rpf referentiel perimetre --source <clone OpenAlex-PartenairePrive>/data/export/cdp/laboratoires.csv   # SQL du périmètre UPSACLAY (S56, schéma des ensembles, utilisé par la reconstruction)
+rpf referentiel tutelles --source <fichier de classement interne>   # périmètres par tutelles en production depuis le 17/12/2026 (révision de D-41) : script SQL d'une transaction, empreinte contrôlée
 rpf referentiel financeurs               # SQL de la table funder (config/financeurs.yaml) et empreinte attendue
 rpf referentiel institutions             # SQL des institutions UPSACLAY (config/referentiels/upsaclay_institutions.yaml)
 rpf referentiel dispositifs              # SQL des dispositifs (config/referentiels/funding_instruments.csv) ; --construire depuis les sources
@@ -71,7 +72,7 @@ python scripts/new_journal_entry.py "titre"
 
 | Chemin | Rôle |
 |---|---|
-| [`config/`](config/) | Catalogue des sources, périmètres, financeurs, identifiants Paris-Saclay (YAML) |
+| [`config/`](config/) | Catalogue des sources, périmètres par tutelles ([`perimetres_tutelles.yaml`](config/perimetres_tutelles.yaml)), financeurs, requêtes versionnées, référentiels (YAML) |
 | [`docs/`](docs/) | Architecture, modèle de données, dédoublonnage, périmètres, catalogue rendu, inventaire xlsx |
 | [`db/schema.sql`](db/schema.sql) | Schéma PostgreSQL 18 appliqué sur Neon (branche `production`) |
 | [`pipeline/`](pipeline/) | Package Python `rpf` : connecteurs, normalisation, dédoublonnage, rattachement |

@@ -1,6 +1,6 @@
 # Tableau de bord : conception de la page d'accueil (M3)
 
-Statut : **conception du 15/12/2026, construite le même jour** ([journal 0035](../journal/0035_2026-12-15_m3-tableau-de-bord-dgsa-barre-de-filtres-vues-app-.md)) ; **deuxième itération de l'interface le 15/12/2026** (journal 0045 : présentation, formulaire simplifié, graphiques au choix, fiche projet sur le modèle ANR, emplacement de l'assistant) ; **le 16/12/2026** : graphiques réglables, exports PowerPoint et Excel (journaux 0051 à 0053), thèmes OpenAlex (journal 0058), interface en Mantine (journal 0059), assistant ILaaS (journaux 0060 à 0062). Ce document précise M3.1 à M3.8 pour la page d'accueil destinée à la DGSA. Décisions du porteur du 15/12/2026 qui s'y appliquent : **D-03** (projets distincts en tête, participations à côté), **D-04** (aide reçue par le périmètre, avec sa couverture), **D-11** (nomenclatures des financeurs), **D-27** (périmètre à 14) et **D-28** (Open WebUI séparé).
+Statut : **conception du 15/12/2026, construite le même jour** ([journal 0035](../journal/0035_2026-12-15_m3-tableau-de-bord-dgsa-barre-de-filtres-vues-app-.md)) ; **deuxième itération de l'interface le 15/12/2026** (journal 0045 : présentation, formulaire simplifié, graphiques au choix, fiche projet sur le modèle ANR, emplacement de l'assistant) ; **le 16/12/2026** : graphiques réglables, exports PowerPoint et Excel (journaux 0051 à 0053), thèmes OpenAlex (journal 0058), interface en Mantine (journal 0059), assistant ILaaS (journaux 0060 à 0062) ; **les 17 et 18/12/2026** : périmètres par tutelles, menu Périmètre arborescent et graphique des périmètres institutionnels (journaux 0074 à 0076), recherche avancée et thème versionné lu ligne à ligne (journal 0077, D-43). Ce document précise M3.1 à M3.8 pour la page d'accueil destinée à la DGSA. Décisions du porteur du 15/12/2026 qui s'y appliquent : **D-03** (projets distincts en tête, participations à côté), **D-04** (aide reçue par le périmètre, avec sa couverture), **D-11** (nomenclatures des financeurs), **D-27** (périmètre à 14) et **D-28** (Open WebUI séparé).
 
 Inspiration : les tableaux de bord de [data.anr.fr](https://data.anr.fr/pages/aapg/) ([S60](sources.md#s60)), avec leurs filtres par édition, instrument, comité et action France 2030 appliqués à toutes les visualisations d'une page.
 
@@ -17,16 +17,17 @@ Inspiration : les tableaux de bord de [data.anr.fr](https://data.anr.fr/pages/aa
 | Filtre | Paramètre | Valeurs | Défaut | Remarque |
 |---|---|---|---|---|
 | Établissement | `etab` | `UPSACLAY` | `UPSACLAY` | Réservé à M9 (D-12) ; masqué tant qu'il n'y a qu'un établissement |
-| Périmètre | `perimetre` | une échelle entière (`GE`, `PE`, `ETAB`, `LABO`), un nœud ([`perimetres.yaml`](../config/perimetres.yaml)) ou plusieurs laboratoires séparés par des virgules | `GE` | `GE` = tout le grand établissement ; « périmètre à 14 » : D-27, section 4. Le formulaire le choisit en deux temps (section 2 bis) |
+| Périmètre | `perimetre` | une échelle (`GE` grand établissement, `UA` universités associées) ou des nœuds de [`perimetres_tutelles.yaml`](../config/perimetres_tutelles.yaml) (périmètres, établissements, organismes, facultés, laboratoires `LABO-<RNSR>`), séparés par des virgules | `GE` | `GE,UA` = grand établissement et universités partenaires ; « périmètre à 14 » : D-27, section 4. Menu arborescent (section 2 bis) ; les anciens codes (`PE`, `ETAB`) sont ignorés et signalés |
 | Période | `debut`, `fin` | années d'appel ou d'édition, de 2010 à 2035 | `debut=2010` (D-05), pas de fin | Calendrier des dates de début et de fin : M3.8, après la levée des limites ANR et IDF |
 | Financeur | `financeur` | codes du référentiel ([`financeurs.yaml`](../config/financeurs.yaml)), plusieurs valeurs séparées par des virgules | tous | |
 | Dispositif | `dispositif` | identifiants de `funding_instrument` (programme, partie ou dispositif) | tous | Le niveau programme regroupe ses dispositifs (ex. `ANR:PIA`) |
 | Type de projet | `type` | instrument fin publié (PRC, JCJC, ERC-STG…) | tous | |
 | Rôle | `role` | `coordinateur`, `partenaire`, `entite_affiliee`, `partenaire_associe` | tous | Rôle d'une participation **du périmètre** dans le projet |
 | Recherche | `q` | texte libre, syntaxe de type moteur de recherche (guillemets pour une expression, `-mot` pour exclure, `or`) | aucune | D-30 : index de la vue `app_recherche` ([migration 0003](../db/migrations/0003_d30_recherche_plein_texte.sql)), accents ignorés, français et anglais, poids titre et acronyme > mots-clés et classements > résumés ; un mot seul d'au moins 4 caractères est aussi cherché dans les acronymes par trigrammes (fautes de frappe) ; liste triée par pertinence. Requêtes versionnées de [`config/requetes/`](../config/requetes/) (`requete=handicap`) : M3.7 |
+| Recherche avancée | `av` | lignes « opérateur, champ, termes » en JSON, compressées (préfixe `z`) au-delà de 1 500 caractères | aucune | D-43 (18/12/2026) : section 2 ter |
 | Page de la liste | `page` | entier | 1 | Revient à 1 quand un filtre change |
 
-Exemple : `/?perimetre=ETAB-CENTRALESUPELEC&debut=2018&fin=2024&financeur=ANR&role=coordinateur`. Plusieurs valeurs : séparées par des virgules (`financeur=ANR,EC`).
+Exemple : `/?perimetre=ORG-CNRS,ETAB-CENTRALESUPELEC&debut=2018&fin=2024&financeur=ANR&role=coordinateur`. Plusieurs valeurs : séparées par des virgules (`financeur=ANR,EC`).
 
 Règles :
 - toute valeur inconnue est ignorée et signalée sous la barre (« filtre ignoré »), jamais interprétée au plus proche ;
@@ -36,10 +37,23 @@ Règles :
 ### 2 bis. Formulaire simplifié (itération du 15/12/2026)
 
 - **Recherche** en tête, sur toute la largeur.
-- **Périmètre en deux temps** : un niveau (tout le grand établissement, université, établissements-composantes, regroupements du grand établissement, laboratoires), puis un sous-périmètre en liste déroulante.
-- **Laboratoires** : le choix « Laboratoires » ouvre un champ de recherche déroulante dans le même champ (sigle ou nom, accents ignorés, Entrée retient la première proposition) ; plusieurs laboratoires peuvent être retenus, affichés en pastilles retirables. Sans laboratoire retenu, tous les laboratoires comptent.
+- **Périmètre** (17/12/2026, journaux 0074 à 0076) : un menu déroulant sous le champ, sans fenêtre surgissante, à cases à cocher, choix unique ou multiple, bouton « Valider » en bas.
+  - Premier niveau : Grand établissement, Universités associées, puis, séparés par un trait court, Périmètre composantes, Établissements composantes, Organismes de recherche partenaires ; chaque entrée se déplie (facultés ou établissements ou organismes, puis laboratoires).
+  - Recherche avec suggestions sur tous les niveaux ; une suggestion choisie est cochée et l'arbre se déplie jusqu'à elle.
+  - Décocher un enfant remplace le parent choisi par ses autres enfants ; un laboratoire sous deux organismes est coché ou décoché partout ([`perimetres.ts`](../app/src/lib/perimetres.ts)).
+  - Après « Valider », le champ montre tout de suite le nouveau choix et un indicateur pendant le calcul de la page.
 - Période et financeur restent visibles ; dispositif, type de projet et rôle sont repliés sous « Plus de filtres » (ouverts d'office quand l'un d'eux est posé).
-- Sans JavaScript, le formulaire reste un envoi `GET` (le niveau « Laboratoires » vaut alors tous les laboratoires).
+- Sans JavaScript, le formulaire reste un envoi `GET` (le périmètre garde sa valeur).
+- **Bulle de la barre de recherche** : opérateurs admis (OR, guillemets, tiret d'exclusion), recherche par racine en français et en anglais, acronyme approché.
+
+### 2 ter. Recherche avancée (D-43, 18/12/2026)
+
+- Lignes « opérateur, champ, termes » ([`RechercheAvancee.tsx`](../app/src/components/RechercheAvancee.tsx), règles dans [`avancee.ts`](../app/src/lib/avancee.ts)), avec « Ajouter une ligne » et « Effacer ». Opérateurs ET, OU, SAUF, lus de haut en bas ; champs : tous les champs, titre, mots-clés, titre ou mots-clés, résumé.
+- Termes : variantes séparées par OR ; un terme de plusieurs mots ou entre guillemets est cherché tel quel ; un astérisque final accepte toutes les terminaisons ; mot entier, sans casse. Ce sont les règles des requêtes versionnées : les lignes du thème handicap donnent les mêmes projets que le thème.
+- **Thème versionné** : le choisir remplit le formulaire bloc par bloc (termes du titre dans « Titre ou mots-clés », expressions du résumé dans « Résumé », reliés par OU ; titre seul en confiance haute). Lignes inchangées : le thème s'applique (calcul du pipeline, avec sa confiance) ; une ligne modifiée : la recherche avancée le remplace.
+- Calcul : une requête par jeu de lignes, mise en cache, dont la liste de projets filtre ensuite toute la page. Environ 11 s en ligne pour les 14 lignes du thème au premier calcul, 2 à 3 s pour quelques termes.
+- La ligne de source des graphiques et les critères des exports PowerPoint et Excel indiquent la recherche avancée.
+
 
 ## 3. Parcours et pages
 
@@ -92,6 +106,12 @@ Demande du porteur du 16/12/2026, sur le modèle [handicap_GEUPSaclay_2022-2026]
 - **Dispositifs** : libellés regroupés par famille, sans l'année d'appel (l'Appel à projets générique réunit AAPG 2014 à 2026) ; vue en barres ou en **bulles famille × année** ; un clic filtre sur tous les dispositifs de la famille.
 - **Réglages propres à chaque graphique** : type (évolution, colonnes, anneau, barres, bulles), filtre Financeur ou Échelle, nombre de lignes affichées, séries masquables d'un clic sur la légende ; **export PNG** (titre, message, légende, source) et **export CSV** (point-virgule, UTF-8 avec BOM pour Excel) des données affichées.
 - **Charte** : en-tête prune avec le logo blanc de l'Université, logo prune en pied de page, police Open Sans servie par l'application (paquet `@fontsource/open-sans`, aucun appel à un service de polices). Couleurs des financeurs tirées du gabarit ([`couleurs.ts`](../app/src/lib/couleurs.ts)) : ANR `#970357`, Commission européenne `#0E87C9`, Île-de-France `#E7007B` (contrôles de daltonisme passés deux à deux), INCa et Anses regroupés en « Autres » gris dans les courbes. La charte complète déposée sur Cirrus n'est pas accessible depuis la session (accès authentifié) : à joindre au dépôt si d'autres couleurs secondaires doivent être reprises.
+
+### Périmètres institutionnels (17 et 18/12/2026)
+
+- Graphique « Projets par périmètres institutionnels Paris-Saclay » : vue de base (grand établissement, grand établissement et universités partenaires, et les trois périmètres), triée par nombre de projets, quel que soit le choix du menu ; interrupteur « Détail par établissement » (même taille que celui de la boîte d'export) qui ajoute, en retrait, les établissements, organismes ou facultés de chaque périmètre.
+- Un seul périmètre choisi : son détail ; plusieurs : « Projets de la sélection, par périmètre institutionnel », avec le même interrupteur.
+- Visite guidée : démarre seule à la première visite (stockage local du navigateur), relançable par son bouton.
 
 ### Thèmes des projets (D-32, 16/12/2026)
 

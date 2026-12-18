@@ -34,7 +34,7 @@ erDiagram
 | **Structure de recherche** | Une unité du RNSR (labo, UMR, UPR, équipe d'accueil). |
 | **Institution** | Une entité juridique publique ou privée (université, organisme, établissement-composante, entreprise). |
 | **Établissement** | L'institution qui définit un périmètre (`establishment`, D-12). Code en majuscules, par exemple `UPSACLAY`. Aucune valeur par défaut : chaque chargement nomme son établissement. |
-| **Échelle** | Un niveau de périmètre propre à un établissement (`perimeter_scale`) : pour Paris-Saclay GE, PE, ETAB, LABO. |
+| **Échelle** | Un niveau de périmètre propre à un établissement (`perimeter_scale`) : pour Paris-Saclay, depuis le 17/12/2026, GE (trois périmètres du grand établissement), UA (universités associées), ENT (établissements, organismes et facultés), LABO ([`perimetres_tutelles.yaml`](../config/perimetres_tutelles.yaml)) ; auparavant GE, PE, ETAB, LABO. La vue `app_noeud_laboratoire` (migration 0010) donne les nœuds de chaque laboratoire. |
 | **Nœud de périmètre** | Un regroupement institutionnel d'un établissement (`perimeter_node`), défini pour Paris-Saclay dans [`config/perimetres.yaml`](../config/perimetres.yaml). Un même labo peut appartenir aux périmètres de plusieurs établissements. |
 | **Enregistrement source** | Un enregistrement tel que publié par une source (`source_record`). La base garde son empreinte (`payload_hash`) et l'adresse du fichier brut (`payload_uri`, `s3://` ou `repo://`), pas son contenu (D-13). |
 | **Provenance d'une participation** | Les enregistrements sources qui la déclarent (`participation_source`), lisibles dans la vue `mart_participation_sources`. |
