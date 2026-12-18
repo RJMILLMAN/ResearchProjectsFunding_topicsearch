@@ -26,6 +26,7 @@ import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { CHARTE } from "@/charte";
 import classes from "./Graphique.module.css";
+import { SEUIL_EUROS } from "@/lib/montants";
 
 export type Point = {
   cle: string;
@@ -451,9 +452,9 @@ export function part(v: number, total: number): string {
   return `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: x < 10 ? 1 : 0 }).format(x)} %`;
 }
 
-// Montants : en M€ à partir du million, pour garder des étiquettes courtes
+// Montants : en M€ à partir de 0,5 M€, en euros en dessous (seuil commun, lib/montants.ts)
 const valeurCourte = (v: number, euros?: boolean) =>
-  euros ? (v >= 1e6 ? `${fmt1(v / 1e6)} M€` : `${fmt(v)} €`) : fmt(v);
+  euros ? (Math.abs(v) >= SEUIL_EUROS ? `${fmt1(v / 1e6)} M€` : `${fmt(Math.round(v))} €`) : fmt(v);
 const fmt1 = (n: number) => new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(n);
 const valeurLongue = (v: number, euros?: boolean) => (euros ? `${fmt(v)} €` : `${fmt(v)} projet${v > 1 ? "s" : ""}`);
 

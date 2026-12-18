@@ -2,6 +2,7 @@
 import { BaseIndisponible } from "./db";
 import { lireFiltres, type Filtres } from "./filtres";
 import { completerLibelles, optionsAffichage, versOptions, type OptionsAffichage } from "./requetes";
+import { montant } from "./montants";
 
 export type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -29,8 +30,8 @@ export async function contexte(searchParams: SearchParams): Promise<Contexte> {
   }
 }
 
-export const meur = (x: number | null | undefined) =>
-  x == null ? "non publié" : `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1, minimumFractionDigits: 1 }).format(x / 1e6)} M€`;
+// Montants : « 0 € », euros sous 0,5 M€, millions au-delà (lib/montants.ts, demande du porteur du 18/12/2026)
+export const meur = (x: number | null | undefined) => montant(x, { absent: "non publié", decimaleFixe: true });
 
 export const eur = (x: number | null | undefined) =>
   x == null ? "non publiée" : `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(x)} €`;

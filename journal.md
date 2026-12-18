@@ -93,4 +93,5 @@ Pour en créer une : `python scripts/new_journal_entry.py "titre court"` (voir [
 | [0076](journal/0076_2026-12-17_perimetres-ordre-par-volume-menu-a-plat-visite-a-l.md) | 2026-12-17 | Périmètres : ordre par volume, menu à plat, visite à la première venue |
 | [0077](journal/0077_2026-12-18_recherche-avancee-et-transparence-du-theme-version.md) | 2026-12-18 | Recherche avancée et transparence du thème versionné |
 | [0078](journal/0078_2026-12-18_documentation-remise-a-jour-et-handoff-du-18-12.md) | 2026-12-18 | Documentation remise à jour et handoff du 18/12 |
+| [0079](journal/0079_2026-12-18_envoi-dgsa-corrections-du-site-et-des-exports.md) | 2026-12-18 | Envoi DGSA : corrections du site et des exports |
 <!-- nouvelles entrées au-dessus de cette ligne -->

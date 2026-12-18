@@ -7,9 +7,11 @@ import { nomCourt } from "./couleurs";
 import { sources } from "./data";
 import { ANNEE_MIN, ROLES, type Filtres } from "./filtres";
 import {
+  blocsSelection,
   dispositifsSelection,
   listeExport,
   vueEnsemble,
+  type LigneBloc,
   type LigneDispositif,
   type LigneProjet,
   type OptionsAffichage,
@@ -23,11 +25,14 @@ export type Rapport = {
   g: Graphiques;
   dispositifs: LigneDispositif[];
   projets: LigneProjet[];
+  // Blocs du thème versionné choisi (vide sans thème) : code, libellé, projets
+  blocs: (LigneBloc & { libelle: string })[];
   selection: { libelle: string; valeur: string }[];
   titreSelection: string;
   // Vrai après une recherche par mots-clés (ou un thème) : la couverture parle alors de périmètre
   parRecherche: boolean;
   dateEdition: string;
+  dateCourte: string; // JJ/MM/AAAA, couverture du PowerPoint
   source: string;
 };
 
@@ -86,27 +91,30 @@ export const METHODE: { titre: string; texte: string }[] = [
 ];
 
 export async function construireRapport(f: Filtres, o: OptionsAffichage): Promise<Rapport> {
-  const [v, dispositifs, projets] = await Promise.all([vueEnsemble(f), dispositifsSelection(f), listeExport(f)]);
-  const date = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" }).format(new Date());
+  const [v, dispositifs, projets, blocs] = await Promise.all([vueEnsemble(f), dispositifsSelection(f), listeExport(f), blocsSelection(f)]);
+  const maintenant = new Date();
+  const date = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" }).format(maintenant);
+  const dateCourte = new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Europe/Paris" }).format(maintenant);
+  const libellesBlocs = new Map((f.requete ? requete(f.requete)?.blocs ?? [] : []).map((b) => [b.code, b.libelle]));
   return {
     filtres: f,
     v,
     g: graphiques(v, f, "/"),
     dispositifs,
     projets,
+    blocs: blocs.map((b) => ({ ...b, libelle: libellesBlocs.get(b.code) ?? b.code })),
     selection: decrireSelection(f, o),
     parRecherche: Boolean(f.q || f.requete || f.avancee.length),
     titreSelection: `${titrePerimetre(libellePerimetre(f, o))}, ${f.debut ?? ANNEE_MIN}-${f.fin ?? "aujourd'hui"}${f.q ? `, sur la thématique « ${f.q} »` : ""}${f.requete ? `, ${requete(f.requete)?.libelle.toLowerCase()}` : ""}${f.avancee.length && !f.q && !f.requete ? ", par recherche avancée" : ""}`,
     dateEdition: date,
+    dateCourte,
     source: `Source : ANR, Commission européenne, scanR ; mise à jour des données : ${v.miseAJour ?? "?"} ; édité le ${date}`,
   };
 }
 
 export const SOURCES_RAPPORT = sources;
 
-// « grand établissement » prend des majuscules dans les titres des exports
+// Titres des exports : majuscule initiale seulement (« Grand établissement », demande du porteur du 18/12/2026)
 export function titrePerimetre(libelle: string) {
-  if (libelle === "grand établissement") return "Grand Établissement";
-  if (libelle === "grand établissement et universités partenaires") return "Grand Établissement et universités partenaires";
-  return libelle;
+  return libelle.charAt(0).toUpperCase() + libelle.slice(1);
 }

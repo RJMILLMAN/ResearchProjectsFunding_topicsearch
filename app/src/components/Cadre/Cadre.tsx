@@ -5,7 +5,8 @@
 import { Anchor, AppShell, Box, Burger, Container, Group, NavLink, Stack, Text, UnstyledButton } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 import { CHARTE } from "@/charte";
 import classes from "./Cadre.module.css";
 
@@ -18,6 +19,48 @@ const LIENS = [
 ];
 
 const actif = (path: string, href: string) => path === href || (href !== "/" && path.startsWith(`${href}/`));
+
+// Le lien Projets du menu principal garde les filtres de la page (demande du porteur du 18/12/2026) : depuis le tableau
+// de bord, la liste ou les dispositifs, il mène à la liste de la même sélection (sans le numéro de page). Les autres
+// liens du menu restent sans paramètres.
+const PAGES_FILTREES = ["/", "/projets", "/dispositifs"];
+
+function useHref(href: string): string {
+  const path = usePathname();
+  const params = useSearchParams();
+  if (href !== "/projets" || !PAGES_FILTREES.includes(path)) return href;
+  const q = new URLSearchParams(params.toString());
+  q.delete("page");
+  const chaine = q.toString();
+  return chaine ? `${href}?${chaine}` : href;
+}
+
+type PropsLien = { href: string; label: string; path: string; mobile?: boolean; onClick?: () => void };
+
+function Lien({ href, label, path, mobile, onClick }: PropsLien) {
+  const cible = useHref(href);
+  return <LienSimple href={cible} label={label} path={path} mobile={mobile} onClick={onClick} actifPour={href} />;
+}
+
+function LienSimple({ href, label, path, mobile, onClick, actifPour }: PropsLien & { actifPour?: string }) {
+  const a = actif(path, actifPour ?? href);
+  return mobile ? (
+    <NavLink component={Link} href={href} label={label} active={a} variant="filled" onClick={onClick} />
+  ) : (
+    <Anchor component={Link} href={href} className={classes.lien} data-actif={a || undefined} aria-current={a ? "page" : undefined} underline="never">
+      {label}
+    </Anchor>
+  );
+}
+
+// useSearchParams demande une frontière Suspense (pages statiques Méthode et Sources) : lien sans filtres en attendant
+function LienMenu(props: PropsLien) {
+  return (
+    <Suspense fallback={<LienSimple {...props} />}>
+      <Lien {...props} />
+    </Suspense>
+  );
+}
 
 export default function Cadre({ miseAJour, children }: { miseAJour: string; children: React.ReactNode }) {
   const [ouvert, { toggle, close }] = useDisclosure();
@@ -40,17 +83,7 @@ export default function Cadre({ miseAJour, children }: { miseAJour: string; chil
             </UnstyledButton>
             <Group component="nav" aria-label="Navigation principale" gap="lg" visibleFrom="md">
               {LIENS.map((l) => (
-                <Anchor
-                  key={l.href}
-                  component={Link}
-                  href={l.href}
-                  className={classes.lien}
-                  data-actif={actif(path, l.href) || undefined}
-                  aria-current={actif(path, l.href) ? "page" : undefined}
-                  underline="never"
-                >
-                  {l.label}
-                </Anchor>
+                <LienMenu key={l.href} href={l.href} label={l.label} path={path} />
               ))}
             </Group>
             <Burger opened={ouvert} onClick={toggle} hiddenFrom="md" color="white" aria-label="Ouvrir le menu" />
@@ -59,15 +92,7 @@ export default function Cadre({ miseAJour, children }: { miseAJour: string; chil
       </AppShell.Header>
       <AppShell.Navbar p="md" aria-label="Navigation principale">
         {LIENS.map((l) => (
-          <NavLink
-            key={l.href}
-            component={Link}
-            href={l.href}
-            label={l.label}
-            active={actif(path, l.href)}
-            variant="filled"
-            onClick={close}
-          />
+          <LienMenu key={l.href} href={l.href} label={l.label} path={path} mobile onClick={close} />
         ))}
       </AppShell.Navbar>
       <AppShell.Main>

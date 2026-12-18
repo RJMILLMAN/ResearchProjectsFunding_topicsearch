@@ -109,9 +109,17 @@ Demande du porteur du 16/12/2026, sur le modèle [handicap_GEUPSaclay_2022-2026]
 
 ### Périmètres institutionnels (17 et 18/12/2026)
 
-- Graphique « Projets par périmètres institutionnels Paris-Saclay » : vue de base (grand établissement, grand établissement et universités partenaires, et les trois périmètres), triée par nombre de projets, quel que soit le choix du menu ; interrupteur « Détail par établissement » (même taille que celui de la boîte d'export) qui ajoute, en retrait, les établissements, organismes ou facultés de chaque périmètre.
+- Graphique « Projets par périmètres institutionnels Paris-Saclay » : vue de base (grand établissement, grand établissement et universités partenaires, les trois périmètres et, depuis le 18/12/2026, les universités associées seules), triée par nombre de projets, quel que soit le choix du menu ; interrupteur « Détail par établissement » (même taille que celui de la boîte d'export) qui ajoute, en retrait, les établissements, organismes ou facultés de chaque périmètre.
 - Un seul périmètre choisi : son détail ; plusieurs : « Projets de la sélection, par périmètre institutionnel », avec le même interrupteur.
 - Visite guidée : démarre seule à la première visite (stockage local du navigateur), relançable par son bouton.
+- Menu Périmètre décoché par défaut (18/12/2026) : quand la page montre le grand établissement par défaut, aucune case n'est cochée ; choisir un périmètre, un établissement ou un laboratoire suffit, et valider sans rien cocher revient au grand établissement.
+
+### Envoi à la DGSA (18/12/2026, journal 0079)
+
+- Lien « Projets » du menu principal : il garde les filtres de la page (depuis le tableau de bord, la liste ou les dispositifs) ; les autres liens du menu restent sans paramètres.
+- Montants : une aide enregistrée à zéro s'affiche « 0 € » ; sous 0,5 M€, en euros ; au-delà, en millions d'euros ([`montants.ts`](../app/src/lib/montants.ts)), sur le site et dans les exports.
+- PowerPoint : date courte en bas à droite de la couverture ; sélection en titre de la diapositive des chiffres clés ; familles de dispositifs par année en bulles (formes modifiables) ; diapositive « Classement des projets par thématiques » (blocs du thème versionné, quand un thème est choisi) ; titres des thématiques (« Détail des thématiques scientifiques », « Thématiques scientifiques par clusters ») ; aide des principaux projets en milliers d'euros ; méthodologie en intertitres et listes ; libellés des barres horizontales alignés à gauche et non tronqués quand ils ne dépassent que de quelques caractères.
+- Excel : onglet Institutions (détail par établissement, organisme, faculté ou université), colonne Laboratoires dans l'onglet Projets, liens vers les fiches retirés jusqu'à la livraison de l'application (parking lot), section « Financeurs couverts et financements absents » sous les sources, méthodologie corrigée (intitulé non répété, accords, séparateur des milliers).
 
 ### Thèmes des projets (D-32, 16/12/2026)
 

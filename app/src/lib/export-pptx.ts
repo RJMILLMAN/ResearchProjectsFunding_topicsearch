@@ -6,7 +6,9 @@ import PptxGenJS from "pptxgenjs";
 import { CHARTE, hex } from "@/charte";
 import { COULEUR_FINANCEUR, nomCourt } from "./couleurs";
 import { LOGO_BLANC, LOGO_PRUNE, RATIO_BLANC, RATIO_PRUNE } from "./logos";
-import { METHODE, type Rapport } from "./rapport";
+import { ANNEE_MIN } from "./filtres";
+import { milliers, montant } from "./montants";
+import { type Rapport } from "./rapport";
 import type { Point } from "@/components/Graphique";
 
 const PRUNE = hex(CHARTE.couleurs.primaire);
@@ -18,7 +20,8 @@ const W = 13.333;
 const H = 7.5;
 
 const fmt = (n: number) => new Intl.NumberFormat("fr-FR").format(n);
-const meur = (x: number | null) => (x === null ? "non publiée" : `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format(x / 1e6)} M€`);
+// « 0 € », euros sous 0,5 M€, millions au-delà (lib/montants.ts, demande du porteur du 18/12/2026)
+const meur = (x: number | null) => montant(x);
 const pct = (n: number, d: number) => {
   const v = d ? (100 * n) / d : 0;
   return `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: v < 10 ? 1 : 0 }).format(v)} %`;
@@ -29,7 +32,9 @@ const sansAccent = (s: string) => s.replace(/[’']/g, "'");
 
 // Libellé d'axe sur plusieurs lignes plutôt que tronqué (demande du porteur du 16/12/2026) : lignes d'au plus
 // « largeur » caractères coupées entre les mots, deux lignes au plus (au-delà, PowerPoint saute des étiquettes) ;
-// seul un libellé plus long encore est abrégé.
+// seul un libellé plus long encore est abrégé. Il ne l'est pas quand il ne dépasse que de quelques caractères
+// (TOLERANCE, demande du porteur du 18/12/2026) : la dernière ligne s'allonge et le libellé reste entier.
+const TOLERANCE = 8;
 export function replier(texte: string, largeur = 34, lignesMax = 3): string {
   const lignes: string[] = [];
   let l = "";
@@ -43,8 +48,18 @@ export function replier(texte: string, largeur = 34, lignesMax = 3): string {
   if (l) lignes.push(l);
   if (lignes.length <= lignesMax) return lignes.join("\n");
   const garde = lignes.slice(0, lignesMax);
-  garde[lignesMax - 1] = couper(`${garde[lignesMax - 1]} ${lignes.slice(lignesMax).join(" ")}`, largeur);
+  const derniere = `${garde[lignesMax - 1]} ${lignes.slice(lignesMax).join(" ")}`;
+  garde[lignesMax - 1] = derniere.length <= largeur + TOLERANCE ? derniere : couper(derniere, largeur);
   return garde.join("\n");
+}
+
+// Libellés des barres horizontales alignés à gauche (demande du porteur du 18/12/2026) : pptxgenjs écrit un axe des
+// catégories centré ; l'alignement est posé sur l'axe (lblAlgn) et sur le paragraphe de ses étiquettes.
+export function alignerLibelles(xml: string): string {
+  if (!xml.includes('<c:barDir val="bar"/>')) return xml;
+  return xml.replace(/<c:catAx>[\s\S]*?<\/c:catAx>/, (ax) =>
+    ax.replace('<c:lblAlgn val="ctr"/>', '<c:lblAlgn val="l"/>').replace(/(<c:txPr>[\s\S]*?<a:pPr)>/, '$1 algn="l">'),
+  );
 }
 
 // Somme des points de même clé (filtre « Tous »), triés par valeur
@@ -73,7 +88,8 @@ export async function presentation(r: Rapport, { finances = true }: { finances?:
   const cadre = (titre: string, sousTitre: string | null, note: string) => {
     const s = pres.addSlide();
     s.background = { color: "FFFFFF" };
-    s.addText(titre, { x: 0.6, y: 0.35, w: W - 1.2, h: 0.75, fontFace: POLICE, fontSize: 26, bold: true, color: ENCRE, margin: 0, valign: "bottom", isTextBox: true });
+    // Ancré en bas : un titre de deux lignes monte sans déplacer le sous-titre ni le contenu
+    s.addText(titre, { x: 0.6, y: 0.1, w: W - 1.2, h: 1.0, fontFace: POLICE, fontSize: 26, bold: true, color: ENCRE, margin: 0, valign: "bottom", isTextBox: true });
     if (sousTitre)
       s.addText(sousTitre, { x: 0.6, y: 1.12, w: W - 1.2, h: 0.45, fontFace: POLICE, fontSize: 15, color: PRUNE, margin: 0, isTextBox: true });
     s.addText(note, { x: 0.6, y: H - 0.62, w: W - 3.4, h: 0.42, fontFace: POLICE, fontSize: 10, color: GRIS, margin: 0, valign: "top", isTextBox: true });
@@ -129,16 +145,19 @@ export async function presentation(r: Rapport, { finances = true }: { finances?:
     s.addImage({ data: LOGO_BLANC, x: 0.7, y: 0.6, w: lw, h: lw / RATIO_BLANC, altText: `Logo ${CHARTE.nom}` });
     s.addText(`Projets de recherche financés à l'${CHARTE.nom}`, { x: 0.7, y: 2.55, w: 11.6, h: 1.7, fontFace: POLICE, fontSize: 40, bold: true, color: "FFFFFF", margin: 0, valign: "bottom", isTextBox: true });
     s.addText(`${r.parRecherche ? "Périmètre" : "Sélection"} : ${r.titreSelection}`, { x: 0.7, y: 4.4, w: 11.6, h: 0.9, fontFace: POLICE, fontSize: 20, color: "FFFFFF", margin: 0, valign: "top", isTextBox: true });
-    s.addText(r.dateEdition, { x: 0.7, y: 6.2, w: 8, h: 0.45, fontFace: POLICE, fontSize: 16, bold: true, color: "FFFFFF", margin: 0, isTextBox: true });
+    // Date en bas à droite (demande du porteur du 18/12/2026) : 3,88 × 1,14 cm à 29,3 cm et 17,04 cm, corps 11
+    const cm = (x: number) => x / 2.54;
+    s.addText(r.dateCourte, { x: cm(29.3), y: cm(17.04), w: cm(3.88), h: cm(1.14), fontFace: POLICE, fontSize: 11, bold: true, color: "FFFFFF", margin: 0, align: "right", valign: "middle", isTextBox: true });
     s.addNotes(`Rapport édité depuis le tableau de bord « Projets de recherche financés ». Sélection : ${r.selection.map((x) => `${x.libelle} : ${x.valeur}`).join(" ; ")}. ${r.source}.`);
   }
 
   // 2. Chiffres clés et années
   {
     const pic = g.pic;
+    // Titre et sous-titre inversés (demande du porteur du 18/12/2026) : la sélection en titre
     const s = cadre(
-      `${projets(c.n_projets)} financé${c.n_projets > 1 ? "s" : ""}${pic ? `, un pic en ${pic.annee}` : ""}`,
       `${r.titreSelection}`,
+      `${projets(c.n_projets)} financé${c.n_projets > 1 ? "s" : ""}${pic ? `, un pic en ${pic.annee}` : ""}`,
       `${r.source}. Un projet est compté une fois. Année en cours provisoire.`,
     );
     const stats: [string, string, string][] = [
@@ -196,9 +215,10 @@ export async function presentation(r: Rapport, { finances = true }: { finances?:
   {
     const fin = g.financeurs;
     const premier = fin[0];
+    // Titre et sous-titre inversés (demande du porteur du 18/12/2026)
     const s = cadre(
-      premier ? `${premier.libelle} finance ${pct(premier.valeur, c.n_projets)} des projets` : "Répartition par financeur",
       finances ? "Répartition des projets et de l'aide reçue par financeur" : "Répartition des projets par financeur",
+      premier ? `${premier.libelle} finance ${pct(premier.valeur, c.n_projets)} des projets` : null,
       finances ? `${r.source}. Aide reçue : montant du financeur, à défaut celui de scanR pour les projets PIA.` : `${r.source}.`,
     );
     if (fin.length) {
@@ -234,24 +254,104 @@ export async function presentation(r: Rapport, { finances = true }: { finances?:
     }
   }
 
-  // 4. Dispositifs
+  // 4. Dispositifs : familles × années d'appel en bulles (demande du porteur du 18/12/2026), comme le graphique en
+  // bulles de la page Dispositifs. Formes natives (cercles et textes modifiables) : la surface d'une bulle est
+  // proportionnelle au nombre de projets, sa couleur est celle du financeur.
   {
     const fam = agreger(g.familles).slice(0, 10);
     const s = cadre(
-      fam[0] ? `${fam[0].libelle} : ${projets(fam[0].valeur)}` : "Dispositifs de financement",
-      "Les dix familles de dispositifs qui financent le plus de projets (toutes années d'appel)",
-      `${r.source}. Dispositifs regroupés par libellé sans l'année d'appel (AAPG 2014 à 2026 réunis). Région Île-de-France, INCa, Anses : dispositif non publié.`,
+      "Répartition des projets par financeurs et par années",
+      "Les dix familles de dispositifs qui financent le plus de projets, par année d'appel",
+      `${r.source}. Dispositifs regroupés par libellé sans l'année d'appel (AAPG 2014 à 2026 réunis). Région Île-de-France, INCa, Anses : dispositif non publié. Surface des bulles proportionnelle au nombre de projets.`,
     );
-    barres(s, fam, { x: 0.6, y: 1.75, w: 12.1, h: 4.95 });
+    const ansB = [...new Set(g.cellules.filter((x) => fam.some((f) => f.cle === x.ligne)).map((x) => x.x))].sort((a, b) => a - b);
+    if (!fam.length || !ansB.length) {
+      s.addText("Aucun projet pour cette sélection.", { x: 0.6, y: 1.9, w: 8, h: 0.4, fontFace: POLICE, fontSize: 12, color: GRIS, isTextBox: true });
+    } else {
+      const xLib = 0.6;
+      const wLib = 4.0;
+      const x0 = 4.8;
+      const xTot = 12.05;
+      const colW = (xTot - 0.15 - x0) / ansB.length;
+      const y0 = 2.25;
+      const rowH = Math.min(0.42, (6.3 - y0) / fam.length);
+      const vmax = Math.max(...g.cellules.filter((x) => fam.some((f) => f.cle === x.ligne)).map((x) => x.valeur), 1);
+      const dmax = Math.min(rowH, colW) * 0.92;
+      const trait = hex(CHARTE.couleurs.trait);
+      ansB.forEach((a, j) =>
+        s.addText(String(a), { x: x0 + j * colW, y: 1.85, w: colW, h: 0.3, fontFace: POLICE, fontSize: 10, bold: true, color: ENCRE, align: "center", margin: 0, isTextBox: true }),
+      );
+      s.addText("Total", { x: xTot, y: 1.85, w: 0.65, h: 0.3, fontFace: POLICE, fontSize: 10, bold: true, color: ENCRE, align: "right", margin: 0, isTextBox: true });
+      fam.forEach((f, i) => {
+        const y = y0 + i * rowH;
+        const couleur = hex(COULEUR_FINANCEUR[f.cle.split("|")[0]] ?? CHARTE.series.autre);
+        s.addShape(pres.ShapeType.line, { x: xLib, y: y + rowH, w: xTot + 0.65 - xLib, h: 0, line: { color: trait, width: 0.5 } });
+        s.addText(replier(sansAccent(f.libelle), 52, 2), { x: xLib, y, w: wLib, h: rowH, fontFace: POLICE, fontSize: 9, color: ENCRE, margin: 0, valign: "middle", isTextBox: true });
+        ansB.forEach((a, j) => {
+          const v = g.cellules.find((x) => x.ligne === f.cle && x.x === a)?.valeur ?? 0;
+          if (!v) return;
+          const d = Math.max(0.12, dmax * Math.sqrt(v / vmax));
+          const cx = x0 + j * colW + colW / 2;
+          const cy = y + rowH / 2;
+          s.addShape(pres.ShapeType.ellipse, { x: cx - d / 2, y: cy - d / 2, w: d, h: d, fill: { color: couleur }, line: { color: "FFFFFF", width: 0.75 } });
+          if (d >= 0.26)
+            s.addText(fmt(v), { x: cx - d / 2, y: cy - d / 2, w: d, h: d, fontFace: POLICE, fontSize: 9, bold: true, color: "FFFFFF", align: "center", valign: "middle", margin: 0, isTextBox: true });
+          else
+            s.addText(fmt(v), { x: cx + d / 2 + 0.03, y: cy - 0.12, w: 0.4, h: 0.24, fontFace: POLICE, fontSize: 8, color: GRIS, align: "left", valign: "middle", margin: 0, isTextBox: true });
+        });
+        s.addText(fmt(f.valeur), { x: xTot, y, w: 0.65, h: rowH, fontFace: POLICE, fontSize: 10, bold: true, color: ENCRE, align: "right", valign: "middle", margin: 0, isTextBox: true });
+      });
+      // Légende des financeurs présents
+      const presents = [...new Set(fam.map((f) => f.cle.split("|")[0]))];
+      let xl = x0;
+      const yl = y0 + fam.length * rowH + 0.12;
+      for (const code of presents) {
+        s.addShape(pres.ShapeType.ellipse, { x: xl, y: yl + 0.06, w: 0.14, h: 0.14, fill: { color: hex(COULEUR_FINANCEUR[code] ?? CHARTE.series.autre) }, line: { color: "FFFFFF", width: 0 } });
+        const nom = nomCourt(code);
+        s.addText(nom, { x: xl + 0.2, y: yl, w: 0.12 * nom.length + 0.3, h: 0.26, fontFace: POLICE, fontSize: 10, color: ENCRE, margin: 0, valign: "middle", isTextBox: true });
+        xl += 0.2 + 0.1 * nom.length + 0.45;
+      }
+    }
+  }
+
+  // 4 bis. Blocs du thème versionné (demande du porteur du 18/12/2026, sur le modèle d'un livrable de la direction) :
+  // projets de la sélection par bloc de la requête ; un projet peut relever de plusieurs blocs.
+  if (r.blocs.length) {
+    const periode = `${r.filtres.debut ?? ANNEE_MIN}-${r.filtres.fin ?? "aujourd'hui"}`;
+    const rattachements = r.blocs.reduce((t, b) => t + b.n_projets, 0);
+    const s = cadre(
+      "Classement des projets par thématiques",
+      `Nombre de projets ${periode} par bloc thématique`,
+      `${r.source}. Blocs de la requête versionnée du thème, mêmes termes et mêmes règles que le tableau de bord.`,
+    );
+    barres(
+      s,
+      r.blocs.map((b) => ({ cle: b.code, libelle: b.libelle, valeur: b.n_projets })),
+      { x: 0.6, y: 1.75, w: 12.1, h: 4.4 },
+    );
+    if (rattachements > c.n_projets)
+      s.addText(`Certains projets relèvent de plusieurs blocs (${fmt(rattachements)} rattachements pour ${projets(c.n_projets)}).`, {
+        x: 0.6,
+        y: 6.3,
+        w: W - 3.4,
+        h: 0.3,
+        fontFace: POLICE,
+        fontSize: 11,
+        color: ENCRE,
+        margin: 0,
+        isTextBox: true,
+      });
   }
 
   // 5. Thématiques des financeurs
   {
     const anr = agreger(g.themes, "ANR").slice(0, 10);
     const ue = agreger(g.themes, "Commission européenne").slice(0, 10);
+    // Titres de la demande du porteur du 18/12/2026
+    const noms = [anr.length ? "ANR" : null, ue.length ? "Commission européenne" : null].filter(Boolean);
     const s = cadre(
-      anr[0] ? `Comités de l'ANR : ${anr[0].libelle.split(" · ")[0]} en tête (${projets(anr[0].valeur)})` : "Thématiques des financeurs",
-      anr[0] ? `${couper(anr[0].libelle, 110)} ; dix premières thématiques publiées par financeur` : "Thématiques publiées par les financeurs",
+      "Détail des thématiques scientifiques",
+      noms.length ? `Par thématique des financeurs (${noms.join(", ")})` : "Par thématique des financeurs",
       `${r.source}. ${["ANR", "Commission européenne"].filter((k) => g.notesThemes[k]).map((k) => `${k} : ${g.notesThemes[k]}`).join(" ")}`,
     );
     if (ue.length) {
@@ -264,10 +364,11 @@ export async function presentation(r: Rapport, { finances = true }: { finances?:
   if (g.sujets.length) {
     const sujets = agreger(g.sujets).slice(0, 10);
     const champs = agreger(g.champs).slice(0, 10);
+    // Titres de la demande du porteur du 18/12/2026 ; la couverture du calcul passe dans la note
     const s = cadre(
-      `${champs[0]?.libelle ?? "Thèmes"} : le premier champ des projets (${projets(champs[0]?.valeur ?? 0)})`,
-      `Thèmes OpenAlex calculés pour ${projets(r.v.classes)} sur ${fmt(c.n_projets)} (${pct(r.v.classes, c.n_projets)}), au plus trois par projet`,
-      `${r.source}. Similarité entre le texte des projets et les thèmes d'OpenAlex (méthode crisalid-taxi, modèle multilingual-e5-small). Libellés traduits en français par un modèle servi par ILaaS, en anglais quand la traduction manque.`,
+      "Thématiques scientifiques par clusters",
+      "Thématiques scientifiques calculées à partir des titres et résumés des projets financés.",
+      `${r.source}. Thèmes OpenAlex calculés pour ${projets(r.v.classes)} sur ${fmt(c.n_projets)} (${pct(r.v.classes, c.n_projets)}), au plus trois par projet. Similarité entre le texte des projets et les thèmes d'OpenAlex (méthode crisalid-taxi, modèle multilingual-e5-small). Libellés traduits en français par un modèle servi par ILaaS, en anglais quand la traduction manque.`,
     );
     barres(s, champs, { x: 0.6, y: 1.75, w: 5.6, h: 4.95 }, "Champs disciplinaires");
     barres(s, sujets, { x: 6.4, y: 1.75, w: 6.3, h: 4.95 }, "Thèmes les plus fréquents");
@@ -299,7 +400,7 @@ export async function presentation(r: Rapport, { finances = true }: { finances?:
     const lignes: PptxGenJS.TableRow[] = [
       ["Acronyme", "Titre", "Financeur", "Année", ...(finances ? ["Aide reçue"] : [])].map((t) => ({ text: t, options: { bold: true, color: "FFFFFF", fill: { color: PRUNE }, fontFace: POLICE, fontSize: 11 } })),
       ...top.map((p) =>
-        [p.acronym ?? p.project_id, couper(p.title ?? "", 170), nomCourt(p.funder_id), String(p.call_year ?? ""), ...(finances ? [meur(p.aide_recue)] : [])].map((t, i) => ({
+        [p.acronym ?? p.project_id, couper(p.title ?? "", 170), nomCourt(p.funder_id), String(p.call_year ?? ""), ...(finances ? [milliers(p.aide_recue)] : [])].map((t, i) => ({
           text: t,
           options: { fontFace: POLICE, fontSize: 10, color: ENCRE, align: (i >= 3 ? "right" : "left") as PptxGenJS.HAlign, valign: "middle" as PptxGenJS.VAlign },
         })),
@@ -309,29 +410,78 @@ export async function presentation(r: Rapport, { finances = true }: { finances?:
     else s.addText(finances ? "Aucune aide publiée pour cette sélection." : "Aucun projet pour cette sélection.", { x: 0.6, y: 1.9, w: 8, h: 0.4, fontFace: POLICE, fontSize: 12, color: GRIS, isTextBox: true });
   }
 
-  // 8. Méthodologie (trois encadrés, comme la dernière diapositive du modèle)
+  // 8. Méthodologie (trois encadrés, comme la dernière diapositive du modèle), textes de la maquette du porteur du
+  // 18/12/2026 : intertitres, puis listes à puces
   {
     const s = cadre("Méthodologie", "Un même protocole, relancé à chaque mise à jour des données ouvertes", `${r.source}. Détail : page Méthode du tableau de bord.`);
     const m = r.v.methode;
     const revue = m.revue.reduce((t, x) => t + x.n_participations, 0);
-    const blocs = [
-      { titre: "Sources", texte: `${METHODE[0].texte} ${METHODE[4].texte}` },
+    type Para = { t: string; puce?: boolean; espace?: boolean };
+    const blocs: { titre: string; paras: Para[] }[] = [
+      {
+        titre: "Sources",
+        paras: [
+          { t: "Données couvertes :" },
+          { t: "Récupérées à partir des données ouvertes. Le détail des sources utilisées est disponible dans le fichier Excel (dernier onglet)." },
+          { t: "Données utilisées :", espace: true },
+          { t: "projets de l'ANR depuis 2010 (data.gouv.fr, data.anr.fr) ;", puce: true },
+          { t: "projets européens depuis 2014 (PCRI du ministère, CORDIS), participations complétées par scanR ;", puce: true },
+          { t: "financements de la Région Île-de-France et fondations extraits de la base scanR.", puce: true },
+          { t: "Licences et droits : CC0 et licence ODbL, avec mention des producteurs.", espace: true },
+        ],
+      },
       {
         titre: "Périmètre et rattachement",
-        texte: `${METHODE[1].texte} ${METHODE[2].texte} Dans la sélection : ${projets(m.alias_seul)} (${pct(m.alias_seul, c.n_projets)}) ne ${m.alias_seul > 1 ? "tiennent" : "tient"} au périmètre que par un nom d'établissement, à valider${m.ua_seule > 0 ? ` ; ${projets(m.ua_seule)} que par l'UVSQ ou l'Université d'Évry sans laboratoire` : ""}. Sur toute la base, ${fmt(revue)} participation${revue > 1 ? "s" : ""} d'organismes nationaux sans laboratoire ${revue > 1 ? "restent" : "reste"} en revue, non comptées.`,
+        paras: [
+          { t: "Méthode de décompte et de rattachement :" },
+          { t: "Un projet est compté une fois, même s'il réunit plusieurs laboratoires du périmètre. Une participation publiée par plusieurs sources n'est comptée qu'une fois.", puce: true },
+          { t: "Par identifiant exact (RNSR, SIREN, PIC, ROR, Paysage), par la succession d'un laboratoire fermé publiée par le RNSR ou par un nom reconnu d'établissement du site.", puce: true },
+          { t: "Un organisme national sans laboratoire identifié n'est pas compté ; les centres des organismes du site sont montrés à part.", puce: true },
+          { t: "Limites connues :", espace: true },
+          {
+            t: `Dans la sélection : ${projets(m.alias_seul)} (${pct(m.alias_seul, c.n_projets)}) ne ${m.alias_seul > 1 ? "tiennent" : "tient"} au périmètre que par un nom d'établissement, à valider${m.ua_seule > 0 ? ` ; ${projets(m.ua_seule)} que par l'UVSQ ou l'Université d'Évry sans laboratoire` : ""}.`,
+          },
+          { t: `Sur toute la base, ${fmt(revue)} participation${revue > 1 ? "s" : ""} d'organismes nationaux sans laboratoire ${revue > 1 ? "restent" : "reste"} en revue, non comptée${revue > 1 ? "s" : ""}.` },
+        ],
       },
       finances
         ? {
             titre: "Aide reçue et limites",
-            texte: `${METHODE[3].texte} Dans la sélection, ${meur(c.aide_a_defaut ?? 0)} sur ${meur(c.aide_recue)} viennent de scanR. ${METHODE[5].texte}`,
+            paras: [
+              { t: "Les montants affichés correspondent aux montants publiés par le financeur pour chaque partenaire. Les données sont extraites de :" },
+              { t: "la base de données de l'ANR ;", puce: true },
+              { t: "montants publiés par scanR, retenus s'ils ne dépassent pas l'aide totale du projet ;", puce: true },
+              { t: "une participation publiée par plusieurs sources n'est comptée qu'une fois.", puce: true },
+              { t: "Limites connues :", espace: true },
+              { t: `Dans la sélection, ${meur(c.aide_a_defaut ?? 0)} sur ${meur(c.aide_recue)} viennent de scanR.`, puce: true },
+              { t: "L'ANR ne publie pas la date de fin de ses projets.", puce: true },
+              { t: "La Région Île-de-France, l'INCa et l'Anses ne publient pas de dispositif ; l'année en cours est provisoire.", puce: true },
+            ],
           }
-        : { titre: "Limites", texte: METHODE[5].texte },
+        : {
+            titre: "Limites",
+            paras: [
+              { t: "L'ANR ne publie pas la date de fin de ses projets.", puce: true },
+              { t: "La Région Île-de-France, l'INCa et l'Anses ne publient pas de dispositif ; l'année en cours est provisoire.", puce: true },
+            ],
+          },
     ];
     blocs.forEach((b, i) => {
       const x = 0.6 + i * 4.1;
       s.addShape(pres.ShapeType.rect, { x, y: 1.8, w: 3.85, h: 4.85, fill: { color: FOND }, line: { color: FOND } });
       s.addText(b.titre, { x: x + 0.2, y: 1.95, w: 3.45, h: 0.4, fontFace: POLICE, fontSize: 15, bold: true, color: PRUNE, margin: 0, isTextBox: true });
-      s.addText(b.texte, { x: x + 0.2, y: 2.4, w: 3.45, h: 4.1, fontFace: POLICE, fontSize: 10.5, color: ENCRE, margin: 0, valign: "top", isTextBox: true, paraSpaceAfter: 4 });
+      s.addText(
+        b.paras.map((p, k) => ({
+          text: p.t,
+          options: {
+            bullet: p.puce ? { indent: 12 } : false,
+            breakLine: k < b.paras.length - 1,
+            paraSpaceBefore: p.espace ? 8 : 0,
+            paraSpaceAfter: 3,
+          },
+        })),
+        { x: x + 0.2, y: 2.45, w: 3.45, h: 4.05, fontFace: POLICE, fontSize: 10.5, color: ENCRE, margin: 0, valign: "top", isTextBox: true },
+      );
     });
     s.addNotes(`Sélection : ${r.selection.map((x) => `${x.libelle} : ${x.valeur}`).join(" ; ")}.`);
   }
@@ -340,6 +490,10 @@ export async function presentation(r: Rapport, { finances = true }: { finances?:
   // Sans entrées de dossiers dans l'archive : elles empêchent l'ouverture ou la coédition dans un service en ligne
   const zip = await JSZip.loadAsync(brut);
   const propre = new JSZip();
-  for (const [nom, f] of Object.entries(zip.files)) if (!f.dir) propre.file(nom, await f.async("nodebuffer"), { createFolders: false });
+  for (const [nom, f] of Object.entries(zip.files)) {
+    if (f.dir) continue;
+    if (/^ppt\/charts\/chart\d+\.xml$/.test(nom)) propre.file(nom, alignerLibelles(await f.async("string")), { createFolders: false });
+    else propre.file(nom, await f.async("nodebuffer"), { createFolders: false });
+  }
   return propre.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });
 }

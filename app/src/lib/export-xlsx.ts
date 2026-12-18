@@ -4,12 +4,17 @@ import ExcelJS from "exceljs";
 import { CHARTE, hex } from "@/charte";
 import { nomCourt } from "./couleurs";
 import { champFr, domaineFr } from "./openalex";
+import { couverture } from "./data";
 import { METHODE, SOURCES_RAPPORT, type Rapport } from "./rapport";
 
 const PRUNE = `FF${hex(CHARTE.couleurs.primaire)}`;
 const ENCRE = "FF313E48";
 const ENTIER = "#,##0";
 const EUROS = '#,##0" €"';
+const entier = (n: number) => new Intl.NumberFormat("fr-FR").format(n); // séparateur des milliers à la française
+const projets = (n: number) => `${entier(n)} projet${n > 1 ? "s" : ""}`;
+const PRESENCE: Record<string, string> = { complet: "Complet", partiel: "Partiel", absent: "Absent" };
+const ORDRE_PRESENCE = ["complet", "partiel", "absent"];
 
 type Col = { titre: string; largeur: number; format?: string };
 
@@ -29,7 +34,8 @@ function feuille(wb: ExcelJS.Workbook, nom: string, cols: Col[], lignes: (string
   return ws;
 }
 
-export async function classeur(r: Rapport, origine: string): Promise<Buffer> {
+// origine : adresse du site, gardée pour rétablir les liens vers les fiches (parking lot du 18/12/2026)
+export async function classeur(r: Rapport, _origine: string): Promise<Buffer> {
   const wb = new ExcelJS.Workbook();
   wb.creator = `Projets de recherche financés · ${CHARTE.nom}`;
   wb.created = new Date();
@@ -62,13 +68,14 @@ export async function classeur(r: Rapport, origine: string): Promise<Buffer> {
   }
   if (r.v.centres) ws.addRow(["Centres des organismes du site (à part)", `${r.v.centres} projets de plus`]);
   ws.addRow([]);
-  ws.addRow(["Onglets : Projets, Années, Financeurs, Dispositifs, Familles par année, Thématiques, Thèmes OpenAlex, Périmètres, Laboratoires, Méthodologie, Sources."]).font = {
+  ws.addRow(["Onglets : Projets, Années, Financeurs, Dispositifs, Familles par année, Thématiques, Thèmes OpenAlex, Périmètres, Institutions, Laboratoires, Méthodologie, Sources."]).font = {
     italic: true,
     color: { argb: "FF656E76" },
   };
   ws.getColumn(2).alignment = { wrapText: true, vertical: "top" };
 
-  // Projets
+  // Projets : identifiant sans lien vers la fiche jusqu'à la livraison de l'application (demande du porteur du
+  // 18/12/2026, rétablissement inscrit au parking lot) ; laboratoires du périmètre qui participent au projet
   feuille(
     wb,
     "Projets",
@@ -82,10 +89,11 @@ export async function classeur(r: Rapport, origine: string): Promise<Buffer> {
       { titre: "Type", largeur: 14 },
       { titre: "Année d'appel", largeur: 10, format: "0" },
       { titre: "Rôle du périmètre", largeur: 18 },
+      { titre: "Laboratoires", largeur: 30 },
       { titre: "Aide reçue par le périmètre (euros)", largeur: 18, format: EUROS },
     ],
     r.projets.map((p) => [
-      { text: p.project_id, hyperlink: `${origine}/projets/${encodeURIComponent(p.project_id)}` },
+      p.project_id,
       p.acronym,
       p.title,
       nomCourt(p.funder_id),
@@ -94,6 +102,7 @@ export async function classeur(r: Rapport, origine: string): Promise<Buffer> {
       p.instrument_detail,
       p.call_year,
       p.roles,
+      p.laboratoires ?? null,
       p.aide_recue === null ? null : Math.round(p.aide_recue),
     ]),
   );
@@ -196,6 +205,31 @@ export async function classeur(r: Rapport, origine: string): Promise<Buffer> {
     r.v.noeuds.map((n) => [n.libelle, n.n_projets]),
   );
 
+  // Institutions : détail chiffré par établissement, organisme, faculté ou université associée (demande du porteur du
+  // 18/12/2026), lu dans le détail du graphique des périmètres
+  const PERIMETRES_BASE = new Set(["GE", "GE,UA", "GE-PERIMETRE-COMPOSANTES", "GE-ETABLISSEMENTS-COMPOSANTES", "GE-ORGANISMES-PARTENAIRES", "UA-UNIVERSITES-ASSOCIEES"]);
+  const institutions: [string, string, number][] = [];
+  if (r.v.noeudsDetail.length) {
+    let parent = "";
+    for (const n of r.v.noeudsDetail) {
+      if (!n.niveau) parent = n.libelle;
+      else institutions.push([parent, n.libelle, n.n_projets]);
+    }
+  } else {
+    const parent = r.v.noeuds.find((n) => PERIMETRES_BASE.has(n.cle))?.libelle ?? "";
+    for (const n of r.v.noeuds) if (!PERIMETRES_BASE.has(n.cle)) institutions.push([parent, n.libelle, n.n_projets]);
+  }
+  feuille(
+    wb,
+    "Institutions",
+    [
+      { titre: "Périmètre institutionnel", largeur: 40 },
+      { titre: "Établissement, organisme, faculté ou université", largeur: 56 },
+      { titre: "Projets", largeur: 10, format: ENTIER },
+    ],
+    institutions,
+  );
+
   // Laboratoires × financeurs
   const labos = new Map<string, { libelle: string; par: Map<string, number> }>();
   for (const l of r.v.laboratoires) {
@@ -221,16 +255,20 @@ export async function classeur(r: Rapport, origine: string): Promise<Buffer> {
       { titre: "Règle", largeur: 110 },
     ],
     [
-      ...METHODE.map((x) => [x.titre, x.texte]),
-      ["Projets tenus par un nom d'établissement seul", `${r.v.methode.alias_seul} projets de la sélection, à valider`],
-      ["Projets tenus par l'UVSQ ou l'Université d'Évry seules", `${r.v.methode.ua_seule} projets de la sélection`],
-      ...r.v.methode.revue.map((x) => [`En revue : ${x.motif.replaceAll("_", " ")}`, `${x.n_participations} participations (${x.n_projets} projets), non comptées`]),
+      // Le texte de l'aide commence par son propre intitulé : retiré pour ne pas le répéter (demande du 18/12/2026)
+      ...METHODE.map((x) => [x.titre, x.texte.replace(new RegExp(`^${x.titre} : `), "").replace(/^./, (l) => l.toUpperCase())]),
+      ["Projets tenus par un nom d'établissement seul", `${projets(r.v.methode.alias_seul)} de la sélection, à valider`],
+      ["Projets tenus par l'UVSQ ou l'Université d'Évry seules", `${projets(r.v.methode.ua_seule)} de la sélection`],
+      ...r.v.methode.revue.map((x) => [
+        `En revue : ${x.motif.replaceAll("_", " ")}`,
+        `${entier(x.n_participations)} participation${x.n_participations > 1 ? "s" : ""} (${projets(x.n_projets)}), non comptée${x.n_participations > 1 ? "s" : ""}`,
+      ]),
     ],
   );
   m.getColumn(2).alignment = { wrapText: true, vertical: "top" };
 
-  // Sources
-  feuille(
+  // Sources, puis la section « Financeurs couverts et financements absents » de la page Sources (demande du 18/12/2026)
+  const src = feuille(
     wb,
     "Sources",
     [
@@ -241,6 +279,34 @@ export async function classeur(r: Rapport, origine: string): Promise<Buffer> {
     ],
     SOURCES_RAPPORT.map((s) => [s.nom, s.producteur, s.licence, s.url ? { text: s.url, hyperlink: s.url } : null]),
   );
+  const fins = [...couverture.financeurs].sort((a, b) => ORDRE_PRESENCE.indexOf(a.presence) - ORDRE_PRESENCE.indexOf(b.presence));
+  const nb = (p: string) => fins.filter((f) => f.presence === p).length;
+  const police = { name: "Open Sans", color: { argb: ENCRE } };
+  src.addRow([]);
+  src.addRow(["Financeurs couverts et financements absents"]).font = { name: "Open Sans", bold: true, size: 13, color: { argb: PRUNE } };
+  const intro = src.addRow([
+    `L'outil ne couvre pas tous les financements de la recherche. Sur ${fins.length} financeurs recensés, ${nb("complet")} sont couverts entièrement, ${nb("partiel")} en partie et ${nb("absent")} sont absents : leurs projets ne figurent dans aucun chiffre du site. Les montants et les nombres de projets affichés sont donc des minimums pour l'ensemble des financements.`,
+  ]);
+  src.mergeCells(intro.number, 1, intro.number, 4);
+  intro.font = police;
+  intro.alignment = { wrapText: true, vertical: "top" };
+  intro.height = 48;
+  const entete = src.addRow(["Financeur", "Type", "Dans l'outil", "Précision"]);
+  entete.font = { bold: true, color: { argb: "FFFFFFFF" }, name: "Open Sans" };
+  entete.fill = { type: "pattern", pattern: "solid", fgColor: { argb: PRUNE } };
+  for (const f of fins) {
+    const l = src.addRow([f.nom, f.type ?? "", PRESENCE[f.presence] ?? f.presence, f.note]);
+    l.font = police;
+    l.alignment = { wrapText: true, vertical: "top" };
+  }
+  src.addRow([]);
+  src.addRow(["Autres financements absents"]).font = { name: "Open Sans", bold: true, color: { argb: PRUNE } };
+  for (const a of couverture.autres) {
+    const l = src.addRow([a.libelle, a.note]);
+    src.mergeCells(l.number, 2, l.number, 4);
+    l.font = police;
+    l.alignment = { wrapText: true, vertical: "top" };
+  }
 
   return Buffer.from(await wb.xlsx.writeBuffer());
 }

@@ -219,15 +219,17 @@ export type VueEnsemble = {
   miseAJour: string | null;
 };
 
-// Graphique des périmètres. Vue de base : cinq barres, quel que soit le périmètre choisi (le grand établissement, avec
-// et sans les universités associées, et ses trois périmètres), sur les projets des autres filtres. Vue détaillée : le
-// périmètre et ses établissements, organismes ou facultés, ou les périmètres présents, dans la sélection.
+// Graphique des périmètres. Vue de base : six barres, quel que soit le périmètre choisi (le grand établissement, avec
+// et sans les universités associées, ses trois périmètres et les universités associées seules, demande du porteur du
+// 18/12/2026), sur les projets des autres filtres. Vue détaillée : le périmètre et ses établissements, organismes ou
+// facultés, ou les périmètres présents, dans la sélection.
 const LIBELLES_BASE: [string, string][] = [
   ["GE", "Grand établissement"],
   ["GE,UA", "Grand établissement et universités partenaires"],
   ["GE-ORGANISMES-PARTENAIRES", "Organismes de recherche partenaires"],
   ["GE-ETABLISSEMENTS-COMPOSANTES", "Établissements composantes"],
   ["GE-PERIMETRE-COMPOSANTES", "Périmètre composantes"],
+  [NOEUD_UA, "Universités associées"],
 ];
 
 type Perimetres = { noeuds: Ligne[]; detail: Ligne[] };
@@ -258,14 +260,8 @@ async function requetePerimetres(vue: VueGraphique, o: OptionsAffichage, p: unkn
     // Par nombre de projets (demande du porteur du 17/12/2026), comme les autres graphiques
     const noeuds = LIBELLES_BASE.map(([cle, libelle]) => ligne(cle, libelle)).sort((a, b) => b.n_projets - a.n_projets);
     // Détail (interrupteur du graphique) : chaque périmètre suivi de ses établissements, organismes ou facultés,
-    // par nombre de projets ; les universités associées sous la vue qui les ajoute
-    const detail = noeuds.flatMap((l) =>
-      l.cle === "GE"
-        ? [l]
-        : l.cle === "GE,UA"
-          ? [l, ligne(NOEUD_UA, lib.get(NOEUD_UA) ?? "Universités associées", 1), ...enfants(NOEUD_UA, 2)]
-          : [l, ...enfants(l.cle, 1)],
-    );
+    // par nombre de projets ; les universités associées ont leur barre et leurs deux universités
+    const detail = noeuds.flatMap((l) => (l.cle === "GE" || l.cle === "GE,UA" ? [l] : [l, ...enfants(l.cle, 1)]));
     return { noeuds, detail };
   }
   const groupes = [...PERIMETRES, NOEUD_UA];
@@ -396,7 +392,7 @@ async function vueEnsembleBrute(f: Filtres): Promise<VueEnsemble> {
   };
 }
 
-const vueEnsembleCache = unstable_cache((_cle: string, f: Filtres) => vueEnsembleBrute(f), ["vue-ensemble-v14"], CACHE);
+const vueEnsembleCache = unstable_cache((_cle: string, f: Filtres) => vueEnsembleBrute(f), ["vue-ensemble-v15"], CACHE);
 export const vueEnsemble = (f: Filtres) => vueEnsembleCache(cle(f), f);
 
 // ---------- Dispositifs de la sélection ----------
@@ -437,6 +433,26 @@ async function dispositifsBrute(f: Filtres): Promise<LigneDispositif[]> {
 const dispositifsCache = unstable_cache((_cle: string, f: Filtres) => dispositifsBrute(f), ["dispositifs-v1"], CACHE);
 export const dispositifsSelection = (f: Filtres) => dispositifsCache(cle(f), f);
 
+// Blocs du thème versionné (diapositive « Classement des projets par thématiques » du PowerPoint, demande du porteur
+// du 18/12/2026) : projets de la sélection par bloc de la requête, un projet pouvant relever de plusieurs blocs. Les
+// blocs viennent du calcul du pipeline (app_requete_projet, colonne blocs). Sans thème : aucune ligne.
+export type LigneBloc = { code: string; n_projets: number };
+
+async function blocsBruts(f: Filtres): Promise<LigneBloc[]> {
+  if (!f.requete) return [];
+  return filtree<LigneBloc>(
+    `${SELECTION}
+     select b as code, count(distinct p.project_id)::int as n_projets
+     from proj p join app_requete_projet q on q.project_id = p.project_id and q.query_code = $10
+     cross join lateral unnest(q.blocs) as b
+     group by b order by 2 desc, 1`,
+    await parametres(f),
+  );
+}
+
+const blocsCache = unstable_cache((_cle: string, f: Filtres) => blocsBruts(f), ["blocs-v1"], CACHE);
+export const blocsSelection = (f: Filtres) => blocsCache(cle(f), f);
+
 // ---------- Liste ----------
 
 export const PAR_PAGE = 50;
@@ -452,6 +468,7 @@ export type LigneProjet = {
   call_year: number | null;
   roles: string;
   aide_recue: number | null;
+  laboratoires?: string | null; // export seulement
 };
 
 const COLONNES_LISTE = `p.project_id, p.acronym, p.title, p.funder_id, d.label as dispositif, ${CODE_BRUT} as dispositif_code,
@@ -477,9 +494,16 @@ const listeCache = unstable_cache((_cle: string, f: Filtres, page: number) => li
 export const liste = (f: Filtres) => listeCache(cle(f), f, f.page);
 
 export const EXPORT_MAX = 10000;
+// Export : colonne des laboratoires du périmètre qui participent au projet (demande du porteur du 18/12/2026), libellés
+// des nœuds LABO des participations retenues ; vide quand le projet ne tient au périmètre que par un établissement
+const COLONNE_LABOS = `(select string_agg(distinct n.label, ', ' order by n.label)
+    from app_participation_perimetre pl join app_noeud n on n.establishment_code = pl.establishment_code and n.node_code = pl.node_code
+    where pl.establishment_code = $1 and pl.scale_code = 'LABO'
+      and pl.participation_id in (select s.participation_id from partsel s where s.project_id = p.project_id)) as laboratoires`;
+
 export async function listeExport(f: Filtres): Promise<LigneProjet[]> {
   return filtree<LigneProjet>(
-    `${SELECTION} select ${COLONNES_LISTE} from proj p left join app_dispositif d on d.instrument_id = p.instrument_id
+    `${SELECTION} select ${COLONNES_LISTE}, ${COLONNE_LABOS} from proj p left join app_dispositif d on d.instrument_id = p.instrument_id
      left join app_recherche r on r.project_id = p.project_id
      order by ${PERTINENCE} desc, p.call_year desc nulls last, p.project_id limit ${EXPORT_MAX}`,
     await parametres(f),

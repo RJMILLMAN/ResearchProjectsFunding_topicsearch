@@ -7,6 +7,7 @@ import { IconArrowDown, IconArrowUp, IconDownload, IconSearch } from "@tabler/ic
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import t from "@/components/Texte/Texte.module.css";
+import { montant } from "@/lib/montants";
 
 export type Rang = {
   id: string;
@@ -25,8 +26,8 @@ export type Rang = {
 
 type Colonne = "libelle" | "financeur" | "annees" | "n_projets" | "n_participations" | "aide";
 const fmt = (n: number) => new Intl.NumberFormat("fr-FR").format(n);
-const meur = (v: number | null) =>
-  v === null ? "non publiée" : `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format(v / 1e6)} M€`;
+// « 0 € », euros sous 0,5 M€, millions au-delà (lib/montants.ts)
+const meur = (v: number | null) => montant(v);
 const sansAccent = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 export default function TableDispositifs({ lignes }: { lignes: Rang[] }) {

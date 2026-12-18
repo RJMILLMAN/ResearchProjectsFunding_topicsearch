@@ -1,7 +1,7 @@
 # todo-list.md
 
 Feuille de route **défensive** : elle sert autant à dire ce qu'on ne fait pas qu'à suivre ce qu'on fait.
-Dernière révision : 18/12/2026 (journal 0078). Point d'entrée d'une nouvelle session : [`handoff.md`](handoff.md).
+Dernière révision : 18/12/2026 (journal 0079). Point d'entrée d'une nouvelle session : [`handoff.md`](handoff.md).
 
 ---
 
@@ -228,3 +228,4 @@ Démarre après M7 (D-07 décidée le 14/12/2026 : Open WebUI, Ollama, serveur M
 | 16/12/2026 | `rpf reconstruire` à adapter au référentiel S67 (D-41), qui remplace S56 pour les laboratoires ; depuis le 17/12/2026 (journal 0074), y enchaîner `rpf referentiel tutelles` (fichier de classement interne) | Agent (journal 0073) | À inscrire en M4 avec l'accord du porteur ; tant que ce n'est pas fait, une reconstruction redonnerait l'ancien périmètre |
 | 17/12/2026 | Contrôle des tutelles au RNSR après chaque ingestion (laboratoire nouveau, tutelle changée) pour signaler un classement à revoir | Agent (journal 0076) | Validé sans automatisation pour l'instant : une nouvelle version du fichier de classement reste faite à la main et rechargée par `rpf referentiel tutelles` avec l'accord du porteur |
 | 18/12/2026 | Recherche sémantique (vectorisation des titres et résumés, recherche par sens, assistant avec seuil de similarité) | Porteur (journal 0077) | À voir dans un second temps. Proposition : embeddings locaux multilingues (sentence-transformers, budget nul), calculés dans GitHub Actions et stockés avec pgvector (environ 20 Mo pour 5 400 projets) ; d'abord une évaluation sur le thème handicap (rappel et précision contre la requête versionnée, échantillon relu), puis « projets proches » sur la fiche, puis recherche par sens avec seuil affiché et liste relisible. Préalables : accès à Hugging Face depuis l'environnement d'exécution (bloqué), décision sur le volume Neon, et décision du porteur (D-xx) |
+| 18/12/2026 | Rétablir les liens vers les fiches projet dans l'onglet Projets de l'export Excel | Porteur (journal 0079) | Retirés pour l'envoi à la DGSA, jusqu'à la livraison de l'application ; à rétablir alors (paramètre `origine` gardé dans [`export-xlsx.ts`](app/src/lib/export-xlsx.ts)) |

@@ -21,6 +21,8 @@ const filtreSansAccent: OptionsFilter = ({ options, search }) => {
     .filter((o) => ("items" in o ? o.items.length > 0 : garde(o as ComboboxItem)));
 };
 
+const depart = (codes: string[]) => new Set(codes.length === 1 && codes[0] === GE ? [] : codes);
+
 export default function SelecteurPerimetre({
   noeuds,
   liens,
@@ -38,7 +40,10 @@ export default function SelecteurPerimetre({
   const ch = useMemo(() => chemins(racines), [racines]);
   const libelle = useMemo(() => new Map(noeuds.map((n) => [n.node_code, n.label])), [noeuds]);
   const [ouvert, setOuvert] = useState(false);
-  const [sel, setSel] = useState<Set<string>>(new Set(valeur));
+  // Menu décoché par défaut (demande du porteur du 18/12/2026) : quand la page montre le grand établissement par défaut,
+  // aucune case n'est cochée, pour choisir directement un périmètre, un établissement ou un laboratoire ; valider sans
+  // rien cocher revient au grand établissement.
+  const [sel, setSel] = useState<Set<string>>(depart(valeur));
   const [deplies, setDeplies] = useState<Set<string>>(new Set(["GE"]));
   const [recherche, setRecherche] = useState("");
 
@@ -121,7 +126,7 @@ export default function SelecteurPerimetre({
         onChange={(o) => {
           setOuvert(o);
           if (!o) {
-            setSel(new Set(valide));
+            setSel(depart(valide));
             setRecherche("");
           }
         }}
