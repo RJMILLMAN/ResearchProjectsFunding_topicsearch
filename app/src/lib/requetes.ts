@@ -2,9 +2,11 @@
 // Unité de compte (D-03, 15/12/2026) : projets distincts en tête, participations du périmètre à côté.
 // Montant (D-04, 15/12/2026) : aide reçue par les participations du périmètre, avec son taux de couverture.
 // Périmètre à 14 (D-27, 15/12/2026) : le grand établissement, centres des organismes nationaux du site comptés à part.
+import { inflateRawSync } from "node:zlib";
 import { unstable_cache } from "next/cache";
 import { requete } from "./db";
 import { estGrandEtablissement, ROLES, type Filtres, type Options } from "./filtres";
+import { expression, sansLibelles, type LigneAvancee } from "./avancee";
 import { BASE_GE_UA, NOEUD_UA, PERIMETRES, vueGraphique, type LienLabo, type VueGraphique } from "./perimetres";
 import { REQUETES } from "./thematiques";
 
@@ -37,7 +39,8 @@ const FILTRE_PROJET = `
   ${CLAUSE_REQUETE}
   and ($12::text is null or $12::text = any(p.funder_classification))
   and ($13::text is null or p.project_id in (select t.project_id from app_theme_projet t where t.topic_id = $13))
-  and ($14::text is null or p.project_id in (select t.project_id from app_theme_projet t where t.field = $14))`;
+  and ($14::text is null or p.project_id in (select t.project_id from app_theme_projet t where t.field = $14))
+  and ($15::text[] is null or p.project_id = any($15::text[]))`;
 
 const SELECTION = `
 with part as (
@@ -66,7 +69,30 @@ const vide = (a: string[]) => (a.length ? a : null);
 // Code brut du dispositif tel que publié par la source (affiché à côté du libellé, D-29)
 const CODE_BRUT = `case when d.code like '%/%' then split_part(d.code, '/', 2) else d.code end`;
 
-function parametres(f: Filtres): unknown[] {
+// Recherche avancée (lib/avancee.ts) : projets retenus, calculés une fois par jeu de lignes et mis en cache ; les
+// textes sont mis en minuscules une seule fois (CTE matérialisée), les motifs passent en paramètre
+async function projetsAvancesBruts(lignes: LigneAvancee[]): Promise<string[]> {
+  const { sql, motifs } = expression(lignes);
+  const r = await requete<{ project_id: string }>(
+    `with x as materialized (
+       select p.project_id, lower(concat_ws(' ', p.title, p.title_en)) as t, lower(array_to_string(p.keywords, ' ')) as k,
+              lower(concat_ws(' ', p.abstract, p.abstract_en)) as r
+       from app_projet p)
+     select project_id from x where ${sql}`,
+    [motifs],
+  );
+  return r.map((x) => x.project_id);
+}
+const projetsAvancesCache = unstable_cache((_cle: string, lignes: LigneAvancee[]) => projetsAvancesBruts(lignes), ["avancee-v1"], CACHE);
+const projetsAvances = (f: Filtres) =>
+  f.avancee.length ? projetsAvancesCache(JSON.stringify(sansLibelles(f.avancee)), f.avancee) : Promise.resolve(null);
+
+async function parametres(f: Filtres): Promise<unknown[]> {
+  const ids = await projetsAvances(f);
+  return parametresSans(f, ids);
+}
+
+function parametresSans(f: Filtres, ids: string[] | null): unknown[] {
   return [
     ETAB,
     f.perimetre,
@@ -82,6 +108,7 @@ function parametres(f: Filtres): unknown[] {
     f.thematique || null,
     f.theme || null,
     f.champ || null,
+    ids,
   ];
 }
 
@@ -139,6 +166,11 @@ export const optionsAffichage = unstable_cache(
   CACHE,
 );
 
+// Recherche avancée longue (requête versionnée modifiée) : JSON compressé (deflate brut, base64url) ; 256 Ko au plus
+function decompresser(s: string): string {
+  return inflateRawSync(Buffer.from(s, "base64url"), { maxOutputLength: 256 * 1024 }).toString("utf8");
+}
+
 export function versOptions(o: OptionsAffichage): Options {
   const scales = new Set(o.noeuds.map((n) => n.scale_code));
   return {
@@ -147,6 +179,7 @@ export function versOptions(o: OptionsAffichage): Options {
     dispositifs: new Set(o.dispositifs.map((x) => x.id)),
     types: new Set(o.types),
     requetes: new Set(o.requetesActives ? REQUETES.map((r) => r.code) : []),
+    decompresser,
   };
 }
 
@@ -205,7 +238,7 @@ async function requetePerimetres(vue: VueGraphique, o: OptionsAffichage, p: unkn
       `${SELECTION},
        partb as (
          select pp.project_id, pp.node_code, pp.scale_code from app_participation_perimetre pp
-         where pp.establishment_code = $1 and pp.scale_code = any($15::text[])
+         where pp.establishment_code = $1 and pp.scale_code = any($16::text[])
            and ($3::text[] is null or pp.role = any($3::text[]))),
        pb as (select * from partb where project_id in (
          select p.project_id from app_projet p where p.project_id in (select project_id from partb) and ${FILTRE_PROJET}))
@@ -245,7 +278,7 @@ async function requetePerimetres(vue: VueGraphique, o: OptionsAffichage, p: unkn
      select n.node_code as cle, n.label as libelle, null as groupe, count(distinct pp.project_id)::int as n_projets
      from app_participation_perimetre pp join app_noeud n
        on n.establishment_code = pp.establishment_code and n.node_code = pp.node_code
-     where pp.establishment_code = $1 and pp.node_code = any($15::text[])
+     where pp.establishment_code = $1 and pp.node_code = any($16::text[])
        and pp.project_id in (select project_id from proj)
        and ($3::text[] is null or pp.role = any($3::text[]))
      group by n.node_code, n.label
@@ -264,7 +297,7 @@ async function requetePerimetres(vue: VueGraphique, o: OptionsAffichage, p: unkn
 }
 
 async function vueEnsembleBrute(f: Filtres): Promise<VueEnsemble> {
-  const p = parametres(f);
+  const p = await parametres(f);
   const q = <T>(sql: string) => filtree<T>(`${SELECTION} ${sql}`, p);
   const o = await optionsAffichage();
   const vuePerimetres = vueGraphique(f.perimetre, o.noeuds, o.liens);
@@ -363,7 +396,7 @@ async function vueEnsembleBrute(f: Filtres): Promise<VueEnsemble> {
   };
 }
 
-const vueEnsembleCache = unstable_cache((_cle: string, f: Filtres) => vueEnsembleBrute(f), ["vue-ensemble-v13"], CACHE);
+const vueEnsembleCache = unstable_cache((_cle: string, f: Filtres) => vueEnsembleBrute(f), ["vue-ensemble-v14"], CACHE);
 export const vueEnsemble = (f: Filtres) => vueEnsembleCache(cle(f), f);
 
 // ---------- Dispositifs de la sélection ----------
@@ -397,7 +430,7 @@ async function dispositifsBrute(f: Filtres): Promise<LigneDispositif[]> {
      left join app_financeur fi on fi.funder_id = p.funder_id
      group by p.instrument_id, d.label, d.code, d.programme, fi.name, p.funder_id
      order by n_projets desc, libelle`,
-    parametres(f),
+    await parametres(f),
   );
 }
 
@@ -427,12 +460,12 @@ const COLONNES_LISTE = `p.project_id, p.acronym, p.title, p.funder_id, d.label a
   (select sum(s.funded_amount)::float8 from partsel s where s.project_id = p.project_id) as aide_recue`;
 
 async function listeBrute(f: Filtres, page: number) {
-  const p = parametres(f);
+  const p = await parametres(f);
   const [lignes, total] = await Promise.all([
     filtree<LigneProjet>(
       `${SELECTION} select ${COLONNES_LISTE} from proj p left join app_dispositif d on d.instrument_id = p.instrument_id
        left join app_recherche r on r.project_id = p.project_id
-       order by ${PERTINENCE} desc, p.call_year desc nulls last, p.project_id limit ${PAR_PAGE} offset $15`,
+       order by ${PERTINENCE} desc, p.call_year desc nulls last, p.project_id limit ${PAR_PAGE} offset $16`,
       [...p, (page - 1) * PAR_PAGE],
     ),
     filtree<{ n: number }>(`${SELECTION} select count(*)::int as n from proj`, p),
@@ -440,7 +473,7 @@ async function listeBrute(f: Filtres, page: number) {
   return { lignes, total: total[0].n };
 }
 
-const listeCache = unstable_cache((_cle: string, f: Filtres, page: number) => listeBrute(f, page), ["liste-v5"], CACHE);
+const listeCache = unstable_cache((_cle: string, f: Filtres, page: number) => listeBrute(f, page), ["liste-v6"], CACHE);
 export const liste = (f: Filtres) => listeCache(cle(f), f, f.page);
 
 export const EXPORT_MAX = 10000;
@@ -449,7 +482,7 @@ export async function listeExport(f: Filtres): Promise<LigneProjet[]> {
     `${SELECTION} select ${COLONNES_LISTE} from proj p left join app_dispositif d on d.instrument_id = p.instrument_id
      left join app_recherche r on r.project_id = p.project_id
      order by ${PERTINENCE} desc, p.call_year desc nulls last, p.project_id limit ${EXPORT_MAX}`,
-    parametres(f),
+    await parametres(f),
   );
 }
 

@@ -1,5 +1,6 @@
 // Rapport de la sélection, commun aux exports PowerPoint et Excel : données, description de la sélection, méthode.
 // Les chiffres sont ceux du tableau de bord pour les mêmes filtres (mêmes requêtes, même cache).
+import { libelleAvancee } from "./avancee";
 import { libelleRequete, requete } from "./thematiques";
 import { clics } from "./clics";
 import { nomCourt } from "./couleurs";
@@ -50,6 +51,7 @@ export function decrireSelection(f: Filtres, o: OptionsAffichage): { libelle: st
   if (f.q) out.push({ libelle: "Recherche", valeur: `« ${f.q} » (titres, résumés, mots-clés)` });
   const rq = libelleRequete(f.requete, f.confiance);
   if (rq) out.push({ libelle: "Thème", valeur: rq });
+  if (f.avancee.length) out.push({ libelle: "Recherche avancée", valeur: libelleAvancee(f.avancee).replace(/^recherche avancée \((.*)\)$/, "$1") });
   for (const c of clics(f)) out.push({ libelle: c.libelle, valeur: c.valeur });
   return out;
 }
@@ -93,8 +95,8 @@ export async function construireRapport(f: Filtres, o: OptionsAffichage): Promis
     dispositifs,
     projets,
     selection: decrireSelection(f, o),
-    parRecherche: Boolean(f.q || f.requete),
-    titreSelection: `${titrePerimetre(libellePerimetre(f, o))}, ${f.debut ?? ANNEE_MIN}-${f.fin ?? "aujourd'hui"}${f.q ? `, sur la thématique « ${f.q} »` : ""}${f.requete ? `, ${requete(f.requete)?.libelle.toLowerCase()}` : ""}`,
+    parRecherche: Boolean(f.q || f.requete || f.avancee.length),
+    titreSelection: `${titrePerimetre(libellePerimetre(f, o))}, ${f.debut ?? ANNEE_MIN}-${f.fin ?? "aujourd'hui"}${f.q ? `, sur la thématique « ${f.q} »` : ""}${f.requete ? `, ${requete(f.requete)?.libelle.toLowerCase()}` : ""}${f.avancee.length && !f.q && !f.requete ? ", par recherche avancée" : ""}`,
     dateEdition: date,
     source: `Source : ANR, Commission européenne, scanR ; mise à jour des données : ${v.miseAJour ?? "?"} ; édité le ${date}`,
   };

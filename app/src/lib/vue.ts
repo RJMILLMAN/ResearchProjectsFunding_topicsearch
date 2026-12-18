@@ -5,6 +5,7 @@ import { avec, estGrandEtablissement, type Filtres as TFiltres } from "./filtres
 import { champFr, domaineFr } from "./openalex";
 import { libelleRequete } from "./thematiques";
 import { libelleSelection } from "./perimetres";
+import { libelleAvancee } from "./avancee";
 import { clics } from "./clics";
 import type { OptionsAffichage, VueEnsemble } from "./requetes";
 
@@ -23,7 +24,7 @@ export function noteSource(f: TFiltres, o: OptionsAffichage, maj: string | null)
   const rq = libelleRequete(f.requete, f.confiance);
   return `Source : ANR, Commission européenne, scanR · Périmètre : ${libellePerimetre(f, o)}, ${f.debut ?? 2010}-${
     f.fin ?? "aujourd'hui"
-  }${rq ? ` · Thème : ${rq}` : ""}${clics(f).map((c) => ` · ${c.libelle} : ${c.valeur}`).join("")} · Mise à jour : ${maj ?? "?"}`;
+  }${rq ? ` · Thème : ${rq}` : ""}${f.avancee.length ? ` · ${libelleAvancee(f.avancee)}` : ""}${clics(f).map((c) => ` · ${c.libelle} : ${c.valeur}`).join("")} · Mise à jour : ${maj ?? "?"}`;
 }
 
 // Courbes par financeur : ANR, Commission européenne et Île-de-France ; INCa et Anses réunis en « Autres » (gris)

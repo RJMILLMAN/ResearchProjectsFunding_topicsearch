@@ -1,0 +1,46 @@
+/* Lignes de la recherche avancée : opérateur, champ, termes, retrait ; sur petit écran, les termes passent dessous */
+.ligne {
+  display: grid;
+  grid-template-columns: 96px 190px 1fr auto;
+  grid-template-areas: "libelle libelle libelle libelle" "op champ termes retirer";
+  column-gap: var(--mantine-spacing-xs);
+  row-gap: 4px;
+  align-items: start;
+  margin-bottom: var(--mantine-spacing-xs);
+}
+
+.entete {
+  grid-template-areas: "op champ termes retirer";
+  margin-bottom: 4px;
+}
+
+.libelle {
+  grid-area: libelle;
+}
+
+.op {
+  grid-area: op;
+}
+
+.champ {
+  grid-area: champ;
+}
+
+.termes {
+  grid-area: termes;
+}
+
+.retirer {
+  grid-area: retirer;
+}
+
+@media (max-width: 48em) {
+  .ligne {
+    grid-template-columns: 96px 1fr auto;
+    grid-template-areas: "libelle libelle libelle" "op champ retirer" "termes termes termes";
+  }
+
+  .entete {
+    display: none;
+  }
+}

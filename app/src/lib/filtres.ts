@@ -1,6 +1,7 @@
 // Barre de filtres commune (docs/tableau-de-bord.md, section 2) : lecture et écriture de l'adresse de la page.
 // Module sans dépendance, testé par filtres.test.ts (node --test).
 // Règle : une valeur inconnue est ignorée et signalée, jamais interprétée au plus proche.
+import { valider, type LigneAvancee } from "./avancee.ts";
 
 export type Filtres = {
   perimetre: string[]; // échelles (GE, UA) ou nœuds de config/perimetres_tutelles.yaml ; choix multiple
@@ -19,6 +20,10 @@ export type Filtres = {
   theme: string;
   champ: string;
   page: number;
+  // Recherche avancée (lignes opérateur, champ, termes ; lib/avancee.ts) et sa valeur dans l'adresse (JSON, ou
+  // compressé « z… » au-delà de quelques milliers de caractères)
+  avancee: LigneAvancee[];
+  av: string;
   // Libellés lus en base pour l'affichage (hors adresse) : nom du thème OpenAlex
   libelles?: { theme?: string };
 };
@@ -29,9 +34,11 @@ export type Options = {
   dispositifs: Set<string>;
   types: Set<string>;
   requetes?: Set<string>; // codes des requêtes versionnées ; absent : aucune admise
+  // Décompression de la recherche avancée (serveur) ; absente : seule la forme JSON est lue
+  decompresser?: (s: string) => string;
 };
 
-export const PARAMETRES = ["perimetre", "debut", "fin", "financeur", "dispositif", "type", "role", "q", "requete", "confiance", "thematique", "theme", "champ", "page"] as const;
+export const PARAMETRES = ["perimetre", "debut", "fin", "financeur", "dispositif", "type", "role", "q", "requete", "confiance", "thematique", "theme", "champ", "av", "page"] as const;
 
 export const CONFIANCES_ADMISES = new Set(["haute"]);
 
@@ -60,6 +67,8 @@ export const DEFAUTS: Filtres = {
   thematique: "",
   theme: "",
   champ: "",
+  avancee: [],
+  av: "",
   page: 1,
 };
 
@@ -146,6 +155,23 @@ export function lireFiltres(brut: Brut, options: Options): { filtres: Filtres; i
     else ignores.push(`champ « ${ch} »`);
   }
 
+  const av = premier(brut.av);
+  if (av !== "") {
+    let lu: unknown = null;
+    try {
+      const texte = av.startsWith("z") ? (options.decompresser ? options.decompresser(av.slice(1)) : "") : av;
+      lu = texte ? JSON.parse(texte) : null;
+    } catch {
+      lu = null;
+    }
+    const v = lu === null ? { lignes: [], erreur: "illisible" } : valider(lu);
+    if (v.erreur || !v.lignes.length) ignores.push(`recherche avancée (${v.erreur ?? "vide"})`);
+    else {
+      f.avancee = v.lignes;
+      f.av = av;
+    }
+  }
+
   const pg = premier(brut.page);
   if (pg !== "") {
     if (/^\d{1,4}$/.test(pg) && Number(pg) >= 1) f.page = Number(pg);
@@ -171,6 +197,7 @@ export function versQuery(f: Partial<Filtres>, sansPage = true): string {
   if (g.thematique) out.set("thematique", g.thematique);
   if (g.theme) out.set("theme", g.theme);
   if (g.champ) out.set("champ", g.champ);
+  if (g.av) out.set("av", g.av);
   if (!sansPage && g.page > 1) out.set("page", String(g.page));
   const s = out.toString();
   return s ? `?${s}` : "";

@@ -30,7 +30,10 @@ import { useMemo, useRef, useState, useTransition } from "react";
 import { clics } from "@/lib/clics";
 import { ANNEE_MIN, ANNEE_MAX, ROLES, avec, type Filtres } from "@/lib/filtres";
 import type { OptionsAffichage } from "@/lib/requetes";
-import { REQUETES } from "@/lib/thematiques";
+import { REQUETES, requete as requeteVersionnee } from "@/lib/thematiques";
+import { lignesDeRequete, memeLignes, sansLibelles, type LigneAvancee } from "@/lib/avancee";
+import Info from "./Info/Info";
+import RechercheAvancee, { LIGNE_VIDE } from "./RechercheAvancee";
 import CopierLien from "./CopierLien";
 import SelecteurPerimetre from "./SelecteurPerimetre";
 
@@ -43,6 +46,23 @@ const filtreSansAccent: OptionsFilter = ({ options, search }) => {
   return options
     .map((o) => ("items" in o ? { ...o, items: o.items.filter((i) => garde(i as ComboboxItem)) } : o))
     .filter((o) => ("items" in o ? o.items.length > 0 : garde(o as ComboboxItem)));
+};
+
+// Adresse de la recherche avancée : JSON ; au-delà de 1 500 caractères (requête versionnée modifiée), compressé
+// (deflate brut, base64url, préfixe « z ») pour rester sous la limite de longueur des adresses
+async function encoder(lignes: LigneAvancee[]): Promise<string> {
+  const json = JSON.stringify(sansLibelles(lignes));
+  if (json.length <= 1500 || typeof CompressionStream === "undefined") return json;
+  const flux = new Blob([json]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+  const octets = new Uint8Array(await new Response(flux).arrayBuffer());
+  let bin = "";
+  for (const b of octets) bin += String.fromCharCode(b);
+  return `z${btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")}`;
+}
+
+const lignesTheme = (code: string | null, confiance: string | null) => {
+  const r = code ? requeteVersionnee(code) : undefined;
+  return r ? lignesDeRequete(r.blocs, confiance === "haute") : [];
 };
 
 export default function Filtres({
@@ -62,6 +82,19 @@ export default function Filtres({
   const [enAttente, demarrerTransition] = useTransition();
   const choixPerimetre = useRef<string[]>(filtres.perimetre);
   const [theme, setTheme] = useState<string | null>(filtres.requete || null);
+  const [confiance, setConfiance] = useState<string | null>(filtres.confiance || null);
+  // Recherche avancée : lignes de l'adresse, sinon celles du thème versionné choisi (transparence de la requête)
+  const [lignes, setLignes] = useState<LigneAvancee[]>(
+    filtres.avancee.length ? filtres.avancee : filtres.requete ? lignesTheme(filtres.requete, filtres.confiance) : [{ ...LIGNE_VIDE }],
+  );
+  const [avancee, { toggle: basculerAvancee, open: ouvrirAvancee }] = useDisclosure(filtres.avancee.length > 0 || !!filtres.requete);
+  const choisirTheme = (code: string | null, conf: string | null) => {
+    setTheme(code);
+    setConfiance(code ? conf : null);
+    setLignes(code ? lignesTheme(code, conf) : [{ ...LIGNE_VIDE }]);
+    if (code) ouvrirAvancee();
+  };
+  const issuDuTheme = !!theme && memeLignes(lignes, lignesTheme(theme, confiance));
   const plusActifs = filtres.dispositif.length + filtres.type.length + filtres.role.length > 0 || !!filtres.requete;
   const [plus, { toggle: basculerPlus }] = useDisclosure(plusActifs);
 
@@ -82,10 +115,19 @@ export default function Filtres({
 
   const perimetre = () => choixPerimetre.current.join(",") || "GE";
 
-  function envoyer(e: React.FormEvent<HTMLFormElement>) {
+  async function envoyer(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
     data.set("perimetre", perimetre());
+    // Lignes du thème inchangées : le thème versionné s'applique (calcul du pipeline) ; lignes modifiées : la recherche
+    // avancée le remplace
+    const utiles = lignes.filter((l) => l.t.trim());
+    data.delete("av");
+    if (utiles.length && !issuDuTheme) {
+      data.set("av", await encoder(utiles));
+      data.delete("requete");
+      data.delete("confiance");
+    }
     const p = new URLSearchParams();
     for (const [k, v] of data.entries()) {
       const s = String(v).trim();
@@ -110,6 +152,14 @@ export default function Filtres({
               aria-label="Rechercher"
               placeholder="Rechercher dans les titres, résumés et mots-clés (ex. climat, « imagerie médicale »)"
               leftSection={<IconSearch size={16} />}
+              rightSection={
+                <Info libelle="Opérateurs de la recherche">
+                  Opérateurs admis : OR entre deux variantes (climat OR climate) ; guillemets pour une expression exacte
+                  (« imagerie médicale ») ; un tiret devant un mot pour l&apos;exclure (-cancer). Les mots sont cherchés par leur
+                  racine, en français et en anglais, dans les titres, résumés et mots-clés ; un acronyme proche est aussi
+                  retenu. Pour choisir le champ ou chercher un mot exact : recherche avancée.
+                </Info>
+              }
               flex={1}
             />
             <Button type="submit">Rechercher</Button>
@@ -192,6 +242,25 @@ export default function Filtres({
           )}
 
           <div>
+            <UnstyledButton onClick={basculerAvancee} aria-expanded={avancee} aria-controls="recherche-avancee">
+              <Group gap={4} c="charte" fz="sm" wrap="nowrap" align="flex-start">
+                {avancee ? <IconChevronDown size={16} /> : <IconChevronRight size={16} />}
+                Recherche avancée : champs et opérateurs
+              </Group>
+            </UnstyledButton>
+            <Collapse expanded={avancee} id="recherche-avancee">
+              <Paper withBorder p="sm" mt="sm">
+                <RechercheAvancee
+                  lignes={lignes}
+                  onChange={setLignes}
+                  onEffacer={() => choisirTheme(null, null)}
+                  theme={issuDuTheme && theme ? requeteVersionnee(theme)?.libelle : null}
+                />
+              </Paper>
+            </Collapse>
+          </div>
+
+          <div>
             <UnstyledButton onClick={basculerPlus} aria-expanded={plus} aria-controls="plus-de-filtres">
               <Group gap={4} c="charte" fz="sm" wrap="nowrap" align="flex-start">
                 {plus ? <IconChevronDown size={16} /> : <IconChevronRight size={16} />}
@@ -235,7 +304,7 @@ export default function Filtres({
                       name="requete"
                       data={REQUETES.map((r) => ({ value: r.code, label: r.libelle }))}
                       value={theme}
-                      onChange={setTheme}
+                      onChange={(v) => choisirTheme(v, confiance)}
                       placeholder="Aucun"
                       clearable
                     />
@@ -243,7 +312,8 @@ export default function Filtres({
                       label="Confiance du thème"
                       name="confiance"
                       data={[{ value: "haute", label: "Haute : terme dans le titre ou les mots-clés" }]}
-                      defaultValue={filtres.confiance || null}
+                      value={confiance}
+                      onChange={(v) => choisirTheme(theme, v)}
                       placeholder="Toutes"
                       clearable
                       disabled={!theme}
