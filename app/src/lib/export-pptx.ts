@@ -89,17 +89,18 @@ export async function presentation(r: Rapport, { finances = true }: { finances?:
     return s;
   };
 
-  // Barres horizontales. Libellés en zones de texte alignées à gauche, une par barre (demande du porteur du 18/12/2026 :
-  // l'axe des catégories de PowerPoint centre les lignes d'un libellé replié et ne s'aligne pas à gauche) : la zone de
-  // tracé est placée à la main (manualLayout « inner »), ce qui donne la hauteur exacte de chaque barre. centrer : le
-  // graphique est centré verticalement dans son cadre.
+  // Barres horizontales, axe des catégories natif (libellé replié sur deux lignes). centrer : le graphique est centré
+  // verticalement dans son cadre (blocs thématiques, demande du porteur du 18/12/2026). libellesGauche : graphique
+  // « Thèmes les plus fréquents » seulement (demande du porteur du 18/12/2026) ; l'axe de PowerPoint centre les lignes
+  // d'un libellé replié, donc les libellés y sont des zones de texte alignées sur un même bord gauche, une par barre,
+  // et la zone de tracé est placée à la main (manualLayout « inner ») pour connaître la position de chaque barre.
   const barres = (
     s: PptxGenJS.Slide,
     points: Point[],
     box: { x: number; y: number; w: number; h: number },
     titre?: string,
     couleurs?: string[],
-    { centrer = false }: { centrer?: boolean } = {},
+    { centrer = false, libellesGauche = false }: { centrer?: boolean; libellesGauche?: boolean } = {},
   ) => {
     if (titre) s.addText(titre, { x: box.x, y: box.y, w: box.w, h: 0.32, fontFace: POLICE, fontSize: 13, bold: true, color: PRUNE, margin: 0, isTextBox: true });
     const haut = titre ? box.y + 0.36 : box.y;
@@ -111,31 +112,42 @@ export async function presentation(r: Rapport, { finances = true }: { finances?:
     // Hauteur selon le nombre de barres : des barres fines même quand il y en a peu
     const h = Math.min(dispo, 0.35 + points.length * 0.46);
     const y = centrer ? haut + (dispo - h) / 2 : haut;
-    const libW = box.w * (box.w > 8 ? 0.3 : 0.47);
-    const marge = 0.06; // part de la zone de tracé laissée aux valeurs en bout de barre
-    const lay = { x: (libW + 0.1) / box.w, y: 0.02, w: 1 - (libW + 0.1) / box.w - marge, h: 0.96 };
     // PowerPoint dessine la première catégorie en bas : liste inversée pour garder le plus grand en haut
     const inv = [...points].reverse();
+    const commun = {
+      barDir: "bar" as const,
+      chartColors: couleurs ?? [PRUNE],
+      barGapWidthPct: 45,
+      showValue: true,
+      dataLabelPosition: "outEnd" as const,
+      dataLabelColor: ENCRE,
+      dataLabelFontSize: 10,
+      dataLabelFontFace: POLICE,
+      dataLabelFormatCode: "#,##0",
+      valAxisHidden: true,
+      valGridLine: { style: "none" as const },
+      catGridLine: { style: "none" as const },
+      showLegend: false,
+    };
+    if (!libellesGauche) {
+      s.addChart(
+        pres.ChartType.bar,
+        [{ name: "Projets", labels: inv.map((p) => replier(sansAccent(p.libelle), box.w > 8 ? 70 : 42, 2)), values: inv.map((p) => p.valeur) }],
+        { ...commun, x: box.x, y, w: box.w, h, catAxisLabelFrequency: "1", catAxisLabelColor: ENCRE, catAxisLabelFontSize: 9, catAxisLabelFontFace: POLICE },
+      );
+      return;
+    }
+    const libW = box.w * 0.47;
+    const marge = 0.06; // part de la zone de tracé laissée aux valeurs en bout de barre
+    const lay = { x: (libW + 0.1) / box.w, y: 0.02, w: 1 - (libW + 0.1) / box.w - marge, h: 0.96 };
     s.addChart(pres.ChartType.bar, [{ name: "Projets", labels: inv.map((p) => sansAccent(p.libelle)), values: inv.map((p) => p.valeur) }], {
+      ...commun,
       x: box.x,
       y,
       w: box.w,
       h,
       layout: lay,
-      barDir: "bar",
-      chartColors: couleurs ?? [PRUNE],
-      barGapWidthPct: 45,
-      showValue: true,
-      dataLabelPosition: "outEnd",
-      dataLabelColor: ENCRE,
-      dataLabelFontSize: 10,
-      dataLabelFontFace: POLICE,
-      dataLabelFormatCode: "#,##0",
       catAxisHidden: true,
-      valAxisHidden: true,
-      valGridLine: { style: "none" },
-      catGridLine: { style: "none" },
-      showLegend: false,
     });
     // Trait de l'axe, puis un libellé par barre, dans l'ordre d'affichage (le plus grand en haut)
     const traceY = y + lay.y * h;
@@ -396,7 +408,7 @@ export async function presentation(r: Rapport, { finances = true }: { finances?:
       `${r.source}. Thèmes OpenAlex calculés pour ${projets(r.v.classes)} sur ${fmt(c.n_projets)} (${pct(r.v.classes, c.n_projets)}), au plus trois par projet. Similarité entre le texte des projets et les thèmes d'OpenAlex (méthode crisalid-taxi, modèle multilingual-e5-small). Libellés traduits en français par un modèle servi par ILaaS, en anglais quand la traduction manque.`,
     );
     barres(s, champs, { x: 0.6, y: 1.75, w: 5.6, h: 4.95 }, "Champs disciplinaires");
-    barres(s, sujets, { x: 6.4, y: 1.75, w: 6.3, h: 4.95 }, "Thèmes les plus fréquents");
+    barres(s, sujets, { x: 6.4, y: 1.75, w: 6.3, h: 4.95 }, "Thèmes les plus fréquents", undefined, { libellesGauche: true });
   }
 
   // 6. Où se situent les projets
