@@ -53,15 +53,6 @@ export function replier(texte: string, largeur = 34, lignesMax = 3): string {
   return garde.join("\n");
 }
 
-// Libellés des barres horizontales alignés à gauche (demande du porteur du 18/12/2026) : pptxgenjs écrit un axe des
-// catégories centré ; l'alignement est posé sur l'axe (lblAlgn) et sur le paragraphe de ses étiquettes.
-export function alignerLibelles(xml: string): string {
-  if (!xml.includes('<c:barDir val="bar"/>')) return xml;
-  return xml.replace(/<c:catAx>[\s\S]*?<\/c:catAx>/, (ax) =>
-    ax.replace('<c:lblAlgn val="ctr"/>', '<c:lblAlgn val="l"/>').replace(/(<c:txPr>[\s\S]*?<a:pPr)>/, '$1 algn="l">'),
-  );
-}
-
 // Somme des points de même clé (filtre « Tous »), triés par valeur
 function agreger(points: Point[], groupe?: string): Point[] {
   const m = new Map<string, Point>();
@@ -98,42 +89,73 @@ export async function presentation(r: Rapport, { finances = true }: { finances?:
     return s;
   };
 
-  const barres = (s: PptxGenJS.Slide, points: Point[], box: { x: number; y: number; w: number; h: number }, titre?: string, couleurs?: string[]) => {
+  // Barres horizontales. Libellés en zones de texte alignées à gauche, une par barre (demande du porteur du 18/12/2026 :
+  // l'axe des catégories de PowerPoint centre les lignes d'un libellé replié et ne s'aligne pas à gauche) : la zone de
+  // tracé est placée à la main (manualLayout « inner »), ce qui donne la hauteur exacte de chaque barre. centrer : le
+  // graphique est centré verticalement dans son cadre.
+  const barres = (
+    s: PptxGenJS.Slide,
+    points: Point[],
+    box: { x: number; y: number; w: number; h: number },
+    titre?: string,
+    couleurs?: string[],
+    { centrer = false }: { centrer?: boolean } = {},
+  ) => {
     if (titre) s.addText(titre, { x: box.x, y: box.y, w: box.w, h: 0.32, fontFace: POLICE, fontSize: 13, bold: true, color: PRUNE, margin: 0, isTextBox: true });
-    const y = titre ? box.y + 0.36 : box.y;
+    const haut = titre ? box.y + 0.36 : box.y;
+    const dispo = box.h - (titre ? 0.36 : 0);
     if (!points.length) {
-      s.addText("Aucun projet pour cette sélection.", { x: box.x, y, w: box.w, h: 0.4, fontFace: POLICE, fontSize: 12, color: GRIS, isTextBox: true });
+      s.addText("Aucun projet pour cette sélection.", { x: box.x, y: haut, w: box.w, h: 0.4, fontFace: POLICE, fontSize: 12, color: GRIS, isTextBox: true });
       return;
     }
+    // Hauteur selon le nombre de barres : des barres fines même quand il y en a peu
+    const h = Math.min(dispo, 0.35 + points.length * 0.46);
+    const y = centrer ? haut + (dispo - h) / 2 : haut;
+    const libW = box.w * (box.w > 8 ? 0.3 : 0.47);
+    const marge = 0.06; // part de la zone de tracé laissée aux valeurs en bout de barre
+    const lay = { x: (libW + 0.1) / box.w, y: 0.02, w: 1 - (libW + 0.1) / box.w - marge, h: 0.96 };
     // PowerPoint dessine la première catégorie en bas : liste inversée pour garder le plus grand en haut
     const inv = [...points].reverse();
-    s.addChart(
-      pres.ChartType.bar,
-      [{ name: "Projets", labels: inv.map((p) => replier(sansAccent(p.libelle), box.w > 8 ? 70 : 42, 2)), values: inv.map((p) => p.valeur) }],
-      {
+    s.addChart(pres.ChartType.bar, [{ name: "Projets", labels: inv.map((p) => sansAccent(p.libelle)), values: inv.map((p) => p.valeur) }], {
+      x: box.x,
+      y,
+      w: box.w,
+      h,
+      layout: lay,
+      barDir: "bar",
+      chartColors: couleurs ?? [PRUNE],
+      barGapWidthPct: 45,
+      showValue: true,
+      dataLabelPosition: "outEnd",
+      dataLabelColor: ENCRE,
+      dataLabelFontSize: 10,
+      dataLabelFontFace: POLICE,
+      dataLabelFormatCode: "#,##0",
+      catAxisHidden: true,
+      valAxisHidden: true,
+      valGridLine: { style: "none" },
+      catGridLine: { style: "none" },
+      showLegend: false,
+    });
+    // Trait de l'axe, puis un libellé par barre, dans l'ordre d'affichage (le plus grand en haut)
+    const traceY = y + lay.y * h;
+    const traceH = lay.h * h;
+    const pas = traceH / points.length;
+    s.addShape(pres.ShapeType.line, { x: box.x + lay.x * box.w, y: traceY, w: 0, h: traceH, line: { color: "888888", width: 1 } });
+    points.forEach((p, k) =>
+      s.addText(couper(sansAccent(p.libelle), 120), {
         x: box.x,
-        y,
-        w: box.w,
-        // Hauteur selon le nombre de barres : des barres fines même quand il y en a peu
-        h: Math.min(box.h - (titre ? 0.36 : 0), 0.35 + points.length * 0.46),
-        catAxisLabelFrequency: "1",
-        barDir: "bar",
-        chartColors: couleurs ?? [PRUNE],
-        barGapWidthPct: 45,
-        showValue: true,
-        dataLabelPosition: "outEnd",
-        dataLabelColor: ENCRE,
-        dataLabelFontSize: 10,
-        dataLabelFontFace: POLICE,
-        dataLabelFormatCode: "#,##0",
-        catAxisLabelColor: ENCRE,
-        catAxisLabelFontSize: 9,
-        catAxisLabelFontFace: POLICE,
-        valAxisHidden: true,
-        valGridLine: { style: "none" },
-        catGridLine: { style: "none" },
-        showLegend: false,
-      },
+        y: traceY + k * pas,
+        w: libW,
+        h: pas,
+        fontFace: POLICE,
+        fontSize: 9,
+        color: ENCRE,
+        align: "left",
+        valign: "middle",
+        margin: 0,
+        isTextBox: true,
+      }),
     );
   };
 
@@ -328,6 +350,9 @@ export async function presentation(r: Rapport, { finances = true }: { finances?:
       s,
       r.blocs.map((b) => ({ cle: b.code, libelle: b.libelle, valeur: b.n_projets })),
       { x: 0.6, y: 1.75, w: 12.1, h: 4.4 },
+      undefined,
+      undefined,
+      { centrer: true },
     );
     if (rattachements > c.n_projets)
       s.addText(`Certains projets relèvent de plusieurs blocs (${fmt(rattachements)} rattachements pour ${projets(c.n_projets)}).`, {
@@ -490,10 +515,6 @@ export async function presentation(r: Rapport, { finances = true }: { finances?:
   // Sans entrées de dossiers dans l'archive : elles empêchent l'ouverture ou la coédition dans un service en ligne
   const zip = await JSZip.loadAsync(brut);
   const propre = new JSZip();
-  for (const [nom, f] of Object.entries(zip.files)) {
-    if (f.dir) continue;
-    if (/^ppt\/charts\/chart\d+\.xml$/.test(nom)) propre.file(nom, alignerLibelles(await f.async("string")), { createFolders: false });
-    else propre.file(nom, await f.async("nodebuffer"), { createFolders: false });
-  }
+  for (const [nom, f] of Object.entries(zip.files)) if (!f.dir) propre.file(nom, await f.async("nodebuffer"), { createFolders: false });
   return propre.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });
 }

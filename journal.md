@@ -94,4 +94,5 @@ Pour en créer une : `python scripts/new_journal_entry.py "titre court"` (voir [
 | [0077](journal/0077_2026-12-18_recherche-avancee-et-transparence-du-theme-version.md) | 2026-12-18 | Recherche avancée et transparence du thème versionné |
 | [0078](journal/0078_2026-12-18_documentation-remise-a-jour-et-handoff-du-18-12.md) | 2026-12-18 | Documentation remise à jour et handoff du 18/12 |
 | [0079](journal/0079_2026-12-18_envoi-dgsa-corrections-du-site-et-des-exports.md) | 2026-12-18 | Envoi DGSA : corrections du site et des exports |
+| [0080](journal/0080_2026-12-18_powerpoint-libelles-alignes-blocs-centres.md) | 2026-12-18 | PowerPoint : libellés alignés, blocs centrés |
 <!-- nouvelles entrées au-dessus de cette ligne -->
